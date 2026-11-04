@@ -1995,3 +1995,24 @@ questions:
     and `tools/system_state.py` reads it from there, reporting it unknown for a project
     the session does not mount. What this agent loses: the cross-project sweep of what
     is stale, which had no owner under `META-M18` anyway.
+
+- id: MQ91
+  question: Does the lab reference store go under Git?
+  state: decided
+  decision: >-
+    No. `/proj/bgvincentlab/references` stays out of Git: no repository at that path, and
+    no reference build tracked anywhere.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: moving the two genome reference builders out of
+    `analysis_agent_def/tools/` found that the store's own code is tracked by nothing.
+    `bin/build_index.py` and `bin/test_build_index.py` exist only at that path, in no
+    repository under `agent_work/` or the archive and in no mirror, and that generator is
+    what enforces the store's convention: it validates every `BUILD.yaml` field, refuses
+    an absolute or escaping symlink, refuses a kind that is not on the list, and writes
+    `index.tsv`, which the README says is generated and never edited. What the decision
+    leaves standing: a filesystem loss takes the enforcement with it, and nothing can
+    then say what it used to do. What it does not decide: whether the generator's source
+    is tracked somewhere else, with that path holding the copy the user runs, which is
+    how every other tool in this system is kept and needs no repository at the store.
