@@ -2042,3 +2042,26 @@ questions:
     the byte-identical rule and `diff` make visible rather than silent, and a sentence in the
     store's own README stating the arrangement, which this session's permission classifier
     refused to write and which is on the worklist with its text.
+
+- id: MQ93
+  question: >-
+    Can the two LENS run directories move out of the frozen older layout into the folder
+    the contract names for a project's pipeline?
+  state: open
+  decision: ''
+  ask_after: the RAFT assistant has said what a run resolves by absolute path, which is `MQ29`'s trigger
+  note: >-
+    What prompted it: the user asked, while deciding whether the frozen older layout can be
+    deleted. What the look found, which narrows the question `MQ29` left open: a run resolves
+    nothing through the host layout. Both runs' `.raft.cfg` name their own folders at the path
+    the project had before it moved, and each project's registry binds the frozen folder at
+    exactly that path, so the run reads its own config correctly wherever the folder sits. A
+    move is therefore a rename plus a change of one `from` path in two registries, and the
+    `at` paths stay as they are. Both folders are on one filesystem, so the rename is instant
+    and needs no second copy of the 211 GB. What is not settled is what else a run resolves by
+    absolute path inside its work directories and its Nextflow cache, which decides whether a
+    resume still works and which is the RAFT assistant's to answer. The destination the
+    contract already names is `analyses/<project>/raft/output`, which neither project has yet
+    and which no agent in either registry is declared to own, so the move also needs that
+    owner decided.
+  replaces: ''
