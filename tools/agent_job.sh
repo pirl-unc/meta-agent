@@ -55,7 +55,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 META="$(cd "$HERE/.." && pwd)"
-JOBS="${AGENT_JOBS:-/proj/bgvincentlab/users/dbortone/agent_resources/jobs}"
+JOBS="${AGENT_JOBS:-$META/agent_def/shared_resources/jobs}"
 PARTITION="${AGENT_JOB_PARTITION:-general}"
 TIME="${AGENT_JOB_TIME:-8:00:00}"
 CPUS="${AGENT_JOB_CPUS:-2}"
