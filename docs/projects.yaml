@@ -1,13 +1,10 @@
 # Every analysis project that exists, whether or not it is mounted into the
 # current Meta-Agent session. A project is where its work runs, which since
 # 2026-10-29 is its folder in the one-folder-per-agent tree: every agent of the
-# project has a folder there, the job system refuses any job that would write
-# into the older folder, and the older folder is listed under
-# `frozen_originals` below.
+# project has a folder there, and the folders of the older layout are gone.
 #
-# tools/pins.py reads both lists: a shared-resource version may be removed only
-# when every project here is mounted and none pins it, and a frozen folder's
-# lock still pins what it would need to reproduce. A project that is not
+# tools/pins.py reads this list: a shared-resource version may be removed only
+# when every project here is mounted and none pins it. A project that is not
 # mounted is not an unused one. Add a project the session it is set up; mark it
 # `status: archived` when its analysis is closed, which keeps its pins counted
 # (an archived project must still reproduce). A directory in the host tree that
@@ -41,33 +38,11 @@ projects:
     host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     status: active
 
-# The folder each project had before it moved into the tree, kept as a fallback and
-# written by nothing: the job system's site.yaml lists all four under
-# `frozen_projects`, so a job that would write into one is refused (MQ25, MQ27). Each
-# still holds a lock, which tools/pins.py counts, because a frozen project must still
-# reproduce. Every other tool reads `projects` above and does not see these at all.
-# An entry goes when its folder is archived, which waits for a clean audit round on
-# the tree's Brudno project and for the three-way merge of the agents' own
-# improvements (MQ26).
-# The five folders of that layout were renamed into this one on 2026-10-30, so every
-# `host` below sits inside it. A pre-move folder there is a frozen copy nothing writes:
-# tools/system_state.py reports no open item and no uncommitted file in one, because
-# neither is work owed (MQ25).
-frozen_layout_archive: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout
-
-frozen_originals:
-  - name: Brudno_InVivoCART_2026
-    mount: /managed/projects/Brudno_InVivoCART_2026
-    host: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Brudno_InVivoCART_2026
-  - name: Binder_Selection_Model
-    mount: /managed/projects/Binder_Selection_Model
-    host: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Binder_Selection_Model
-  - name: Hess_DH82_Neoantigen_2026
-    mount: /managed/projects/Hess_DH82_Neoantigen_2026
-    host: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Hess_DH82_Neoantigen_2026
-  - name: Dotti_B7H3CART_2026
-    mount: /managed/projects/Dotti_B7H3CART_2026
-    host: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Dotti_B7H3CART_2026
+# The folders of the older layout are gone, deleted once their RAFT runs moved into the
+# projects that read them and the held-out results of every adversarial round moved into
+# adversarial_runs/<run>/held_out_results/. Nothing pins them and nothing reads them, so
+# tools/pins.py counts only the projects above; the histories of the agents and managers
+# that lived there are the mirror's bare clones.
 
 # Where a tree built in the one-folder-per-agent layout keeps every agent's Claude home:
 # one directory per agent in the machine folder, not beside a setup, so nothing finds

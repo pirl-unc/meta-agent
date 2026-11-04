@@ -159,16 +159,9 @@ agents:
   # not what it points at, so each target is bound at its own host path.
   - {at: /managed/agent_resources/skills,    from: "{general}/shared_resources/skills", mode: rw}
   - {at: /managed/agent_resources/workflows, from: "{root}/analysis_agent_def/shared_resources/workflows", mode: ro}
-  # The older layout, read-only: every folder there is frozen, and these rows let this
-  # agent read what a frozen copy pins and what it held. They go when it is archived.
-  - {at: /managed/projects/Brudno_InVivoCART_2026,    from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Brudno_InVivoCART_2026,    mode: ro}
-  - {at: /managed/projects/Binder_Selection_Model,    from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Binder_Selection_Model,    mode: ro}
-  - {at: /managed/projects/Hess_DH82_Neoantigen_2026, from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Hess_DH82_Neoantigen_2026, mode: ro}
-  - {at: /managed/projects/Dotti_B7H3CART_2026,       from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Dotti_B7H3CART_2026,       mode: ro}
-  - {at: /managed/auditing_agents,  from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/auditing_agents,  mode: ro}
-  - {at: /managed/project_managers, from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/project_managers, mode: ro}
-  - {at: /presenter_agent,          from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/presenter_agent,  mode: ro}
-  - {at: /meta_agent,               from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/meta_agent,       mode: ro}
+  # The folders of the older layout were deleted once their RAFT runs moved into the
+  # projects and the held-out results into the runs folder, so the rows that read them
+  # are gone with them. What those copies pinned is no longer counted by tools/pins.py.
   # The two agents that have not moved into the tree, read-write, because this agent
   # still maintains their setups.
   - {at: /raft_assistant_agent,                       from: /proj/bgvincentlab/users/dbortone/raft_assistant_agent,    mode: ro}
