@@ -2016,3 +2016,29 @@ questions:
     then say what it used to do. What it does not decide: whether the generator's source
     is tracked somewhere else, with that path holding the copy the user runs, which is
     how every other tool in this system is kept and needs no repository at the store.
+
+- id: MQ92
+  question: >-
+    Where is the reference index generator's source kept, now that its store stays out of
+    Git?
+  state: decided
+  decision: >-
+    In the RAFT Assistant's own folder: `analysis_agent_def/raft_assistant/tools/build_index.py`
+    and `.../tests/test_build_index.py`. `/proj/bgvincentlab/references/bin/` keeps the
+    copies that run, and a change is made in the repository, committed, and then copied
+    there. The generator's two copies are kept byte-identical so `diff` reports drift; the
+    self-test's differ in the line that finds the generator, because the two layouts put it
+    in different places. The history before the first tracked commit is not carried over.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: the store staying out of Git (`MQ91`) left that generator as the only
+    copy of itself anywhere, with no older version and nothing off this machine, while it is
+    what enforces every rule the store's README states. The user asked for the source to be
+    tracked and said the earlier history need not be preserved. Why that agent: the store's
+    README names it as what writes the store, its own rule on writing a `BUILD.yaml` and
+    regenerating the index covers the work, and its `tools/` already holds the two importers
+    and the two genome builders of that store. Consequences: two copies of one file, which
+    the byte-identical rule and `diff` make visible rather than silent, and a sentence in the
+    store's own README stating the arrangement, which this session's permission classifier
+    refused to write and which is on the worklist with its text.
