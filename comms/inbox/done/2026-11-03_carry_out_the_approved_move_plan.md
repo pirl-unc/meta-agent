@@ -82,3 +82,17 @@ What changed for the session that carries out the rest:
   session at all**, and the `skills`, `tools` and `workflows` links in `shared_resources/all`
   point into them, so they dangle. Step 8 cannot be done from a session as the plan describes
   it; say so and leave it to the user rather than finding a way around.
+
+## Closed on 2026-11-03 at 8:40 pm Eastern by the primary Meta session
+
+Every step a session of this agent can reach is done, and the item is closed. What is
+left is in `WORKLIST.md` under the move: four steps of the user's, beginning with the
+broker restart, and five follow-ups of this agent's, including closing the write window
+when the host steps verify. The commands the user runs are in
+`scratch/move_2026-11/handover.md`.
+
+Two steps of the plan were not carried out as written, each recorded with its reason:
+the image definitions and the skills collection stay whole in the general definitions
+(`MQ87`), and the agent-written code in the project folders stayed where it is but for
+the gamer's, because two projects hold different files of the same name and each
+project's own deck build imports its copy by the project's path (`MQ89`).
