@@ -10,7 +10,7 @@ This agent's, as the primary session. The eleven decisions are the records from 
 
 **What is the user's, in this order.**
 
-1. **Restart the broker with the job system's new path.** It is running with the old one and errors every twenty seconds; its pending successor carries the same path, so both jobs have to go before the new one is submitted. The commands are in the move's report and in `system/archive/git_bundles/2026-11-03/`'s sibling note, `scratch/move_2026-11/handover.md`.
+1. **Release the job system, 0.2.88.** The broker was restarted on the new path at 8:45 pm Eastern on 2026-11-03 and now refuses every project's registry, because its own `registry.py` knows nothing of `{general}` and `{domain}`: it logs `bind names ['general'], which no machine fills` and submits nothing. The change is committed in `proposed/` with its tests passing, and the release is the user's, as every job system release is. The command is in `scratch/move_2026-11/handover.md`, which holds every step below as well.
 2. **Recreate each mirror** with `tools/repair_mirror.sh`: `meta/`, the new `analysis_agent_def/` and the four projects all have histories unrelated to their mirrors now (`MQ81`).
 3. **Move the machine-only material out of `/proj/bgvincentlab/users/dbortone/agent_resources/`**: `tools/`, `workflows/` (21 GB), `login/`, `secrets/` and `mirrors/` into `system/`. No session can do it: those folders are not bound into one, and a host `mv` is instant where a copy is not.
 4. **Delete the retired folders**, after a period of normal running: `agent_resources/`, `jobs.before_switch_20261029_212802/`, the old `resource_audit/` and `raft_assistant_agent/` folders, and `meta/.trash/`.
