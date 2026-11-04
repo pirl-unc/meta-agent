@@ -14,11 +14,11 @@
 # no agent will run is not a project here (Hess_LINE1_2026, the user's decision
 # of 2026-09-18).
 #
-# `audits: when_final` says the user has held this project's audit round until
-# the work it reads is in its final shape. tools/stale_audits.py then names the
-# hold instead of listing rows, and tools/system_state.py reports one held line
-# instead of every stale result, so neither prints something that reads as work
-# owed today.
+# A hold the user has put on a project's audit rounds is not here: it is
+# `audits: when_final` in that project's own meta_data/agent_registry.yaml, which
+# is the one copy its manager's session can read, and the manager is who dispatches
+# its rounds. tools/system_state.py reads it from there for a mounted project and
+# reports it unknown for one this session does not mount.
 #
 # Each project's shape is read from the project, never named here: the contract's
 # tools/paths.py resolves the analysis workspace, each audit's results and the
@@ -36,7 +36,6 @@ projects:
     mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     status: active
-    audits: when_final        # the user's decision of 2026-10-17 (D-275)
   - name: Dotti_B7H3CART_2026
     mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026

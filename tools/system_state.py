@@ -755,10 +755,13 @@ def subtree_dir(where, subtree):
 def project_state(project, components, resources, skills_repo, do_checksums, minutes, args_resources="/managed/agent_resources"):
     mount = Path(project["mount"])
     p = {"name": project["name"], "host": project.get("host"), "status": project.get("status"),
-         "mount": str(mount), "mounted": mount.is_dir(),
-         # A design fact from projects.yaml, not state: the user has held this
-         # project's audit round until the work it reads is final (D-275).
-         "audits_held": str(project.get("audits", "")).strip() == "when_final"}
+         "mount": str(mount), "mounted": mount.is_dir()}
+    # A decision of the user's, not state: the audit rounds of this project are held
+    # until the work they read is final (D-275). It is recorded in the project's own
+    # registry, which is the one copy its manager's session can read, so it is read
+    # from there and is unknown for a project this session does not mount.
+    p["audits_held"] = (str((agent_registry.read(mount) or {}).get("audits", "")).strip()
+                        == "when_final") if p["mounted"] else None
     if not p["mounted"]:
         return p
     lock = read_yaml(project_file(mount, "contract.lock.yaml"))

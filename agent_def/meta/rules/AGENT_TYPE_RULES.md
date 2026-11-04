@@ -299,21 +299,16 @@ The lock is defined by the specification's ARC-LK01 and the contract's
   large compute spend, a change outside its usual scope), put those questions
   to the user, and write the answers into the item. An unattended session
   cannot stop to ask the user anything.
-* META-M15: Decide which audits to dispatch with `tools/stale_audits.py`, never
-  by reading the audit view by eye: its own header says which rows mislead and how
-  reading them by eye went wrong (D-150).
-* META-M15b: Dispatch them with `python3 /workspace/tools/dispatch_audits.py`,
-  which writes each auditor's inbox item and submits its session as one action.
-  A session whose inbox is empty audits nothing and says so (D-199). Write what
-  changed since the last round in its `--body-file`; that part is judgment.
 * META-M18: A project's audits belong to its project manager, which keeps the
-  plan and commissions the work it is due (ARC-PM01 to ARC-PM11, D-241).
-  META-M15 and META-M15b are that manager's procedure, not this agent's.
+  plan, reads what a round owes and commissions it (ARC-PM01 to ARC-PM11). The
+  procedure and the tools that carry it are the manager type's, in the analysis
+  domain's folder of that type; this agent neither runs them nor keeps a copy.
 * META-M18b: Never put the audit question to the user: whether a round runs,
   when it runs, and what its findings cost are the manager's to hold and the
-  user's to hear from the manager (D-276). A stale row this agent's tools report
-  is information for that manager, never a question for the user, and a project
-  whose audits are held by the user is not asked about at all (D-275).
+  user's to hear from the manager. What this agent happens to read about a
+  project's audits is information for that manager, never a question for the
+  user, and a project whose audits are held by the user is not asked about at
+  all.
 * META-M18c: A project with no manager has no audit owner. Its audits wait for
   one; this agent neither dispatches them nor offers them. Setting up the
   missing manager is the architecture question to put, once (D-276).

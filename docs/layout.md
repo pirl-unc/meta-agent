@@ -37,7 +37,8 @@ agent_work/
 │   ├── gamer/                           the drill agent's code
 │   ├── project_manager/  communicator/  loki/  heimdall/   what this domain adds to each
 │   ├── raft_assistant/                  a specialist defined and working here
-│   └── tools/                           the analysis tools this agent runs
+│   └── tools/                           what this agent runs for the domain and no agent
+│                                         type owns: the two genome reference builders
 ├── analyses/                    a plain folder, one repository per project
 │   └── Brudno_InVivoCART_2026/  Dotti_B7H3CART_2026/  Hess_DH82_Neoantigen_2026/  Binder_Selection_Model/
 ├── adversarial_runs/            machine only: Loki's copies and Heimdall's scores

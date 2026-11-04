@@ -1954,3 +1954,44 @@ questions:
     tracks that code where it sits, so nothing is lost, and a fix to one copy still reaches
     one project. What would make it decidable: each manager's answer, through its inbox,
     on which of its agents' helpers hold for every project of the domain.
+
+- id: MQ90
+  question: >-
+    Who owns the stale-audit list, the audit dispatch and the review sheet, and where do
+    they live?
+  state: decided
+  decision: >-
+    The project manager type, in the analysis domain's folder of that type:
+    `analysis_agent_def/project_manager/tools/`, bound read-only into every manager's
+    session at `/agent_lib/tools`, with the requirements in that type's
+    `DOMAIN_TYPE_RULES.md` as `PM-D12` and `PM-D13`. `META-M15` and `META-M15b`, which
+    held the same procedure in the Meta-Agent's rules, are removed, and `META-M18` now
+    says the procedure and its tools are the manager type's and that this agent keeps no
+    copy. The image repin goes back to `meta/tools/`, where it names no analysis, and the
+    two genome reference builders stay in `analysis_agent_def/tools/`, which is now what
+    the Meta-Agent runs for the domain and no agent type owns.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: the user asked whether the domain repository's `tools/` folder
+    should move inside `shared_resources/`, and then what the folder is for when no
+    analysis agent uses it. Reading it found worse than a misplaced folder: four of the
+    six scripts did not run at all where the move of 2026-11-03 left them, each stopping
+    on `ModuleNotFoundError` for a helper module that stayed in `meta/tools/`, and three
+    of them defaulted to a `docs/` folder the domain repository has not got. The audit
+    dispatch had no working owner either: `META-M18` said the procedure was the manager's
+    while the tools lived where no manager binds anything, and neither of the manager's
+    two rule tiers named them. Consequences: a manager's copy resolves everything from
+    what its own session binds, which is the project at `/project`, the contract at
+    `/contract` and the job system at `/jobs`, so the five helper modules it used to
+    import are gone from it: `manager_paths.py` beside the three tools reads the
+    project's own registry and writes an item in the shape `PM-D02` states, and where a
+    project keeps each thing comes from the contract's own `tools/paths.py` rather than
+    from a second copy of that table. The route for a project with one workspace and one
+    auditor setup per domain goes with it, because every project with a manager has one
+    folder per agent and the frozen copies have no manager. The user's hold on a
+    project's audit rounds moves into that project's own `meta_data/agent_registry.yaml`,
+    which is the one copy a manager's session can read; `docs/projects.yaml` points at it
+    and `tools/system_state.py` reads it from there, reporting it unknown for a project
+    the session does not mount. What this agent loses: the cross-project sweep of what
+    is stale, which had no owner under `META-M18` anyway.
