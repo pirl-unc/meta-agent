@@ -31,6 +31,8 @@ staging/
 .job_sessions/
 # Files retired by the deny hook; the user empties it.
 .trash/
+# A batch job's log beside the script that was submitted: output, not content.
+staged/*.log
 # A session slot's own state: its Claude home holds that session's login and transcripts,
 # and its workspace is written fresh at every launch, so neither belongs in the history.
 # Anything a reader queues that has to be kept moves into this agent's own inbox, which
