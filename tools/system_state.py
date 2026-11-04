@@ -204,6 +204,12 @@ def link_state(path, resolve_root=None):
 
 
 IMPORT_RE = re.compile(r"^@\.claude/skills/([A-Za-z0-9_-]+)/SKILL\.md\s*$", re.M)
+# An agent with no setup of its own may import a skill by the path its own container
+# binds it at, rather than through its `.claude/skills/` link. Both forms reach the
+# skill; a check that knew only the link form reported this agent as importing no
+# writing skill while it was importing it by path.
+PATH_IMPORT_RE = re.compile(r"^@(?:/skills|/managed/agent_resources/skills/repo)"
+                            r"/[A-Za-z0-9_-]+/([A-Za-z0-9_-]+)/SKILL\.md\s*$", re.M)
 STYLE_SKILL = "communication-style"
 # The rule tiers an agent in the one-folder-per-agent tree imports, the first of which
 # requires the shared writing skill of every agent in the tree.
@@ -237,12 +243,14 @@ def skill_imports_state(ws, skills_repo):
             ok = False
         if not ok:
             broken.append(name)
+    by_path = PATH_IMPORT_RE.findall(text)
     tiers = sorted(set(TIER_IMPORT_RE.findall(text)))
     style_link = link_state(ws / ".claude" / "skills" / STYLE_SKILL, skills_repo)
     linked = bool(style_link.get("resolves"))
-    return {"imports": names, "broken": broken, "style_skill": STYLE_SKILL in names,
-            "rule_tiers": tiers, "style_skill_linked": linked,
-            "style_skill_reached": STYLE_SKILL in names or (bool(tiers) and linked)}
+    named = STYLE_SKILL in names or STYLE_SKILL in by_path
+    return {"imports": names, "imports_by_path": by_path, "broken": broken,
+            "style_skill": named, "rule_tiers": tiers, "style_skill_linked": linked,
+            "style_skill_reached": named or (bool(tiers) and linked)}
 
 
 # ---------------------------------------------------------------- resources
