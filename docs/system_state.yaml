@@ -1,4 +1,4 @@
-generated_at: 2026-11-04T01:38:08+0000
+generated_at: 2026-11-04T03:00:03+0000
 checksums: false
 resources:
   contract:
@@ -519,7 +519,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 3145
+      heartbeat_age_s: 74
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -631,8 +631,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
-        registered: false
-        heartbeat_age_s: 3148
+        registered: true
+        heartbeat_age_s: 78
         by_state:
           COMPLETED: 42
           FAILED: 7
@@ -693,8 +693,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
-        registered: false
-        heartbeat_age_s: 3148
+        registered: true
+        heartbeat_age_s: 78
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -763,8 +763,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
-        registered: false
-        heartbeat_age_s: 3148
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           COMPLETED: 2
         failed_last_day: []
@@ -906,8 +906,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
-        registered: false
-        heartbeat_age_s: 3148
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -990,8 +990,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
-        registered: false
-        heartbeat_age_s: 3148
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -1063,8 +1063,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
-        registered: false
-        heartbeat_age_s: 3149
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           COMPLETED: 5
         failed_last_day: []
@@ -1134,8 +1134,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
-        registered: false
-        heartbeat_age_s: 3149
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1211,8 +1211,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
-        registered: false
-        heartbeat_age_s: 3149
+        registered: true
+        heartbeat_age_s: 79
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -1281,8 +1281,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
-        registered: false
-        heartbeat_age_s: 3149
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1356,8 +1356,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
-        registered: false
-        heartbeat_age_s: 3149
+        registered: true
+        heartbeat_age_s: 79
         by_state:
           COMPLETED: 89
           FAILED: 4
@@ -5487,7 +5487,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 3201
+      heartbeat_age_s: 5
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5594,8 +5594,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
-        registered: false
-        heartbeat_age_s: 3201
+        registered: true
+        heartbeat_age_s: 5
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5653,8 +5653,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
-        registered: false
-        heartbeat_age_s: null
+        registered: true
+        heartbeat_age_s: 6
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5732,8 +5732,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
-        registered: false
-        heartbeat_age_s: 3201
+        registered: true
+        heartbeat_age_s: 6
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5802,8 +5802,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
-        registered: false
-        heartbeat_age_s: 3201
+        registered: true
+        heartbeat_age_s: 6
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5872,8 +5872,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
-        registered: false
-        heartbeat_age_s: 3201
+        registered: true
+        heartbeat_age_s: 6
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5942,8 +5942,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
-        registered: false
-        heartbeat_age_s: 3201
+        registered: true
+        heartbeat_age_s: 6
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6012,8 +6012,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
-        registered: false
-        heartbeat_age_s: 3201
+        registered: true
+        heartbeat_age_s: 6
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6346,7 +6346,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 3204
+      heartbeat_age_s: 9
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6450,8 +6450,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
-        registered: false
-        heartbeat_age_s: 3204
+        registered: true
+        heartbeat_age_s: 10
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6509,8 +6509,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
-        registered: false
-        heartbeat_age_s: null
+        registered: true
+        heartbeat_age_s: 10
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6579,8 +6579,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
-        registered: false
-        heartbeat_age_s: 3204
+        registered: true
+        heartbeat_age_s: 10
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6664,8 +6664,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 10
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6751,8 +6751,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 10
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6839,8 +6839,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 11
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6909,8 +6909,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 11
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6979,8 +6979,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 11
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7049,8 +7049,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 11
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7119,8 +7119,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
-        registered: false
-        heartbeat_age_s: 3205
+        registered: true
+        heartbeat_age_s: 11
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10030,7 +10030,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 3236
+      heartbeat_age_s: 43
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10131,8 +10131,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
-        registered: false
-        heartbeat_age_s: 3236
+        registered: true
+        heartbeat_age_s: 43
         by_state:
           FAILED: 19
           COMPLETED: 57
@@ -10212,8 +10212,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
-        registered: false
-        heartbeat_age_s: 3236
+        registered: true
+        heartbeat_age_s: 44
         by_state:
           COMPLETED: 4
           CANCELLED: 1
@@ -10294,11 +10294,11 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
-        registered: false
-        heartbeat_age_s: 3236
+        registered: true
+        heartbeat_age_s: 44
         by_state:
           CANCELLED: 2
-          COMPLETED: 6
+          COMPLETED: 7
         failed_last_day:
         - 20261103_133855_session CANCELLED
         failed_by_cause:
@@ -10392,8 +10392,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 44
         by_state:
           COMPLETED: 5
           CANCELLED: 1
@@ -10473,8 +10473,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 44
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10560,8 +10560,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 44
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10632,8 +10632,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -10711,8 +10711,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 12
           FAILED: 2
@@ -10799,8 +10799,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 45
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10869,8 +10869,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 5
           CANCELLED: 1
@@ -10947,8 +10947,8 @@ projects:
       jobs:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
-        registered: false
-        heartbeat_age_s: 3237
+        registered: true
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 63
           FAILED: 8
@@ -12811,7 +12811,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 3248
+      heartbeat_age_s: 56
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -12922,7 +12922,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 3248
+      heartbeat_age_s: 57
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -13037,7 +13037,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 3250
+      heartbeat_age_s: 59
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -13152,7 +13152,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 3259
+      heartbeat_age_s: 71
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -13265,7 +13265,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 3262
+      heartbeat_age_s: 74
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -13535,7 +13535,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 3262
+      heartbeat_age_s: 75
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -13735,7 +13735,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 10498.3
+    minutes_ago: 10580.2
     live: false
     status: busy
     session: 6e55f2ab
@@ -13821,7 +13821,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 3262
+      heartbeat_age_s: 76
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -13904,7 +13904,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 3263
+      heartbeat_age_s: 76
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -14070,11 +14070,11 @@ components:
     empty: false
     git:
       repository: true
-      commit: 12aa6b29ec117243bc755bfdfc73084685f3c694
-      describe: 12aa6b2
-      committed_at: '2026-11-03T20:30:15-05:00'
-      subject: The Meta-Agent and the agent types every domain uses
-      uncommitted_changes: 4
+      commit: a353bbb5ab2bb4fe2d80b95f492efc5112caf925
+      describe: a353bbb
+      committed_at: '2026-11-03T21:57:38-05:00'
+      subject: The move's write window closed, and what is left of the move
+      uncommitted_changes: 1
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
@@ -14120,8 +14120,7 @@ components:
       present: true
       reads_inbox: true
       lists_outboxes: true
-    inbox_open:
-    - 2026-11-03_carry_out_the_approved_move_plan.md
+    inbox_open: []
     outbox_open: []
     inbox_present: null
     outbox_present: null
@@ -14148,115 +14147,115 @@ components:
 sessions:
 - setup: /managed/auditing_agents/figure_fidelity
   last_activity: 2026-10-28T23:54:24+0000
-  minutes_ago: 8743.7
+  minutes_ago: 8825.6
   live: false
   status: ended
   session: 108fb8cd
 - setup: /managed/auditing_agents/heimdall
   last_activity: 2026-10-29T20:01:31+0000
-  minutes_ago: 7536.6
+  minutes_ago: 7618.5
   live: false
   status: ended
   session: d41a21f5
 - setup: /managed/auditing_agents/loki
   last_activity: 2026-10-31T20:03:18+0000
-  minutes_ago: 4654.8
+  minutes_ago: 4736.7
   live: false
   status: ended
   session: 9ee1c604
 - setup: /managed/auditing_agents/rationale
   last_activity: 2026-10-29T02:39:56+0000
-  minutes_ago: 8578.2
+  minutes_ago: 8660.1
   live: false
   status: ended
   session: efa1eacc
 - setup: /managed/auditing_agents/reproducibility
   last_activity: 2026-10-29T03:06:45+0000
-  minutes_ago: 8551.4
+  minutes_ago: 8633.3
   live: false
   status: ended
   session: 1255a6d3
 - setup: /managed/auditing_agents/resources
   last_activity: 2026-10-30T03:44:47+0000
-  minutes_ago: 7073.3
+  minutes_ago: 7155.3
   live: false
   status: ended
   session: 77d8ddd5
 - setup: /managed/auditing_agents/scientific_context
   last_activity: 2026-10-29T02:42:00+0000
-  minutes_ago: 8576.1
+  minutes_ago: 8658.1
   live: false
   status: ended
   session: fe3d01b9
 - setup: /managed/auditing_agents/statistics
   last_activity: 2026-10-29T01:55:23+0000
-  minutes_ago: 8622.7
+  minutes_ago: 8704.7
   live: false
   status: ended
   session: bbb725f6
 - setup: /managed/auditing_agents/transformation_fidelity
   last_activity: 2026-10-29T02:28:25+0000
-  minutes_ago: 8589.7
+  minutes_ago: 8671.6
   live: false
   status: ended
   session: d64348b2
 - setup: /managed/project_managers/Brudno_InVivoCART_2026
   last_activity: 2026-10-21T16:43:15+0000
-  minutes_ago: 19254.9
+  minutes_ago: 19336.8
   live: false
   status: ended
   session: 143f32bb
 - setup: /managed/project_managers/Dotti_B7H3CART_2026
   last_activity: 2026-10-29T20:46:31+0000
-  minutes_ago: 7491.6
+  minutes_ago: 7573.5
   live: false
   status: ended
   session: eb0dcb44
 - setup: /managed/project_managers/Hess_DH82_Neoantigen_2026
   last_activity: 2026-10-20T12:56:54+0000
-  minutes_ago: 20921.2
+  minutes_ago: 21003.1
   live: false
   status: idle
   session: 08f4f563
 - setup: /managed/projects/Binder_Selection_Model
   last_activity: 2026-10-17T13:17:07+0000
-  minutes_ago: 25221.0
+  minutes_ago: 25302.9
   live: false
   status: ended
   session: bfb33392
 - setup: /managed/projects/Brudno_InVivoCART_2026
   last_activity: 2026-10-21T15:06:03+0000
-  minutes_ago: 19352.1
+  minutes_ago: 19434.0
   live: false
   status: ended
   session: 94b563e1
 - setup: /managed/projects/Dotti_B7H3CART_2026
   last_activity: 2026-10-29T19:57:22+0000
-  minutes_ago: 7540.8
+  minutes_ago: 7622.7
   live: false
   status: ended
   session: 12ee8a28
 - setup: /managed/projects/Hess_DH82_Neoantigen_2026
   last_activity: 2026-10-28T12:36:45+0000
-  minutes_ago: 9421.4
+  minutes_ago: 9503.3
   live: false
   status: ended
   session: a61975a5
 - setup: /meta_agent
   last_activity: 2026-10-21T16:00:10+0000
-  minutes_ago: 19298.0
+  minutes_ago: 19379.9
   live: false
   status: busy
   session: 38b6c81f
 - setup: /presenter_agent
   last_activity: 2026-10-29T18:02:06+0000
-  minutes_ago: 7656.0
+  minutes_ago: 7738.0
   live: false
   status: ended
   session: a99340bf
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 10498.3
+  minutes_ago: 10580.3
   live: false
   status: busy
   session: 6e55f2ab
@@ -14265,12 +14264,12 @@ jobs_broker:
   mounted: true
   git:
     repository: true
-    commit: c739f0c9ba7c9df2a39c5dd9ee7ae3bf67c59c5f
-    describe: v0.2.87
-    committed_at: '2026-10-31T14:53:06-04:00'
-    subject: '0.2.87: the Resource Audit reads the generated measurement rows'
+    commit: 97b68a1f5d25c76d5c7399fc93d2e7658a30bb2b
+    describe: v0.2.88
+    committed_at: '2026-11-03T20:50:55-05:00'
+    subject: '0.2.88: a bind names the general definitions or the domain''s'
     uncommitted_changes: 0
-  released: v0.2.87
+  released: v0.2.88
   spools:
   - Binder_Selection_Model
   - Brudno_InVivoCART_2026
@@ -14360,45 +14359,25 @@ findings:
 - 'project Brudno_InVivoCART_2026: 1 job(s) failed in the last day, 1 cause(s): 20261103_195644_digests FAILED'
 - 'project Brudno_InVivoCART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its analysis agent: 4 open outbox item(s)'
-- 'project Brudno_InVivoCART_2026, its analysis agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
-- 'project Brudno_InVivoCART_2026, its communicator agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
-- 'project Brudno_InVivoCART_2026, its figure_fidelity agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its gamer agent: missing THIS_AGENTS_RULES.md'
 - 'project Brudno_InVivoCART_2026, its gamer agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its gamer agent: CLAUDE.md does not import the communication-style skill'
 - 'project Brudno_InVivoCART_2026, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its presenter agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its presenter agent: 2 open outbox item(s)'
-- 'project Brudno_InVivoCART_2026, its presenter agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 2 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 7 open outbox item(s)'
-- 'project Brudno_InVivoCART_2026, its project_manager agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its rationale agent: 2 open outbox item(s)'
-- 'project Brudno_InVivoCART_2026, its rationale agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its reproducibility agent: missing rules/PROJECT_RULES.md'
-- 'project Brudno_InVivoCART_2026, its reproducibility agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its science_context agent: missing rules/PROJECT_RULES.md'
-- 'project Brudno_InVivoCART_2026, its science_context agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its statistics agent: missing rules/PROJECT_RULES.md'
-- 'project Brudno_InVivoCART_2026, its statistics agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Brudno_InVivoCART_2026, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its transformation_fidelity agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its transformation_fidelity agent: 3 open outbox item(s)'
-- 'project Brudno_InVivoCART_2026, its transformation_fidelity agent: has a request folder but is not in the job system''s
-  released site.yaml; its requests wait until it is added and released'
 - 'project Binder_Selection_Model: skills linked not selected: analysis-methods, reader-clone, session-digest'
 - 'project Binder_Selection_Model: 3 artifacts manifest(s) record image ''agent_r 0.1.10'', lock pins ''agent_r 0.1.17'''
 - 'project Binder_Selection_Model: Rationale Audit results evaluated at contract v0.1.56; lock pins v0.1.67'
@@ -14410,27 +14389,13 @@ findings:
 - 'project Binder_Selection_Model: 1 job(s) failed in the last day, 1 cause(s): 20261103_195639_digests FAILED'
 - 'project Binder_Selection_Model, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its analysis agent: 2 open inbox item(s)'
-- 'project Binder_Selection_Model, its analysis agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Binder_Selection_Model, its communicator agent: missing rules/PROJECT_RULES.md'
-- 'project Binder_Selection_Model, its communicator agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Binder_Selection_Model, its project_manager agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its project_manager agent: 5 open inbox item(s)'
-- 'project Binder_Selection_Model, its project_manager agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Binder_Selection_Model, its rationale agent: missing rules/PROJECT_RULES.md'
-- 'project Binder_Selection_Model, its rationale agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Binder_Selection_Model, its reproducibility agent: missing rules/PROJECT_RULES.md'
-- 'project Binder_Selection_Model, its reproducibility agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Binder_Selection_Model, its statistics agent: missing rules/PROJECT_RULES.md'
-- 'project Binder_Selection_Model, its statistics agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Binder_Selection_Model, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
-- 'project Binder_Selection_Model, its transformation_fidelity agent: has a request folder but is not in the job system''s
-  released site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026: skills linked not selected: analysis-methods, reader-clone, session-digest'
 - 'project Hess_DH82_Neoantigen_2026: Rationale Audit results evaluated at contract v0.1.58; lock pins v0.1.67'
 - 'project Hess_DH82_Neoantigen_2026: Reproducibility Audit results evaluated at contract v0.1.58; lock pins v0.1.67'
@@ -14445,38 +14410,18 @@ findings:
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: 1 open inbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: 5 open outbox item(s)'
-- 'project Hess_DH82_Neoantigen_2026, its analysis agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its communicator agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its communicator agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its figure_fidelity agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its presenter agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its presenter agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 3 open inbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 10 open outbox item(s)'
-- 'project Hess_DH82_Neoantigen_2026, its project_manager agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: 1 open outbox item(s)'
-- 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its rationale agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its rationale agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its reproducibility agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its reproducibility agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its statistics agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its statistics agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Hess_DH82_Neoantigen_2026, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its transformation_fidelity agent: has a request folder but is not in the job system''s
-  released site.yaml; its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026: 7 figures manifest(s) record image ''? ?'', lock pins ''agent_r 0.1.17'''
 - 'project Dotti_B7H3CART_2026: Rationale Audit results evaluated at contract v0.1.66; lock pins v0.1.67'
 - 'project Dotti_B7H3CART_2026: Reproducibility Audit results evaluated at contract v0.1.61; lock pins v0.1.67'
@@ -14487,60 +14432,38 @@ findings:
 - 'project Dotti_B7H3CART_2026: 1 job(s) failed in the last day, 1 cause(s): 20261103_195648_digests FAILED'
 - 'project Dotti_B7H3CART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its analysis agent: 4 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its analysis agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its analysis agent: 14 job(s) failed in the last day, 1 cause(s): 14 (20261103_133353_11_fig_mixcr_read_qc.R..20261103_155430_02_library_read_qc.R)
   FAILED'
 - 'project Dotti_B7H3CART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its communicator agent: 1 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its communicator agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its communicator agent: 1 job(s) failed in the last day, 1 cause(s): 20261103_135752_session
   CANCELLED'
 - 'project Dotti_B7H3CART_2026, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its figure_fidelity agent: 5 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its figure_fidelity agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its figure_fidelity agent: 1 job(s) failed in the last day, 1 cause(s): 20261103_133855_session
   CANCELLED'
 - 'project Dotti_B7H3CART_2026, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its presenter agent: 3 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its presenter agent: 3 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its presenter agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its presenter agent: 1 job(s) failed in the last day, 1 cause(s): 20261103_164121_session
   CANCELLED'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project Dotti_B7H3CART_2026, its project_manager agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
-- 'project Dotti_B7H3CART_2026, its raft_run_designer agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its rationale agent: 2 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its rationale agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its rationale agent: 1 job(s) failed in the last day, 1 cause(s): 20261103_133847_session
   CANCELLED'
 - 'project Dotti_B7H3CART_2026, its reproducibility agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its reproducibility agent: 2 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its reproducibility agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its reproducibility agent: 2 job(s) failed in the last day, 2 cause(s): 20261103_133848_session
   CANCELLED: [2026-11-03T08:55:19.820] error: *** JOB 8003642 ON c0407 CANCELLED AT 2026-11-0; 20261103_135540_session FAILED:
   remove the file manually to continue.'
 - 'project Dotti_B7H3CART_2026, its science_context agent: missing rules/PROJECT_RULES.md'
-- 'project Dotti_B7H3CART_2026, its science_context agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its statistics agent: missing rules/PROJECT_RULES.md'
-- 'project Dotti_B7H3CART_2026, its statistics agent: has a request folder but is not in the job system''s released site.yaml;
-  its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its statistics agent: 1 job(s) failed in the last day, 1 cause(s): 20261103_133850_session
   CANCELLED: [2026-11-03T08:55:20.867] error: *** JOB 8003643 ON c130404 CANCELLED AT 2026-11'
 - 'project Dotti_B7H3CART_2026, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its transformation_fidelity agent: 1 open outbox item(s)'
-- 'project Dotti_B7H3CART_2026, its transformation_fidelity agent: has a request folder but is not in the job system''s released
-  site.yaml; its requests wait until it is added and released'
 - 'project Dotti_B7H3CART_2026, its transformation_fidelity agent: 12 job(s) failed in the last day, 4 cause(s): 8 (20261103_141016_F001..20261103_141016_F008)
   CANCELLED; 2 (20261103_170502_F008..20261103_170902_F008) FAILED: Error: length(depth15) == 1 is not TRUE; 20261103_133849_session
   CANCELLED: [2026-11-03T08:55:22.363] error: *** JOB 8003644 ON c0904 CANCELLED AT 2026-11-0; 20261103_135147_F007 FAILED:
@@ -14558,6 +14481,5 @@ findings:
 - 'Resource Audit: 1 open outbox item(s)'
 - 'Project Meta-Agent: CLAUDE.md does not import the communication-style skill'
 - 'Project Meta-Agent: prompt suggestions not turned off in claude_home'
-- 'Project Meta-Agent: 4 uncommitted change(s)'
-- 'Project Meta-Agent: 1 open inbox item(s)'
+- 'Project Meta-Agent: 1 uncommitted change(s)'
 ready: []
