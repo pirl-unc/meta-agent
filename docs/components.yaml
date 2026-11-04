@@ -1,0 +1,139 @@
+# The components the architecture defines and where each one lives. This is a
+# design fact, not state: tools/system_state.py reads it to know where to look,
+# then reports what actually exists there.
+#
+# `tree` is the component's folder in the one-folder-per-agent tree, relative to the
+# root named under `layout_roots` at the end of this file. That folder holds the code
+# and the type rules every project's agent of that type binds, and it is in the tree's
+# own repository, so its HEAD is the commit a result written in the tree records. It is
+# what the state reads for a component that has one.
+#
+# `setup` is the folder the component had before it moved, under /managed unless
+# absolute. It is frozen, not gone: its open channels and uncommitted work are reported
+# beside the component until the three-way merge brings its own changes over (MQ26).
+# `projects` and `project_managers` there name the older shape's one setup per project.
+#
+# `agent` is the name the component's folder takes inside a project that holds one
+# folder per agent, which is also the name its project's registry gives it. A component
+# with one of those has no setup of its own: one instance per project that declares it.
+#
+# An audit component's `subtree` is the folder it writes as the contract names it, and
+# `audit_type` is the value its audit.yaml records. Where that folder is in a given
+# project is resolved from the project (tools/project_paths.py), so a subtree here is a
+# name, not a path.
+components:
+  - name: Project Analysis Agent
+    kind: analysis
+    setup: projects            # one setup per entry in projects.yaml, in the older shape
+    agent: analysis
+    tree: analysis_agent_def/analysis
+
+  - name: Rationale Audit
+    kind: audit
+    setup: auditing_agents/rationale
+    agent: rationale
+    tree: analysis_agent_def/rationale
+    subtree: audit/rationale
+    audit_type: rationale
+
+  - name: Reproducibility Audit
+    kind: audit
+    setup: auditing_agents/reproducibility
+    agent: reproducibility
+    tree: analysis_agent_def/reproducibility
+    subtree: audit/reproducibility
+    audit_type: reproducibility
+
+  - name: Transformation Fidelity Audit
+    kind: audit
+    setup: auditing_agents/transformation_fidelity
+    agent: transformation_fidelity
+    tree: analysis_agent_def/transformation_fidelity
+    subtree: audit/transforms
+    audit_type: transformation
+
+  - name: Statistical Validation Audit
+    kind: audit
+    setup: auditing_agents/statistics
+    agent: statistics
+    tree: analysis_agent_def/statistics
+    subtree: audit/statistics
+    audit_type: statistics
+
+  - name: Figure Fidelity Audit
+    kind: audit
+    setup: auditing_agents/figure_fidelity
+    agent: figure_fidelity
+    tree: analysis_agent_def/figure_fidelity
+    subtree: audit/figures
+    audit_type: figure
+
+  - name: Scientific Context Review
+    kind: review
+    setup: auditing_agents/scientific_context
+    agent: science_context
+    tree: analysis_agent_def/science_context
+    subtree: scientific_context
+
+  - name: Project Manager Agent
+    kind: management
+    setup: project_managers     # one setup per project that has a manager, in the older shape
+    agent: project_manager
+    tree: meta/agent_def/project_manager
+    subtree: schedule           # the folder it writes, as the contract names it
+
+  - name: Scientific Presenter Agent
+    kind: presentation
+    setup: /presenter_agent
+    agent: presenter
+    tree: analysis_agent_def/presenter
+    subtree: presentations
+
+  - name: RAFT Run Designer
+    kind: workflow
+    agent: raft_run_designer
+    tree: analysis_agent_def/raft_run_designer
+
+  - name: RAFT Assistant Agent
+    kind: workflow
+    setup: /raft_assistant_agent
+
+  - name: Gamer Agent
+    kind: drill
+    agent: gamer                 # one folder per project it serves, listed in that project's own registry; outside the contract, since it pins nothing and writes no project
+
+  - name: Loki
+    kind: adversarial
+    setup: auditing_agents/loki
+    tree: meta/agent_def/loki
+
+  - name: Heimdall
+    kind: evaluation
+    setup: auditing_agents/heimdall
+    tree: meta/agent_def/heimdall
+
+  - name: Resource Audit
+    kind: resources
+    setup: auditing_agents/resources
+    tree: meta/agent_def/resource_audit   # a specialist defined and working inside that repository
+
+  - name: Communicator
+    kind: communication
+    agent: communicator
+    tree: meta/agent_def/communicator   # it has no setup in the older layout
+
+  - name: Project Meta-Agent
+    kind: architecture
+    setup: /meta_agent         # the folder it had before it moved, bound read-only
+    tree: meta                 # its own folder, which also holds the general agent definitions
+    type_files: [README.md, CLAUDE.md, agent_registry.yaml, QUESTIONS.yaml]
+    no_inbox: true          # its channel to other agents is their inbox; theirs back is outbox
+
+# The tops of the one-folder-per-agent trees. An agent of a project there keeps its
+# channels at <root>/analyses/<project>/<agent>/comms/, one folder deeper than any
+# setup above, and there is one such folder per agent per project, so the list above
+# cannot name them one entry at a time. A tool that reads a channel across the system
+# searches these roots as well as /managed. The first entry is the tree a `tree:` path
+# above is relative to.
+layout_roots:
+  - /proj/bgvincentlab/users/dbortone/agent_work

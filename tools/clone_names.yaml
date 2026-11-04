@@ -1,0 +1,64 @@
+# The names a session slot of an agent can take, in order. Slot one is the
+# primary: the session with write access. Every later slot is read-only except
+# for the inboxes it may post to.
+#
+# Change `default` to rename every agent's slots at once. Give one agent its own
+# theme under `agents`, by the name of its setup directory. Adding a theme is
+# adding a list here; nothing else reads these words.
+#
+#   python3 /workspace/tools/clones.py list /managed/project_managers/Hess_DH82_Neoantigen_2026
+
+default: bobiverse
+
+agents: {}
+  # meta_agent: bobiverse
+
+themes:
+  ordinal:
+    - primary
+    - secondary
+    - tertiary
+    - quaternary
+    - quinary
+    - senary
+    - septenary
+    - octonary
+
+  # Bob Johansson's copies, in the order the books make them. The first is the
+  # original, which is also the one with write access here.
+  bobiverse:
+    - Bob
+    - Bill
+    - Will
+    - Mario
+    - Homer
+    - Garfield
+    - Milo
+    - Calvin
+
+  # The NATO phonetic alphabet, when the slot number should be obvious from the
+  # name: "Meta Delta" is the fourth session and needs nothing looked up.
+  nato:
+    - Alpha
+    - Bravo
+    - Charlie
+    - Delta
+    - Echo
+    - Foxtrot
+    - Golf
+    - Hotel
+
+  # Cloned sheep. Dolly, cloned from an adult cell at Roslin in 1996, is the one
+  # everyone knows; Megan and Morag came before her, the first mammals cloned
+  # from differentiated cells, and Polly was the first transgenic clone. Cedric
+  # and Tuppence finish the list and look like nothing else on it. Six rather
+  # than eight: the further Roslin names (Molly beside Polly, Cecil and Cyril
+  # beside Cedric) are pairs a reader would have to squint at, which is what a
+  # slot name exists to prevent.
+  sheep:
+    - Dolly
+    - Megan
+    - Morag
+    - Polly
+    - Cedric
+    - Tuppence

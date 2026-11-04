@@ -1,0 +1,15 @@
+project:       Brudno_InVivoCART_2026
+working tree:  /project/analysis (/proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis)
+image:         v0.1.16 (/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/images/versions/v0.1.16/agent_r.sif)
+contract:      /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/contracts/versions/v0.1.66
+claude home:   /proj/bgvincentlab/users/dbortone/agent_work/system/homes/analysis_Brudno_InVivoCART_2026
+binds:
+  /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026:/project:ro
+  /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis:/project/analysis:rw
+  /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/rules:/general_rules:ro
+  /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis/rules:/agent_rules:ro
+  /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/contracts/versions/v0.1.66:/contract:ro
+  /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/meta_data/contract.lock.yaml:/project/contract.lock.yaml:ro
+  /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/skills/repo:/skills:ro
+  /proj/bgvincentlab/users/dbortone/agent_work/system/homes/analysis_Brudno_InVivoCART_2026:/claude_home:rw
+  /proj/bgvincentlab/datasets/Brudno_InVivoCART_2026:/proj/bgvincentlab/datasets/Brudno_InVivoCART_2026:ro

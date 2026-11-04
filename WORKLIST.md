@@ -1,0 +1,211 @@
+# What this agent does next, in order
+
+The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
+
+## 0. The approved move: what is left of it
+
+This agent's, as the primary session. The eleven decisions are the records from the one about what a repository is for (`MQ75`) to the one about agent code in project folders (`MQ85`); the write window and its close are `MQ86`; the plan is `scratch/move_2026-11/move_plan.md` and the target layout is page 1 of `scratch/move_2026-11/folder_plan/folder_structure_plan.pdf`. Every bundle is in `/proj/bgvincentlab/users/dbortone/agent_work/system/archive/git_bundles/2026-11-03/`, which also holds the skills collection's and the RAFT assistant's, bundled on the day because the archive step had missed both.
+
+**Done on 2026-11-03.** The decisions recorded; every repository bundled; `meta/agent_def/` holding the seven general types and the general shared resources; `analysis_agent_def/` beside it holding the nine analysis types, the contract, the three libraries, the two charts, the gamer's code and the domain layer of the manager, the communicator, Loki and Heimdall; the rules of those four split, each requirement moved whole with its id; every bind, lock, tool, test and configuration file repointed, with `{general}` and `{domain}` in place of `{shared}`; the four project repositories restarted against the tracking rule; the RAFT assistant's definition and notes copied into the domain repository; `README.md`, `docs/layout.md` and `docs/components.yaml` rewritten for the new layout.
+
+**What is the user's, in this order.**
+
+1. **Restart the broker with the job system's new path.** It is running with the old one and errors every twenty seconds; its pending successor carries the same path, so both jobs have to go before the new one is submitted. The commands are in the move's report and in `system/archive/git_bundles/2026-11-03/`'s sibling note, `scratch/move_2026-11/handover.md`.
+2. **Recreate each mirror** with `tools/repair_mirror.sh`: `meta/`, the new `analysis_agent_def/` and the four projects all have histories unrelated to their mirrors now (`MQ81`).
+3. **Move the machine-only material out of `/proj/bgvincentlab/users/dbortone/agent_resources/`**: `tools/`, `workflows/` (21 GB), `login/`, `secrets/` and `mirrors/` into `system/`. No session can do it: those folders are not bound into one, and a host `mv` is instant where a copy is not.
+4. **Delete the retired folders**, after a period of normal running: `agent_resources/`, `jobs.before_switch_20261029_212802/`, the old `resource_audit/` and `raft_assistant_agent/` folders, and `meta/.trash/`.
+
+**What is this agent's, after the broker restarts.**
+
+* Move the folder the running broker recreated at the job system's old path, `meta/shared_resources/all/jobs/`, into `.trash/`. It holds a dashboard and a findings file the broker rewrites at the new path.
+* Rewrite the RAFT assistant's start command for its new folder. Its definition, notes, tools, tests and Claude home are in `analysis_agent_def/raft_assistant/`, and `run_raft.sh` there still names the old folder, so that agent runs from the old folder until the command is rewritten. Nothing of its work is lost either way, and the old folder stays until the user deletes it.
+* Split `docs/agent_registry.md` by domain: the general components stay here and the analysis ones go to `analysis_agent_def/shared_resources/docs/`. Its paths are current; only the split is open.
+* Repoint the Dotti project's lock at the LENS workflow release when the workflows folder moves into `system/` (step 3 above). It is the one path in the four locks that still names the older layout, and it resolves until that folder moves.
+* Answer the two questions the move opened: whether the seven versioned resource repositories with no remote restart (`MQ88`), and where the code an agent wrote inside a project belongs (`MQ89`, which needs each manager's answer first).
+
+**Then close the write window (`MQ86`).** Put `mode: ro` back on the row that binds the whole tree in `agent_registry.yaml` and the read-only case back in `tools/test_launch_agent.sh`; both carry a `MOVE WINDOW` comment, so `grep -rn "MOVE WINDOW"` finds them. It takes effect at the next session's start, so the report says the row is back and that the next session is the one it binds. What has to verify first is what needs the host: `check_bind_sources.py` run there, one unattended session per agent type with an empty inbox, and the reproducibility auditor's clone of a restarted project.
+
+## 0a. The first held-out Loki round in `agent_work`
+
+This agent's throughout (`META-M18d`): whether a round runs, its shape and its timing. No round has run since 2026-10-21, and all five that exist were against the older layout, so nothing has measured an auditor as it behaves in `agent_work`. Loki and Heimdall have their registry entries and the job system takes a request for a project with one folder per agent.
+
+The audit the stale-baseline step needs is dispatched: the Brudno manager submitted its transformation auditor over seven rows on 2026-11-02 at 2:58 pm, chained behind its own session, and it is running. Two rows are the three-rule comparison and its figure, read stale; five are the all-cells count object and the four claims that cite it, read as never run. Deciding the round settles whether a baseline written at another auditor commit stays usable (`MQ38`).
+
+Three faults that round's measurements run into, each this agent's, all three reported by that manager and its auditor:
+
+* **The dataset directory is bound for no evaluator of the Brudno project**, so the count object's inputs check cannot run and its result, with the four claims that read through it, comes back as never run. The same evaluator in the Dotti project has the row `{at: '{data}', from: '{data}', mode: ro}`; the Brudno one has none, and neither has its submitted jobs. Adding it changes what raw data an auditor may read, which `META-X01` has this agent propose rather than do, and it was put to the user on 2026-11-02.
+* **Every launch leaves an empty `contract.lock.yaml` at a project's root.** The registry binds the pinned copy at `/project/contract.lock.yaml`, inside the host folder bound at `/project`, so the container runtime creates the missing destination in that host folder: a file of no bytes that shadows the real lock in `meta_data/` for anything resolving the lock at the root, and that shows as untracked work, which stops an audit dispatch. Both the Dotti and the Brudno projects have one. Binding the copy over `meta_data/contract.lock.yaml`, whose destination exists, creates nothing, and what reads `/project/contract.lock.yaml` has to be surveyed before the `at` path moves in the four projects' registries.
+* **Settled, and waiting on one command of the user's: an evaluator now tells a second session of itself from the same evaluator on another project** (`MQ70`). Each session records the project it is bound to beside its own process, and the start-up check passes over a session whose recorded project is a different one; a session that recorded no project still reads as a collision. The hooks sit in each agent's own folder, which is read-only here, so `staged/reinstall_session_hooks.sh` does the install over 39 project agent folders, the four agents that belong to no project and this agent's workspace. Until it runs, two projects' evaluators of one type still cannot work at once. What it replaced:
+* **Every project's evaluator of one type shares a Claude home, so one project's audit refuses while another project's is running.** `{homes}/transformation_fidelity` is the home of the Brudno transformation auditor and of the Dotti one, and an evaluator may take an inbox item only when no other session of itself has written its transcript for 30 minutes, so the Brudno audit dispatched at 2:58 pm on 2026-11-02 found the Dotti session that started at 2:48 pm, audited nothing, wrote no result and ended: a dispatched audit and a job slot spent on nothing, and a round that reads as dispatched while no result moved. Either the home is per project and agent, as the request folder already is (`{spool}/brudno-transform`), or the quiet-transcript rule is read per project. The first is a registry change in four projects and a fresh sign-in for each new home; the second is a change to every evaluator's type rules.
+* **A session chained with `--after` can start before the host commits what the session it follows wrote.** The Brudno transformation re-check started at 9:16 pm Eastern on 2026-10-30 and the host committed the analysis work three minutes later, so the auditor found uncommitted work and audited nothing: one dispatched audit spent on nothing. The job system is where a chained start waits for that commit.
+
+## 0b. What the Dotti manager's outbox left waiting
+
+This agent's, and one piece.
+
+* **Two R test files are written and unrun**: the display-only case in the transformation
+  helpers' `tools/test_audit_helpers.R` and the table-source cases in the figure library's
+  `tools/test_figure_data.R`. This agent's image has no R and its job kinds are sessions
+  only, so each project's auditor runs its own at its next session; the Dotti manager has
+  the ask.
+
+## 0c. What the shared presentation library and the deck check still assume
+
+The Dotti presenter reported three faults in the shared presentation library on 2026-11-03 at 2:35 pm Eastern, in its outbox item on the full deck stopping at the verification line, and its session of 2:37 pm Eastern left all three of its items open because of the first of them. Until that one is changed, the Dotti full deck on disk stays the build of 12:55 pm Eastern with no independent checks shown and the presentation does not finish. The move no longer waits on it: the user lifted that condition on 2026-11-03.
+
+* **The independent-verification line under each legend pushes the full deck over the floor.** Three columns run over: the read QC figure's narrative (`F003`, 0.35 in), the preparation-comparison figure's legend (`F005`, 0.40 in) and the dominant-clonotypes figure's legend (`F008`, 0.57 in). The presenter measured four wordings in `--fit` runs against scratch copies and one fits with nothing over: the provenance link and one link to the first check page on one line, `Provenance →   N independent checks →`, which reaches every check page because they run consecutively after the figure. It names the change in `text_slide` and asks for the link wiring that resolves the old per-page text and the shared mention tests to match. The other way out is cutting one to two lines from each of the three slots, which is the analysis agent's text and which the presenter recommends against, the dominant-clonotypes legend having been cut from 2,478 to 1,107 characters that same day.
+* **The review bundle reports no decision and no question.** It builds, with 13 claims, 23 subjects, 66 tables and 48 independent-verification entries, but `build_review_bundle.py` parses the analysis agent's Markdown: `split_decisions` wants a `---` separator between entries and a dash between a decision's date and its title, and `split_questions` wants each question's heading at the third level, while those documents now separate nothing, write a full stop after the date, and put the question headings at the second level. Both are rendered from the project's own `DECISIONS.yaml` (22 decisions) and `QUESTIONS.yaml` (4 questions), so reading the YAML ends the dependence on the Markdown layout. Until then the reviewing agent reads no decision that constrains the analysis.
+* **Five of the shared tests fail**, out of 153 passed and 3 skipped in the presenter's image. Two fail only because the full deck on disk predates the line above. Two fixtures lay their temporary project out in the older one-workspace shape, so the library's own unit tests find no audits now that it reads each auditor's own folder. One reads the collaborators guide as an `audiences.collaborators` override inside the full deck's slide file, which Dotti does not use, since it keeps a slide file per deck.
+
+The rest of this section is older, all of it reported by the Brudno Presenter on 2026-10-30 and held by that
+project's manager. The audit records, the deck folders and the lock now resolve through the
+contract's own map, and the Dotti project is the one that reads the shared library, so each
+item below is measured against it.
+
+* **The shared deck check reads a project with one workspace.** `tools/deck_check.py` looks
+  for decks under `workspace/presentations/`, finds none in the per-agent shape, prints
+  nothing and exits 0, so a session that runs it is told nothing is wrong. It also reads the
+  audit records from `workspace/audit/` and the retired vocabulary from `workspace/CLAUDE.md`,
+  which in that shape is the analysis agent's `rules/PROJECT_RULES.md`. The resolvers the
+  library now has (`audit_dir_of`, `audit_record_dirs_of`, `presentations_of`) are what it
+  needs.
+* **The transparency slide's text names paths no per-agent project has**: `workspace/scripts/`,
+  `workspace/audit/` and `workspace/claims/claims.yaml`, written into `build_deck.py`'s own
+  prose.
+* **One shared test fails against the shared library itself**: `test_pack_claim.py` raises
+  `KeyError: 'fig_answer'`. No project built a figure pack since, so nothing has needed it.
+* **Three additions the Brudno Presenter proposed** are undecided: its
+  `not_substantiated.py` and its tests for the shared library, naming a result on the audit
+  slide by the claim's stored short name, and letting the audit statement carry onto a second
+  slide instead of stopping the build. The last of these is less pressing now that the
+  statement says what a warning means once, which is what put it over the page.
+
+## 1. The contract release
+
+This agent's. Version 0.1.67 was released on 2026-10-30 at 8:49 pm (`44e727d`), carrying the
+statement of how a result's status comes from its checks and the must-run entries of each
+audit; the recorded requests stay under Unreleased in `repo/CHANGELOG.md`, each naming
+what must change, and the generated state counts them. All four projects' locks name that version from 2026-10-31 at 3:19 pm, edited at a moment when the only live sessions were this agent's and the Resource Audit's and neither bound a project. No result is re-audited for the move (`MQ43`, and `META-V09`).
+
+All four locks are committed, and so are the registry changes beside them: the host commits what is uncommitted in a project when it launches an agent there, which is how every one of them went in without a command of the user's. What is left of that set is Brudno's consolidated ignore file, modified and uncommitted in that project, which goes in at the next launch of one of its agents.
+
+Nine contract versions are now pinned by nothing and removable (`python3 tools/pins.py`): v0.1.54, v0.1.57, v0.1.59, v0.1.60, and v0.1.62 to v0.1.66. The versions the frozen older-layout folders and the Loki copies pin stay.
+
+## 2. The writing rules split, and how the rules reach a session
+
+This agent's, and it waits on three answers of the user, recorded as open questions: how many requirements the short file carries (`MQ59`), whether that file is generated from the full skill (`MQ60`), and how a session is given its tier (`MQ61`). The write-up that puts them, with the measurements and a recommendation each, is `scratch/writing_rules_split_questions.md`.
+
+Who turns a short-file agent's draft into the text the user reads is settled: a communicator agent of its own, approved on 2026-11-01 (`MQ62`), one per project and started by that project's manager (`MQ66`, which supersedes `MQ65`), with how its pass is bounded and checked settled alongside (`MQ64`). The type is built: `shared_resources/communicator` holds the type rules and the two tools, `results_due.py` for what a pass is due to write up and `faithful.py` for the two-way comparison against the record, both read-only to every instance. All four projects' registries carry the agent, each with its manager's two read-write rows for that agent's inbox and its request folder, which is the whole of the manager's permission to start it (`PM-D01`). The job system builds `dotti-communicator`, `brudno-communicator`, `hess-communicator` and `binder-communicator` from those four files and needs no release of its own, and the `agent_work` launcher starts a session of each.
+
+The four agent folders are in place: the user ran `staged/install_project_communicators.sh` on 2026-11-02, which wrote each one's rule file, installed its channel, hooks and the three skills every agent holds, and committed them with the registry entry in each project.
+
+The Dotti B7-H3 CAR-T project's first pass is done: its manager chained a session behind the five auditors of its re-audit round, and that session wrote up all 91 of the project's audit results, every file passing the two-way check, with 133 checks whose status is not PASS written up as prose. What is left is the other three projects' passes, which their own managers commission: 277 results in the Brudno in vivo CAR project, 211 in Hess, 12 in Binder, 6.9 MB, 2.1 MB and 0.4 MB of records. No session reads a project's records at once, so a pass takes the results its item names and the next continues from what is on disk, which the rule against a pass keeping a timestamp of its own allows (`CMN-P02`).
+
+Of the five gaps the write-ups turned up, all this agent's, four are settled. A check with nothing to examine is now written among the result's `checks`, with its status `NOT_APPLICABLE` and its reason in `observed`, in all three auditors that kept one in a list of its own. A record's own wording carried into a write-up is a quotation, so its identifiers, the step and requirement numbers it states and its timestamps stand as written, while the write-up's own sentences name a thing in words before its identifier (`CMN-B07`); and a record's timestamp keeps its form, with the US Eastern time added wherever that text is put in front of a reader rather than in the stored file (`CMN-B08`). The two empty folders the first pass left are in `.trash/` with the rest of the retired instance. What is open is the citation of a rule id with no text beside it, in two Dotti records, one of them the figure audit's own rule on an illustrative panel (`FIG-S07`), which that auditor's type rules do state: the written text may hold nothing the record does not (`CMN-B03`), so reading the rule would not let the prose quote it, and what is needed is that an auditor citing a rule id writes what the rule requires into the record. That is a change to the evaluators' rules, not to anything in the project whose records showed it.
+
+What the records that already hold such a check in a list of their own cost until each is audited again: 197 checks over 96 results that no audit view counts, 149 of them in the Brudno in vivo CAR project's rationale results, 30 in Dotti's and 18 in Hess's. No status moves when they are written the new way, because a check with nothing to examine ranks as absent in the roll-up, so nothing is re-audited for it and each project's records take the new shape at its auditor's next round. A result written the old way stays valid: every validator still reads the list it kept, which 320 stored results were checked against.
+
+What reads the written text is the next piece, and the Dotti pass means there are 91 files to read it from. The user decided on 2026-11-02 that the presenter arranges what it is given and edits none of it, so every word a reader of a deck sees is the communicator's (`MQ67`). The first part of that is built: each written file carries a passage for the audience that is shown no identifiers, naming each subject by the name the project stores for it, which `subject_names.py` lists from the manifests and the claims file; the faithfulness check holds it to the record and to those names; and a file written before the passage was asked for is due again, so the next pass of each project fills it. Where a slot's character limit comes from is decided and built: the builder records every slot as it measures it and writes what each one holds to `slot_limits.yaml` beside that deck's `deck.yaml`, generated from the same estimate it lays out with, so a template change moves every limit at the next build (`MQ63`). Three faults stopped it reading a project with one folder per agent at all, each one the Brudno Presenter's open item: the decks resolved to the analysis agent's output folder, the lock was read from beside that workspace, and the Scientific Context Review was read from inside it. All three now resolve through the contract's own map of which agent owns which folder, and the shared builder laid out a whole deck for a one-folder-per-agent project for the first time on 2026-11-02, which is what the measurements in that decision record come from.
+
+What is left is the text itself: the statement slide a collaborators deck carries, the document beside it and the full deck's findings become a reading of the written files, in the shared library's `audit_statement.py` and the builders, and the presenter's rules that have it compose those sentences change to say where they come from. Whatever shows that text converts each record's timestamp to US Eastern, which the rule on a record's timestamp leaves to the reading end (`CMN-B08`).
+
+Nothing in the presenter's own suite now fails for a reason in the library: 147 of its cases pass against the Dotti B7-H3 CAR-T project and three fail on facts of that project, which its manager has in an item each. Those three are the guide text of its collaborators deck describing the independent checks that deck does not show, a `process.json` that covers none of three artifacts its manifests carry, which stops every deck of it from building, and a built full deck that names no collaborators number beside the one figure both decks show (`F003`). What was repaired here: the stub project of four cases is now built in the bound project's own shape by one helper, a case that asked for a deck by its audience is given that project's own deck id, the claim packer's dropped key is no longer asserted, the typed-panel-label case takes whichever figure carries Methods bullets instead of naming one figure id, and the case that reads a built deck skips where the image has no `qpdf`, which this agent's has not. The audit view does not yet prefer the written text over an auditor's own words, and the contract's map of which agent owns which folder of a project has no entry for a communicator: that last one matters when a contract tool or the audit view reads the text, and it batches with the nine requests held for the next contract release. The short writing-rules file the 26 record-writing agents would carry waits on the three answers above. What slide text may be is the open question on where the character limits come from (`MQ63`).
+
+What is measured and settled: the skill-load rows record 231 loads of the writing rules across 154 sessions, 8,499,645 characters, of which 219 were a session reading the file rather than asking for the skill; the 26 agents that write structured records account for 2,354,880 of those characters, and a short file of 25 requirements would make that about 290,000. Three tiers and their rosters are agreed, and nothing is cut from the full skill.
+
+What each session is handed is now printed at its own start: `context_load.py --session` lists the rule file, every file the `@` chain carries under it, the roll-up, and the skills listed by name alone that cost nothing until asked for. It is installed in this agent's `SessionStart` only; giving it to the others needs the tool where they can run it, which is the move of the shared tools into `agent_work`.
+
+Ready and waiting on a build: the per-session guard that refuses a second load of one skill, committed in the images' `proposed/` folder at version 0.1.20 with its own checks. The split itself needs no image change, because the tier file is bound and imported.
+
+## 3. The three design questions still open
+
+The user's to decide, one at a time: how the copied versioned resources travel inside this agent's repository (`MQ6`); what kinds of agent there are and whether the kind decides an agent's access (`MQ12`); the rest of a project's `agent_registry.yaml`, whose shape is drawn in Brudno's (`MQ15`).
+
+## 4. A second session of any agent in `agent_work`
+
+Done, and running. The launcher claims a session slot from `tools/clones.py` and turns
+the primary's binds into a reader's (`MQ42`): its own workspace at `/reader`, its own
+Claude home, the inboxes it may post into, and everything else read-only. The user
+started the first one on 2026-11-03 at 11:32 am, which holds this agent's second slot.
+`tools/live_sessions.py` now finds a reader's own Claude home in its slot folder, which it
+could not before, so `META-V03` sees every live session again.
+
+The guard warns nothing about a reader's working tree from images 0.1.21 on, which is
+proposed and unbuilt; the released guard warns once that `/project` holds no `workspace/`
+for a reader of a project's agent, and starts anyway.
+
+The broker's unattended sessions claim no slot: it builds its own command from
+`agents.yaml` rather than through this launcher, and allows one session per agent
+already.
+
+## 5. The last folders outside `agent_work`
+
+This agent's, on the user's instruction of 2026-10-30, and the order matters, because the
+broker reads the configuration it is running: edit the records, release the job system,
+move the folders in one quiet moment, then remove the symlinks that covered the window.
+
+The approved move of `meta` and `analysis_agent_def` now decides where three of these land, so take
+the destination from there rather than from this section: `agent_resources/` is retired
+once everything in it has a new home (`MQ83`), the RAFT assistant becomes
+`analysis_agent_def/raft_assistant/` (`MQ80`), and `workflow_dev/` stays where it is
+(`MQ82`) rather than moving into `agent_work`. What this section still holds that the move
+does not is the tool store, which waits on two commands of the user's, and the three
+`scratch` paths in the job system's `site.yaml`.
+
+* `raft_assistant_agent` moves to `agent_work/raft_assistant_agent`. What names it: this
+  agent's registry entry, the job system's `site.yaml` and the mirror list.
+* `agent_resources` moves into `agent_work`, and what is inside it splits by what it is:
+  `skills` into `meta/shared_resources/all/skills` as a real folder in this repository
+  (`MQ23`, whose condition the archive met), `workflows` into
+  `meta/shared_resources/all/workflows` as a real folder, and the mirror store and the job
+  system's token into `system/`, neither of which may sit in a repository. What names
+  them: the remaining paths in `site.yaml`, the mirror list, this agent's registry entry, the
+  contract's and the images' release scripts, and every `/managed/agent_resources` row.
+* The tool store's own move is written and waits on two commands of the user's: the rename
+  of `/proj/bgvincentlab/users/dbortone/tools` to `{root}/system/tools`, and the job system's
+  release, which installs the `site.yaml` that reads the store there. Everything that names
+  the store is already pointing at the new place: this agent's registry entry and
+  `tools/tool_index.py`, the two projects' registries and the one project's lock, the nine
+  recipe repositories, the store's README, and the specification and registry documents. The
+  two managers have an item each to commit their own configuration, and the store is closed
+  to new tools (`MQ56`). The RAFT assistant holds the question of what a run must be given to
+  pin a container, and what the two licensed tools need in that route.
+* `scratch` outside `agent_work` is still live, in three paths of the job system's `site.yaml`:
+  `tmp_root` is every submitted job's `/tmp` and `/var/tmp`, `trust_homes` is where a
+  held-out Loki session's Claude home is made, and `rerun_root` is the Reproducibility
+  audit's clone root, whose folder is already gone while `agent_work`'s own
+  `system/scratch/reruns` takes the clones. All three move to `{root}/system/scratch`, and
+  the fourteen held-out homes move with `trust_homes` rather than being left behind: they
+  hold those sessions' transcripts, which `META-M24` keeps. It takes one edit and the job
+  system's release, which is the user's to run.
+* `workflows_dev` is the canine LENS development clone, and the branches a workflow
+  release names live in it, so it is not scratch. Its home is the RAFT module developer's
+  project when that agent exists (`MQ18`, `MQ19`); until then `agent_work/workflows_dev`.
+
+## 6. The absolute times the generated state still writes as elapsed
+
+This agent's, and the second half of what was found on 2026-10-31. `--check` no longer
+reports the state out of date a second after it is written: `stable()` matched this
+repository against the container path `/workspace` and the state names every component
+by its host path since the move into `agent_work`, so the match is now on the folder itself
+(device and inode) and three cases in `tools/test_system_state.py` hold it.
+
+What is left is the elapsed times the state writes: a spool's last poll as `N s ago`,
+a live session's `minutes_ago`, the broker's `heartbeat_age_s`. An elapsed time in a
+committed file means nothing to a later reader, so each should be written as the
+absolute time it was measured at, with the Eastern clock in the Markdown beside it. It is
+not only for the reader: `--check` does not ignore those fields, so it reports the committed
+state out of date whenever the broker's heartbeat has moved, which is every few seconds, and
+a session that regenerates and commits still sees it stale a minute later.
+
+## 7. The agents that close their own outbox items, and the ones that do not yet
+
+This agent's, and small. An outbox item is closed by moving it into `resolved/`, and an agent's own folder in its project is read-only to this agent, so the resolve fails there. The Resource Audit closed its own item once the answer reached it in an inbox item, which is the narrower act: no agent writes another's folder. The rule on closing an outbox item (`META-M06`) now says so, and that agent's type rules carry the same requirement (`RES-E03`).
+
+What is left is the same rule for every other agent whose outbox this agent reads: Loki, Heimdall and the RAFT assistant, whose folders are outside `agent_work` and whose type rules say nothing about closing an item. Until they do, an item of theirs that has been answered stays listed as open at every session start here.
+
+## Waiting on someone else
+
+- The Brudno manager: what to pass on to its transformation auditor about must-run checks, and its own round.
+- The Hess manager: whether its reproducibility auditor's missing bind is worth fixing before its held round. The bind is this agent's to write once that manager says what the auditor must reach.
+- The Dotti manager: whether seven of its figures are re-audited for the two checks the current figure catalog adds (`MQ37`), which waits on its figure auditor's next round.

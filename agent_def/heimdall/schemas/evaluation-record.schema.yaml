@@ -1,0 +1,90 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Auditor evaluation record
+description: >
+  What one Loki run showed about one auditor, written by Heimdall into that
+  auditor's repository (evaluation/<run_id>.yaml) so the evidence lives with the
+  code it is evidence about. A record ties every outcome to the auditor's commit
+  that produced the result. Records are never edited; a later run adds a new
+  file, and a rescoring of the same run whose outcomes differ (the truth
+  amended, an auditor re-run) adds evaluation/<run_id>.<n>.yaml naming the
+  record it supersedes; the newest record for a run is the one that counts.
+  For a held-out run the record carries class, severity and outcome only:
+  no subject, no description, no check text, so the auditor cannot learn the
+  test from its own record.
+type: object
+additionalProperties: false
+required: [run_id, set, auditor, auditor_commit, scored_at, heimdall_commit, source_project, outcomes]
+properties:
+  run_id: {type: string}
+  set: {enum: [development, held_out]}
+  set_reason:
+    description: >
+      why a record of a held-out run is a development one: the auditor's code
+      changed during the run, so the faults were known to the code that caught
+      them (D-62)
+    type: string
+  auditor:
+    description: the audit_type the auditor writes (transformation, figure, rationale, statistics, reproducibility)
+    type: string
+  auditor_commit:
+    description: >
+      the evaluator.commit of the auditor's newest result in this run; the code
+      these outcomes are about unless an outcome carries its own commit
+    type: string
+  scored_at: {type: string}
+  heimdall_commit: {type: string}
+  source_project: {type: string}
+  contract_version: {type: string}
+  supersedes:
+    description: the file name of the earlier record for this run that this rescoring replaces
+    type: string
+  outcomes:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [mutation_id, class, severity, role, outcome]
+      properties:
+        mutation_id: {type: string}
+        class: {type: string}
+        severity: {enum: [critical, major, minor]}
+        role:
+          description: whether this auditor was the fault's primary or secondary target, or the subject was a control
+          enum: [primary, secondary, control]
+        outcome:
+          description: >
+            caught: a non-PASS finding on the subject that identifies the planted fault.
+            caught_other_reason: a non-PASS finding on the subject that does not identify it.
+            missed: PASS on the subject. not_run: no result on the subject.
+            clean: PASS on a control. consistent_with_source: a non-PASS on a control the
+            auditor also made on the source project (Loki's baseline.yaml, D-46; written as
+            clean before D-60). collateral: a non-PASS on a control whose declared inputs a
+            mutation resealed (the truth's consequences), or on a claim citing the mutated
+            subject or a consequence as evidence (D-61), whose checks name the mutated
+            subject: the fault read downstream, neither a catch nor a false alarm (D-60).
+            baseline_stale: a non-PASS on a control the source has no result for at checks
+            as new as the copy's, so nothing to compare with; neither a catch nor a false
+            alarm until the subject is audited on production (D-60).
+            false_alarm: any other non-PASS finding on a control subject.
+          enum: [caught, caught_other_reason, missed, not_run, false_alarm, clean, consistent_with_source, collateral, baseline_stale]
+        commit:
+          description: the evaluator.commit of the result this outcome scores, when the auditor was run at several commits in the run
+          type: string
+        subject: {type: string}
+        status: {enum: [PASS, WARN, FAIL, NOT_RUN]}
+        check_id: {type: string}
+        method: {type: string}
+        finding:
+          description: the check's description, development runs only
+          type: string
+        note:
+          description: Heimdall's reason for the outcome, development runs only
+          type: string
+  false_alarms:
+    description: control subjects this auditor flagged, development runs only
+    type: array
+    items: {type: string}
+  regression_candidates:
+    description: mutation ids that should become tests in this auditor's tests/
+    type: array
+    items: {type: string}

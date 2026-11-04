@@ -1,0 +1,215 @@
+# The agents that belong to no project: Loki and Heimdall, which test a project's
+# auditors (MQ13). Each is started for one project, whose registry says
+# auditors_tested: true, and fills the names below from that project, as a project's own
+# agents do: `launch_agent.py <project> loki`, `launch_agent.py <project> heimdall --run
+# <run id>`. Every binding is written out here (MQ15).
+#
+# A run is a folder of {runs}: adversarial_runs/<project>_<timestamp>/, holding Loki's
+# copy of the project (project/), what was planted (truth.yaml and the rest), the fresh
+# Claude home each auditor gets for that run (homes/) and Heimdall's scores (scores/)
+# (agent_work/meta/docs/layout.md). An auditor is pointed at a run with the same --run:
+# its entry in the project's registry is used with {project} the run's copy, {homes} the
+# run's homes/ and no request folder, so everything it writes and everything that holds
+# its earlier work comes from the run.
+#
+# Names, besides the project's: {runs} the folder of runs; with --run, {run} that run's
+# folder and {run_id} its name.
+#
+# Written 2026-10-29 by the reader session Bill when Loki and Heimdall moved into the
+# one-folder-per-agent layout.
+
+agents:
+
+- name: loki
+  type: loki
+  image: agent_r                         # it opens and rewrites the R objects artifacts hold
+  category: meta_auditor
+  output: adversarial_runs/<run>/        # the copy, truth.yaml, the mutations, baseline.yaml
+  workdir: /loki
+  binds:
+  - {at: /project,              from: "{project}",                  mode: ro}   # the clean project; never written (LOK-E01)
+  - {at: /runs,                 from: "{runs}",                     mode: rw}
+  # Its folder is writable for its channel (MQ2) and the reply drafts its hooks check;
+  # its rules, code and hooks inside it are read-only (MQ3).
+  - {at: /loki,                 from: "{general}/loki",              mode: rw}
+  - {at: /loki/CLAUDE.md,       from: "{general}/loki/CLAUDE.md",    mode: ro}
+  - {at: /loki/.claude,         from: "{general}/loki/.claude",      mode: ro}
+  - {at: /loki/rules,           from: "{general}/loki/rules",        mode: ro}
+  - {at: /loki/lib,             from: "{general}/loki/lib",          mode: ro}
+  - {at: /loki/tools,           from: "{general}/loki/tools",        mode: ro}
+  - {at: /loki/schemas,         from: "{general}/loki/schemas",      mode: ro}
+  - {at: /loki/skills,          from: "{general}/loki/skills",       mode: ro}
+  # The analysis domain refines this type: the faults an analysis can carry, and the
+  # R library that rewrites an analysis object, each at the path its rules name.
+  - {at: /domain_rules,         from: "{domain}/loki/rules",         mode: ro}
+  - {at: /loki/lib/mutate.R,    from: "{domain}/loki/lib/mutate.R",  mode: ro}
+  - {at: /loki/tools/test_mutate.R, from: "{domain}/loki/tools/test_mutate.R", mode: ro}
+  - {at: /general_rules,        from: "{general}/shared_resources/rules",         mode: ro}
+  - {at: /contract,             from: "{contract}",                 mode: ro}
+  - {at: /skills,               from: "{general}/shared_resources/skills/repo",   mode: ro}
+  - {at: /claude_home,          from: "{homes}/loki",               mode: rw}
+  - {at: "{data}",              from: "{data}",                     mode: ro}   # the copy's data link resolves, so the copy's validators run
+
+- name: heimdall
+  type: heimdall
+  image: agent_base                      # no R, no data
+  category: meta_auditor
+  needs_run: true
+  output: adversarial_runs/<run>/scores/ and shared_resources/heimdall/trust/
+  workdir: /heimdall
+  binds:
+  - {at: /runs,                 from: "{runs}",                     mode: ro}   # every run, for the variance flag and the baselines
+  - {at: "/runs/{run_id}/scores", from: "{run}/scores",             mode: rw}   # the one run it scores
+  # Writable for its channel, the reply drafts and trust/ (each auditor's records, which
+  # no auditor binds); its rules, code and hooks inside it are read-only (MQ3).
+  - {at: /heimdall,             from: "{general}/heimdall",          mode: rw}
+  - {at: /heimdall/CLAUDE.md,   from: "{general}/heimdall/CLAUDE.md", mode: ro}
+  - {at: /heimdall/.claude,     from: "{general}/heimdall/.claude",  mode: ro}
+  - {at: /heimdall/rules,       from: "{general}/heimdall/rules",    mode: ro}
+  - {at: /heimdall/tools,       from: "{general}/heimdall/tools",    mode: ro}
+  - {at: /heimdall/schemas,     from: "{general}/heimdall/schemas",  mode: ro}
+  # What this domain's auditors have been tested against, and what their misses asked
+  # to change: both describe the analysis auditors, so both are the domain's.
+  - {at: /heimdall/trust,       from: "{domain}/heimdall/trust",     mode: rw}
+  - {at: /heimdall/auditor_improvements.yaml, from: "{domain}/heimdall/auditor_improvements.yaml", mode: rw}
+  - {at: /general_rules,        from: "{general}/shared_resources/rules",         mode: ro}
+  - {at: /skills,               from: "{general}/shared_resources/skills/repo",   mode: ro}
+  - {at: /claude_home,          from: "{homes}/heimdall",           mode: rw}
+
+# Two agents work on the whole system and are started with no project at all
+# (`launch_agent.py <agent>`): this one, and the Meta-Agent below. `needs_project: false`
+# is what says so, and each names the image and version to run, because there is no
+# project lock to pin one. A bind of theirs may not use a project's names: nothing fills
+# them, and the start stops if one tries (the user, 2026-10-30).
+
+- name: resource_audit
+  type: resource_audit
+  image: agent_r                         # it draws its own charts, so it needs R (the user, 2026-10-29)
+  image_version: v0.1.18
+  short: resources
+  kinds: [agent_session]
+  category: resources
+  needs_project: false
+  output: resource_audit/redone_work      # its own measurements; the job tuning records are in {general}/shared_resources/jobs/tuning
+  workdir: /resource_audit
+  binds:
+  # Its own folder, writable for its code, its measurements and its channels; its rules
+  # are read-only to it, as every agent's are.
+  - {at: /resource_audit,            from: "{general}/resource_audit",            mode: rw}
+  - {at: /resource_audit/rules,      from: "{general}/resource_audit/rules",      mode: ro}
+  - {at: /general_rules,             from: "{general}/shared_resources/rules",               mode: ro}
+  - {at: /skills,                    from: "{general}/shared_resources/skills/repo",         mode: ro}
+  - {at: /claude_home,               from: "{homes}/resource_audit",           mode: rw}
+  # What it measures: every job's record, read-only, and the one folder it writes outside
+  # its own, where the settings it tunes are read by the broker.
+  - {at: /jobs,                      from: "{general}/shared_resources/jobs",                mode: ro}
+  - {at: /jobs/tuning,               from: "{general}/shared_resources/jobs/tuning",         mode: rw}
+  # The rows this agent reads instead of the conversations, generated by the Meta-Agent's
+  # tools from the agents' transcripts: which skill each session loaded, when, and what
+  # the load cost in characters of context. The folder's README names every field.
+  - {at: /measured,                  from: "{root}/meta/docs/measured",        mode: ro}
+  # This machine's config, at the path its rules name: the partitions work runs in and
+  # the request folders its agents write to.
+  - {at: /tree/config.yaml,          from: "{root}/system/config.yaml",        mode: ro}
+  # No session records are bound by this route. The older layout's homes are archived and
+  # the rows that bound them went with it (tools/repoint_old_layout.py); no Claude home of
+  # this tree is bound, because a session folder here holds that session's own token
+  # beside its records (D-402). A session the broker starts still reaches the archived
+  # homes' session folders, which the job system's own agents.yaml binds. Until a record
+  # of this tree's busy time is written outside its homes, this agent reports that time as
+  # not in view.
+
+- name: meta
+  type: meta
+  image: agent_base                      # no R and no data: it reads and writes instructions, tools and state
+  image_version: v0.1.19
+  short: meta
+  kinds: [agent_session]
+  category: architecture
+  needs_project: false
+  output: meta/                           # the design, the registry, the decisions, the generated state
+  workdir: /workspace
+  binds:
+  # Its own folder at /workspace, the path its tools, its rule file and every other
+  # agent's reference to them already name.
+  - {at: /workspace,                 from: "{root}/meta",                      mode: rw}
+  - {at: /claude_home,                from: "{homes}/meta",                     mode: rw}
+  # The whole tree at its own host path, because this agent's tools hold host paths and
+  # resolve them as the host does: it reads every project, every agent folder and the
+  # shared resources, and writes the locks, the rule files, the registries and the
+  # inboxes.
+  # MOVE WINDOW, 2026-11-03: read-write while the approved move runs, and read-only again
+  # when it verifies (MQ86 restores MQ50's row and tools/test_launch_agent.sh with it).
+  - {at: "{root}",                   from: "{root}",                           mode: rw}   # the whole tree writable FOR THE MOVE ONLY; MQ50's row is `mode: ro`
+  # What each analysis produced, read-only on top of that: this agent coordinates the
+  # work and changes no result.
+  # The shared versioned resources at the container paths this agent's tools and the
+  # release scripts name. Each is inside the tree above; these rows set what may be
+  # written: a release is written in proposed/ and in the jobs folders, never in a
+  # released version.
+  - {at: /managed/agent_resources/contracts,        from: "{root}/analysis_agent_def/shared_resources/contracts",        mode: rw}
+  - {at: /managed/agent_resources/images,           from: "{general}/shared_resources/images",           mode: ro}
+  - {at: /managed/agent_resources/images/proposed,  from: "{general}/shared_resources/images/proposed",  mode: rw}
+  - {at: /managed/agent_resources/jobs,             from: "{general}/shared_resources/jobs",             mode: ro}
+  - {at: /managed/agent_resources/jobs/proposed,    from: "{general}/shared_resources/jobs/proposed",    mode: rw}
+  - {at: /managed/agent_resources/jobs/spool,       from: "{general}/shared_resources/jobs/spool",       mode: rw}
+  - {at: /managed/agent_resources/jobs/control,     from: "{general}/shared_resources/jobs/control",     mode: rw}
+  - {at: /managed/agent_resources/agent_analysis_r,  from: "{root}/analysis_agent_def/shared_resources/agent_analysis_r",  mode: rw}
+  - {at: /managed/agent_resources/agent_analysis_py, from: "{root}/analysis_agent_def/shared_resources/agent_analysis_py", mode: rw}
+  - {at: /managed/agent_resources/agent_analysis_sh, from: "{root}/analysis_agent_def/shared_resources/agent_analysis_sh", mode: rw}
+  # The three resources the tree reaches by link: a bind of the tree gives the link and
+  # not what it points at, so each target is bound at its own host path.
+  - {at: /managed/agent_resources/skills,    from: "{general}/shared_resources/skills", mode: rw}
+  - {at: /managed/agent_resources/workflows, from: /proj/bgvincentlab/users/dbortone/agent_resources/workflows, mode: ro}
+  # The older layout, read-only: every folder there is frozen, and these rows let this
+  # agent read what a frozen copy pins and what it held. They go when it is archived.
+  - {at: /managed/projects/Brudno_InVivoCART_2026,    from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Brudno_InVivoCART_2026,    mode: ro}
+  - {at: /managed/projects/Binder_Selection_Model,    from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Binder_Selection_Model,    mode: ro}
+  - {at: /managed/projects/Hess_DH82_Neoantigen_2026, from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Hess_DH82_Neoantigen_2026, mode: ro}
+  - {at: /managed/projects/Dotti_B7H3CART_2026,       from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Dotti_B7H3CART_2026,       mode: ro}
+  - {at: /managed/auditing_agents,  from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/auditing_agents,  mode: ro}
+  - {at: /managed/project_managers, from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/project_managers, mode: ro}
+  - {at: /presenter_agent,          from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/presenter_agent,  mode: ro}
+  - {at: /meta_agent,               from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/meta_agent,       mode: ro}
+  # The two agents that have not moved into the tree, read-write, because this agent
+  # still maintains their setups.
+  - {at: /raft_assistant_agent,                       from: /proj/bgvincentlab/users/dbortone/raft_assistant_agent,    mode: ro}
+  - {at: /raft_assistant_agent/meta_comms/inbox,      from: /proj/bgvincentlab/users/dbortone/raft_assistant_agent/meta_comms/inbox, mode: rw}   # its inbox: this agent belongs to no project
+  # The lab reference root: its convention and index, which this agent keeps.
+  - {at: /references, from: /proj/bgvincentlab/references, mode: rw}
+  # The source data of the two projects whose declared inputs this agent checks, and the
+  # earlier analysis one of them reuses. Read-only: no agent writes source data.
+  - {at: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, from: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, mode: ro}
+  - {at: /proj/bgvincentlab/datasets/Hess_LINE1_2026,           from: /proj/bgvincentlab/datasets/Hess_LINE1_2026,           mode: ro}
+  - {at: /proj/bgvincentlab/users/dbortone/archive/Hess_LINE1_2026, from: /proj/bgvincentlab/users/dbortone/archive/Hess_LINE1_2026, mode: ro}
+  - {at: /proj/bgvincentlab/datasets/Dotti_B7H3CART_2026,       from: /proj/bgvincentlab/datasets/Dotti_B7H3CART_2026,       mode: ro}
+  # Inside the tree this agent writes only these: a project's configuration, which is
+  # its own (ARC-LK01, MQ15), each manager's inbox, which is the one channel into a
+  # project, and the middle rule tier of an agent that belongs to no project, which this
+  # agent writes and that agent reads (the layout document, the project tier split by who
+  # writes it). Every agent's folder, every output, every other rule file and every other
+  # channel is read-only: what a project's own agents must change reaches them through
+  # their manager, and an agent's own THIS_AGENTS_RULES.md stays that agent's (META-R06).
+  - {at: "{root}/analysis_agent_def",                   from: "{root}/analysis_agent_def",                                 mode: rw}   # the analysis domain's definitions, this agent's to write
+  - {at: "{root}/system",                               from: "{root}/system",                                             mode: rw}   # the machine's homes and config
+  - {at: "{root}/system/tools",                         from: "{root}/system/tools",                                       mode: ro}   # the frozen tool store, read-only as every consumer binds it (ARC-CS09, ARC-CS14)
+  - {at: "{root}/adversarial_runs",                     from: "{root}/adversarial_runs",                                   mode: rw}   # a held-out run's folder
+  - {at: "{general}/resource_audit/comms/inbox",           from: "{general}/resource_audit/comms/inbox",                         mode: rw}
+  - {at: "{general}/resource_audit/rules",                 from: "{general}/resource_audit/rules",                               mode: rw}   # its AGENT_TYPE_RULES.md, read-only to it (the user, 2026-10-31)
+  - {at: "{root}/analyses/Brudno_InVivoCART_2026/meta_data", from: "{root}/analyses/Brudno_InVivoCART_2026/meta_data", mode: rw}   # the project's lock and registry (MQ53)
+  - {at: "{root}/analyses/Brudno_InVivoCART_2026/PROJECT_RULES.md", from: "{root}/analyses/Brudno_InVivoCART_2026/PROJECT_RULES.md",   mode: rw}
+  - {at: "{root}/analyses/Brudno_InVivoCART_2026/project_manager/comms/inbox", from: "{root}/analyses/Brudno_InVivoCART_2026/project_manager/comms/inbox", mode: rw}
+  - {at: "{root}/analyses/Binder_Selection_Model/meta_data", from: "{root}/analyses/Binder_Selection_Model/meta_data", mode: rw}   # the project's lock and registry (MQ53)
+  - {at: "{root}/analyses/Binder_Selection_Model/PROJECT_RULES.md", from: "{root}/analyses/Binder_Selection_Model/PROJECT_RULES.md",   mode: rw}
+  - {at: "{root}/analyses/Binder_Selection_Model/project_manager/comms/inbox", from: "{root}/analyses/Binder_Selection_Model/project_manager/comms/inbox", mode: rw}
+  - {at: "{root}/analyses/Hess_DH82_Neoantigen_2026/meta_data", from: "{root}/analyses/Hess_DH82_Neoantigen_2026/meta_data", mode: rw}   # the project's lock and registry (MQ53)
+  - {at: "{root}/analyses/Hess_DH82_Neoantigen_2026/PROJECT_RULES.md", from: "{root}/analyses/Hess_DH82_Neoantigen_2026/PROJECT_RULES.md", mode: rw}
+  - {at: "{root}/analyses/Hess_DH82_Neoantigen_2026/project_manager/comms/inbox", from: "{root}/analyses/Hess_DH82_Neoantigen_2026/project_manager/comms/inbox", mode: rw}
+  - {at: "{root}/analyses/Dotti_B7H3CART_2026/meta_data", from: "{root}/analyses/Dotti_B7H3CART_2026/meta_data", mode: rw}   # the project's lock and registry (MQ53)
+  - {at: "{root}/analyses/Dotti_B7H3CART_2026/PROJECT_RULES.md", from: "{root}/analyses/Dotti_B7H3CART_2026/PROJECT_RULES.md",      mode: rw}
+  - {at: "{root}/analyses/Dotti_B7H3CART_2026/project_manager/comms/inbox", from: "{root}/analyses/Dotti_B7H3CART_2026/project_manager/comms/inbox", mode: rw}
+  open:
+  - A second session of this agent is a reader, with its own folder and a read-only view
+    of everything else. The slot system that decides which session is which, names it and
+    rewrites its binds lives in the older setup's run command; this launcher does not
+    have it yet, so until it does, only one session of this agent starts from the tree.

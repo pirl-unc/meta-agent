@@ -1,0 +1,269 @@
+# Starting an agent from the login node, for ~/.bashrc.
+#
+#   . /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/bashrc_agents.sh
+#
+# The leading dot is the whole of it: this file defines shell functions, and running it
+# with `bash` defines them in a shell that exits at once.
+#
+# Every agent of every project runs in the one-folder-per-agent tree. The names are read
+# from the projects' own registries each time this file is sourced, so no name here can
+# fall behind what exists and a new agent in a registry has its two names at your next
+# login. `agent-list` prints them.
+#
+# Two ways to start each agent.
+#
+# The plain name starts it here, in tmux with its own interactive allocation, through the
+# tree's launcher. It exists for the agents a person sits with: the analysis agent, the
+# project manager, the RAFT run designer, the presenter, Loki and Heimdall. An audit
+# computes for hours and answers nobody, so each audit and the review has the `-job` name
+# alone (the user, 2026-10-29).
+#
+# The `-job` name asks the broker instead: no allocation of yours and no tmux. For the
+# agents a person drives it comes up on a compute node waiting for you, under the name it
+# answers to on the phone; an audit does its inbox and stops. Every agent in the tree has
+# a `-job` name.
+#
+# Arguments go to the launcher, not to claude: --dry-run prints the commands and starts
+# nothing, --cpus N and --sign-in for an interactive start, --time HH:MM:SS for a job.
+# Heimdall scores one adversarial run, so both its names take `--run <run id>`: the job
+# name turns that into the two keys a request needs, the run's own folder and the home
+# inside it.
+#
+# What is still in the older layout, and is reached with `agent-run` and `agent-job`
+# rather than a name of its own: the gamer, the RAFT assistant, and Loki and Heimdall in
+# their own setups. `list-agents` prints every name the job system knows. The Meta-Agent
+# is in the tree and has both of its names, at the end of this file.
+
+# This file defines shell functions, so it has to be sourced in the shell that will
+# type the names. `bash bashrc_agents.sh` defines them in a shell of its own that exits
+# a line later, printing nothing and leaving nothing behind, which reads as a file that
+# did its job.
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    echo "bashrc_agents.sh is sourced, not run: run this way it defines the agent names in" >&2
+    echo "a shell that exits immediately and leaves your own shell without them." >&2
+    echo "    . ${BASH_SOURCE[0]}" >&2
+    exit 64
+fi
+
+# The job system, in the copy inside the tree (the switch of 2026-10-29). The older
+# agent_resources/jobs is a link to this folder, so either name reaches the one broker.
+# A caller that names a tree is taken at its word, which is how the test beside this file
+# runs against a fixture; a login shell names none and gets this machine's.
+export AGENT_TREE=${AGENT_TREE:-/proj/bgvincentlab/users/dbortone/agent_work}
+export AGENT_JOBS=${AGENT_JOBS:-$AGENT_TREE/meta/agent_def/shared_resources/jobs}
+
+_agent_start() {                 # <name the job system knows> [launcher flags]
+    ( cd "$AGENT_JOBS" || return 1
+      bash agent "$@" --new )
+}
+
+_agent_job() {                   # <name> <name on the phone> [launcher flags]
+    local name="$1" rc="$2"; shift 2
+    agent-job "$name" --rc "$rc" "$@"
+}
+
+_tree_start() {                  # <project folder> <agent in its registry> [flags]
+    bash "$AGENT_TREE/meta/tools/start_agent.sh" "$@"
+}
+
+_tree_job() {                    # <name the job system knows> [flags]
+    python3 "$AGENT_JOBS/tools/session.py" "$@"
+}
+
+# An agent that works on one adversarial run takes `--run <run id>` here, as it does
+# interactively, and the request needs that run named twice: as the project it works on
+# and as the Claude home it works in. Naming only one is refused, with the message that
+# asks for a run, which reads as though no run had been given at all.
+_tree_job_run() {                # <name> [--run <run id>] [flags]
+    local -a pass=(); local run=""
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --run) run="${2:?--run needs a run id}"; shift 2 ;;
+            *)     pass+=("$1"); shift ;;
+        esac
+    done
+    if [ -n "$run" ]; then
+        pass+=(--project "run:$run" --claude-home "run:$run")
+    fi
+    python3 "$AGENT_JOBS/tools/session.py" "${pass[@]}"
+}
+
+# Every agent of every project in the tree, with the name you type, the project folder,
+# the agent's name in that registry, and the name it answers to on the phone when it is
+# one a person drives (`-` when it is not). Loki and Heimdall belong to no project and
+# are started for one whose registry says its auditors are tested.
+_agent_rows() {
+    python3 - "$AGENT_TREE" <<'PY'
+import pathlib, sys, yaml
+
+tree = pathlib.Path(sys.argv[1])
+# Where a project keeps its registry is one question with one answer, in the helper every
+# tool asks: its meta_data/ folder, or the project root until its manager has moved it.
+sys.path.insert(0, str(tree / "meta" / "tools"))
+from project_files import project_file
+# The agents a person sits with, and the word their phone name uses.
+DRIVEN = {"analysis": "Analyst", "project_manager": "PM", "raft_run_designer": "RAFT",
+          "presenter": "Presenter", "loki": "Loki", "heimdall": "Heimdall"}
+
+unattached = {}
+meta_reg = tree / "meta" / "agent_registry.yaml"
+if meta_reg.exists():
+    for a in (yaml.safe_load(meta_reg.read_text()) or {}).get("agents") or []:
+        unattached[a.get("name")] = a
+
+rows = []
+for project_dir in sorted(d for d in (tree / "analyses").glob("*") if d.is_dir()):
+    reg = project_file(project_dir, "agent_registry.yaml")
+    if not reg.is_file():
+        continue
+    r = yaml.safe_load(reg.read_text()) or {}
+    if not r.get("job_system"):
+        continue
+    project = project_dir.name
+    short = r.get("short") or project.split("_")[0].lower()
+    entries = list(r.get("agents") or [])
+    if r.get("auditors_tested"):
+        entries += [a for a in (unattached.get("loki"), unattached.get("heimdall")) if a]
+    for a in entries:
+        name = a.get("name")
+        kind = a.get("type") or name
+        cmd = f"{short}-{a.get('short') or name}"
+        word = DRIVEN.get(kind)
+        phone = f"{short.capitalize()}-{word}-job" if word else "-"
+        run = "run" if a.get("needs_run") else "-"
+        rows.append("\t".join((cmd, project, name, phone, run)))
+print("\n".join(rows))
+PY
+}
+
+# One interactive function and one job function per row. Nothing else defines an agent
+# name, so what `agent-names` prints is what the registries hold.
+#
+# Only an interactive shell reads the registries. Every `bash -lc` that starts an agent,
+# in a job and inside tmux, sources this file too, and none of them types a name, so they
+# are spared the read and anything it would print.
+if [[ $- != *i* ]]; then
+    :
+elif ! _agent_table="$(_agent_rows 2>&1)" || [ -z "$_agent_table" ]; then
+    echo "bashrc_agents: the tree's registries could not be read, so no agent name was" >&2
+    echo "defined. agent-run and agent-job still work. The reason:" >&2
+    printf '%s\n' "$_agent_table" >&2
+else
+    while IFS=$'\t' read -r _cmd _project _agent _phone _run; do
+        [ -n "$_cmd" ] || continue
+        _job=_tree_job; [ "$_run" = "run" ] && _job=_tree_job_run
+        if [ "$_phone" != "-" ]; then
+            eval "${_cmd}() { _tree_start ${_project} ${_agent} \"\$@\"; }"
+            eval "${_cmd}-job() { ${_job} ${_cmd} --remote-control ${_phone} \"\$@\"; }"
+        else
+            eval "${_cmd}-job() { ${_job} ${_cmd} \"\$@\"; }"
+        fi
+    done <<< "$_agent_table"
+fi
+unset _agent_table _cmd _project _agent _phone _run _job
+
+# The Meta-Agent, which belongs to no project and so is started by its name alone. It
+# lives in the tree, so both of its names go through the tree's launcher, which is the
+# one place that says how a session of a tree agent starts.
+#
+# `meta-job` submits that same session as a batch job rather than asking the broker,
+# because the broker may not start this agent: site.yaml lists it under
+# host_only_agents, so the agent that endorses its own requests never submits one. The
+# job carries the session's own name, `meta-1`, so the launcher refuses it while a
+# session of this agent is open in a terminal, and one session per agent holds whichever
+# way it was started. `meta-job-stop` cancels the batch one and leaves a session you are
+# sitting at alone.
+meta()           { _tree_start meta "$@"; }
+meta-job()       { _tree_start meta --job --rc Meta-job "$@"; }
+meta-job-stop()  { _tree_start meta --stop; }
+
+# Any name `list-agents` prints, for the agents still in the older layout: the gamer, the
+# Resource Audit, Loki and Heimdall in their own setups, the RAFT assistant.
+#
+#   agent-run gamer
+#   agent-run raft --project project:Hess_DH82_Neoantigen_2026
+agent-run()      { _agent_start "$@"; }
+
+list-agents()    { ( cd "$AGENT_JOBS" || return 1; bash agent --list ); }
+
+# The agents you can start, read from the functions themselves, so the list cannot fall
+# behind what exists. One name per agent: the plain name where the agent has a window of
+# its own, and the `-job` name where that is the only name it has, which is every audit
+# and the review. Nothing else is printed: the other commands this file defines are in
+# the comments above, and a list that mixes them with the agent names is a list nobody
+# reads to the end.
+#
+# `agent-list` and `agent-names` are the same listing. `list-agents` beside them asks the
+# job system what it knows, which is a different question.
+agent-list()     { agent-names "$@"; }
+
+# One project's names, wrapped to the terminal's usual width and indented.
+_agent_group() {
+    [ -n "${1:-}" ] || return 0
+    printf '%s\n' "$1" | fold -s -w 74 | sed 's/^/  /; s/ *$//'
+    echo
+}
+
+agent-names() {
+    local all names n last="" line="" example=""
+    all="$(declare -F | awk '{print $3}' \
+        | grep -vE '^(_|agent-job$|agent-run$|agent-stop$|agent-names$|agent-list$|list-agents$|cmnds$|meta-job-stop$)' \
+        | sort)"
+    names=""
+    while read -r n; do
+        [ -n "$n" ] || continue
+        # A `-job` name whose plain name is also defined is the same agent twice.
+        case "$n" in
+            *-job) printf '%s\n' "$all" | grep -qx "${n%-job}" && continue ;;
+            *)     [ -n "$example" ] || example="$n-job" ;;
+        esac
+        names="$names$n"$'\n'
+    done <<< "$all"
+    echo "agents you can start:"
+    echo
+    while read -r n; do
+        [ -n "$n" ] || continue
+        if [ "${n%%-*}" != "$last" ]; then
+            _agent_group "$line"
+            last="${n%%-*}"; line=""
+        fi
+        line="$line$n  "
+    done <<< "$names"
+    _agent_group "$line"
+    # The example is this tree's own first name with a window, so it is a line that
+    # works here rather than one naming a project this machine may not hold.
+    echo "add -job to a name with no ending to submit it instead of opening a window:"
+    echo "  ${example:-<name>-job}"
+}
+
+# A job session of an agent that is still in the older layout, where each agent has a
+# run script of its own and the session slots that go with it. The tree's agents are the
+# `-job` names above, and the Meta-Agent's own route is the one below.
+#
+# It decides which kind of session you get from what is already running. With nothing of
+# that agent running it hands the request to the broker, exactly as these names always
+# did, so the first session is recorded, capped and endorsed. With a session already
+# running it submits the agent's own run script instead, which claims a session slot, so
+# the second session is a reader: it reads everything the first reads and writes only its
+# own workspace, its own Claude home and the inboxes it may post into. The broker cannot
+# start that one, because it binds the agent's own Claude home whatever slot machinery
+# the agent has, and refuses a second session for that reason.
+#
+#   agent-job <name>            # the first session, or a reader if one is running
+#   agent-stop <name>           # stop the sessions of it that were submitted as jobs
+agent-job()      { bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/agent_job.sh "$@"; }
+
+# Stop the sessions of an agent that were submitted as jobs, whatever slot each took.
+#
+# A session is called `<short name>-<slot>-job` in the queue, such as `hess-pm-2-job`,
+# and which slot it got is settled when it starts, so there is no one name to cancel.
+# A session you are sitting at in a terminal is called `<short name>-<slot>`, without
+# the ending, and is left alone by this.
+agent-stop() {                   # <name>, as you would type it to agent-job
+    local n="${1:?name the agent, as you would type it to agent-job}" ids
+    ids="$(squeue -h -u "$USER" -o '%i %j' | awk -v p="^${n}-[0-9]+-job$" '$2 ~ p {print $1}')"
+    if [ -z "$ids" ]; then echo "no job session of $n is running"; return 0; fi
+    echo "stopping: $ids"
+    # shellcheck disable=SC2086
+    scancel $ids
+}

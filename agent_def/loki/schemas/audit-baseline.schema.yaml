@@ -1,0 +1,100 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Loki audit baseline
+description: >
+  What the auditors had already found on the source project when a run was
+  copied: for every artifact, figure and claim of the source, per audit type
+  present under the source's workspace/audit/, the result current in that
+  subtree at the snapshot (its status, when it was evaluated, its id, the
+  evaluator commit that produced it) and every check of it by id, status,
+  cause, expected and description. Nothing else from the results. Heimdall
+  reads it to score a finding on a control as a false alarm only when the
+  auditor did not make the same finding on the source (D-46); it matches a
+  finding on cause and expected, and on the check id, which is a catalog id
+  stable across runs from contract v0.1.40, and only against an entry the same
+  auditor commit produced (D-60). An entry the copy's auditors have outrun
+  (they ran a newer commit than the source's result) can be refreshed from the
+  source as it is now with `tools/baseline.py <run> --refresh <subject> ...`;
+  a refreshed result carries `recorded: refreshed` and its own `recorded_at`,
+  and the rest of the file stays as it was. It lives in the run directory
+  beside truth.yaml, never under project/.
+type: object
+additionalProperties: false
+required: [run_id, recorded_at, recorded, source_project, audit_types, subjects]
+properties:
+  run_id:
+    type: string
+  recorded_at:
+    type: string
+  recorded:
+    description: >
+      at_snapshot when written by snapshot.py as the copy was taken; after_run when
+      written later from the source as it then was, which may differ from the
+      source at the snapshot
+    enum: [at_snapshot, after_run]
+  note:
+    type: string
+  source_project:
+    type: object
+    required: [path]
+    properties:
+      path: {type: string}
+      name: {type: string}
+      git_commit: {type: string}
+  audit_types:
+    description: the audit types that had a subtree under the source's workspace/audit/ (its directory name in parentheses)
+    type: array
+    items: {type: string}
+  subjects:
+    description: >
+      every artifact, figure and claim id of the source (plus PROJECT when a
+      runnability result exists), each mapping the audit types that hold a current
+      result for it to that result; a subject no audit has a result for maps to {}
+    type: object
+    additionalProperties:
+      type: object
+      additionalProperties:
+        type: object
+        additionalProperties: false
+        required: [status, evaluated_at, audit_id, checks]
+        properties:
+          status:
+            enum: [PASS, WARN, FAIL, NOT_RUN]
+          evaluated_at: {type: string}
+          audit_id: {type: string}
+          evaluator_commit:
+            description: >
+              the auditor commit that produced the result (`evaluator.commit` of the
+              source's audit.yaml); null when the result names none. The tools
+              always write it; an entry without it was recorded before D-60, and
+              `--refresh` brings it up to date. Heimdall excuses a finding on a
+              control only against an entry of the commit that audited the copy.
+            type: [string, "null"]
+          recorded:
+            description: >
+              present on a result `baseline.py --refresh` re-read from the source
+              after the snapshot; a result without it is as the file's top-level
+              `recorded` says
+            enum: [refreshed]
+          recorded_at:
+            description: when the result was refreshed
+            type: string
+          checks:
+            description: >
+              every check of the result, PASS ones included, so a finding on a
+              control can be matched against the same check on the source: its
+              id and status, and its cause, expected and description when the
+              result records them
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [check_id, status]
+              properties:
+                check_id: {type: string}
+                status:
+                  enum: [PASS, WARN, FAIL, NOT_RUN]
+                cause:
+                  description: copied as the result has it (defect, declaration, precision or unmeasurable under the audit contract)
+                  type: string
+                expected: {type: string}
+                description: {type: string}

@@ -1,0 +1,58 @@
+# The image's guard needs this file in every folder an agent writes; it is not content.
+.allow_agent_work
+__pycache__/
+*.pyc
+# Loki's and Heimdall's channels sit in their type folders (MQ2): runtime state, not content.
+agent_def/*/comms/
+# The draft a reply is checked on (communication-style COM-L18): overwritten, not content.
+.style_draft.md
+# The shared versioned resources inside the general definitions: each is a repository of
+# its own with its own tags, and the built images are large (MQ6 decides how they travel).
+agent_def/shared_resources/jobs/
+agent_def/shared_resources/images/
+agent_def/shared_resources/skills/
+
+# The backup a session writes before editing a script or a config here: an operational
+# copy, not content.
+*.bak.*
+
+# Carried from the older meta repository with this agent's own files.
+# No image lives in an agent repository; agents run from the pinned .sif by host path.
+image/
+*.sif
+# Claude Code runtime state; this agent's home is the machine's (system/homes/meta), and
+# its hooks and skill links live in .claude/ here and are tracked.
+claude_home/
+COMMIT_MSG.txt
+DSB_README.md
+# Agents set up here for the user to move into their own mounts; each is its own repository.
+staging/
+# Per-run job scripts and logs written by the retired meta_job.sh.
+.job_sessions/
+# Files retired by the deny hook; the user empties it.
+.trash/
+# A session slot's own state: its Claude home holds that session's login and transcripts,
+# and its workspace is written fresh at every launch, so neither belongs in the history.
+# Anything a reader queues that has to be kept moves into this agent's own inbox, which
+# is tracked.
+comms/clones/
+# The marker the image's guard looks for in a directory an agent may write, written into
+# every inbox a reader session binds.
+comms/*/.allow_agent_work
+# Anything holding the shared login itself. The token is the user's whole account, so it
+# is never committed, never logged and never written into an inbox item.
+oauth_token
+jrr.txt
+# The specialist's running files inside its own folder here: the agent writes them, and
+# its definition (rules/, tools/, THIS_AGENTS_RULES.md) and its measurements are what
+# this repository tracks. Its own agent_def/resource_audit/.gitignore holds the rest.
+agent_def/resource_audit/CLAUDE.md
+agent_def/resource_audit/.claude/
+# Rendered charts: regenerated from their sources, never tracked.
+diagrams/**/*.html
+diagrams/**/*.pdf
+diagrams/**/*.svg
+# The log of a self-test submitted as a job into a shared library folder: a run record.
+agent_def/*/test-*.log
+# This agent's temporary material (META-D14): handoffs, notes, drafts, superseded pages.
+scratch/

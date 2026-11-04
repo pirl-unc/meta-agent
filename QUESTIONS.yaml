@@ -1,0 +1,1956 @@
+# The Meta-Agent's questions and their decisions: the one place a decision is recorded.
+#
+# A question whose `decision` is filled in is decided. Every other question is open,
+# on hold, or waiting for its `ask_after` trigger, which names something that can be
+# checked: a date, another question being decided, or an event. A reversal is a new
+# question whose `replaces` names the one it reverses; a decided question is never
+# edited. Why each decision was taken is in `note` and in the Git history of the change
+# that carried it out (there is no separate decisions file).
+#
+# The 378 records in the old Meta-Agent's docs/decisions.md (D-1 to D-379) stay there,
+# read-only. Nothing new is added to them.
+#
+# Fields: id, question, state (open | decided | on_hold | ask_after), decision,
+# decided_by, date, ask_after, replaces, note.
+#
+# Started 2026-10-28 by the reader session Bill, from the discussion with the user that
+# day about the one-folder-per-agent layout and how agents communicate.
+
+questions:
+
+- id: MQ1
+  question: Who decides what an agent does, and who decides how it does it?
+  state: decided
+  decision: >-
+    The project manager decides what is done and when. The Meta-Agent decides how:
+    the rules, the architecture and the shared code. The Meta-Agent changes rules
+    and architecture itself and needs no inbox item to do it.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Prompted by the overlap the inbox counts showed: the Brudno analysis agent had
+    137 items from the Meta-Agent and 3 from its manager, the Meta-Agent's recent
+    ones being project work (a deck review, figure revisions, passes of the analysis
+    loop) while the manager held the schedule.
+
+- id: MQ2
+  question: Who may write an agent's inbox and read its outbox?
+  state: decided
+  decision: >-
+    Only a project's manager writes the inboxes of that project's agents and reads
+    their outboxes. Agents reach the Meta-Agent through their manager. The
+    Meta-Agent writes the managers' inboxes, and Loki's and Heimdall's, which belong
+    to no project.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Every inbox then has one writer, and every outbox one reader. A "how" problem an
+    agent meets (a missing package, a contract rule that does not fit) reaches the
+    Meta-Agent through the manager's own outbox, forwarded as written. The cost is
+    one more hop, which moves only when the manager runs.
+
+- id: MQ3
+  question: May an agent change its type's shared code?
+  state: decided
+  decision: >-
+    No. An agent changes only its project-specific code, in its own folder in the
+    project. The Meta-Agent takes what is useful from that code into the agent
+    type's shared code, which is read-only to every agent.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Extends to every agent the rule already settled for the analysis agent (no
+    writable shared library). Once code is taken into the shared folder, the
+    project's own copy switching to it is a change to that agent's project code, so
+    its manager commissions it.
+
+- id: MQ4
+  question: Is an agent type's shared code versioned and pinned in each project's lock?
+  state: decided
+  decision: No pins for agents' shared code.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Accepted cost: a change the Meta-Agent makes to an auditor's shared code reaches
+    every project at once, and no lock records which version produced which verdict.
+
+- id: MQ5
+  question: Which repository holds the shared resources?
+  state: decided
+  decision: >-
+    The Meta-Agent's repository contains the shared resources, every agent type's
+    folder among them, so a new system starts by cloning the Meta-Agent.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Supersedes the open item in the layout drawing (one repository for
+    shared_resources/, or one per type folder). Today every agent has its own
+    repository; those stop taking commits when the new tree takes over and keep
+    their history. Projects keep their own repositories; system/ and
+    adversarial_runs/ are never in the Meta-Agent's.
+
+- id: MQ6
+  question: How do the versioned resources travel inside the Meta-Agent's repository?
+  state: open
+  note: >-
+    Proposed, not confirmed: the contract, the job system, the images, the skills
+    and the three analysis libraries keep their own repositories and tags, because a
+    release exports a tag and a lock names one; the Meta-Agent's repository
+    references them (Git submodules, or a list of their URLs), so one recursive
+    clone fetches everything. Built images stay out of Git.
+
+- id: MQ7
+  question: Is the Meta-Agent for this lab's bioinformatics only, or for every kind of project?
+  state: decided
+  decision: >-
+    Every kind of project. The user will build rule files for many agent types (a
+    backend developer, a statistics auditor and others). A project is set up by
+    cloning the Meta-Agent and writing that project's agent_registry.yaml. Every
+    project has a manager and the Meta-Agent and the same communication structure.
+    Projects run on different machines, the user's Mac as well as the cluster.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Undoes the split of the Meta-Agent and the specification into a general half
+    and a this-domain half, which assumed the domain was the unit. The unit is the
+    project and its registry; what is particular to a field lives in the agent
+    types a project picks. The Analysis Contract is no longer something every agent
+    binds: it comes with the agent types that use it.
+
+- id: MQ8
+  question: How do agents run on a machine without Apptainer and Slurm?
+  state: decided
+  decision: On the user's Mac, agents run under Docker.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The access boundaries are the folders each container is given, so the registry
+    has to describe them without assuming one runtime, and each runtime needs its
+    own launcher. The job system runs Slurm only today and refuses any other mode
+    in the machine config; a local mode is now needed.
+
+- id: MQ9
+  question: How many Meta-Agents per machine, and how do they share what they learn?
+  state: decided
+  decision: >-
+    Usually one per machine, but it does not have to be. Two Meta-Agents, on one
+    machine or on two, share only through Git: each its own clone, pushing to and
+    pulling from one upstream.
+  decided_by: the user
+  date: 2026-10-28
+
+- id: MQ10
+  question: Do conversation digests and transcripts travel with the Meta-Agent?
+  state: decided
+  decision: >-
+    No. They stay with the machine, in system/. What travels is what changes how
+    another Meta-Agent acts: a rule, shared code, and the reason for each.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The user's test: a conversation that produces no general rule is not worth
+    every project reading.
+
+- id: MQ11
+  question: Is there a decisions file?
+  state: decided
+  decision: >-
+    No. A question with its decision filled in is decided, and a question can be on
+    hold or wait to be asked after something. This file is that record for the
+    Meta-Agent; each project keeps one of the same shape.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Proposed with it, not yet confirmed: Git history carries the reason for a change
+    on three conditions. Each commit message gives the reason and names the rule ids
+    it changes; a decision that changes no file is an empty commit; a commit that
+    moves a rule says so, so a search of the history can follow it.
+
+- id: MQ12
+  question: What kinds of agent are there?
+  state: decided
+  decision: >-
+    Two groups, and the folder a type lives in is what says which group it is in. The
+    types that coordinate, test the auditors or keep the machine belong to every domain
+    and live in `meta/agent_def/`: the Meta-Agent, the project manager, the communicator,
+    Loki, Heimdall and the resource auditor (MQ76). The workers and the auditors belong to
+    a domain and live in its definition repository: for data analysis, the analysis agent,
+    the presenter, the RAFT run designer, the RAFT assistant, the gamer, the Scientific
+    Context Review, and the statistics, rationale, reproducibility, transformation
+    fidelity and figure fidelity auditors. A type of the first group that needs something
+    of one domain gets a refinement folder of the same name in that domain's repository
+    rather than a type of its own (MQ77).
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    The user's categories: the Meta-Agent, the project manager, workers (an
+    analyst, a story writer, a literature searcher; a project may have several),
+    auditors, and meta-auditors (Loki and Heimdall, which test the auditors). Today's
+    agents fit: the analysis agent, the Presenter, RAFT and the Gamer are workers.
+    Proposed, not confirmed: the category is the check the job system applies to a
+    registry's bindings (refusing, for example, an auditor that writes a worker's
+    output), and a worker type brings a description of its output and the faults
+    Loki can plant in it.
+
+- id: MQ13
+  question: Does every project have Loki and Heimdall?
+  state: decided
+  decision: >-
+    No. A project's agent_registry.yaml says whether its auditors are tested. No
+    Loki for story writing for now; perhaps for a coding project such as a website.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The test proposed with it: an auditor is worth testing when its verdict can be
+    checked against a known planted fault and a fault it misses is costly. For code,
+    planting ordinary faults is mutation testing, which established tools already do
+    (mutmut, Stryker, PIT), so Loki for code would run one and keep its own judgment
+    for faults no such tool plants: an authorization hole, personal data in a log,
+    an input left unsanitized.
+
+- id: MQ14
+  question: What does a project's agent_registry.yaml hold?
+  state: decided
+  decision: >-
+    Every agent of the project, with where its output is, its bindings and who
+    audits its work, listed in the order the work happens, and whether the project's
+    auditors are tested by Loki and Heimdall.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The order is the chain the manager schedules from. Its exact fields are not yet
+    drawn.
+
+- id: MQ15
+  question: Does a project's agent_registry.yaml write out every binding, or name each agent's type and let the type supply them?
+  state: decided
+  decision: >-
+    Every binding is written out in the registry, so one file shows everything each
+    agent of the project can read or write.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The first one is analyses/Brudno_InVivoCART_2026/agent_registry.yaml, drafted by
+    the reader session Bill the same day. Host paths in it are written with names
+    ({root}, {project}, {data} and the rest, defined at its head) that each machine
+    fills from its own system/config.yaml, because the file travels with the project.
+    Nothing reads it yet; the launchers still carry their own bind lists.
+
+- id: MQ16
+  question: Who does the work of building the new tree?
+  state: decided
+  decision: >-
+    A reader session of the Meta-Agent does it in agent_work, which it can write,
+    rather than handing it to the primary: the primary's binds reach the running
+    projects, and a reader's reach only agent_work, so a mistake cannot touch an
+    analysis in progress.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    What still goes to the primary is only what lies outside agent_work, such as the
+    launcher's list of what a reader may write.
+
+- id: MQ17
+  question: What does the gamer become in the new tree?
+  state: on_hold
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The user set the gamer aside for now. It has no entry in the Brudno project's
+    agent_registry.yaml, and its folder in the Brudno copy is left as it is. Ask
+    again when the user brings it up.
+
+- id: MQ18
+  question: Should the RAFT assistant be split?
+  state: decided
+  decision: >-
+    Yes. Designing a project's runs stays a worker inside each analysis project that
+    uses RAFT. Developing the workflow code (the lab's canine LENS and the other
+    Nextflow modules in the workflows release) becomes the worker of a project of its
+    own, whose releases the analysis projects pin. Reference builds go with that
+    development project.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Why: the two jobs fall on opposite sides of MQ3. Developing shared code is not
+    something an agent does from inside an analysis project, and the Meta-Agent may
+    not take LENS changes into shared code itself, because RAFT and LENS are a
+    specialist's field (META-N07). A project of its own makes that code its own
+    project code, released and pinned as the workflows release already is. The user
+    added that the developer also develops modules that are not LENS, so the names
+    of the two agents and of the project are open (MQ19).
+
+- id: MQ19
+  question: What are the two agents split from the RAFT assistant called?
+  state: decided
+  decision: >-
+    The RAFT module developer (the development project's worker: LENS, the other
+    Nextflow modules, lenstools, the workflow configs, and reference builds) and the
+    RAFT run designer (the worker inside each analysis project that uses RAFT). Their
+    type folders are shared_resources/raft_module_developer/ and
+    shared_resources/raft_run_designer/.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The development project's own name was not settled with them; proposed, not
+    confirmed: `workflows`, after the release it produces
+    (shared_resources/all/workflows).
+
+- id: MQ20
+  question: >-
+    How does the contract split between a common part every project binds and one
+    contract per kind of work, now that projects of other kinds will run on other
+    machines and layouts?
+  state: ask_after
+  decision:
+  decided_by:
+  date: 2026-10-28
+  ask_after: >-
+    The first project that is not a data analysis (a website, a story) is set up.
+  replaces:
+  note: >-
+    Raised by the reader session Will on 2026-10-28, when the user asked how the
+    contract works across many new layouts; the user asked for it to be recorded
+    as an open question. Layouts are not the problem: the contract names only paths
+    inside the container (bindings.md: "Host paths may differ"), and each machine's
+    layout lives in the project's agent_registry.yaml and system/config.yaml. The
+    problem is content: claims, artifacts, figures and presentation provenance fit
+    data analysis only (MQ7). Proposed, not confirmed: a common contract every
+    agent binds (the audit result shape and verdicts, dispositions, the lock and
+    versioning, the logical binds), which is what the manager, Loki and Heimdall
+    rely on; and one contract per kind of work, bound only by the agent types that
+    do it (today's Analysis Contract; a code contract built on mutation-testing
+    tools when the first code project starts, MQ13). A project's lock pins the
+    common contract and each kind it uses, each with its own repository and tags
+    (MQ6). Two fixes proposed that need no wait: reproducibility.md writes two of
+    its four run routes as Slurm and Apptainer commands, which a project under
+    Docker on the user's Mac (MQ8) cannot meet, so they should name the pinned
+    image and the machine's launcher instead; and the Brudno agent_registry.yaml
+    binds /contract to every agent, the manager and the Presenter included, where
+    only the agents that read it need it. Checked by the reader session Bill the same day:
+    in the Brudno project every agent the registry lists reads the contract, so no
+    /contract bind there is unneeded. The manager reads step state with the
+    contract's tools/audit_view.py and tools/step_current.py and adds only steps the
+    contract declares; the Presenter reads presentation_provenance.md and
+    claims_contract.md and runs the contract's claims validator. The point stands
+    for agents of other kinds of work once the contract is split.
+
+- id: MQ21
+  question: Where do the Meta-Agent's own folder and the shared resources sit in agent_work?
+  state: decided
+  decision: >-
+    In one folder, agent_work/meta/: the Meta-Agent's own files at its top
+    (QUESTIONS.yaml, docs/, rules/, tools/) and shared_resources/ inside it, holding
+    all/ and one folder per agent type. That folder is the Meta-Agent's repository,
+    which a new system clones. analyses/, system/ and adversarial_runs/ stay beside it,
+    outside the repository.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Replaces the two sibling folders meta_agent/ and shared_resources/, which came from
+    the split into a general half and a domain half that MQ7 retired. Moved by the
+    reader session Bill the same day, with no session of the Brudno copy open. The
+    per-type run.sh launchers were retired in the move, since tools/launch_agent.py
+    starts every agent from its project's agent_registry.yaml; the analysis launcher's
+    own list of binds is kept as tools/expected/Brudno_InVivoCART_2026_analysis.txt,
+    which the launcher's test still compares against.
+
+- id: MQ22
+  question: Does the tool store (the built programs, one folder per version) go into the Meta-Agent's repository?
+  state: decided
+  decision: >-
+    No. The Meta-Agent's repository holds how to rebuild each tool: the store's
+    index.tsv, its README and the install recipes. The built programs live in
+    system/tools/ on each machine and are rebuilt there from those recipes.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Why: the store is 4.7 GB of binaries, which every clone would carry; a build is
+    tied to the machine it was made on (a cluster build does not run on the user's
+    Mac); and some tools carry licences (MSFragger, MiXCR) that bar publishing them
+    wherever the repository goes. The same split as the images: the definition is
+    tracked, the built file is not. Today meta/shared_resources/all/tools is still a
+    link to the old store; the recipes move in and the built store moves to system/
+    when the old layout is retired.
+
+- id: MQ23
+  question: Do the skills keep a repository of their own, or go into the Meta-Agent's repository?
+  state: decided
+  decision: >-
+    They go into the Meta-Agent's repository, with their history, but only when the
+    old layout is retired. Until then meta/shared_resources/all/skills stays a link to
+    the live skills repository, so a skill fix reaches both layouts at once.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    Why: the skills are small (4 MB, 134 commits), no project pins them, every agent
+    reads the current version, and only the Meta-Agent writes them: the same nature as
+    the agent types' shared code, which MQ5 puts in the Meta-Agent's repository. The
+    resources that keep repositories of their own are the ones a project pins by
+    version. A copy now would mean every skill fix made twice while both layouts run.
+    Git can bring the history in without rewriting it.
+
+- id: MQ24
+  question: What does an agent of a new-layout project's agent_registry.yaml go by in the job system, and what happens to a short name the older shape already uses?
+  state: decided
+  decision: >-
+    Each agent goes by its project's short name and its own short name, following the
+    short names the job system already uses: brudno-pm, brudno-analyst,
+    brudno-rationale, brudno-stats, brudno-transform, brudno-figure, brudno-repro,
+    brudno-context, brudno-presenter; dotti-rationale for the Dotti project. Each has
+    its own request folder, Claude home, Slurm job name and one-session limit. The three
+    names the older shape's Brudno agents already had (brudno-pm, brudno-analyst,
+    brudno-presenter) move to the new layout's agents now; the older shape's are
+    reached by their long names until they retire.
+  decided_by: the user
+  date: 2026-10-28
+  note: >-
+    The user chose moving the names now over waiting until the Brudno work moves to the
+    new layout, which the reader session Bill had recommended because the user's
+    everyday shortcuts start the older shape's agents. The job system's draft
+    (registry.py reads agent_registry.yaml, in Bill's clone at 7b6eb51) refuses to
+    take a project's agents while an alias still gives one of their names to another
+    agent, so the three aliases leave site.yaml in the same release. tools/start_agent.sh
+    starts any of them from the login node by that name.
+
+- id: MQ25
+  question: When does the older Brudno project retire, and what happens to it until then?
+  state: decided
+  decision: >-
+    It is frozen now: nothing writes into its folder, which stays as it is as a fallback,
+    and its work runs only in the one-folder-per-agent layout. It is archived, not
+    deleted, together with the rest of the older layout once Hess, Dotti and Binder have
+    moved, and a clean audit round on the new layout's Brudno is the gate before that.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The user asked whether to wait for the other projects; the reader session Bill
+    recommended waiting but freezing now, because the older Brudno was still fully live
+    in the job system and its repository had been written after the work moved. Archive
+    rather than delete was recommended because the copy's history was rewritten when it
+    was built, so the older repository holds the commits 277 audit records name, and the
+    transcripts are kept by rule; the user has not yet answered that point, so the
+    archive's form is recorded as recommended, not decided. The freeze is a job-system
+    change (frozen_projects; Bill's clone, 33a4353), queued for the primary.
+
+- id: MQ26
+  question: >-
+    When are the improvements made to the older layout's agents after they were copied
+    into the one-folder-per-agent tree brought over, and how are the new tree's own
+    changes kept?
+  state: decided
+  decision: >-
+    Once, after the last project in the older layout is frozen, not continuously
+    while both layouts run. At that point a three-way comparison of each copied
+    agent's code (the copy commit its README names, the new tree's file and the older
+    repository's file) copies the files the new tree never changed, merges the files
+    both sides changed, stops on a conflict rather than choosing a side, and leaves
+    files that exist only in the new tree alone.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The reader session Bill recommended a sync script that could be run at any time;
+    the user chose to resolve the drift once, after the last freeze. Measured on
+    2026-10-29 for the five auditors: since their copy commits the older repositories
+    changed 24 code files and no rule file; 20 are a plain copy and 4 path-handling
+    files were changed on both sides (statistics lib/project_paths.py, figure_fidelity
+    lib/figure_paths.py, transformation_fidelity tools/project_paths.py, reproducibility
+    tools/install_lib.py). A trial merge in scratch merged two cleanly; the other two
+    each conflict on one hunk where both sides made the same fix (accepting the
+    contract's Path values as well as strings). The new tree had edited 13 copied
+    files and added 7, all committed in agent_work/meta. Two consequences of waiting:
+    until then a new-layout project is audited without the older side's additions
+    (among them statistics lib/repertoire.py and reproducibility lib/lineage.py), and
+    a change left uncommitted in an older auditor's folder will not show up in the
+    comparison. The presenter, the managers, the gamer and the analysis agent's rules
+    were not compared, because their copies name no source commit or their older
+    folders are not repositories this session could read.
+
+- id: MQ27
+  question: >-
+    Now that the Binder project is copied into the one-folder-per-agent layout, what
+    happens to the older Binder, and which agents do the names binder and binder-analyst
+    reach?
+  state: decided
+  decision: >-
+    The older Binder is frozen, as the older Brudno was (MQ25): nothing writes into its
+    folder, which stays as it is as a fallback, and its work runs only in the copy. The
+    names move to the copy's agents: binder-analyst and binder-pm, and binder-rationale,
+    binder-stats, binder-transform, binder-figure, binder-repro, binder-context and
+    binder-presenter by the job system's naming (MQ24); the older Binder's analysis
+    agent is reached by its long name until it is archived.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The reader session Bill recommended it: the older Binder's agents had committed
+    nothing since 2026-10-23, and while the name binder still started its analysis agent,
+    anything written there would not reach the copy. The change is location content only
+    (site.yaml: the copy under layout_projects, the older project under frozen_projects,
+    the aliases binder and binder-analyst removed), drafted with the login-node shortcuts
+    in Bill's workspace and queued for the primary. The copy's registry says job_system:
+    false until that release is in, because the release now running refuses to load at
+    all while an alias gives a registry agent's name to another agent.
+
+- id: MQ28
+  question: Which agents does the Binder project have, given that it is not a typical bioinformatic analysis?
+  state: decided
+  decision: >-
+    The six it has used: its manager, its analysis agent, and the rationale, statistics,
+    transformation and reproducibility audits, which have audited its work. The figure
+    audit, the Scientific Context Review and the presenter join its agent_registry.yaml
+    when the project has a figure, claims to set against the literature, or a deck.
+    What checking its modelling steps need is left open.
+  decided_by: the user
+  date: 2026-10-29
+  ask_after: >-
+    The Binder modelling decisions (its QUESTIONS.md Q3 to Q10 and Q14 to Q20) are
+    taken, which say what a model-evaluation audit would check; and MQ12, what kinds
+    of agent there are.
+  note: >-
+    The reader session Bill had copied the Brudno copy's nine agents into Binder's
+    registry for uniformity; the user pointed out the project is not a typical analysis
+    and its agents' needs are not made yet. The four audits were built for single-cell
+    bioinformatics and check nothing specific to holding out whole targets, leakage
+    between training and evaluation, calibration, censored affinities or the selection
+    of tested designs; and nothing covers curating facts from papers or retrieving
+    external records. The open part is recorded here rather than as a separate question
+    so that it is asked when its inputs exist.
+
+- id: MQ29
+  question: Where does the Hess project's RAFT run directory live when Hess moves into the one-folder-per-agent layout?
+  state: decided
+  decision: >-
+    It stays where it is, in the older project's raft/ folder, and the new Hess project's
+    agent_registry.yaml binds it in at the paths the analysis already uses. Nothing is
+    copied or moved. Moving it waits until the RAFT assistant (or the RAFT run designer)
+    has said how a run directory can move and still resume.
+  decided_by: the user
+  date: 2026-10-29
+  ask_after: The RAFT assistant or run designer has answered how lens_01 can move and still resume.
+  note: >-
+    raft/lens_01 is 183 GB of the project's 190 GB. Its .raft.cfg names the older
+    project's host path nine times, a resume plan (workspace/pipeline/lens_01_resume_v0.1.6.md)
+    names it too, and Nextflow's resume rests on absolute paths, so a moved run may not
+    resume; whether and how is RAFT's field (META-N07), not the Meta-Agent's. Copying
+    was not weighed: it doubles the storage and gains nothing over leaving it. The
+    freeze of the older project stops agents writing into it; the user's own RAFT driver
+    on the host is not an agent.
+
+- id: MQ30
+  question: How is the RAFT run designer built for the Hess move?
+  state: decided
+  decision: >-
+    Properly, now: shared_resources/raft_run_designer/ gets the run designer's half of
+    the RAFT assistant's rules and the tools that serve any project; Hess's folder for it
+    gets the RAFT assistant's Hess document, its Hess-specific tools, and the project's
+    pipeline reference and recipes as its output. The RAFT assistant stays as it is,
+    a copy rather than a move as for the auditors (D-366), and keeps serving Dotti and
+    the LENS development until each moves.
+  decided_by: the user
+  date: 2026-10-29
+  note: >-
+    The alternative, listing today's RAFT assistant in Hess's registry unchanged and
+    splitting later, would have put rules for LENS development and reference builds
+    inside an analysis project, which MQ18 rules out, and left the split still to do.
+
+- id: MQ31
+  question: >-
+    Should an agent be startable in a light-context mode, loading only the minimum, for
+    a small task, as well as in the heavy-context mode it uses for real work?
+  state: on_hold
+  note: >-
+    The user's idea, 2026-10-29, to implement later: "heavy context and light context
+    agent loads so that when an agent just needs to go in and do something really quick,
+    it doesn't load up everything. It just loads up the minimal amount. So if you have to
+    have the presenter add a hyphen to a title, you don't need to have it load up all of
+    its context to do that. But in other situations, you would want it to have the full
+    context." What every session loads today, for when this is picked up: the four rule
+    tiers and any skill its CLAUDE.md imports with @ (the analysis agent and the
+    presenter import scientific-writing, the auditors evaluator-conventions); the
+    SessionStart hook's output, which prints the whole communication-style skill (about
+    35 KB) and the agent's inbox; and whatever its rules tell it to read before its first
+    reply. Open with it: who chooses the mode (the person starting the session, the
+    manager commissioning it, or the request's kind), what a light session must still
+    carry so it cannot break a rule it never loaded (the style rules the stop hook checks,
+    the boundaries), and whether a light session may write outputs that audits read.
+  ask_after: The user brings it up again, or the layout's remaining items are done.
+
+- id: MQ32
+  question: >-
+    Should the communication-style skill be divided by audience, so that an agent
+    loads only the writing rules for the text it actually writes?
+  state: on_hold
+  note: >-
+    The user's idea, 2026-10-29, to implement later with MQ31 (light and heavy
+    context): "it would be good to divide up the communication rules a little bit. Some
+    agents, if they're not speaking to me and not writing any rules, don't need any of
+    the conversational styles or scientific writing rules, where if someone's just
+    talking to me they would need to know about bulleting, items, and presenting the
+    first item on that list last, and discussing that in more detail. Whereas a presenter
+    who isn't interacting with me might just need scientific writing rules in place, but
+    there should be also general rules that it should never do, like never use em dashes,
+    never use any of the typical AI tells in its text."
+    What exists today: one skill, core/communication-style (about 620 lines), that every
+    agent loads through its SessionStart hook, beside scientific-writing (imported by the
+    analysis agent and the presenter) and instruction-file-maintenance (for rule files).
+    A first sorting of its sections by the user's three audiences, to start from:
+    (a) every text any agent writes: established vocabulary (COM-V), conventional word
+    combinations (COM-W), explain before naming (COM-N), concrete things and abstractions
+    (COM-A), sentences (COM-S), be direct (COM-D), show rather than label (COM-L), times
+    (COM-T), every word narrows the meaning (COM-Q), AI filler including the em dash rule
+    (COM-F01 to COM-F12), formulaic prose (COM-F13 to COM-F27);
+    (b) only text addressed to the user: scannable bullets and titles (COM-K), one
+    decision at a time with the open items numbered (COM-O01 to COM-O09), the next step
+    last (COM-O10 to COM-O17), code the user runs (COM-C), rewriting when the user does
+    not understand (COM-U), the opening name line (COM-R), building an explanation
+    step by step (COM-E);
+    (c) scientific prose and rule files already have their own skills. Open with it:
+    whether connected prose (COM-P) is (a) or (b); which agents speak to the user (today
+    every interactive session can), so whether the choice follows the agent or the
+    session; and what the Stop hook's identifier check (check_identifiers.py) enforces
+    for an agent that loads only (a). A split changes a shared skill, so it goes through
+    instruction-file-maintenance with every requirement accounted for.
+  ask_after: MQ31 is taken up, or the user brings either up again.
+
+- id: MQ33
+  question: >-
+    When do the shared versioned resources leave the older agent_resources/ for the
+    one-folder-per-agent tree, and are they moved or copied?
+  state: decided
+  decision: >-
+    Copied, before the older layout retires, in one window with the job system:
+    jobs, images, contracts and the three analysis libraries are copied into
+    meta/shared_resources/all/; the originals of the images, contracts and libraries are
+    frozen read-only and stay readable for the older layout until it is archived; the
+    old job folder's name becomes a link to the copy, so there is one broker; every
+    project's lock, the machine config and the primary's mounts name the copies. The
+    tool store, the workflows releases and the skills stay links back.
+  decided_by: the user
+  date: 2026-10-29
+  replaces: MQ22 and MQ23 in part (their timing only)
+  note: >-
+    The user asked "when should we move over the large folders", then "How about we copy
+    instead of move", then "prepare the revised version". The reader session Bill found
+    three facts that set the scope: about 3,600 files of the built bcftools, htslib, bwa
+    and mhcflurry name the store's path, so a copy may not run (MQ22's rebuild stands);
+    the job system finds every image and contract from one resources folder and releases
+    images beside itself, so images and contracts switch with it; the RAFT runs read the
+    workflows releases at their path (MQ29). The skills stay one checkout while both
+    layouts run (MQ23). How the copied repositories travel inside the Meta-Agent's
+    repository is still MQ6; until then they are ignored there. The switch is
+    shared_switch/switch.sh in Bill's drafts, rehearsed by test_switch.sh.
+
+- id: MQ34
+  question: >-
+    Which folder of a project do the audit, state, schedule and download tools of the
+    Meta-Agent read, now that every project's work runs in the one-folder-per-agent tree
+    and the folder it had before is frozen?
+  state: decided
+  decision: >-
+    The folder in the tree is the project. `projects` in the Meta-Agent's
+    docs/projects.yaml names the tree path for all four, and the frozen folders move to
+    a list of their own, `frozen_originals`, which only the pin reader reads, because a
+    frozen project must still reproduce. Every other tool reads `projects` and does not
+    see a frozen folder at all. No tool names either shape: each resolves the workspace,
+    the audit results, the review's folder and the decks from the project, through the
+    contract the project pins.
+  decided_by: the user
+  date: 2026-10-30
+  note: >-
+    The user asked what was next for the migration and chose this of the two ways
+    offered, the other being to teach each tool to read both lists and label every row
+    with the layout it came from. What was wrong: the stale-audit list, the dispatcher
+    and the state generator read the four frozen folders, so the list named two audits to
+    dispatch for Brudno, four for Binder and five for Dotti from folders nothing may
+    write into, told the reader to commit files there, and would have had the broker
+    refuse any round dispatched from it; the generated state's findings described the
+    frozen setups. Read in the tree instead, Brudno's audits are current, because its
+    reproducibility round was re-evaluated there on 2026-10-29 while the frozen folder's
+    results are from 2026-10-14. What was built: tools/project_paths.py, which loads the
+    contract's own tools/paths.py and answers for either shape; tools/agent_registry.py,
+    which reads a project's own registry for its agents and the name the job system knows
+    each by; the dispatcher's two routes, the agent's folder in the project under
+    <project short>-<agent short>, or the older setup pointed at a project by key; and a
+    state generator that reads each agent's folder in a project as a setup of its own,
+    each component from its folder in the tree, and the frozen folder's open channels
+    beside it. Each tool has its checks, and the three released names of the job system
+    are asked for the agents it resolves rather than read from site.yaml's map, which
+    names none of the tree's agents.
+
+- id: MQ35
+  question: >-
+    Does a project manager read the delivered dataset, so that it can read its project's
+    step currency itself?
+  state: decided
+  decision: >-
+    Yes, read-only, in every project: each manager's entry carries the same `{data}` row
+    the analysis agent and four evaluators already have, and it holds from that manager's
+    next start. The two alternatives offered were not needed: the analysis agent does not
+    publish step state as a file, and the contract's tool is not changed to report an
+    unreachable input as unknown.
+  decided_by: the user
+  date: 2026-10-30
+  note: >-
+    Raised by the Dotti manager's outbox item of 2026-10-30, written in its first session
+    in the one-folder-per-agent tree: ten of nineteen steps read as not current, each for
+    an input its binds do not reach, while its own type rules (PM-S03) have it take step
+    state from the contract's step_current.py. No manager in any of the four projects
+    binds the dataset. What was settled instead, and needs no decision: the workflow run
+    directory is bound read-only to the Dotti and Hess managers, and in Hess under
+    /project_raft as well, which is the name eight of its subjects' declared inputs
+    record (Dotti 982a4cf, Hess 036113c). That is necessary and not sufficient in Dotti,
+    where every declared path into the run starts at the dataset, so the eight subjects
+    with an input outside the analysis tree stay unreadable there until the dataset is
+    bound. The user named the narrower question themselves: of the two binds offered, only
+    the dataset is raw data. Two other ways were offered and are open if the answer is no:
+    the analysis agent publishes step state as a file in its output, or the contract's
+    tool reports an unreachable input as unknown rather than as not current. Both managers
+    have been told to report such a step as unknown for want of a bind meanwhile.
+    How it was decided, which is worth keeping: the user answered in the Dotti manager's
+    own session ("yes, bind the dataset read-only for the manager", 11:18 am Eastern),
+    the manager passed that up through its outbox, and this agent did not act on it,
+    because an agent's report of an approval is not the user's own words to this session
+    and a raw-data permission is `META-X01`'s to put rather than to take; the harness
+    refused the write for the same reason. The user then said it here, "yes, bind read
+    only", and the four registries were changed in the same minute (Dotti f794d64, Hess
+    4c8fa65, Brudno c39b385e, Binder 58812a9). The reading stands as the rule for the
+    manager role rather than for one project, which is what the question asked.
+
+- id: MQ36
+  question: >-
+    When one project's session reports a defect, is it fixed for that project or for every
+    project it reaches?
+  state: decided
+  decision: >-
+    Everywhere it reaches, in the same pass, and the answer to the project that reported it
+    says which projects the fix covered. Where a fix cannot reach a project yet, that
+    project and the reason are named in the same answer. The rule is `META-M29` in this
+    agent's rule file.
+  decided_by: the user
+  date: 2026-10-30
+  note: >-
+    The user's words, while this agent worked the project managers' outbox backlog: "make
+    sure the problems identified by one project are solved across all projects if
+    applicable". Three of that backlog's items were exactly this shape, and each stopped
+    every project of the tree rather than the one that reported it: the job-system lookup
+    the Brudno manager could not use from its own container, the chart generator the Dotti
+    manager worked around with a folder of links, and the presenter library that required
+    the older project shape and would have refused every build. Two more were the same
+    class without being reported twice: the bytecode tracked in one project's repository
+    and ignored in the other three, and the contract version Hess pinned, under which the
+    step tool could not read a project of this shape at all.
+
+- id: MQ37
+  question: Does the Figure Fidelity Audit's library adopt the contract's 0.1.61 catalog, with the Dotti
+    figures re-audited for the two checks it adds, and read a TSV source?
+  state: decided
+  decision: 'The catalog is adopted and no figure is re-audited for it, decided by this agent on
+    2026-11-02 and open to the user to reverse. The library takes the three entries the contract''s
+    catalog has carried since 0.1.61, which every project pins past: the numbers a picture prints, each
+    mark''s colour against the scale declared for it, and the bands of a flow diagram. A panel with no
+    mark of an entry''s kind and none declared is NOT_APPLICABLE for those three and for points and
+    distributions, where the rules had the weaker NOT_RUN that says the auditor could not look. No
+    re-audit is ordered: the adoption changes no judgment of any figure, and each project''s figures
+    take the new shape when its own manager next commissions a figure round, which is that manager''s
+    to weigh. Reading a TSV source (`fig_read_source()`) is not part of this and stays open as its own
+    request in the figure auditor''s outbox.'
+  decided_by: the Meta-Agent
+  date: '2026-11-02'
+  note: 'What prompted it: the figure auditor''s item of 2026-10-28, forwarded by the Dotti manager on
+    2026-11-02 asking for an answer before that project''s figure round. The round ran first, in the
+    chain its manager queued that morning, so the cost is now measured rather than estimated: of the
+    121 checks it recorded, 24 are NOT_RUN with the cause that nothing could be measured, and every one
+    of their observations says the panel draws no mark of that kind. Those 24 are written up for a
+    reader as checks nobody could run, which is what the weaker status says and not what happened.
+    Across the three projects with figure results the same class was 87 of 106 on 2026-10-30. What the
+    adoption does not do is check the numbers a picture prints or its colours anywhere: those entries
+    are asked of a figure only when its auditor next runs, and nothing in a stored result becomes
+    invalid, which 46 stored figure results were validated to show.'
+
+- id: MQ38
+  question: >-
+    Does a baseline entry written at another auditor commit stay usable in the trust
+    loop's controls, or does the loop re-baseline when an auditor's code changes?
+  state: open
+  ask_after: The next held-out Loki run is planned, which is this agent's to decide.
+  note: >-
+    From Loki's outbox item of 2026-10-21, found again by the content sweep of 2026-10-30
+    in the folder Loki had before it moved into the tree: its controls and its check now
+    warn on a baseline entry written at another auditor commit, and in the run of
+    2026-10-20 that was nearly every control, for all five auditors. So the warning is
+    either right and the loop needs a re-baseline step when an auditor's code moves, or
+    too strict and the entry stays usable with the commit recorded. Nothing in the loop is
+    wrong meanwhile: the warning is visible in each control's record. The adversarial loop
+    is this agent's throughout (META-M18d), so the decision is this agent's to take with
+    the shape of the next round, and it is recorded here because that round is not planned.
+
+- id: MQ39
+  question: >-
+    Does a declaration written in a project's own prose satisfy the transformation audit's
+    code check, or must it be the script's own expression?
+  state: decided
+  decision: >-
+    It passes when the auditor's reading finds it the same operation with the same
+    parameters, with both forms kept in the result and a warning only where they differ in
+    substance. The reading states that judgment per operation; saying nothing is still a
+    warning, because the judgment is the auditor's to make rather than its library's to
+    assume. A declaration in code that differs from the script stays a failure, and no
+    judgment of prose excuses an operation that changes the output and is declared
+    nowhere. The rule is `TRA-S308` in that auditor's type rules.
+  decided_by: the user
+  date: 2026-10-30
+  note: >-
+    The user asked whether the errors the Brudno audits were finding are systematic. Of its
+    non-passing checks, all 48 transformation warnings were this one class, on one check,
+    with the auditor itself reading the declaration and the script as the same operation:
+    `sum(count)` declared against `Matrix::rowSums(counts)`, and so on. Every stated claim
+    of that project read WARN because each cites at least one of the 48, which is what the
+    collaborators deck's audit statement would have carried. Dotti has three; no other
+    project has the class. Nothing in the audit contract asks a declaration to be code:
+    the warning was one line in the auditor's own shared library, which is why the standard
+    was this agent's to set and the decision the user's to take. The alternative they
+    declined was 48 declaration rewrites in Brudno and three in Dotti. Each project's
+    results change only when its own auditor re-reads them in a round.
+
+- id: MQ40
+  question: >-
+    Where do the two agents that belong to no project live in the tree, and how are they
+    started?
+  state: decided
+  decision: >-
+    The Meta-Agent's own folder is `meta/`, the folder that already holds the shared
+    resources, the design and its tools, mounted at `/workspace` as before. The Resource
+    Audit gets `resource_audit/` at the top of the tree, beside `meta/`, `analyses/` and
+    `system/`, and is a repository of its own, which that agent alone writes and commits.
+    Each has an entry in `meta/agent_registry.yaml` marked `needs_project: false`, and
+    both the launcher and `start_agent.sh` take such an agent's name alone and refuse a
+    project named with it.
+  decided_by: the user
+  date: 2026-10-30
+  note: >-
+    The user asked where the Resource Audit should go, since Loki and Heimdall already
+    belong to no project, and settled that this agent may have a workspace of its own and
+    that it is `meta/`. The Resource Audit sits outside `meta/` so that the record of what
+    the measuring found is not kept by an agent it measures. Its binds, its image and its
+    working tree are written out in the entry, as every agent's are, and the tests pin
+    both start shapes and that each project's analysis output stays read-only over this
+    agent's read-write view of the tree.
+
+- id: MQ41
+  question: >-
+    Is the unfinished split of the Meta-Agent's rule file into tiers, and of the
+    architecture specification into a general and a domain half, carried through?
+  state: open
+  ask_after: >-
+    The move into the tree is finished and the agents under oversight have run a round
+    from it.
+  note: >-
+    Four files in the tree hold halves of that split, written when it was begun and since
+    diverged from the files in force: the general specification in
+    `shared_resources/all/rules/ARCHITECTURE.md`, the domain half in
+    `meta/docs/split_in_progress_domain_spec.md`, the type tier in
+    `shared_resources/meta/rules/AGENT_TYPE_RULES.md` and the domain tier in
+    `meta/rules/DOMAIN_RULES.md`. Each now says at its head that it is not in force and
+    names the file that is, so no session reads a stale half as its rules. What the split
+    would buy is one set of rules for a Meta-Agent of any domain; what it costs is a
+    second place every rule change has to reach, and the first tier's rules for agents
+    under oversight (never commit, the manager writes your inbox) do not hold for this
+    agent and would need exceptions.
+
+- id: MQ42
+  question: >-
+    How does a second session of one agent work in the tree, now that the slot mechanism
+    lives only in the older setup's run command?
+  state: decided
+  decision: >-
+    The tree's launcher claims the slot itself, in Python, from the same tool the older run
+    command used (tools/clones.py), so one mechanism serves both layouts. Every start of
+    an agent that binds a working tree and a Claude home asks which slot is free: the
+    first is the primary and gets the registry's binds unchanged; every later session is a
+    reader, with every bind read-only but three. Its own workspace, generated at each
+    start in its slot folder, is bound at /reader and is the working tree the image's
+    guard is told about; its own Claude home is the slot's; and every inbox the registry
+    gives the agent read-write stays read-write, with the agent's own inbox bound at its
+    host path, which is how a reader asks the primary. The job spool is read-only, so a
+    reader starts nothing. The primary's folder in its Claude home is bound read-only, so
+    a reader reads the roll-up and the digests, and the user's stored memories are bound
+    read-only at the path the reader's own home looks in. The Slurm job and the tmux
+    session are named <short>-<slot>, and the launcher renames the job once the slot is
+    certain, since the name a start is submitted under is a guess. A reader takes one cpu.
+  decided_by: the Meta-Agent, on the user's instruction to set up non-primary sessions
+  date: '2026-11-03'
+  note: >-
+    The older run command claims a numbered slot, gives a reader its own folder and Claude
+    home, binds everything else read-only, binds the user's stored preferences read-only
+    and names the session for remote control (`tools/clones.py`, `clone_setup.py`,
+    `clone_prelude.sh`). The tree's launcher has none of that: it refuses a second session
+    in the same Claude home, which is the safe half, and nothing yet gives a reader its
+    own. So only one session per agent starts from the tree, and this agent's reader
+    sessions are the ones that will want it first, since the architecture gives readers
+    work (META-M21, META-M26).
+
+    What the start that prompted it did: a second allocation named meta-1 was refused,
+    because the launcher's only guard was another running job of the allocation's name.
+    That guard is replaced by the slot claim, which reads the queue for a job carrying
+    the slot's name and so still keeps two writers apart. What is not built: the broker's
+    unattended sessions claim no slot, because the broker builds its own command from
+    agents.yaml rather than through this launcher, and it already allows one session per
+    agent. Where the queue cannot be read, a claim is taken to hold, so a start that
+    cannot see becomes a reader rather than a second writer.
+
+- id: MQ43
+  question: >-
+    What does an audit result's status say when a check could not be run, and is it the
+    same answer for all five auditors?
+  state: decided
+  decision: >-
+    Each audit names, in its own type rules, the checks it must run on a subject of a
+    given kind. A result whose must-run check is NOT_RUN is NOT_RUN however many others
+    passed; any other NOT_RUN is recorded with its cause and leaves the status to the
+    rest. The must-run entries are `inputs` and `code` for transformation, `runnable` on
+    the project and `reproduced` on an artifact or figure (or `cited` where a result
+    carries an earlier one forward) for reproducibility, `reason`, `fit` and `claims` for
+    rationale, `numbers` and `evidence` for statistics, and `inputs`, `axes`, `groups`
+    and `words` for figures. The rule is stated once in the audit contract
+    (`audit_contract.md`, "A result's status from its checks"); no result is re-audited
+    for it, because a stored status stands until its own auditor writes that subject
+    again.
+  decided_by: the user
+  date: 2026-10-30
+  note: >-
+    The transformation auditor reported that a result whose inputs it could not check was
+    written PASS with nothing recomputed (the all-cells raw count object, A02, whose
+    dataset a batch job does not bind), and guarded its own stage 3 scripts against
+    writing another; the guard can go now that the library answers. Four of the five
+    libraries returned PASS unless every check was NOT_RUN, and the fifth, statistics,
+    already made a NOT_RUN `numbers` NOT_RUN by the ruling of 2026-10-16, so the
+    inconsistency was between auditors as much as against the type rules. The
+    transformation library's own comment stated the stricter order its code did not
+    implement. Measured before the decision, 35 of 574 stored results read PASS with a
+    check that could not be run, every one with cause `unmeasurable`: 25 Brudno figures,
+    6 Hess figures, 2 Dotti figures and 2 Hess reproducibility results. The alternative
+    offered, and declined as too blunt, was that any NOT_RUN makes a result NOT_RUN,
+    which would have turned those 33 figure results into figures reading as never
+    audited over a mark the picture cannot show; most of that class is a misrecording
+    the figure catalog of 0.1.61 already corrects (MQ37). What changed with the decision:
+    the four libraries' roll-ups and their tests, a test file for the figure library
+    (`tools/test_figure_result.py`, named in `FIG-B02`), one requirement in each of the
+    five type rules (`RAT-S09`, `REP-M26`, `TRA-S408`, `STA-S14`, `FIG-S11`), the
+    contract's wording, and the contract's audit view, which no longer lets a closed
+    finding or a disposition lift a row whose must-run check was never run. The contract
+    change is committed in `repo/` for the next release; the libraries reach each auditor
+    at its next `install_lib.py`, which is sooner, and the type rules say the rule in
+    words meanwhile.
+- id: MQ44
+  question: Does a project keep a CURRENT.md, the state note a session reads before substantive work and
+    replaces after it?
+  state: decided
+  decision: No project keeps one. The analysis agent's type rules no longer ask for the file, and the
+    contract's project_layout.md lists ANALYSIS.md, DECISIONS.md and QUESTIONS.md as a project's state
+    documents. Where the work stands is in the session's own report, the manifests and the audit view;
+    a durable decision is in DECISIONS.md, which ANA-D03 and ANA-D05 still require.
+  decided_by: the user
+  date: '2026-10-30'
+  note: The user's words were that the inline outputs of a session are better now, so the page is not
+    read. Three requirements carried it. ANA-D02 is removed. ANA-D03 keeps its ban on settling a strategic,
+    scientific or scope decision in passing, without naming the file. ANA-D09 now asks only that QUESTIONS.md
+    and DECISIONS.md be updated when a question or a decision changed. Nothing had to be deleted, because
+    no project in the tree held such a file. The contract change is committed in repo/ and ships at the
+    next release, 0.1.68, since 0.1.67 was cut minutes earlier. Two tracked copies of the analysis type
+    rules exist, under shared_resources/analysis/rules/ and tools/new_layout/rules/, and both were edited;
+    that they have drifted elsewhere is an open architecture point, not settled here.
+- id: MQ45
+  question: Two tracked copies of every agent's rule tiers exist, the staged ones under tools/new_layout/
+    and the ones each type folder holds. Does one go?
+  state: decided
+  decision: The staged copies go. Every agent in the tree is started by tools/launch_agent.py from its
+    project's agent_registry.yaml, so nothing installs or reads the per-type launchers any more, and shared_resources/
+    is tracked in this repository, which is the reason the staged tier existed. The folder is moved to
+    .trash/new_layout_superseded_2026-10-30 and its removal committed; its content stays in this repository's
+    history, which is the record the folder was kept for. This supersedes the point in D-358 that made
+    tools/new_layout/ the source of record for the launcher.
+  decided_by: the Meta-Agent, on the user's question
+  date: '2026-10-30'
+  note: 'Measured before removing it: all eight rule files had drifted from the live ones, by 6 to 29
+    differing lines, and the live copies are the newer and richer everywhere checked. The figure auditor''s
+    staged tier, for instance, lacks the requirement that a project-specific check goes in that agent''s
+    own lib/ with its test and lists two of its three self-tests. Dropping the CURRENT.md requirement
+    earlier the same day had to be made twice for this reason, once in each copy. The staged folder''s
+    own README already called itself superseded and said the per-type launchers are installed nowhere.
+    The user empties .trash/.'
+- id: MQ46
+  question: The tree carried a link, agent_work/shared_resources, to the folder inside this agent's repository.
+    Does it stay?
+  state: decided
+  decision: No. Every path that went through it now names agent_work/meta/shared_resources, and the link
+    is removed. The job system's release 0.2.82 rewrote ten layout_setup paths in its configuration, eight
+    in its example and one in its self-test; this agent's launcher test compares the expected bind list
+    as it stands rather than rewriting three paths first. The top-level diagram in docs/layout.md no longer
+    shows the link.
+  decided_by: the user
+  date: '2026-10-30'
+  note: 'The user asked what the second shared_resources beside meta/ was, took it for a second copy,
+    and then asked for the link to go. It was one folder by two names: both paths resolved to one inode.
+    The order mattered, because the broker reads the configuration it is running: the release went in
+    first, then the link was removed. After it went, the launcher suite passed run from the tree, a printed
+    bind list named the folder itself, and the broker kept starting jobs. What still names the shorter
+    path is the decisions archive, closed inbox items and session transcripts, which record what was written
+    then.'
+- id: MQ47
+  question: Where does an agent put a handoff between its sessions, a running note or a draft of a letter,
+    now that a documents folder is not the place?
+  state: decided
+  decision: 'In scratch/ in its own folder in the project, beside output/ and never inside it, which Git
+    ignores and anyone may empty. A documents folder holds the project''s state documents and its durable
+    supporting documentation and nothing temporary. A letter or a delivery that arrived is not scratch:
+    it is an input recorded in sources.yaml, and a draft reply is scratch only until it is sent. The generic
+    agent rules carry it as GEN-T01 to GEN-T03, the contract''s project_layout.md gives scratch/ its own
+    section, and this agent''s own documents folder follows the same rule as META-D14.'
+  decided_by: the user
+  date: '2026-10-30'
+  note: 'The user asked for documents folders to stay cleaner, saying a handoff or a communication is
+    not what they are for. What was in them: the Hess analysis documents folder held a communications
+    note, two handoffs and three draft replies to the collaborator beside its state documents; Binder
+    held a state note of the kind dropped with CURRENT.md; Dotti held a communications note and a draft.
+    Each of those three agents has an item to move its own, because a documents folder under output/ is
+    read-only to this agent. The Brudno project already ignored */scratch/, so the rule follows practice
+    rather than inventing it; the other three projects'' ignore files now carry the same line. This agent''s
+    own documents folder lost a migration note to scratch/ and two files of the Dotti project''s material
+    to that project''s scratch; five superseded design pages stay, because decision records name them
+    by path and a record is never rewritten (META-D04).'
+- id: MQ48
+  question: Does the gamer agent stand outside the projects, or serve one?
+  state: decided
+  decision: 'It serves one project, from its own folder in that project: analyses/Brudno_InVivoCART_2026/gamer,
+    with a registry row that reads the project and writes only that folder, and its Claude home at system/homes/gamer_Brudno_InVivoCART_2026.
+    It is started when it is wanted rather than kept running. The folder it had outside the tree is left
+    for the user to remove.'
+  decided_by: the user
+  date: '2026-10-30'
+  note: 'The user''s words: the gamer should serve a specific project, and moving it to one of the analyses
+    and starting it when needed is enough. It had not run since 2026-10-08. The project already tracked
+    its question bank and its built games under gamer/output/, so its rules now name output/bank/<topic>.yaml,
+    output/bank/general/<topic>.yaml and output/games/<topic>.html (GAM-M01, GAM-M02) instead of bank/<project>/
+    and games/<project>/; the duplicate copies are in gamer/.trash/. Its own history stays with the folder
+    outside the tree, which is the only thing the move does not carry. The job system has no entry for
+    it, so an unattended session of it needs one and a release first; a start from the login node needs
+    neither.'
+- id: MQ49
+  question: Does every agent folder in a project carry a rules/PROJECT_RULES.md, or does the project keep
+    one rule file?
+  state: decided
+  decision: 'One file, PROJECT_RULES.md at the project root, which every agent reads through the /project
+    bind it already has, with a heading per agent for what belongs to one agent. No agent folder carries
+    a rules/ directory and no registry row binds one. Each agent keeps its own THIS_AGENTS_RULES.md.
+    The paragraph each per-agent file opened with, naming which tier it is and who writes it, is not repeated:
+    the generic agent rules state it, and each type''s rules state the folder layout.'
+  decided_by: the user
+  date: '2026-10-30'
+  note: 'Thirty-four files became four. Requirements went from 175 to 149: in the Brudno project 41 to
+    30, Binder 50 to 46, Dotti 34 to 28, Hess 50 to 45. What went was duplication: the rule telling each
+    auditor to read the analysis agent''s project rules, six copies in one project, which the shared file
+    answers by existing, and the rule naming the project''s accepted findings, kept once under What governs.
+    Also dropped, as prose rather than requirements: each file''s tier paragraph and the paragraph restating
+    the agent''s own folder and what is read-only, which the binds enforce. Thirty-five rules rows left
+    the four registries. The vocabulary rules of the Brudno analysis agent (BRU-G05 to BRU-G08) now sit
+    in a project-wide section, so they bind every agent that writes reader-facing text rather than the
+    analysis agent alone. The contract''s project_layout.md states the new shape and ships at the next
+    release.'
+- id: MQ50
+  question: How much of a project does the Meta-Agent write, now that each project has a manager?
+  state: decided
+  decision: 'The tree is read-only to this agent. What it writes inside a project is that project''s own
+    configuration, its agent_registry.yaml, its lock and its PROJECT_RULES.md, and one channel: the project
+    manager''s comms/inbox. Everything else of a project, every agent''s folder, every output and every
+    other channel, is read-only, and what a project''s agents must change reaches them through their manager
+    (META-M03b, META-M03c). Outside the projects it still writes its own repository, the machine folder,
+    the adversarial runs, the versioned resources it releases, and the inbox of each agent that belongs
+    to no project. It reads the agents'' own rule files rather than editing them, and promotes a rule
+    that holds beyond its writer to the type tier, to ALL_AGENT_RULES.md or to the project''s rules (META-R06).'
+  decided_by: the user
+  date: '2026-10-30'
+  note: 'The user asked for the agent folders to be read-only, so that this agent is less a project manager
+    and more a big-picture agent. The push-back put and accepted: hiding those folders would blind the
+    generated state and the staleness tools, which read manifests and audit results directly, so the boundary
+    is read-only rather than invisible. The entry went from 35 rows to 50, because the writable places
+    are now named one by one instead of a blanket over the tree; collapsing a project''s three configuration
+    files into one folder would cut sixteen of them to four. It takes effect at this agent''s next start.
+    The same pass renamed GENERIC_AGENT_RULES.md to ALL_AGENT_RULES.md and THIS_AGENTS_ADDED_RULES.md
+    to THIS_AGENTS_RULES.md, 36 files and 108 texts between them.'
+- id: MQ51
+  question: How does the image guard accept the three project files this agent writes, which are bound as single files?
+  state: decided
+  decision: 'The guard accepts a file bound read-write when the run command names it in AGENT_WRITABLE_FILES,
+    a colon-separated list of container paths set with --env as AGENT_WORKDIR is. A file bound read-write and
+    not named is refused as before. The launcher makes no folder of such a bind and names every one to the
+    guard.'
+  decided_by: the user
+  date: '2026-10-31'
+  note: 'Prompted by the first start in the tree after MQ50: launch_agent.py called mkdir on Brudno''s agent_registry.yaml
+    (FileExistsError), and past that the guard would have refused, since a file cannot carry the sentinel.
+    Three options were put: allow listed file binds in the guard, drop the file binds and use the managers''
+    inboxes, or bind a folder per project. The user chose the first. It widens the write boundary by exactly
+    the files named, by a grant an agent cannot change from inside. Image 0.1.19 is proposed in the images
+    repository (801b29a) with a test; the launcher change is 0380e63. Both take effect only when the user
+    releases and builds 0.1.19 and this agent''s entry names it, so until then the start is refused.'
+- id: MQ52
+  question: Where do the project files this agent writes live, and how are their changes kept?
+  state: decided
+  decision: 'Each project gets a meta_data/ folder in its root holding the files this agent writes: agent_registry.yaml,
+    contract.lock.yaml and PROJECT_RULES.md, and any file added later. This agent binds that folder
+    read-write, one bind per project, and the rest of the project stays read-only apart from the manager''s
+    inbox. No lock backup files are kept. meta_data/ is its own Git repository. This agent commits each change
+    to it straight after making it, with a message saying why. The launcher commits whatever is left uncommitted
+    there before a project agent starts, with a message made from the diff and marked as made at launch, only
+    in the primary session, under a file lock, and records that commit with the shared-code commit it already
+    records. It never rewrites history.'
+  decided_by: the user
+  date: '2026-10-31'
+  supersedes: MQ50 (where it names the three files bound one by one), and MQ51 (the guard grant for file
+    binds, which stays in image 0.1.19 unused)
+  note: 'Prompted by the first start in the tree failing on the file binds (MQ51). The user chose one folder
+    per project over twelve file binds so that more files can be added without more binds, and chose Git
+    over .bak copies of a lock. Moving the files is each manager''s, since the project folders are read-only
+    here (META-M03b): the sequence is the launcher and tools reading meta_data/ with the old path as a
+    fallback, the contract''s layout page naming the folder and shipping at the next release, an inbox
+    item to each manager, then the 12 file binds replaced by 4 folder binds. The lock backups
+    (contract.lock.yaml.bak.*) are untracked in all four projects and the managers may delete them.
+    Until the move, image 0.1.19 is what lets this agent start.'
+- id: MQ53
+  question: What does a project's meta_data/ folder hold, and which repository tracks it?
+  state: decided
+  decision: 'meta_data/ holds a project''s contract.lock.yaml and agent_registry.yaml, and any file added
+    later; PROJECT_RULES.md stays at the project root. The project''s own repository tracks meta_data/ like
+    the rest of the project: it is not a repository of its own and is not ignored. The launcher commits
+    only that path before a project agent starts, as MQ52 set out, and this agent commits each change
+    to it straight after making it. The project''s PROJECT_RULES.md files and every reference to them
+    stay as they are. The managers move the two files when no session of their project is live and
+    delete the lock backups (contract.lock.yaml.bak.*).'
+  decided_by: the user
+  date: '2026-10-31'
+  supersedes: MQ52, where it puts PROJECT_RULES.md in meta_data/ and makes meta_data/ a repository of its own
+  note: 'Put to the user as three options for the rules file: delete every PROJECT_RULES.md and its references,
+    leave it where it is, or clear out the duplicated rules only. The user chose to leave it. Deleting
+    it would have removed 28 to 46 rules from each project, including rules the auditors follow, which
+    the project rules merge of 2026-10-30 had just put there. Because this agent still writes that
+    file (META-R06), its four file binds and image 0.1.19''s guard grant (MQ51) stay in use; the
+    registry and lock binds, eight in all, become four folder binds once the managers have moved
+    their files. The launcher, the host tools and the contract''s tools already read either place.
+    Dispatching an audit needs no extra record, because the project''s commit now covers the lock.'
+- id: MQ54
+  question: How is it recorded which skills a session loads, so the Resource Audit can see what they cost
+    and whether they are loaded when they are needed?
+  state: decided
+  decision: 'From the transcripts, by a tool of this agent, and by no rule asking agents to write it down.
+    Every session already records each skill it loads, because a skill arrives through the skill tool or
+    through a read of its SKILL.md and a transcript holds every tool call; prune_transcripts.py keeps tool
+    calls, so an old transcript still yields its loads. tools/skill_use.py walks every agent''s home of both
+    layouts and writes one row per load to docs/measured/skill_loads.jsonl, merging rather than replacing,
+    so a row stays once its transcript is pruned or archived. Each row carries the time (as recorded and in
+    Eastern), the agent, the session, the skill, whether it came through the tool or a read, the characters
+    of that skill''s SKILL.md, and the count within the session, which marks a skill a session loaded twice.
+    docs/measured/README.md names every field. The Resource Audit binds that folder read-only at /measured
+    and reads the rows, not the conversations, as it does the refused replies (RES-R02). Nothing is added to
+    ALL_AGENT_RULES.md and no hook is installed.'
+  decided_by: the Meta-Agent, on the user's request
+  date: '2026-10-31'
+  note: 'The user asked for every agent to write out if and when it loads each skill, suggesting
+    ALL_AGENT_RULES.md, so that the Resource Audit could check that conversation skills are loaded when
+    they are needed and only then. A rule would put text in every agent''s context, cost a write per load,
+    and still record nothing when a session forgot, and a rule is not the place for a fact a tool can read
+    (META-J10, META-R04). The first pass over every transcript found 632 loads across 24 agents: 230 loads
+    of the communication-style skill in 217 sessions, 36,795 characters each, 8.46 million characters of
+    context in all; 124 of the commit-message skill; 71 of the instruction-file-maintenance skill; and 25
+    loads of a skill the session already held, which is context paid for twice. What the rows cannot say is
+    which session needed a skill and loaded none: that judgment is the Resource Audit''s, from the rows
+    beside what the session was doing. Left open: the standing rule telling the Resource Audit to read the
+    rows belongs in its own type rules, which this agent cannot write from the tree (its folder is read-only
+    here but its rules file is this agent''s to write), so the rule waits for that bind.'
+
+- id: MQ55
+  question: How does this agent reach the type rules of an agent that belongs to no project, when that
+    agent's folder is read-only here?
+  state: decided
+  decision: 'By one read-write bind of the rules folder alone, named in this agent''s entry in
+    agent_registry.yaml and taking effect at its next start. The Resource Audit''s
+    {root}/resource_audit/rules is now bound read-write there, after the row that binds the whole tree
+    read-only, so the narrower row wins; the agent itself still binds that folder read-only, as every agent
+    binds the middle rule tier. The launcher drops the guard''s sentinel into every read-write folder
+    before the container starts, so no sentinel has to be placed by hand, and that agent''s .gitignore
+    already ignores the sentinel at any depth. Nothing else in its folder becomes writable: its code, its
+    measurements, its THIS_AGENTS_RULES.md and its channels other than the inbox stay read-only here.'
+  decided_by: the user
+  date: '2026-10-31'
+  note: 'The rule telling the Resource Audit to read the skill-load rows (MQ54) is a requirement in its
+    rules/AGENT_TYPE_RULES.md, which the layout decision of 2026-10-23 makes this agent''s to write and
+    that agent''s to read, and the tree gave this agent no way to write it. The user asked for the bind
+    rather than pasting the requirement in, which is the route that also serves every later change to that
+    file. A write bind is a boundary change, so it is the user''s to approve (META-X01). The same route is
+    open for Loki, Heimdall and any other agent of no project when their type rules need a change; a
+    project''s agents are not reached this way, because their rules are the project''s configuration and
+    reach them through their manager (META-M03b, META-M03c). The requirement itself is still unwritten: it
+    waits for the next start, and WORKLIST.md carries it as the first thing then.'
+
+- id: MQ56
+  question: Where does a project's external tool come from, now that a built tool store cannot travel with
+    the project that used it?
+  state: decided
+  decision: 'Through the workflow layer. An external tool a new project needs is run by the workflow layer,
+    in the container that layer fetches for it, and the shared tool store takes no new tool: it keeps the
+    versions the analysis that asked for them already ran. Where a step cannot be expressed as a workflow
+    process, so that a canonical script has to call the tool itself, that is the user''s to decide before
+    the tool is built, and not a quiet addition to the store. The store finishes the move MQ22 decided,
+    into system/tools on the machine that built it, and everything that names it moves with it: this
+    agent''s registry entry, the job system''s site.yaml, the project''s lock, the install recipes and the
+    two design documents. The rule is written as ARC-CS13 and ARC-CS14 in the architecture specification,
+    and ARC-CS08 is narrowed from the route any script takes to the store of what a script already runs.'
+  decided_by: the user
+  date: '2026-10-31'
+  note: 'What prompted it: the store moved out of agent_resources, and the move broke every absolute path
+    that pinned a tool. The Hess DH82 neoantigen project''s lock names eight tools by path and repository,
+    sixteen lines, and that project is the only one using the store: all nine built versions name it as the
+    requester, the Dotti B7H3 CAR project binds the store but calls nothing from it, and the other two
+    projects do not name it. A pinned path a folder move invalidates was never pinning the tool, which is
+    the user''s reproducibility objection. A container the workflow layer fetches is pinned by digest and
+    travels with the run, so new work goes that way. Consequences: the canonical scripts resolve each tool
+    through the lock (resolve_lock_tool), so correcting the lock''s sixteen lines reaches every script and
+    no project script changes; the two licensed tools (MSFragger, and MiXCR when it is needed) cannot be
+    published in a container either, so what that route needs of them is a question for the RAFT assistant,
+    whose field it is (META-N07); and re-doing the results that the store''s tools produced would be a
+    rerun of production, which is the user''s to order (META-L02) and was not ordered.'
+
+- id: MQ57
+  question: How does a session of the Meta-Agent start as a job, now that this agent is in the tree and
+    the tree has no run scripts?
+  state: decided
+  decision: 'Through the tree''s own launcher. `tools/start_agent.sh --job` writes a batch script that runs
+    `launch_agent.py` under a pseudo-terminal and submits it, and `meta-job` is that command with the name
+    the Claude app reaches the session by. The job carries the session''s own name, `meta-1`, which is the
+    name an interactive start gives its allocation, so the launcher''s refusal of a second session of one
+    agent covers both routes and one session per agent holds whichever way it was started (MQ42). Two
+    refusals come before anything is queued: a session of that agent already open, and a Claude home with
+    no login, which would come up at the sign-in screen with nobody there. `--stop`, which `meta-job-stop`
+    calls, cancels the batch session by name on the batch partition and leaves a session in a terminal
+    alone. The older layout''s tools/agent_job.sh keeps the agents that still have a run script of their
+    own and the session slots that go with it; no shortcut routes to it any more.'
+  decided_by: the Meta-Agent, on the user's report
+  date: '2026-10-31'
+  note: 'What prompted it: the `meta-job` shortcut answered "meta_agent: expected one run_*.sh in
+    /proj/bgvincentlab/users/dbortone/agent_work/meta, found 0". The job system''s site.yaml was pointed at
+    the tree copy of this agent on 2026-10-30, and agent_job.sh starts a session by finding the agent''s own
+    run script in its setup folder: the tree replaced those scripts with one launcher that reads
+    agent_registry.yaml, so the file it looked for exists nowhere. The interactive `meta` shortcut was
+    already going through the tree launcher, which is why that one worked. Consequences: this agent is the
+    only one the route serves, because the broker may not start it (host_only_agents in site.yaml) while
+    every other agent of the tree is asked for through the broker, which records, caps and endorses the
+    request; the slot machinery (tools/clone_prelude.sh and the reader session it makes) stays in the older
+    layout and reaches no agent of the tree, as MQ42 already said; and a job submitted this way is refused
+    while this agent is open in a terminal, so one session ends before the other starts. The checks are in
+    tools/test_launch_agent.sh, which runs the script the route writes against a stand-in container to see
+    that it starts the agent under the name the app reaches it by.'
+
+- id: MQ58
+  question: Does a primary agent session ask Slurm for one processor instead of two?
+  state: open
+  decision: ''
+  note: 'What prompted it: the Resource Audit measured 19 allocations of this agent (`meta-1`) holding
+    2 processors over 41.9 hours and peaking at 0.57 of a core, the Hess manager holding 11.2 hours
+    at a peak of 0.09 and the Brudno manager 10.8 hours at 0.04, one of them ending at its time limit.
+    The interactive partition gives the user 8 processors in all, shared by every session they have
+    open, so a processor held and unused is one another session cannot have. What is already decided
+    is narrower: a session that is not the primary asks for one processor and the primary keeps two
+    (D-295, D-379), and the tree launcher and the job system''s interactive_cpus both still give a
+    primary two. The Resource Audit read that decision as covering every session and reported three
+    tree sessions as breaking it, which they do not. What a change would cost: a session that
+    compiles, renders or runs a test suite in the foreground takes about twice as long on one
+    processor, and the sessions measured here do none of that. What would make it decidable: the busy
+    time of a session, which no record outside the Claude homes holds yet, and those are not bound
+    into the Resource Audit.'
+
+- id: MQ59
+  question: How many of the writing requirements does the short file for the structured-output agents carry?
+  state: open
+  decision: ''
+  note: 'What prompted it: the skill-load rows the Resource Audit built (docs/measured/skill_loads.jsonl)
+    record 231 loads of the communication-style skill across 154 sessions between 2026-09-22 and
+    2026-10-31, 8,499,645 characters, of which 219 were a session reading the file rather than asking
+    for the skill and only 13 were a second load inside one session. The 26 agents that write
+    structured records rather than prose account for 64 of those loads and 2,354,880 characters, so
+    giving them a subset of the rules instead of the whole file removes about 2.1 million of the 8.5
+    million. Three candidate sets are measured: 15 requirements and 4,415 characters; 25 requirements
+    and 5,956 characters, being the name line, the rules about naming a thing before its identifier,
+    the draft check, the evidence rules, times in Eastern and the em dash; and 40 requirements and
+    10,883 characters, being everything the Stop hook checker can refuse a reply for. The
+    15-requirement set is ruled out by measurement: it omits times in Eastern and the em dash, and
+    the Stop hook refuses a reply for both. Consequences: the choice between 25 and 40 is the choice
+    between changing the checker so it checks only what an agent was given, and giving every agent
+    every rule the checker enforces. The write-up is scratch/writing_rules_split_questions.md.'
+
+- id: MQ60
+  question: Is the short writing-rules file generated from the full skill, or kept as a second file with a drift check?
+  state: open
+  decision: ''
+  note: 'What prompted it: the short file repeats requirements that are also in
+    shared_resources/all/skills/repo/core/communication-style/SKILL.md, and two copies of one
+    requirement drift apart, which the instruction-file-maintenance skill exists to prevent. Two
+    routes: a script that holds the list of requirement identifiers, extracts those bullets and
+    writes the short file, with the generated state reporting it stale when the full file changes;
+    or two maintained files with a check that compares them. What is ruled out: having the full skill
+    import the short one, because an import is expanded only in a rule file, so a skill read as a
+    file would show the import line in place of the rules. Consequences: the generated route makes
+    the full skill the only place a requirement is written, which is what the user asked for in
+    saying nothing is cut from that file.'
+
+- id: MQ61
+  question: How is an agent given the tier of writing rules its session needs?
+  state: open
+  decision: ''
+  note: 'What prompted it: the user asked that the rules arrive deterministically rather than by an
+    agent deciding to fetch them, and that the analysis agent hold the full rules when it is talking
+    to the user or writing anything official. A session cannot judge what counts as official, and the
+    launcher knows whether a session is interactive but not what it will write. Two routes: the tier
+    is a bind, so each agent rule file imports one fixed path inside the agent folder and the
+    launcher binds either the full rules or the short file there, with the tier a registry field for
+    a routine launch and a request field for an unattended one; or the tier is fixed per agent, so
+    the analysis agent, the Presenter and the Scientific Context Review always carry the full rules.
+    Consequences: the bind route is the same mechanism needed to stop sessions fetching the file
+    themselves, since a relative import inside the agent folder has expanded for every agent tested
+    while the Resource Audit absolute import outside its folder has never expanded. It also costs one
+    bind per role in the job system configuration, which is one release.'
+
+- id: MQ62
+  question: Who turns the drafts of the structured-output agents into the text the user reads?
+  state: decided
+  decision: 'A communicator agent of its own, approved by the user on 2026-11-01, not the project
+    manager. A manager carries its whole project in context, so making it write prose for its own
+    agents is the expensive route; a session holding only the writing rules and one draft is cheap
+    and needs no project context, as long as the draft carries every fact. What it may do is delete,
+    reorder, retitle, cut filler, and fix a name or a time. What it may not do is introduce a number,
+    an identifier, a path or a quoted string that was not in the draft, because a session that did
+    not do the work cannot tell whether a sentence is true; a check that every such token in the
+    finished text appears in the draft enforces that without judgment. The chain is the drafting
+    agent, then this agent, then the Presenter, which arranges finished text rather than writing it.
+    Two consequences the user named in approving it: a drafting agent has to produce a complete
+    factual record rather than notes, and text bound for a slide has to be written to the slot it
+    lands in, which is MQ63. The agents that belong to no project have no manager either way, so
+    their write-ups were never the managers'' to do.'
+  decided_by: the user
+  date: '2026-11-01'
+  note: 'What prompted it: the user proposed that every agent but the Meta-Agent, the project managers
+    and the analysis agent write a draft text file, and that an agent which writes well turn the draft
+    into what the user reads. That proposal is what makes the writing-rules split safe, because an
+    agent holding only the short file then never hands the user prose. Two routes: the project manager
+    writes up its own project agents drafts, which needs no new agent and matches the one channel from
+    those agents to the user; or a new agent whose single job is writing up drafts, which needs the
+    user approval under META-X01 and would need enough project context to write about the work.
+    What is needed either way before it can run: where a draft lives in an agent folder, what shape it
+    takes, and who decides a draft is ready. Consequences: without this, the split leaves 26 agents
+    writing to the user with a quarter of the rules.'
+
+- id: MQ63
+  question: Where do the character limits for slide text come from, and which slots carry one?
+  state: decided
+  decision: 'Generated from the deck builder''s own geometry, decided by the user on 2026-11-02. The
+    builder records every slot as it measures it, with that slot''s width, the room left on the slide,
+    the smallest readable size and the spacing between its paragraphs, and writes the characters each
+    one holds to `slot_limits.yaml` beside that deck''s own `deck.yaml`. The number comes from the same
+    estimate the builder lays out with, so it moves when the template, the column or the floor size
+    moves, which a table written by hand does not: the route not taken put the limits in the contract,
+    where a change to the template silently invalidates every one of them. Which slots carry a limit
+    answers itself this way, because the ones that cannot flow onto another slide are the ones the
+    builder fits, each named in the table as the build names it. The agent that writes the text reads
+    the table through the read-only project bind it already has, so no new bind is needed.'
+  decided_by: the user
+  date: '2026-11-02'
+  note: 'What prompted it: the user asked for character limits on a deck''s sections so text does not
+    spill over, when the communicator starts handing the Presenter finished text. The decision that the
+    presenter arranges text and edits none of it (MQ67) made the limits blocking, because text nobody
+    may shorten has to be written to fit the slot it lands in. What is already true: the deck builder
+    never clips and never sets text below its ladder floor of 10pt, and a page whose text does not fit
+    there stops the build with the slide named, which the presentation citations skill states as PCI-V07
+    and PCI-V08 and the Presenter''s rules as PRE-M10. Body prose cannot overflow at all, because
+    flow_pages packs it into columns and onto as many slides as it needs. So the failure is late rather
+    than silent, and it falls on the slots that cannot flow: a context slide''s column, a figure''s
+    legend column, a figure''s right column, the what-we-found block, the audit statement slide, a
+    figure''s table, and a section divider. Measured on the Brudno in vivo CAR project''s full deck on
+    2026-11-02, the first deck this builder laid out for a project with one folder per agent: a figure
+    text page''s legend column holds about 1,180 characters at the floor size and its right column
+    about 2,969 over ten paragraphs, against written summaries that run from 53 to 815 characters, so
+    most of what is written already fits. Consequences: a template change moves every limit at the next
+    build, and the writer reads the table the last build wrote, which is the geometry its text will be
+    laid out in unless the template changed in between. Whoever compresses to fit needs the limits and
+    needs to know which slot a piece of text is for, so the draft has to name the destination.'
+
+- id: MQ64
+  question: How is the communicator's pass bounded, and what checks its text before a reader sees it?
+  state: decided
+  decision: 'One batch pass, and a two-way check against the record, decided by the user on
+    2026-11-01. The pass takes every audit result whose written text is missing or older than the
+    result and writes one file per result, so the writing rules are read once for every result ready
+    rather than once per session in each agent that writes records. No pass keeps a timestamp of its
+    own: the text records the audit_id and evaluated_at it was written from, which makes a halted run
+    continue rather than repeat and makes a re-audited subject due again by itself. The check runs in
+    both directions, because each catches a different fault: the text may state no number, identifier
+    or path the record does not hold, and it must carry every number, identifier, path, negation and
+    scope word the record does hold. A dropped negation is the failure that misleads rather than
+    merely reads badly, so it is held by presence on both sides rather than by a word count: prose
+    composed from a field says "neither recorded nor cited" where the field said "not recorded and
+    not cited", and a count would refuse that honest sentence. A check whose status is not PASS and
+    has no written text at all fails the pass, and a file the check refuses is left unwritten so the
+    reader sees the auditor''s own words. Nothing in another agent''s folder is writable to it. The
+    code is shared_resources/communicator/tools/faithful.py and results_due.py, with eleven and five
+    checks; both suites pass in agent_base v0.1.19, the image its registry entry names.'
+  decided_by: the user
+  date: '2026-11-01'
+  note: 'What prompted it: the user asked what reviews the communicator''s final text. A second agent
+    reading it only moves the question, since whatever reads that output would itself need reviewing,
+    and it costs another session and another copy of the rules. What is ruled out: letting it write
+    into an audit result. A check''s expected string is hashed and a project''s disposition is keyed
+    to that hash (audit_contract.md, "The project''s dispositions"), so rewording a question reopens
+    every finding filed against it, and a result another agent rewrote is no longer the auditor''s own
+    record. Consequences: faithfulness is checkable and checked; whether the prose reads well is the
+    user''s judgment alone, which is why each written file keeps the source it was composed from.'
+
+- id: MQ65
+  question: Is there one communicator for the whole tree, or one per project?
+  state: decided
+  decision: 'One for the whole tree, decided by this agent on 2026-11-01 and open to the user to
+    reverse. The reason the agent exists is that the writing rules are read once instead of once per
+    session in each agent that writes structured records, and one communicator per project reads them
+    once per project, which gives back most of the saving: four projects would read 36,795 characters
+    four times a round rather than once. Nothing about rendering an audit result needs a project''s
+    narrative, and the agent writes only inside its own folder, so no per-project write boundary is
+    involved either. What one agent across projects does cost is vocabulary, and that is what
+    CMN-B06 now answers: a project fixes what its own measurements are called, so the pass reads that
+    project''s PROJECT_RULES.md before writing anything about it. The Brudno in vivo CAR project
+    calls per-cell depth "unique UMIs" and never "read counts", and a word carried from one project
+    into another states something that project does not measure. That read costs a few kilobytes per
+    project against a second copy of the writing rules per agent.'
+  decided_by: the Meta-Agent
+  date: '2026-11-01'
+  note: 'What prompted it: the user asked whether there is one communicator or one per project, after
+    the agent had been built as one. What stays with each project''s manager is unchanged: the manager
+    holds what reaches the user about its project and reads the same audit results, and the pass
+    renders those records rather than deciding anything about them, so a manager that disputes the
+    prose raises it in the communicator''s inbox. Consequences of one agent: a bad pass touches every
+    project, which is recoverable because each written file is keyed to the result it was written from
+    and a pass is repeatable, and a project waiting for its text waits behind the others in the same
+    pass.'
+- id: MQ66
+  question: How many projects does one communicator cover, and who starts it?
+  state: decided
+  decision: 'One per project, started by that project''s manager, decided by the user on 2026-11-02. The
+    whole chain of a project has to be runnable by its manager: the figures, the audits of them, the write-up
+    of what the audits recorded, and the deck built from that text. One communicator over the whole tree
+    broke that chain in three places, each of which stopped the manager on its own. The job system builds
+    a project agent''s name from that project''s own agent_registry.yaml, so an agent in meta/agent_registry.yaml
+    had no name a request could name. The manager may write only its own folder and the inboxes of the
+    agents it commissions (PM-B01), and the one instance''s inbox was in the Meta-Agent''s shared tree.
+    The text was written outside every project, where that project''s presenter, which binds its project
+    read-only, cannot read it. One instance per project answers all three with one file: the agent entry
+    and the manager''s two read-write rows for its inbox and its request folder, which the manager''s
+    own rule for starting work makes the whole permission (PM-D01), and the broker reads the same file,
+    so no release of the job system is involved. What is paid for it is the writing rules read once per
+    project rather than once per round: 36,795 characters four times where a project has results due.
+    Three rules that existed only to keep one shared pass from crossing projects go with it: the project
+    in the written path, the narrowing of a pass to the projects an item names, and the reason under CMN-B06,
+    which keeps its requirement to take a measurement''s words from the project''s own PROJECT_RULES.md.'
+  supersedes: MQ65, which put one communicator over the whole tree and said it was open to the user to
+    reverse
+  decided_by: the user
+  date: '2026-11-02'
+  note: 'What prompted it: the Dotti manager cannot run the communicator, so the user ran a session of
+    it themselves between the audits and the deck. Consequences: each project''s text is in that project,
+    beside the records it was composed from and inside the repository its manager and its presenter already
+    read, so nothing new is bound to reach it; a pass that goes wrong touches one project; and a project
+    with no results due costs nothing, because no session is started for it. What this does not change
+    is MQ62, which gave the writing its own agent rather than the manager, and MQ64''s two-way check against
+    the record, which is what makes the text answerable to the auditor''s own words. Still open after
+    it: the presenter''s rules do not yet say where finished text comes from, and the contract''s map
+    of which agent owns which folder of a project has no entry for a communicator, which matters when
+    a contract tool or the audit view reads the text.'
+- id: MQ67
+  question: Who writes the words a reader of a deck sees, and who only arranges them?
+  state: decided
+  decision: 'The communicator writes them and its text is final; the presenter arranges what it is given
+    and edits none of it, decided by the user on 2026-11-02. The presenter composes its own audit prose
+    today, from the audit view''s statuses: the statement slide a collaborators deck carries, the entries
+    of the document beside it, and the findings the full deck shows. Those sentences move to the communicator,
+    which is the agent that holds the full writing rules and whose text is checked against the auditor''s
+    own record in both directions. What it costs is a second text per result, because a collaborators
+    deck carries no artifact, figure or claim identifier at all and the text that carries the whole record
+    is dense with them: every written file now holds `for_readers` beside it, naming each subject by the
+    name the project stores for it (an artifact''s and a figure''s `name`, a claim''s `short_name`, which
+    `subject_names.py` lists). The faithfulness check holds that passage to three rules: it names no identifier,
+    every number in it is one the result states, and every subject name in it belongs to a subject the
+    result names, so a finding cannot be attributed to another figure by calling it something the record
+    never pointed at. A file written before the passage was asked for is due again, so the next pass fills
+    it.'
+  decided_by: the user
+  date: '2026-11-02'
+  note: 'What prompted it: the Dotti B7-H3 CAR-T project''s first pass wrote up all 91 of its audit results,
+    and the question was which of the presenter''s two decks reads them. This agent recommended the full
+    deck and the review bundle only, leaving the collaborators statement with the presenter because the
+    written text carries identifiers that deck may not show; the user decided the other way, that the
+    presenter arranges and the communicator''s text is the final edit. Consequences: the presenter''s
+    rules that have it compose audit prose have to be rewritten to read it instead, and the shared deck
+    builder has to read the written files, which is where the open question about the slide slots and
+    their character limits (MQ63) now blocks, because text nobody may edit has to be written to fit the
+    slot it lands in. What does not change: the deck''s own figure numbering stays the deck''s, so a passage
+    written for a reader names a figure by its stored name and never by a number the deck assigns, which
+    no writer can know before the deck is built.'
+- id: MQ68
+  question: Where does a figure's main finding sit on its intro slide, and what does the slide's own title carry?
+  state: decided
+  decision: 'The question is the title of both of a figure''s pages, and the main finding is set across the bottom
+    of the intro slide under both columns, decided by the user on 2026-11-02 and relayed by the Dotti B7-H3 CAR-T
+    project''s manager. No slide takes the finding as its title. The finding keeps its "Answer." label, so the
+    page still reads as the question answered, and the presenter''s type rules state the placement as PRE-U27
+    beside the two-page rule PRE-U21 that puts the question on both titles. The band runs the width of both columns,
+    12.233 in, and its share of the page is capped at 1.1 in, which the builder''s own estimate makes 928 characters
+    at the floor size of 10 pt. The two columns end above it, so a longer finding leaves them less room and neither
+    is ever set smaller than that floor: a finding of 300 characters takes 0.62 in at 12.5 pt and leaves the right
+    column 5.41 in, which holds 2,369 characters, where that column had 6.21 in and 2,957 characters while also
+    carrying the finding itself. Every build writes those three budgets to slot_limits.yaml beside the deck, so
+    the agent that writes the text reads them rather than being told a number (MQ63).'
+  decided_by: the user
+  date: '2026-11-02'
+  note: 'What prompted it: the Dotti collaborators deck''s review asked for titles that state the conclusion,
+    which the two-page rule PRE-U21 refused, and the manager held both titles until the user decided. The user''s
+    words, as that manager quoted them: "main figure question at the top of the figure intro slide and the figure.
+    main figure finding at the bottom of the figure intro slide." Consequences: the answer leaves the top of the
+    intro slide''s right column, where it had opened that column, and becomes a measured slot of its own, so a
+    figure pack''s page carries its claim''s statement in the same band. A build in fit mode now prints where
+    each text page''s columns end and where its band sits, which is how the placement is checked without exporting
+    the deck, because the agent image this agent runs in has no qpdf to read the PDF''s links. What does not change:
+    what the band holds is the answer the slide text already carries, so no deck''s text is rewritten for the
+    move, and the next build of each deck lays it out in the new place.'
+- id: MQ69
+  question: May the Brudno project's transformation auditor read the raw dataset?
+  state: decided
+  decision: 'Yes, read-only, decided by the user on 2026-11-02. The auditor''s entry in that project''s meta_data/agent_registry.yaml
+    carries the row {at: "{data}", from: "{data}", mode: ro}, which resolves to /proj/bgvincentlab/datasets/Brudno_InVivoCART_2026
+    at its own path, in its own sessions and in the jobs it submits, and is the row the same evaluator in the
+    Dotti project already had. No other agent of the Brudno project changed, and no other project changed. The
+    file is committed by the launcher at the next start of any agent of that project.'
+  decided_by: the user
+  date: '2026-11-02'
+  note: 'What prompted it: the inputs check of the all-cells count object reads the raw data, and with no dataset
+    bound that result and the four claims that cite it read as never run, which is five of the seven rows the
+    first held-out Loki round needs for its stale baseline. The auditor raised it on 2026-10-30 ("batch jobs do
+    not bind the dataset directory"), its manager forwarded it the same day and again on 2026-11-02 with the measurement.
+    A bind of raw data is a change the architecture specification has this agent propose rather than make (META-X01),
+    so it was put to the user alone, with the row and the one agent it is added to. Consequences: those five rows
+    need one more dispatch of that auditor, which is its manager''s. What does not change: no other evaluator
+    of the Brudno project gained raw-data access, and whether the three other evaluators that have it in the Dotti
+    project should have it here was not asked and stays unasked.'
+- id: MQ70
+  question: How does an evaluator tell a second session of itself from the same evaluator working on another project?
+  state: decided
+  decision: 'By the project each session records beside its own process, not by the Claude home, decided on 2026-11-02.
+    Every project''s evaluator of one type shares one Claude home, and the session-start check read that home''s
+    session files, so a session of the same type on another project read as a second writer: the Brudno transformation
+    audit dispatched at 2:58 pm found the Dotti one that started at 2:48 pm, took neither inbox item, wrote no
+    result and ended, spending a dispatched audit and a job slot on nothing. The check now writes the project
+    its own session is bound to, by the short name in that project''s agent_registry.yaml, into /claude_home/.claude/agent_projects/
+    under its session id and under each of its ancestor processes, and passes over a session whose recorded project
+    is a different one. A session that recorded no project is still reported, so the safe behaviour is what happens
+    when anything is unknown. Six cases in tools/test_inbox_delivery.py pin it. The homes stay one per agent type:
+    splitting them per project would have meant 20 new homes, and a copied credential is safe only for a throwaway
+    run, because a refresh rotates the token and the other copies stop working, so each new home would have needed
+    a sign-in of the user''s.'
+  decided_by: the Meta-Agent, under the user's instruction to settle the collision
+  date: '2026-11-02'
+  note: 'What prompted it: the first held-out Loki round needs a stale baseline from the Brudno transformation
+    audit, and that audit was dispatched twice without auditing anything, once because the host committed the
+    project three minutes after the session started and once because of this check. The hook''s own message said
+    the other session ''has the same binds and the same inbox'', which was true when one setup served every project
+    and is false now that each project holds its agents'' folders. Consequences: the hooks are written into each
+    agent''s folder, which is read-only to this agent, so the installer is handed to the user as staged/reinstall_session_hooks.sh,
+    over 39 project agent folders, the four agents that belong to no project and this agent''s own workspace;
+    until it is run, two projects'' evaluators of one type still cannot work at once. What does not change: two
+    sessions of the same project''s agent still refuse to write over each other, and the 30-minute quiet rule
+    is untouched.'
+
+- id: MQ71
+  question: May a project manager raise a step job's memory and rerun it, without the Meta-Agent?
+  state: decided
+  decision: >-
+    Yes, up to 32 GB, for a job that ended OUT_OF_MEMORY, with the script unchanged and the
+    request naming the measured peak. The job system already takes `--mem` on a submit and the
+    policy lets a request raise a kind's default up to the caps (16 CPUs, 128 GB, 24 hours), so
+    nothing in it changes; what was missing is the permission, which goes in the project
+    manager's type rules. Two cases stay with the performance agent: a script that already has
+    an entry in tuning/settings/<spool>.yaml, whose entry wins over what any request asks for,
+    and a step that needs more than 32 GB.
+  decided_by: the Meta-Agent
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the user's words of 2026-11-03, relayed by the Dotti manager, that a
+    manager "ought to be able to increase memory and ram and rerun", after the Dotti library
+    read QC step was killed at about 6.3 GB in a 6 GB r_step job. The ceiling is set rather than
+    asked for: the user named none, 32 GB is twice the largest memory any settings entry holds
+    and half the `rerun` kind's 64 GB, and a step that wants more has an appetite the performance
+    agent should measure instead. The rule is written when no manager session is open: the type
+    rules are bound read-only into a running container, and the Dotti manager's session was live
+    when this was decided.
+
+- id: MQ72
+  question: Does a collaborators deck move its full legends and detailed methods into an appendix?
+  state: decided
+  decision: >-
+    No. The figure text page keeps the legend and the methods, as the user's layout of
+    2026-11-03 has it, and the deck review's request to move them into an appendix of about 11
+    to 13 main pages is withdrawn. No appendix is added to the presenter's shared library for a
+    collaborators deck, and the presenter's type rules, which already carry that layout as
+    PRE-U21, PRE-U28 and PRE-U29, need no change for it.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the Dotti Presenter reported on 2026-11-03 that the deck review relayed on
+    2026-10-30 and the user's layout of 2026-11-03 ask for opposite things, and it moved nothing
+    while they disagreed. The Dotti manager put the two layouts to the user and relayed the
+    answer. Consequences: a collaborators deck of eight figures is about 22 slides, not 13, and
+    the guide slide's layout sentence stays the one line the review asked for, its detail
+    dropped rather than moved, because no slide now exists to take it. What does not change: a
+    legend too long for its page is still shortened by the slide file's own legend_cut and
+    nowhere else.
+
+- id: MQ73
+  question: How does a rationale verification script notice a legend entry edited after it was judged?
+  state: decided
+  decision: >-
+    The script records the text it read, and judge_legend() refuses the run when the entry no
+    longer holds it. Each key of the spec's legend block is now {text, findings} rather than a
+    list of findings, with sha256 of the entry's text, whitespace closed up, accepted in place
+    of text. A key added or removed stopped the script already; an entry whose wording changed
+    now stops it the same way, naming the entries to read again. An entry judged as findings
+    alone is refused, with the message saying what to record, so a script written before this
+    stops rather than passing on a reading of text the legend no longer holds.
+  decided_by: the Meta-Agent
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the Dotti rationale audit reported on 2026-11-03 that the caption removal
+    of that day added sentences to legend entries of five Dotti figures, three of them stating
+    findings, and that rerunning the scripts would have passed every one; F008's claims reading
+    would also have been written again saying no legend entry states a value, which the new text
+    makes false. That auditor read every changed entry against the Git diff and revised the
+    readings instead. Consequences: every rationale verification spec that judges a legend must
+    record each entry's text before its script will run again, in the Dotti project and in the
+    Brudno in vivo CAR project alike, because the library is bound into both from
+    shared_resources/rationale/lib; a figure whose legend has not changed costs one line per
+    entry and no re-reading. The alternative, an optional field, would have left the fault in
+    place for exactly the scripts written before anyone asked the question.
+
+- id: MQ74
+  question: May a figure and the table it draws carry one stored name, and may a stored name hold a scope word?
+  state: decided
+  decision: >-
+    Both are allowed, and the faithfulness check was wrong to refuse them. The writing rule on
+    stored names, COM-L15, holds within one kind, so a figure and the artifact it draws may
+    share a name and neither needs renaming. faithful.py now holds a shared name to every
+    subject that carries it, and reports it only where the result names none of them; and it
+    takes the stored names out of the reader's passage before reading that passage for
+    negations, scope words, numbers and identifiers it adds, because the passage is required to
+    use those names as stored and their wording is the project's, not the writer's. The
+    communicator's type rules gain CMN-P10: where one name belongs to two subjects, the sentence
+    says which of them the finding is about.
+  decided_by: the Meta-Agent
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the Dotti communicator reported on 2026-11-03 that two of its 54 written
+    files stayed unwritten because the check refused them. The figure F005 and the table A010
+    are both stored as "Preparation comparison of the parental post-lymphodepletion sample", and
+    the check read the name as the table, which F005's rationale result names nowhere; and the
+    claim C005 is stored as "Hybrid yields more clonotypes despite fewer reads", whose "fewer"
+    the check counted as the writer scoping a finding the statistics result does not scope.
+    Consequences: both files pass the two checks that refused them, and the next communicator
+    pass writes them; what the check still reports of them is their text of 2 November, written
+    from an earlier result, which is what that pass replaces. What does not change: a scope word
+    or a negation the writer adds of their own is still caught, and without --names the passage's
+    names are neither checked nor taken out, which the run already says.
+
+- id: MQ75
+  question: 'What is a repository for: the machine, the domain, or the project?'
+  state: decided
+  decision: >-
+    One repository per kind of thing. `meta/` is general and every machine clones it.
+    Each domain has one agent-definition repository beside it: `analysis_agent_def/`
+    on the cluster, `story_agent_def/` and `webapp_agent_def/` on the user's Mac. Each
+    project is its own repository. The folders that hold projects (`analyses/`,
+    `stories/`, `webapps/`) are plain folders and no repository of their own.
+  decided_by: the user
+  date: '2026-11-03'
+  replaces: MQ7 in part (the domain as a unit; a project is still set up from its own registry)
+  note: >-
+    What prompted it: the reader session Bill worked the layout out with the user on
+    2026-11-03 and the user approved it in those words, "approve the move plan". The
+    decision that the Meta-Agent serves every kind of project (MQ7) had made the project
+    the only unit and dropped the domain, which left one repository holding the general
+    machinery and the analysis machinery together: the Analysis Contract, the three
+    analysis libraries, the analysis skills and the R images sit in `meta/` today, so a
+    machine that runs no analysis clones all of them. Consequences: everything particular
+    to data analysis leaves `meta/` for `analysis_agent_def/`; every file that names
+    today's `shared_resources` paths changes, the job system's own `registry.py` and
+    `mirror.yaml` among them, which makes that a release with its own changelog entry
+    (META-V08d) and the locks repointed after it. What does not change: a project is still
+    set up by writing its `agent_registry.yaml`, and projects still run on more than one
+    machine.
+
+- id: MQ76
+  question: Which agent types belong to every domain rather than to one?
+  state: decided
+  decision: >-
+    Seven, and they live in `meta/agent_def/`: `shared_resources/`, `meta/`,
+    `project_manager/`, `communicator/`, `loki/`, `heimdall/` and `resource_audit/`.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. These are the types that
+    coordinate, audit the auditors, or keep the machine: nothing in what they do is
+    particular to data analysis, to a story or to a web application. Consequences: a new
+    domain clones `meta/` and gets all seven without copying anything; the parts of their
+    rules that are about analysis move to the domain refinement beside them (MQ77).
+
+- id: MQ77
+  question: How does a domain refine an agent type it shares with every other domain?
+  state: decided
+  decision: >-
+    With a folder of the same name in the domain's definition repository, holding only
+    that domain's rules and tools. An agent then reads four layers in order: the rules
+    for all agents, the generic type, the domain refinement, and the project's own
+    `THIS_AGENTS_RULES.md`. Where two layers disagree, the more general one governs.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. Consequences: the rules of the
+    manager, the communicator, Loki and Heimdall are split between the generic folder and
+    the domain folder, each split following the `instruction-file-maintenance` skill with
+    its requirement report; every agent's `CLAUDE.md` imports the four layers in that
+    order. The general layer governing a disagreement is what keeps a domain from quietly
+    weakening a rule that holds everywhere.
+
+- id: MQ78
+  question: Is there one project manager type or one per domain?
+  state: decided
+  decision: >-
+    One type, with a domain layer beside it (MQ77). The same holds for the communicator.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. What a manager does, hold the
+    schedule and commission the work, is the same whatever the domain; what differs is
+    what it commissions, which is the domain layer. Consequences: one set of manager
+    rules is maintained rather than one per domain, and the analysis part of today's
+    manager rules becomes `analysis_agent_def/project_manager/`.
+
+- id: MQ79
+  question: What does a project repository track?
+  state: decided
+  decision: >-
+    Only what a rerun cannot reproduce, plus each agent's `THIS_AGENTS_RULES.md`. Files
+    stay where they are; an agent's running files and every regenerable output are
+    ignored.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. Consequences: a project's
+    artifacts, figures, decks, audit records and generated Gantt chart leave Git and stay
+    on disk, so a clone of a project is small and the reproducibility auditor's clone
+    still works, since it clones the project and resets to HEAD. The tracked list is in
+    the move plan's step for restarting each project repository, and `git ls-files` is
+    checked against it before the first commit.
+
+- id: MQ80
+  question: Where is a specialist agent that belongs to no project defined, and where does it work?
+  state: decided
+  decision: >-
+    Both inside the definition repository of the domain it serves. Its running files are
+    ignored, and its rules are bound to it read-only.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. The RAFT assistant and the
+    resource auditor each live in a folder of their own today, outside every repository.
+    Consequences: the RAFT assistant becomes `analysis_agent_def/raft_assistant/` with its
+    notes tracked, the resource auditor becomes `meta/agent_def/resource_audit/`, and each
+    one's binds give it the whole folder read-write except its own rules.
+
+- id: MQ81
+  question: What happens to a repository whose history no longer suits the new layout?
+  state: decided
+  decision: >-
+    It is restarted: `.git` removed, `git init`, one commit. Every such repository is
+    archived first as a `git bundle`, verified before anything is removed.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. A bundle keeps every commit the
+    audit records cite, since each record names its auditor's commit, its skills commit
+    and its contract commit. Consequences: a restarted repository has history unrelated to
+    its mirror, which the mirror refuses, so the user runs `tools/repair_mirror.sh` for
+    each one (META-V06b); and a failed step is undone by restoring `.git` from the bundle,
+    because ignored files never leave disk.
+
+- id: MQ82
+  question: Does `workflow_dev/` move with everything else?
+  state: decided
+  decision: >-
+    No. It stays where it is.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03, when the user listed the folders
+    the move touches and left this one out of it.
+
+- id: MQ83
+  question: What becomes of `agent_resources/`?
+  state: decided
+  decision: >-
+    It is retired once everything in it has a new home. The machine-only material goes to
+    `system/`: the built images and their build logs, the installed tool store, the LENS
+    workflow releases, `login/`, `secrets/` and `mirrors/`. Deleting the folder itself,
+    and `jobs.before_switch_20261029_212802/`, waits on the user's word after a period of
+    normal running.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. Consequences: whatever reads
+    those paths changes in the same pass, the broker's configuration and the mirror list
+    among them; the old folders of the resource auditor and the RAFT assistant are
+    removed once their copies run (MQ80).
+
+- id: MQ84
+  question: Do the versioned resources keep their own repositories, and where do they sit?
+  state: decided
+  decision: >-
+    Each keeps its own repository, its tags and its `versions/` folder: the Analysis
+    Contract, the job system, the skills, the three analysis libraries and the images.
+    Each sits inside the `shared_resources/` folder of the definition repository it
+    belongs to, which ignores it. The job system, the core skills and `agent_base` go to
+    `meta/agent_def/shared_resources/`; the contract, the three libraries, the analysis
+    skills and the `agent_r` and `agent_raft` images go to
+    `analysis_agent_def/shared_resources/`. Each resource that is restarted (MQ81) starts
+    with one tag at its current version, and its next release continues the numbering.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. Consequences: `release.sh`, the
+    project locks and the tests keep working per resource, because nothing about a
+    resource's own repository changes but where its folder sits; a pinned version keeps
+    its number across the restart, so no lock has to be rewritten for the numbering.
+
+- id: MQ85
+  question: Where does agent code that sits in a project folder today belong?
+  state: decided
+  decision: >-
+    In that agent type's folder in the domain's definition repository. The gamer's
+    `tools/` and `tests/` go to a new `analysis_agent_def/gamer/`; the presenter's `lib/`
+    and the rationale auditor's `lib/` go to `analysis_agent_def/presenter/` and
+    `analysis_agent_def/rationale/`. The other three projects are checked for the same
+    kind of folder in the same pass.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the same discussion of 2026-11-03. Code that every project of a
+    domain runs sits in one project's folder today, so a fix reaches the project that
+    reported it and no other, which is the failure META-M29 is written against.
+    Consequences: each of these becomes one copy with one set of tests, bound read-only to
+    the agents that run it.
+
+- id: MQ86
+  question: May this agent's read-only bind on the tree be opened while the approved move runs?
+  state: decided
+  decision: >-
+    Yes, for the window the move takes and no longer. The row that binds the whole tree in
+    `meta/agent_registry.yaml`, `{at: "{root}", from: "{root}"}`, is `mode: rw` while the move
+    runs and goes back to `mode: ro` when the move verifies; the case in
+    `tools/test_launch_agent.sh` that holds that row goes back with it, and both carry a
+    `MOVE WINDOW` comment naming this record so a search finds them. The boundary the
+    read-only row states (`MQ50`) is unchanged in every other respect, and what this agent
+    writes inside a project when the window closes is again that project's own configuration
+    and its manager's inbox.
+  decided_by: the user
+  date: '2026-11-03'
+  note: >-
+    What prompted it: this session measured what its own binds allow before starting the move
+    and found that most of the move is outside them. A session of this agent can rebuild
+    `meta/` in place and write each project's `meta_data/`, and it cannot create
+    `analysis_agent_def/` beside `meta/`, remove or write a project's `.git`, or move
+    `resource_audit/`, because the tree is bound read-only. The user asked for the move to go
+    ahead now and for the bind to be set back afterwards. Consequences: while the window is
+    open, any session of this agent that holds the primary slot can write any project's
+    output, which is what the read-only row exists to prevent; a reader session is unaffected,
+    since the launcher forces every row of a reader's list read-only whatever the registry
+    says. The restore is the last step of the move in `WORKLIST.md`, and the test's failure
+    message says what to put back if the move has verified and the row is still read-write.
+
+- id: MQ87
+  question: >-
+    Where do the image definitions sit, when one repository defines the general image and
+    the analysis ones?
+  state: decided
+  decision: >-
+    Whole, in `meta/agent_def/shared_resources/images/`. One repository holds
+    `agent_base.def`, `agent_r.def` and `agent_raft.def`, and it has a GitHub remote
+    (`pirl-unc/claude_agent_recipes`) and twenty released versions, so the placement
+    `MQ84` names for the two analysis images is not available without splitting a
+    repository and losing one half's remote and tags. The analysis domain's images are
+    defined in that general repository and reached by path from the domain's locks.
+  decided_by: the Meta-Agent, carrying out the approved move
+  date: '2026-11-03'
+  note: >-
+    What prompted it: the move's step that places each versioned resource in the
+    `shared_resources/` of the definition repository that owns it. The skills collection
+    raises the same question and is placed the same way, whole, under
+    `meta/agent_def/shared_resources/skills/`, where the core skills every agent holds
+    live beside the presentation skills one domain's presenter uses. Consequences: a
+    machine that clones `meta/` alone gets the definitions of all three images and the
+    whole skills collection, which is more than that machine's domain needs and costs it
+    the size of the definitions and the skills, not of a built image. Splitting either
+    one is a separate decision of the user's, with the bundles in
+    `system/archive/git_bundles/2026-11-03/` as the starting point; splitting the skills
+    collection also means a second `/skills`-shaped bind in every agent's registry entry.
+
+- id: MQ88
+  question: >-
+    Do the versioned resource repositories with no remote restart, as the projects and
+    `meta/` do?
+  state: open
+  decision: ''
+  ask_after: the move has verified and the mirrors are recreated
+  note: >-
+    What prompted it: the approved move restarts every repository that has no remote
+    (`MQ81`), and seven of them are versioned resources rather than things the move
+    reshapes: the skills collection, the job system with its tuning and proposed
+    repositories, and the three analysis libraries. Their file contents did not change in
+    the move; only the folder they sit in did. Against restarting them: each released
+    version records the commit it was exported from, every stored audit result names the
+    skills commit it was written at, and the job system's `proposed/` is a clone of its
+    `repo/`, so a restart leaves those references pointing only into the bundles. For
+    restarting them: every history in the tree would then begin in this layout. This
+    session left all seven histories intact and bundled them, which is the reversible
+    state. What would make it decidable: whether the user wants one clean start
+    everywhere, knowing what the recorded commits then point at.
+
+- id: MQ89
+  question: >-
+    What happens to the code an agent wrote inside a project that is not in its type
+    folder?
+  state: open
+  decision: ''
+  ask_after: each project's manager has answered which of its agents' helpers belong to every project
+  note: >-
+    What prompted it: the move takes agent code out of the project folders into the type
+    folders (`MQ85`), and the pass found that eleven agent folders across three projects
+    hold code of their own, not three. The gamer's whole implementation moved, because
+    nothing binds it and that agent is set aside. The rest did not: two projects' presenters
+    each hold a file called `not_substantiated.py` whose contents differ, and each project's
+    own `output/build/build_deck.py` imports it by the project's path, so moving either one
+    would stop a deck building. The same shape appears in the rationale, figure, statistics
+    and transformation auditors' folders, in the communicator's, and in two RAFT run
+    designers' folders, where several files are named after the project they serve and
+    belong to no other. Consequences while it is open: each project's restarted repository
+    tracks that code where it sits, so nothing is lost, and a fix to one copy still reaches
+    one project. What would make it decidable: each manager's answer, through its inbox,
+    on which of its agents' helpers hold for every project of the domain.
