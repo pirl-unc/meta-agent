@@ -158,7 +158,7 @@ agents:
   # The three resources the tree reaches by link: a bind of the tree gives the link and
   # not what it points at, so each target is bound at its own host path.
   - {at: /managed/agent_resources/skills,    from: "{general}/shared_resources/skills", mode: rw}
-  - {at: /managed/agent_resources/workflows, from: /proj/bgvincentlab/users/dbortone/agent_resources/workflows, mode: ro}
+  - {at: /managed/agent_resources/workflows, from: "{root}/analysis_agent_def/shared_resources/workflows", mode: ro}
   # The older layout, read-only: every folder there is frozen, and these rows let this
   # agent read what a frozen copy pins and what it held. They go when it is archived.
   - {at: /managed/projects/Brudno_InVivoCART_2026,    from: /proj/bgvincentlab/users/dbortone/archive/pre_tree_layout/analyses/Brudno_InVivoCART_2026,    mode: ro}

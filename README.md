@@ -180,9 +180,9 @@ For when the launcher itself is broken, the machine config is unreadable, or the
 tmux new-session -s meta-rescue
 srun --pty -p interact -t 8:00:00 --mem=16g --cpus-per-task=2 bash
 M=/proj/bgvincentlab/users/dbortone/agent_work/meta
-R=/proj/bgvincentlab/users/dbortone/agent_resources
+S=/proj/bgvincentlab/users/dbortone/agent_work/system
 IMG=$M/agent_def/shared_resources/images/versions/v0.1.19/agent_base.sif
-export CLAUDE_CODE_OAUTH_TOKEN=$(tr -d '[:space:]' < $R/secrets/jrr.token)
+export CLAUDE_CODE_OAUTH_TOKEN=$(tr -d '[:space:]' < $S/secrets/jrr.token)
 B="--bind /proj/bgvincentlab/users/dbortone --bind $M:/workspace"
 B="$B --bind $M/agent_def/shared_resources/skills:/managed/agent_resources/skills"
 apptainer exec $B --home $M/claude_home --pwd /workspace $IMG claude
