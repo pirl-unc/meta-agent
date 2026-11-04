@@ -348,10 +348,13 @@ out="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$L" AGENT_WORK_TREE="$F" PATH="$T/b
 # --- start_agent.sh, which writes the tmux and srun lines and starts nothing ------
 S="$HERE/start_agent.sh"
 out="$(bash "$S" meta --dry-run 2>&1)"
-has "start_agent: the Meta-Agent's session is named for the agent alone" "$out" "tmux session: meta-1"
+# The slot number depends on what is open on this machine, and a suite run from inside
+# a session of the agent would read its own slot, so these check the name and not the
+# number; which slot a start takes is checked in test_clones.py.
+has "start_agent: the Meta-Agent's session is named for the agent alone" "$out" "tmux session: meta-"
 has "start_agent: it starts the Meta-Agent with no project" "$out" "launch_agent.py meta;"
 out="$(bash "$S" resource_audit --dry-run 2>&1)"
-has "start_agent: the Resource Audit's session is named for the agent alone" "$out" "tmux session: resources-1"
+has "start_agent: the Resource Audit's session is named for the agent alone" "$out" "tmux session: resources-"
 out="$(bash "$S" "$P" analysis --dry-run 2>&1)"
 has "start_agent: a project's agent keeps its project in the name and the command" "$out" "$P analysis;"
 out="$(bash "$S" "$P" meta --dry-run 2>&1)"; st=$?
@@ -363,7 +366,7 @@ out="$(bash "$S" nonesuch --dry-run 2>&1)"; st=$?
 
 # --- start_agent.sh --job, the batch route: the Meta-Agent, whom the broker may not start
 out="$(bash "$S" meta --job --rc Meta-job --dry-run 2>&1)"
-has "--job: the job carries the session's own name, so one session per agent holds either way" "$out" "#SBATCH --job-name=meta-1"
+has "--job: the job carries the session's own name, so one session per agent holds either way" "$out" "#SBATCH --job-name=meta-"
 has "--job: it runs on this machine's batch partition" "$out" "#SBATCH --partition=general"
 has "--job: the name for the app is passed to the launcher" "$out" "RC_NAME=Meta-job"
 has "--job: the session runs under a pseudo-terminal, which Remote Control needs" "$out" "pty.spawn"

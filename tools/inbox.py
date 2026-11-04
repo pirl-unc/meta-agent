@@ -725,7 +725,7 @@ if TRANSCRIPT and os.path.exists(CHECKER):
             ("an id with no words",
              "- An id: the reader does not have the document it comes from and "
              "will not open it. Name the thing in a few words, then put the id "
-             "in parentheses after them if it is any use at all.\n"),
+             "in parentheses after them if it is any use at all (COM-L06).\n"),
             ("number that points into a list",
              "- A position in a list, such as 'requirement 7': say what that "
              "item actually says, because a position cannot be searched for.\n"),

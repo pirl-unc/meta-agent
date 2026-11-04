@@ -38,17 +38,21 @@ def transcript(path: pathlib.Path, text: str) -> pathlib.Path:
 
 
 def run(ws: pathlib.Path, script: pathlib.Path, tpath: pathlib.Path,
-        slot: str, sid: str):
+        slot: str, sid: str, role: str = "reader"):
     env = dict(os.environ)
     env.pop("SLURM_JOB_ID", None)
     env["CLAUDE_PROJECT_DIR"] = str(ws)
     env["TMPDIR"] = str(ws.parent)
     env["COMMUNICATION_STYLE_SKILL"] = str(
         pathlib.Path("/workspace/.claude/skills/communication-style/SKILL.md"))
+    # The launcher sets both, and the role is what the hook decides on: the primary holds
+    # a named slot too and signs with the agent's short name alone (COM-R03).
     if slot:
         env["CLONE_NAME"] = slot
+        env["CLONE_ROLE"] = role
     else:
         env.pop("CLONE_NAME", None)
+        env.pop("CLONE_ROLE", None)
     return subprocess.run(
         [sys.executable, str(script)],
         input=json.dumps({"session_id": sid, "transcript_path": str(tpath)}),
@@ -77,7 +81,7 @@ def main() -> int:
            "the same reply with the name in the opening line passes",
            r.stderr[:120])
 
-    r = run(ws, script, transcript(tmp / "c.jsonl", unsigned), "primary", "s3")
+    r = run(ws, script, transcript(tmp / "c.jsonl", unsigned), "Will", "s3", role="primary")
     expect("AND THE MESSAGE DOES NOT SAY SO" not in r.stderr,
            "the primary signs with the agent's plain name and is left alone",
            r.stderr[:120])

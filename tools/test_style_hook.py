@@ -82,8 +82,10 @@ def main() -> int:
               before[:300])
         check("the two rules that shape a reply are named in that opening",
               "COM-R01" in before and "COM-F11" in before, before[:300])
+        # The preview a long hook block is cut to is 2 KB, and the opening has to fit
+        # inside it whole, with room for the line that says where the rest was saved.
         check("the opening fits a short preview, so a cut cannot remove it",
-              len(before.encode()) < 1500, f"{len(before.encode())} bytes")
+              len(before.encode()) < 1900, f"{len(before.encode())} bytes")
         check("the skill's text still follows it", out.index("COM-V01") > 0)
 
         out = run_script(script, None)
