@@ -80,18 +80,8 @@ done
 # simply expected rw would fail from inside a live session, where --print-binds returns a
 # reader's list and every row of it is read-only.
 out="$(python3 "$TOOL" meta --print-binds 2>&1)"
-tree_mode="$(python3 -c "import yaml,sys
-r=yaml.safe_load(open(sys.argv[1]))
-m=[a for a in r['agents'] if a['name']=='meta'][0]
-print([b['mode'] for b in m['binds'] if b['at']=='{root}'][0])" "$TREE/meta/agent_registry.yaml")"
-if [ "$tree_mode" = "ro" ]; then
-    root_row="$(printf '%s\n' "$out" | grep -n "^  $TREE:$TREE:ro$" | cut -d: -f1)"
-    [ -n "$root_row" ] && ok "meta: the whole tree is bound read-only" || fail "meta: no read-only row for the tree"
-else
-    root_row="$(printf '%s\n' "$out" | grep -n "^  $TREE:$TREE:\(ro\|rw\)$" | cut -d: -f1)"
-    [ -n "$root_row" ] && ok "meta: the tree row is read-write, the window MQ86 opened for the move; MQ50's row is read-only" \
-        || fail "meta: no row for the tree at all"
-fi
+root_row="$(printf '%s\n' "$out" | grep -n "^  $TREE:$TREE:ro$" | cut -d: -f1)"
+[ -n "$root_row" ] && ok "meta: the whole tree is bound read-only" || fail "meta: no read-only row for the tree"
 for pr in $(ls "$TREE/analyses"); do
     rows="$(printf '%s\n' "$out" | grep -n "^  $TREE/analyses/$pr/.*:rw$")"
     stray="$(printf '%s\n' "$rows" | grep -v -E "/analyses/$pr/(agent_registry.yaml|contract.lock.yaml|PROJECT_RULES.md|meta_data|project_manager/comms/inbox):" )"
@@ -150,7 +140,7 @@ agents:
   - {at: /claude_home,                from: "{homes}/worker",     mode: rw}
   - {at: /hidden,                     from: "{empty}",            mode: ro}
   - {at: "{data}",                    from: "{data}",             mode: ro}
-  - {at: /jobs,                       from: "{shared}/all/jobs",  mode: ro, jobs: true}
+  - {at: /jobs,  from: "{general}/shared_resources/jobs",  mode: ro, jobs: true}
 YAML
 cat > "$T/bin/apptainer" <<'SH'
 #!/usr/bin/env bash

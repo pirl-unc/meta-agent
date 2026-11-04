@@ -138,9 +138,7 @@ agents:
   # resolve them as the host does: it reads every project, every agent folder and the
   # shared resources, and writes the locks, the rule files, the registries and the
   # inboxes.
-  # MOVE WINDOW, 2026-11-03: read-write while the approved move runs, and read-only again
-  # when it verifies (MQ86 restores MQ50's row and tools/test_launch_agent.sh with it).
-  - {at: "{root}",                   from: "{root}",                           mode: rw}   # the whole tree writable FOR THE MOVE ONLY; MQ50's row is `mode: ro`
+  - {at: "{root}",                   from: "{root}",                           mode: ro}
   # What each analysis produced, read-only on top of that: this agent coordinates the
   # work and changes no result.
   # The shared versioned resources at the container paths this agent's tools and the
