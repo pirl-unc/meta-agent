@@ -321,8 +321,14 @@ def setup_state(root, skills_repo, no_inbox=False, files=None, gitignore=None, s
     s["files"] = {f: (root / f).exists() or (ws / f).exists() or (root / "meta_data" / f).exists()
                   for f in files}
     ignore = (read_text(root / ".gitignore", "") or "").split()
-    s["gitignore_missing"] = [e for e in gitignore
-                              if e not in ignore and f"{ws.relative_to(root)}/{e}" not in ignore]
+    # An ignore file that ignores every path and then names what the repository tracks
+    # needs none of the entries asked for below: anything it does not name is already
+    # ignored. That is the shape a project's own ignore file has (MQ79).
+    if "/**" in ignore or "*" in ignore:
+        s["gitignore_missing"] = []
+    else:
+        s["gitignore_missing"] = [e for e in gitignore
+                                  if e not in ignore and f"{ws.relative_to(root)}/{e}" not in ignore]
     # Whether this directory holds the rule file an agent starts from. A project in the
     # one-folder-per-agent tree does not: each of its agents has one, and so does each
     # agent type's folder for what it adds. The checks that read a rule file or a session
