@@ -2275,3 +2275,28 @@ questions:
     that has one. Consequence: a round whose copy names an old release keeps a claim on that
     release, so `tools/pins.py` reports it as pinned and it is not removable while the copy
     is kept.
+
+- id: MQ102
+  question: May this agent write the shared tool store while the approved fold runs?
+  state: decided
+  decision: >-
+    Yes, for the window the fold takes and no longer. The row that binds the store in
+    `meta/agent_registry.yaml`, `{at: "{root}/system/tools", from: "{root}/system/tools"}`, is
+    `mode: rw` while the fold runs and goes back to `mode: ro` when the fold verifies,
+    carrying a `FOLD WINDOW` comment naming this record so a search finds it. What the window
+    is for is the nine Git records under `system/tools/<tool>/repo`, which become plain
+    folders: no version folder in the store is added, moved or removed in the window, no
+    tool's files change, and the read-only bind every consumer of the store holds
+    (`ARC-CS09`) is untouched.
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    What prompted it: the fold of every nested repository (`MQ96`) reaches nineteen
+    repositories, and the nine in the tool store are the only ones outside this agent's
+    writable binds, so the fold needs the same kind of window the move needed (`MQ86`). The
+    user was asked for the window with the fold's shape and answered "okay go ahead and do
+    that". Consequences: while the window is open this agent can write any file in the store,
+    which is what the read-only row exists to prevent, and a frozen tool copy that a project
+    pins is reachable; nothing else about the store's boundary changes, and a reader session
+    is unaffected, since the launcher forces every row of a reader's list read-only whatever
+    the registry says. The restore is the last step of the fold in `WORKLIST.md`.
