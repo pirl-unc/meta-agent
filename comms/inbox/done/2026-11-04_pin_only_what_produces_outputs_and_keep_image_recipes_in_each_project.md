@@ -65,3 +65,16 @@ Code that reads the lock's contract: `tools/launch_agent.py` line 108 (the `{con
 ## What is left to do
 
 Record the decision, make the five changes above with the requirement changes, regenerate the state, and tell this slot what was installed.
+
+## Outcome
+
+Installed on 2026-11-04 by the primary session, in commits `890e142` (this repository), `48a47b5` (`analysis_agent_def`), `7530e56` (the contract's held item) and `8a01aa6` with the merge `99cd3ce` (the image guard).
+
+* The four locks name no contract and carry a comment saying why. The launcher, `tools/project_paths.py`, `tools/system_state.py` and `tools/pins.py` resolve the newest release instead, through `locks.newest_release`, and the newest release is counted as pinned by every project so that it is never reported removable.
+* The drafted check is installed as `tools/check_image_recipe.py` with its eleven cases, reading the lock through `project_file()` as every other tool does. `tools/image_recipe.py` takes a copy and has eight cases of its own. The stamp lives at `system/scratch/image_hashes/<project>.json`, chosen here.
+* Each project holds `meta_data/image/agent_base/` and `meta_data/image/agent_r/` with the link to the built image, and `meta_data/.gitignore` keeps the link out of the history, so no project's root ignore file had to change and nothing waited on the user.
+* `tools/repin_image.py` writes the lock and the recipes in one run, with three cases pinning it. A start runs the check and refuses a copy that has drifted, with two cases.
+* Requirements: `ARC-LK32` to `ARC-LK36` added; `ARC-LK01`, `ARC-A01`, `ARC-C16`, `ARC-LK13` and `ARC-SW16` modified; the same statements in `CLAUDE.md`, Loki's type rules, `docs/agent_registry.md` and `docs/layout.md`. The contract's `versioning.md` and lock schema are a held item under `Unreleased`, because the freeze holds them.
+* Which contract a held-out run reads is decided (`MQ101`): the release its copy's lock names, and the newest where it names none.
+* Found while installing, and not in this item: five evaluator libraries, the review's and the presenter's review bundle raised a KeyError on a lock with no contract block. All of them now read the version and commit of the release bound at `/contract`. The transformation helpers' R change is unrun here.
+* The launcher's `agent_base` version still follows the locked `agent_r` release folder, which this item asked to be decided. It is unchanged and undecided.
