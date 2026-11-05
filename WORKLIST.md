@@ -20,11 +20,13 @@ What had happened: requiring `contract.version` in a project's lock refused ever
 
 * **Take the stopgap off Dotti's lock after the release.** It is an edit to a tracked file, so it shows in the project's repository; the release makes it unnecessary and the lock should name no contract again, as the other three do.
 
-## The one pass over the rule files, approved and not started
+## The one pass over the rule files: the rewrap done, the promotions begun
 
 This agent's, and the user approved it on 2026-11-05. One pass over every rule file that rewraps each requirement to one line (`IFM-D06`), promotes a rule that sits below the tier it holds for, and demotes a rule too specific for the tier it sits in. The specification is the survey a reader session wrote and reviewed with the user, `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clones/Bill/workspace/rule_tier_survey.md`: nine rule families two projects wrote separately that belong to the type, 26 families several types wrote separately that belong to the general tier or a shared skill with 191 duplicate lines, five disagreements between a higher rule and a lower one, and eight rules too specific for their tier. Each file takes two commits, the rewrap first and then the promotions, so that the second diff reads as one line per requirement. The item is `comms/inbox/2026-11-05_run_the_one_pass_over_the_rule_files_rewrap_promote_demote_w.md`.
 
-One part of it is done already: nine type-rule files stopped saying the contract is pinned per project (`fa5c328` in `analysis_agent_def`).
+Three parts are done. Nine type-rule files stopped saying the contract is pinned per project (`fa5c328` in `analysis_agent_def`), which was one of the five disagreements. The rewrap half is made in both repositories (`b800c97` here, `f16555f` there), putting 592 requirements across 21 files on one line each and changing no requirement's words. The self-test rule, the largest family of the survey's second section, is `GEN-K06` in the general tier now, and nine type files keep only the names of their own self-tests (`4eeac55` here, `441d31d` there).
+
+What is left is eight families of the first section, 25 of the second, four disagreements and the eight rules too specific for their tier, each a judgment per family with its own requirement-change report. One recommendation of the survey is withdrawn and must not be carried out: retiring the domain tier at `analysis_agent_def/shared_resources/DOMAIN_RULES.md`, because the open question about finishing the rule split (`MQ41`) names that file as one of the four halves it is about.
 
 ## Two questions about this agent's own rules and its readers
 
