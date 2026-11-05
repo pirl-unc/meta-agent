@@ -2089,3 +2089,167 @@ questions:
     count this resource at all, so the question needed a measurement by hand; and the Hess
     project's lock records no workflows version while its live run reads `v0.1.6`, so that
     analysis depends on a release its lock does not name.
+
+- id: MQ95
+  question: What does a project pin, when the agent system around it keeps improving?
+  state: decided
+  decision: >-
+    Only what directly produces an output. The lock keeps `image`, `tools`, `workflows` and
+    the `skills` selection, and the Analysis Contract stops being pinned: every project reads
+    the newest released contract, and a manifest keeps stamping the version it was written
+    under as a record of what was current. Every project keeps a copy of each image recipe it
+    runs under `meta_data/image/<image>/`, copied from the release its lock names rather than
+    from the working folder, with the built image beside it as a symlink the image repin tool
+    rewrites with the lock; `tools/repin_image.py` moves the lock and the recipe copy in one
+    run, `tools/launch_agent.py` stops a start when recipe and image disagree and
+    `tools/system_state.py` reports the mismatch.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it, in the user's words: "I don't see why things that don't directly
+    contribute towards producing an output need to be pinned", and "The other agent
+    architecture should just improve with time and make the project better". The reader
+    session Bill measured what the contract pin protects before the decision was recorded: no
+    project's script reads a computed value from the contract, each takes only the version
+    label, and the code that can change a result is each project's own `lib/contract.R`, which
+    Git already records. The recipe goes in `meta_data/` rather than a worker's folder because
+    a worker could otherwise edit the recipe that installs its own deny hook and guard.
+    Consequences: a contract release reaches every project at the next agent start, so
+    batching a release (`META-V05`) becomes the only thing spacing out new checks; the guard
+    in the image compares the lock's contract version and would warn at every start once that
+    block goes, so the comparison is removed in the same image release; Dotti's scripts have a
+    contract version typed in, which will read wrong once nothing pins it, and that is a
+    finding for its manager. Requirement changes this carries: the lock's definition
+    (`ARC-LK01`), the authority list's description of the lock (`ARC-A01`), an auditor
+    following the named project's contract version (`ARC-C16`), the guard's comparison
+    (`ARC-LK13`), the same statements in this agent's rule file, the type rules, the
+    contract's `versioning.md` and the lock schema, and the lock facts in `docs/layout.md`.
+    Still open in it: which contract a held-out Loki copy binds, which is this agent's own
+    call (`META-M18d`).
+
+- id: MQ96
+  question: How many repositories does this system keep, and what folds into them?
+  state: decided
+  decision: >-
+    Three kinds: `meta`, `analysis_agent_def` and one per project. Every repository nested in
+    the first two folds in as plain tracked files, each as one fresh commit with no history
+    merged and no bundle made at the fold, because the user asked not to keep old histories.
+    The nine records under `system/tools/<tool>/repo` become plain folders. The two analysis
+    libraries `agent_analysis_py` and `agent_analysis_sh` retire, and `agent_analysis_r` folds
+    into `analysis_agent_def`, installed into the image for any project that needs it so that
+    the image's software layer pins it. The contract keeps a version number and a release
+    step: a working folder in `analysis_agent_def`, one released copy beside it that agents
+    read, and a release that checks the changes, raises the number and replaces that copy. The
+    job system's source moves into `meta` as tracked files, its `proposed/` folder and its own
+    repository go, and two released copies are kept, current and previous; the job tuning
+    records move to `agent_def/resource_audit/output/tuning/`, tracked in `meta` and committed
+    from the host as a project agent's folder is. The `origin` setting goes from the two local
+    clones whose GitHub repositories the user is deleting
+    (`pirl-unc/analysis_agent_contracts` and `pirl-unc/claude_agent_recipes`). Built images
+    and released copies stay on disk, ignored.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: the user asked why a resource the system improves over time needs a
+    repository of its own, after the decision on what a project pins (`MQ95`). Supersedes the
+    record on each versioned resource keeping its own repository (`MQ84`) and the one on the
+    image definitions staying whole in their own repository (`MQ87`), and answers the open
+    questions on how a resource travels to another machine (`MQ6`) and on restarting the
+    resource repositories (`MQ88`). Consequences the fold has to carry: the skills commit a
+    held-out run records stops identifying the skills once they sit in `meta`, which `MQ97`
+    settles; agents bind `skills/repo` today, so a folder of `meta` bound directly means an
+    uncommitted edit also reaches them; each release's `RELEASE_COMMIT` and the stored audit
+    results will name commits that no longer exist, so anything resolving them has to report
+    rather than fail; and each resource's `release.sh` exports a whole tag, so the contract's
+    and the job system's need rewriting to work on one folder of a larger repository.
+    Nineteen nested repositories are in `agent_work` at the time of this record: four under
+    `analysis_agent_def/shared_resources`, six under `meta/agent_def/shared_resources` and the
+    nine tool folders. The nine are the only part of the fold this agent cannot write, so the
+    fold needs a window on `system/tools` in the way the move needed one (`MQ86`).
+
+- id: MQ97
+  question: What identifies the skills a held-out run used, once the collection folds into meta?
+  state: decided
+  decision: >-
+    A checksum of the skills folder, recorded in the run beside what a run records today. The
+    commit a run records (`ARC-H29`) stops identifying the skills once they sit in `meta`,
+    because it then changes with every unrelated commit to that repository. The auditors
+    inside `analysis_agent_def` have the same fault already, where a run records the
+    repository's commit for an auditor's own files (`ARC-H17`), and they get the same
+    treatment in the same change.
+  decided_by: the Meta-Agent
+  date: '2026-11-04'
+  note: >-
+    What prompted it: the reader session Bill found it while reading what the fold breaks, and
+    left it for the primary session as this agent's own call, which the rule on who owns a
+    held-out round (`META-M18d`) makes it. Consequences: a scoring record keeps telling which
+    skills and which auditor files a round ran against, so a baseline written at one state can
+    still be compared with one written at another, which is the measurement the open question
+    on reusable baselines turns on (`MQ38`). What it costs: one checksum computed at the start
+    of a run and two requirement changes, against the alternative of reading a commit that no
+    longer distinguishes anything.
+
+- id: MQ98
+  question: May this agent write the released copies the host runs?
+  state: decided
+  decision: >-
+    No. `meta/agent_def/shared_resources/jobs/versions` and
+    `meta/agent_def/shared_resources/images/versions` are bound read-only in this agent's
+    registry entry, over the read-write row that binds `meta` at `/workspace`, and a case in
+    `tools/test_launch_agent.sh` reads the registry and refuses either row written read-write
+    or placed before that row. A release is still written in `proposed/` here and cut by the
+    user on the host.
+  decided_by: the user
+  date: '2026-11-04'
+  note: >-
+    What prompted it: this session created and removed a file inside
+    `jobs/versions/v0.2.88`, the folder `versions/current` points at, which holds the broker's
+    loop, the job submission tool, the host release script and the agent start script. The
+    broker runs those outside any container with the user's permissions, and both the job
+    system's README and its batch file state that an agent writes nothing the host runs
+    (`D-103`). The move of 2026-11-03 put the job system inside `meta`, which is bound
+    read-write at `/workspace`, so the read-only row at `/managed/agent_resources/jobs`
+    was reached around by the other path to the same host folder; the released image
+    definitions, which a build job reads and which carry the deny hook and the guard
+    installed into every agent's image, were writable the same way. Consequences: no tool of
+    this agent writes those folders, so nothing of its work stops; the rows take effect at
+    this agent's next session. The stronger boundary, moving the released copies out of
+    `agent_work` to a folder no agent binds read-write, was weighed and left: it does not
+    depend on bind order, and it changes `system/config.yaml`, this agent's registry, the four
+    projects' registries, the host release script and the batch file, and it restarts the
+    broker chain on a new path. It is the question to take when the fold moves the job
+    system's source (`MQ96`).
+
+- id: MQ99
+  question: Do `meta`, `analysis_agent_def` and the four projects get new private remotes?
+  state: open
+  decision: ''
+  ask_after: the folded layout has run normally for a period the user is content with
+  note: >-
+    What prompted it: the fold removes the `origin` setting from the two clones whose GitHub
+    repositories the user is deleting (`MQ96`), which leaves every repository in `agent_work`
+    with no copy off this machine but the mirror store, and the mirror store is on the same
+    filesystem. The reader session Bill recommended new private remotes and recorded the
+    recommendation without a separate answer from the user, so nothing has been pushed.
+    What it needs before a first push: a scan of each repository for anything that must not
+    leave the machine, because a project repository tracks its agents' code and its
+    configuration, and the user's own word on whether to push at all.
+
+- id: MQ100
+  question: What happens to the Git bundles and the duplicate mirror store the move left?
+  state: open
+  decision: ''
+  ask_after: the folded layout has run normally for a period the user is content with
+  note: >-
+    What prompted it: the bundles of every repository as it stood before the move are in
+    `system/archive/git_bundles/2026-11-03/`, 1.7 GB, and the fold keeps no history
+    (`MQ96`), so those bundles are the only copy of what the folded repositories used to
+    hold. A second store of every mirror sits under the pre-move path
+    `agent_resources/mirrors`, about 7.7 GB, left by the mirror pass of 10:33 am Eastern on
+    2026-11-04 that ran after the folders moved and before the user corrected the mirror
+    destination; no pass has written to it since 10:41 am Eastern that day. Both are the
+    user's to remove (`META-M13`), and this agent has removed nothing. Related and already
+    measured: sixteen of the thirty entries in the job system's `mirror.yaml` name folders
+    under `archive/pre_tree_layout`, which no longer exists, so each pass skips them and
+    writes fifty-six lines about it; their mirrors are already in `system/mirrors`, so
+    dropping the entries loses nothing and is a job system release.

@@ -93,6 +93,40 @@ for pr in $(ls "$TREE/analyses"); do
     fi
 done
 
+# The copies the host runs are read-only to this agent (D-103, MQ98). The job system's
+# released versions and the released image definitions sit inside meta/, which is bound
+# read-write at /workspace, so each folder needs its own read-only row after that one: without
+# it this agent can rewrite the broker's loop, the host release scripts and the definition
+# every agent's image is built from. This case reads the registry rather than the printed
+# binds, because from inside a live session --print-binds returns a reader's list in which
+# every row is read-only whatever the registry says.
+if out="$(python3 - "$TREE/meta/agent_registry.yaml" <<'HOSTRUN'
+import sys, yaml
+rows = [a for a in yaml.safe_load(open(sys.argv[1]))["agents"] if a["name"] == "meta"][0]["binds"]
+ws = [i for i, b in enumerate(rows) if b["at"] == "/workspace"]
+bad = []
+if not ws:
+    bad.append("no row binds meta/ at /workspace")
+for rel in ("jobs", "images"):
+    at = f"/workspace/agent_def/shared_resources/{rel}/versions"
+    hit = [i for i, b in enumerate(rows) if b["at"] == at]
+    if not hit:
+        bad.append(f"no row for {at}")
+        continue
+    i = hit[0]
+    if rows[i]["mode"] != "ro":
+        bad.append(f"{at} is mode {rows[i]['mode']}")
+    if ws and i < ws[-1]:
+        bad.append(f"{at} comes before the row that binds meta/")
+print("; ".join(bad))
+HOSTRUN
+)"; then
+    [ -z "$out" ] && ok "meta: the released job system and image copies the host runs are read-only, after the row that binds meta/" \
+        || fail "meta: the released copies the host runs are not protected" "$out"
+else
+    fail "meta: the registry could not be read for the released copies" "$out"
+fi
+
 out="$(python3 "$TOOL" no_such_system_agent --print-binds 2>&1)"
 case "$out" in
     *"<project> <agent>"*) ok "a name that is neither a project nor one of those agents prints the usage" ;;

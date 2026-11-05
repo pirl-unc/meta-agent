@@ -152,6 +152,14 @@ agents:
   - {at: /managed/agent_resources/jobs/proposed,    from: "{general}/shared_resources/jobs/proposed",    mode: rw}
   - {at: /managed/agent_resources/jobs/spool,       from: "{general}/shared_resources/jobs/spool",       mode: rw}
   - {at: /managed/agent_resources/jobs/control,     from: "{general}/shared_resources/jobs/control",     mode: rw}
+  # The released copies the host runs, read-only over the read-write bind of `meta` at
+  # /workspace, which reaches the same host folders by their other path: the broker's loop,
+  # the job submission tool, the two host release scripts and the definitions every image is
+  # built from live in these two folders, and the job system's rule is that an agent writes
+  # nothing the host runs (D-103, MQ98). Both rows come after the /workspace row, or that row
+  # would cover them. A release is written in proposed/ and cut by the user on the host.
+  - {at: /workspace/agent_def/shared_resources/jobs/versions,   from: "{general}/shared_resources/jobs/versions",   mode: ro}
+  - {at: /workspace/agent_def/shared_resources/images/versions, from: "{general}/shared_resources/images/versions", mode: ro}
   - {at: /managed/agent_resources/agent_analysis_r,  from: "{root}/analysis_agent_def/shared_resources/agent_analysis_r",  mode: rw}
   - {at: /managed/agent_resources/agent_analysis_py, from: "{root}/analysis_agent_def/shared_resources/agent_analysis_py", mode: rw}
   - {at: /managed/agent_resources/agent_analysis_sh, from: "{root}/analysis_agent_def/shared_resources/agent_analysis_sh", mode: rw}

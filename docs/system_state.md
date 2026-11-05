@@ -1,6 +1,6 @@
 # System state
 
-Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums. Do not edit; regenerate.
+Generated 2026-11-05T00:07:32+0000 by `tools/system_state.py` without checksums. Do not edit; regenerate.
 `docs/agent_registry.md` describes what each component is for; this file says what exists.
 
 ## Reportable
@@ -20,7 +20,6 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 - project Brudno_InVivoCART_2026: Figure Fidelity Audit results evaluated at contract v0.1.66; lock pins v0.1.67
 - project Brudno_InVivoCART_2026: Scientific Context Review results evaluated at contract v0.1.55; lock pins v0.1.67
 - project Brudno_InVivoCART_2026: deck car_figures, built 2026-10-30T22:21:00Z, no longer says what the result says: C023 read STALE on the slide and reads PASS now
-- project Brudno_InVivoCART_2026: 1 job(s) failed in the last day, 1 cause(s): 20261103_195644_digests FAILED
 - project Brudno_InVivoCART_2026, its analysis agent: missing rules/PROJECT_RULES.md
 - project Brudno_InVivoCART_2026, its analysis agent: 4 open outbox item(s)
 - project Brudno_InVivoCART_2026, its communicator agent: missing rules/PROJECT_RULES.md
@@ -49,7 +48,6 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 - project Binder_Selection_Model: Transformation Fidelity Audit results evaluated at contract v0.1.56; lock pins v0.1.67
 - project Binder_Selection_Model: Statistical Validation Audit results evaluated at contract v0.1.56; lock pins v0.1.67
 - project Binder_Selection_Model: 6 audit result(s) STALE, subject regenerated after the audit: A02 (rationale), A02 (reproducibility), A02 (transformation), A11 (rationale), A11 (reproducibility), A11 (transformation)
-- project Binder_Selection_Model: 1 job(s) failed in the last day, 1 cause(s): 20261103_195639_digests FAILED
 - project Binder_Selection_Model, its analysis agent: missing rules/PROJECT_RULES.md
 - project Binder_Selection_Model, its analysis agent: 2 open inbox item(s)
 - project Binder_Selection_Model, its communicator agent: missing rules/PROJECT_RULES.md
@@ -66,7 +64,6 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 - project Hess_DH82_Neoantigen_2026: Statistical Validation Audit results evaluated at contract v0.1.56, v0.1.58; lock pins v0.1.67
 - project Hess_DH82_Neoantigen_2026: Figure Fidelity Audit results evaluated at contract v0.1.58; lock pins v0.1.67
 - project Hess_DH82_Neoantigen_2026: 78 audit result(s) would be STALE; the audit round is held until the analysis is final, by the user's decision of 2026-10-17 (D-275), so none of it is work owed now
-- project Hess_DH82_Neoantigen_2026: 1 job(s) failed in the last day, 1 cause(s): 20261103_195708_digests FAILED
 - project Hess_DH82_Neoantigen_2026, its analysis agent: missing rules/PROJECT_RULES.md
 - project Hess_DH82_Neoantigen_2026, its analysis agent: 1 open inbox item(s)
 - project Hess_DH82_Neoantigen_2026, its analysis agent: 5 open outbox item(s)
@@ -88,43 +85,38 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 - project Dotti_B7H3CART_2026: Transformation Fidelity Audit results evaluated at contract v0.1.61; lock pins v0.1.67
 - project Dotti_B7H3CART_2026: Scientific Context Review results evaluated at contract v0.1.61; lock pins v0.1.67
 - project Dotti_B7H3CART_2026: Scientific Context Review assessed 7 claim(s) whose statement has changed since: C002, C003, C005, C006, C007, C008, C009
-- project Dotti_B7H3CART_2026: deck dotti_collaborators, built 2026-11-03T19:31:07Z, no longer says what the result says: C003 read WARN on the slide and reads FAIL now
-- project Dotti_B7H3CART_2026: deck dotti_full, built 2026-11-03T17:52:29Z, no longer says what the result says: C003 read WARN on the slide and reads FAIL now
-- project Dotti_B7H3CART_2026: 1 job(s) failed in the last day, 1 cause(s): 20261103_195648_digests FAILED
+- project Dotti_B7H3CART_2026: deck dotti_collaborators, built 2026-11-03T19:31:07Z, no longer says what the result says: C011's rationale status read WARN on the slide and reads PASS now
+- project Dotti_B7H3CART_2026: deck dotti_full, built 2026-11-03T17:52:29Z, no longer says what the result says: C011's rationale status read WARN on the slide and reads PASS now
 - project Dotti_B7H3CART_2026, its analysis agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its analysis agent: 4 open outbox item(s)
 - project Dotti_B7H3CART_2026, its communicator agent: missing rules/PROJECT_RULES.md
-- project Dotti_B7H3CART_2026, its communicator agent: 2 open inbox item(s)
-- project Dotti_B7H3CART_2026, its communicator agent: 1 open outbox item(s)
+- project Dotti_B7H3CART_2026, its communicator agent: 2 open outbox item(s)
 - project Dotti_B7H3CART_2026, its figure_fidelity agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its figure_fidelity agent: 6 open outbox item(s)
 - project Dotti_B7H3CART_2026, its presenter agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its presenter agent: 3 open inbox item(s)
 - project Dotti_B7H3CART_2026, its presenter agent: 3 open outbox item(s)
 - project Dotti_B7H3CART_2026, its project_manager agent: missing rules/PROJECT_RULES.md
-- project Dotti_B7H3CART_2026, its project_manager agent: 8 open outbox item(s)
+- project Dotti_B7H3CART_2026, its project_manager agent: 1 open inbox item(s)
+- project Dotti_B7H3CART_2026, its project_manager agent: 12 open outbox item(s)
 - project Dotti_B7H3CART_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its rationale agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its rationale agent: 3 open outbox item(s)
 - project Dotti_B7H3CART_2026, its reproducibility agent: missing rules/PROJECT_RULES.md
-- project Dotti_B7H3CART_2026, its reproducibility agent: 3 open outbox item(s)
+- project Dotti_B7H3CART_2026, its reproducibility agent: 4 open outbox item(s)
 - project Dotti_B7H3CART_2026, its science_context agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its statistics agent: missing rules/PROJECT_RULES.md
 - project Dotti_B7H3CART_2026, its statistics agent: 1 open outbox item(s)
 - project Dotti_B7H3CART_2026, its transformation_fidelity agent: missing rules/PROJECT_RULES.md
-- project Dotti_B7H3CART_2026, its transformation_fidelity agent: 2 open outbox item(s)
+- project Dotti_B7H3CART_2026, its transformation_fidelity agent: 3 open outbox item(s)
 - project Dotti_B7H3CART_2026, its transformation_fidelity agent: 1 job(s) failed in the last day, 1 cause(s): 20261104_172358_A015 FAILED: Error in audit_code_check(script, ops, evidence = c(script, "verification/stage3
-- Rationale Audit: 1 job(s) failed in the last day, 1 cause(s): 20261103_195814_digests FAILED
-- Reproducibility Audit: 1 job(s) failed in the last day, 1 cause(s): 20261103_195816_digests FAILED
-- Transformation Fidelity Audit: 1 job(s) failed in the last day, 1 cause(s): 20261103_195822_digests FAILED
-- Statistical Validation Audit: 1 job(s) failed in the last day, 1 cause(s): 20261103_195818_digests FAILED
-- Figure Fidelity Audit: 1 job(s) failed in the last day, 1 cause(s): 20261103_195712_digests FAILED
-- Scientific Presenter Agent: 1 job(s) failed in the last day, 1 cause(s): 20261103_195733_digests FAILED
 - RAFT Assistant Agent: CLAUDE.md does not import the communication-style skill
 - RAFT Assistant Agent: 6 uncommitted change(s)
 - RAFT Assistant Agent: 6 open inbox item(s)
 - Resource Audit: 1 open inbox item(s)
 - Resource Audit: 1 open outbox item(s)
+- Project Meta-Agent: 7 uncommitted change(s)
+- Project Meta-Agent: 3 open inbox item(s)
 
 ## Shared resources
 
@@ -166,7 +158,7 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 ### Brudno_InVivoCART_2026 (active)
 
 - Lock: contract v0.1.67, skills (update-changelog, update-readme, write-commit-message, scientific-slide-refinement, communication-style, scientific-writing, instruction-file-maintenance, download-provenance), image agent_r v0.1.16 built.
-- Repository: 0d3850e "The run moved, and the binds that read it" (2026-11-04), 0 uncommitted change(s).
+- Repository: d4031d6 "Track the code agents wrote for this project" (2026-11-04), 0 uncommitted change(s).
 - artifacts: 34 manifest(s); generated in: 34 in agent_r 0.1.16.
 - figures: 32 manifest(s); generated in: 32 in agent_r 0.1.16.
 - Claims: 49 (descriptive 43, inferential 3, interpretive 3; stated 46, superseded 3).
@@ -188,7 +180,7 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 ### Binder_Selection_Model (active)
 
 - Lock: contract v0.1.67, skills (update-changelog, update-readme, write-commit-message, scientific-slide-refinement, communication-style, scientific-writing, instruction-file-maintenance, download-provenance), image agent_r v0.1.17 built.
-- Repository: 09c078e "The run moved, and the binds that read it" (2026-11-04), 0 uncommitted change(s).
+- Repository: 2e791f2 "Track the code agents wrote for this project" (2026-11-04), 0 uncommitted change(s).
 - artifacts: 3 manifest(s); generated in: 3 in agent_r 0.1.10.
 - figures: 0 manifest(s); generated in: none.
 - Claims: 2 (descriptive 2; stated 2).
@@ -210,7 +202,7 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 ### Hess_DH82_Neoantigen_2026 (active)
 
 - Lock: contract v0.1.67, skills (update-changelog, update-readme, write-commit-message, communication-style, scientific-writing, download-provenance), image agent_r v0.1.17 built.
-- Repository: d9d4b38 "The run moved, and the binds that read it" (2026-11-04), 0 uncommitted change(s).
+- Repository: 8a7cd4f "Track the code agents wrote for this project" (2026-11-04), 0 uncommitted change(s).
 - artifacts: 44 manifest(s); generated in: 22 in agent_r 0.1.14 (the software layer the lock pins), 21 in agent_r 0.1.17, 1 in agent_r 0.1.12 (the software layer the lock pins).
 - figures: 6 manifest(s); generated in: 6 in agent_r 0.1.14 (the software layer the lock pins).
 - Claims: 80 (descriptive 80; stated 77, superseded 3).
@@ -232,21 +224,21 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 ### Dotti_B7H3CART_2026 (active)
 
 - Lock: contract v0.1.67, skills (communication-style, reader-clone, session-digest, scientific-writing, write-commit-message, update-readme, update-changelog, download-provenance, deck-input-files), image agent_r v0.1.17 built.
-- Repository: 3ca9b9c "dotti-pm: 1 file(s) under project_manager" (2026-11-04), 0 uncommitted change(s).
+- Repository: d8cdd86 "dotti-pm: 1 file(s) under project_manager" (2026-11-04), 0 uncommitted change(s).
 - artifacts: 15 manifest(s); generated in: 6 in agent_r 0.1.17, 9 in agent_r 0.1.14 (the software layer the lock pins).
 - figures: 8 manifest(s); generated in: 7 in ? ?, 1 in agent_r 0.1.17.
 - Claims: 13 (descriptive 13; stated 13).
-- Audit view, claims by overall status: FAIL 1, WARN 12.
+- Audit view, claims by overall status: WARN 13.
 - Session: no session recorded
 - Inbox open: 0; outbox open: 0.
 
 | Audit subtree | Subjects | Statuses | Last evaluated | Evaluator commit | Contract |
 |---|---|---|---|---|---|
-| Rationale Audit | 23 | PASS 9, WARN 14 | 2026-11-04T17:22:51+0000 | 29ee85f, 773f072, 7a3a07e, caaa698 | v0.1.66, v0.1.67 |
-| Reproducibility Audit | 24 | FAIL 1, PASS 6, WARN 17 | 2026-11-04T17:46:35+0000 | 13eba04, 773f072, 9c16ab8, bf16052 | v0.1.61, v0.1.67 |
-| Transformation Fidelity Audit | 23 | PASS 12, WARN 11 | 2026-11-04T17:28:37+0000 | 17196d9, 5d6af88, 773f072, 784bf6f, 7a3a07e | v0.1.61, v0.1.67 |
-| Statistical Validation Audit | 13 | PASS 12, WARN 1 | 2026-11-04T17:18:26+0000 | 773f072, caaa698 | v0.1.67 |
-| Figure Fidelity Audit | 8 | PASS 1, WARN 7 | 2026-11-04T17:56:37+0000 | 773f072, e9615aa | v0.1.67 |
+| Rationale Audit | 23 | PASS 9, WARN 14 | 2026-11-04T18:21:38+0000 | 29ee85f, 773f072, 7a3a07e, caaa698 | v0.1.66, v0.1.67 |
+| Reproducibility Audit | 24 | PASS 6, WARN 18 | 2026-11-04T18:25:37+0000 | 13eba04, 773f072, 9c16ab8, bf16052 | v0.1.61, v0.1.67 |
+| Transformation Fidelity Audit | 23 | PASS 13, WARN 10 | 2026-11-04T18:24:32+0000 | 17196d9, 5d6af88, 773f072, 784bf6f, 7a3a07e | v0.1.61, v0.1.67 |
+| Statistical Validation Audit | 13 | PASS 12, WARN 1 | 2026-11-04T18:20:56+0000 | 773f072, caaa698 | v0.1.67 |
+| Figure Fidelity Audit | 8 | PASS 1, WARN 7 | 2026-11-04T18:22:29+0000 | 773f072, e9615aa | v0.1.67 |
 | Scientific Context Review | 9 | consistent 4, inconsistent 1, unclear 4 | 2026-10-29T02:40:47+0000 | 3c54aaf | v0.1.61 |
 | Project Manager Agent | 0 | | | | |
 | Scientific Presenter Agent | 0 | | | | |
@@ -265,13 +257,13 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 | Project Manager Agent | management | yes | one per project: Brudno_InVivoCART_2026 (exists), Binder_Selection_Model (exists), Hess_DH82_Neoantigen_2026 (exists), Dotti_B7H3CART_2026 (exists) | see project | see project | |
 | Scientific Presenter Agent | presentation | yes | one per project: Brudno_InVivoCART_2026 (exists), Binder_Selection_Model (missing), Hess_DH82_Neoantigen_2026 (exists), Dotti_B7H3CART_2026 (exists) | see project | see project | |
 | RAFT Run Designer | workflow | yes | one per project: Brudno_InVivoCART_2026 (missing), Binder_Selection_Model (missing), Hess_DH82_Neoantigen_2026 (exists), Dotti_B7H3CART_2026 (exists) | see project | see project | |
-| RAFT Assistant Agent | workflow | yes | `/raft_assistant_agent` | fcede04 (2026-11-02), 6 uncommitted | ended, last activity 2026-10-27T18:39:48+0000 (11482.7 min ago) |  |
+| RAFT Assistant Agent | workflow | yes | `/raft_assistant_agent` | fcede04 (2026-11-02), 6 uncommitted | ended, last activity 2026-10-27T18:39:48+0000 (11847.7 min ago) |  |
 | Gamer Agent | drill | yes | one per project: Brudno_InVivoCART_2026 (exists), Binder_Selection_Model (missing), Hess_DH82_Neoantigen_2026 (missing), Dotti_B7H3CART_2026 (missing) | see project | see project | |
 | Loki | adversarial | yes | `/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/loki` | no Git | no session recorded |  |
 | Heimdall | evaluation | yes | `/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/heimdall` | no Git | no session recorded |  |
 | Resource Audit | resources | yes | `/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/resource_audit` | no Git | no session recorded |  |
 | Communicator | communication | yes | one per project: Brudno_InVivoCART_2026 (exists), Binder_Selection_Model (exists), Hess_DH82_Neoantigen_2026 (exists), Dotti_B7H3CART_2026 (exists) | see project | see project | |
-| Project Meta-Agent | architecture | yes | `/proj/bgvincentlab/users/dbortone/agent_work/meta` | c872bb1 (2026-11-04), 0 uncommitted | no session recorded |  |
+| Project Meta-Agent | architecture | yes | `/proj/bgvincentlab/users/dbortone/agent_work/meta` | 1c13900 (2026-11-04), 7 uncommitted | no session recorded |  |
 
 ## Setup checklist
 
@@ -310,16 +302,16 @@ Generated 2026-11-04T18:02:32+0000 by `tools/system_state.py` without checksums.
 | Hess_DH82_Neoantigen_2026, its statistics agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/0 open) | none recorded |
 | Hess_DH82_Neoantigen_2026, its transformation_fidelity agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/0 open) | none recorded |
 | Dotti_B7H3CART_2026, its analysis agent | rules/PROJECT_RULES.md | complete | scientific-writing | communication-style, deck-input-files, download-provenance, reader-clone, scientific-writing, session-digest, update-changelog, update-readme, write-commit-message | inbox | yes (0/4 open) | none recorded |
-| Dotti_B7H3CART_2026, its communicator agent | rules/PROJECT_RULES.md | complete | none | communication-style, reader-clone, session-digest | inbox | yes (2/1 open) | none recorded |
+| Dotti_B7H3CART_2026, its communicator agent | rules/PROJECT_RULES.md | complete | none | communication-style, reader-clone, session-digest | inbox | yes (0/2 open) | none recorded |
 | Dotti_B7H3CART_2026, its figure_fidelity agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/6 open) | none recorded |
 | Dotti_B7H3CART_2026, its presenter agent | rules/PROJECT_RULES.md | complete | scientific-writing | communication-style, presentation-citations, reader-clone, scientific-figure-assembly, scientific-presentation, scientific-writing, session-digest, write-commit-message | inbox | yes (3/3 open) | none recorded |
-| Dotti_B7H3CART_2026, its project_manager agent | rules/PROJECT_RULES.md | complete | none | communication-style, instruction-file-maintenance, reader-clone, schedule-gantt-chart, session-digest, write-commit-message | inbox | yes (0/8 open) | none recorded |
+| Dotti_B7H3CART_2026, its project_manager agent | rules/PROJECT_RULES.md | complete | none | communication-style, instruction-file-maintenance, reader-clone, schedule-gantt-chart, session-digest, write-commit-message | inbox | yes (1/12 open) | none recorded |
 | Dotti_B7H3CART_2026, its raft_run_designer agent | rules/PROJECT_RULES.md | complete | none | communication-style, download-provenance, instruction-file-maintenance, raft-methods, reader-clone, session-digest, update-changelog, update-readme, write-commit-message | inbox | yes (0/0 open) | none recorded |
 | Dotti_B7H3CART_2026, its rationale agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/3 open) | none recorded |
-| Dotti_B7H3CART_2026, its reproducibility agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/3 open) | none recorded |
+| Dotti_B7H3CART_2026, its reproducibility agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/4 open) | none recorded |
 | Dotti_B7H3CART_2026, its science_context agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, scientific-writing, session-digest | inbox | yes (0/0 open) | none recorded |
 | Dotti_B7H3CART_2026, its statistics agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/1 open) | none recorded |
-| Dotti_B7H3CART_2026, its transformation_fidelity agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/2 open) | none recorded |
+| Dotti_B7H3CART_2026, its transformation_fidelity agent | rules/PROJECT_RULES.md | complete | evaluator-conventions | communication-style, evaluator-conventions, instruction-file-maintenance, reader-clone, session-digest | inbox | yes (0/3 open) | none recorded |
 | Project Analysis Agent | all present | complete | none | none | NONE | none by design | none recorded |
 | Rationale Audit | all present | complete | none | none | NONE | none by design | none recorded |
 | Reproducibility Audit | all present | complete | none | none | NONE | none by design | none recorded |
@@ -343,62 +335,62 @@ Job system at `/managed/agent_resources/jobs`: source v0.2.88, 0 uncommitted; ru
 
 | Setup | request folder | in the released registry | host program last looked | settings file | jobs by state |
 |---|---|---|---|---|---|
-| Brudno_InVivoCART_2026 | `/managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026` | yes | 89 s ago | no | CANCELLED 53, COMPLETED 1065, FAILED 36, OUT_OF_MEMORY 1, TIMEOUT 3 |
-| Binder_Selection_Model | `/managed/agent_resources/jobs/spool/Binder_Selection_Model` | yes | 48 s ago | no | COMPLETED 12, FAILED 6 |
-| Hess_DH82_Neoantigen_2026 | `/managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026` | yes | 51 s ago | no | CANCELLED 11, COMPLETED 197, FAILED 21, OUT_OF_MEMORY 2, TIMEOUT 2 |
-| Dotti_B7H3CART_2026 | `/managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026` | yes | 83 s ago | no | COMPLETED 30, FAILED 5 |
-| Brudno_InVivoCART_2026, its analysis agent | `/managed/agent_resources/jobs/spool/brudno-analyst` | yes | 92 s ago | no | CANCELLED 29, COMPLETED 42, FAILED 7 |
-| Brudno_InVivoCART_2026, its communicator agent | `/managed/agent_resources/jobs/spool/brudno-communicator` | yes | 92 s ago | no | no jobs |
-| Brudno_InVivoCART_2026, its figure_fidelity agent | `/managed/agent_resources/jobs/spool/brudno-figure` | yes | 92 s ago | no | COMPLETED 2 |
+| Brudno_InVivoCART_2026 | `/managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026` | yes | 5 s ago | no | CANCELLED 53, COMPLETED 1065, FAILED 36, OUT_OF_MEMORY 1, TIMEOUT 3 |
+| Binder_Selection_Model | `/managed/agent_resources/jobs/spool/Binder_Selection_Model` | yes | 62 s ago | no | COMPLETED 12, FAILED 6 |
+| Hess_DH82_Neoantigen_2026 | `/managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026` | yes | 65 s ago | no | CANCELLED 11, COMPLETED 197, FAILED 21, OUT_OF_MEMORY 2, TIMEOUT 2 |
+| Dotti_B7H3CART_2026 | `/managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026` | yes | 5 s ago | no | COMPLETED 30, FAILED 5 |
+| Brudno_InVivoCART_2026, its analysis agent | `/managed/agent_resources/jobs/spool/brudno-analyst` | yes | 8 s ago | no | CANCELLED 29, COMPLETED 42, FAILED 7 |
+| Brudno_InVivoCART_2026, its communicator agent | `/managed/agent_resources/jobs/spool/brudno-communicator` | yes | 8 s ago | no | no jobs |
+| Brudno_InVivoCART_2026, its figure_fidelity agent | `/managed/agent_resources/jobs/spool/brudno-figure` | yes | 9 s ago | no | COMPLETED 2 |
 | Brudno_InVivoCART_2026, its gamer agent | none | | | | |
-| Brudno_InVivoCART_2026, its presenter agent | `/managed/agent_resources/jobs/spool/brudno-presenter` | yes | 92 s ago | no | COMPLETED 3 |
-| Brudno_InVivoCART_2026, its project_manager agent | `/managed/agent_resources/jobs/spool/brudno-pm` | yes | 93 s ago | no | COMPLETED 3 |
-| Brudno_InVivoCART_2026, its rationale agent | `/managed/agent_resources/jobs/spool/brudno-rationale` | yes | 93 s ago | no | COMPLETED 5 |
-| Brudno_InVivoCART_2026, its reproducibility agent | `/managed/agent_resources/jobs/spool/brudno-repro` | yes | 93 s ago | no | COMPLETED 13, FAILED 1 |
-| Brudno_InVivoCART_2026, its science_context agent | `/managed/agent_resources/jobs/spool/brudno-context` | yes | 93 s ago | no | no jobs |
-| Brudno_InVivoCART_2026, its statistics agent | `/managed/agent_resources/jobs/spool/brudno-stats` | yes | 93 s ago | no | COMPLETED 1 |
-| Brudno_InVivoCART_2026, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/brudno-transform` | yes | 93 s ago | no | CANCELLED 4, COMPLETED 89, FAILED 4, OUT_OF_MEMORY 2 |
-| Binder_Selection_Model, its analysis agent | `/managed/agent_resources/jobs/spool/binder-analyst` | yes | 48 s ago | no | no jobs |
-| Binder_Selection_Model, its communicator agent | `/managed/agent_resources/jobs/spool/binder-communicator` | yes | 48 s ago | no | no jobs |
-| Binder_Selection_Model, its project_manager agent | `/managed/agent_resources/jobs/spool/binder-pm` | yes | 48 s ago | no | no jobs |
-| Binder_Selection_Model, its rationale agent | `/managed/agent_resources/jobs/spool/binder-rationale` | yes | 48 s ago | no | no jobs |
-| Binder_Selection_Model, its reproducibility agent | `/managed/agent_resources/jobs/spool/binder-repro` | yes | 48 s ago | no | no jobs |
-| Binder_Selection_Model, its statistics agent | `/managed/agent_resources/jobs/spool/binder-stats` | yes | 48 s ago | no | no jobs |
-| Binder_Selection_Model, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/binder-transform` | yes | 48 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its analysis agent | `/managed/agent_resources/jobs/spool/hess-analyst` | yes | 51 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its communicator agent | `/managed/agent_resources/jobs/spool/hess-communicator` | yes | 51 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its figure_fidelity agent | `/managed/agent_resources/jobs/spool/hess-figure` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its presenter agent | `/managed/agent_resources/jobs/spool/hess-presenter` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its project_manager agent | `/managed/agent_resources/jobs/spool/hess-pm` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its raft_run_designer agent | `/managed/agent_resources/jobs/spool/hess-raft` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its rationale agent | `/managed/agent_resources/jobs/spool/hess-rationale` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its reproducibility agent | `/managed/agent_resources/jobs/spool/hess-repro` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its statistics agent | `/managed/agent_resources/jobs/spool/hess-stats` | yes | 52 s ago | no | no jobs |
-| Hess_DH82_Neoantigen_2026, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/hess-transform` | yes | 52 s ago | no | no jobs |
-| Dotti_B7H3CART_2026, its analysis agent | `/managed/agent_resources/jobs/spool/dotti-analyst` | yes | 84 s ago | no | COMPLETED 69, FAILED 19, OUT_OF_MEMORY 1 |
-| Dotti_B7H3CART_2026, its communicator agent | `/managed/agent_resources/jobs/spool/dotti-communicator` | yes | 84 s ago | no | CANCELLED 1, COMPLETED 4, RUNNING 1 |
-| Dotti_B7H3CART_2026, its figure_fidelity agent | `/managed/agent_resources/jobs/spool/dotti-figure` | yes | 84 s ago | no | CANCELLED 2, COMPLETED 8 |
-| Dotti_B7H3CART_2026, its presenter agent | `/managed/agent_resources/jobs/spool/dotti-presenter` | yes | 84 s ago | no | CANCELLED 1, COMPLETED 5 |
-| Dotti_B7H3CART_2026, its project_manager agent | `/managed/agent_resources/jobs/spool/dotti-pm` | yes | 84 s ago | no | no jobs |
-| Dotti_B7H3CART_2026, its raft_run_designer agent | `/managed/agent_resources/jobs/spool/dotti-raft` | yes | 84 s ago | no | no jobs |
-| Dotti_B7H3CART_2026, its rationale agent | `/managed/agent_resources/jobs/spool/dotti-rationale` | yes | 85 s ago | no | CANCELLED 1, COMPLETED 8 |
-| Dotti_B7H3CART_2026, its reproducibility agent | `/managed/agent_resources/jobs/spool/dotti-repro` | yes | 85 s ago | no | CANCELLED 1, COMPLETED 14, FAILED 2 |
-| Dotti_B7H3CART_2026, its science_context agent | `/managed/agent_resources/jobs/spool/dotti-context` | yes | 85 s ago | no | no jobs |
-| Dotti_B7H3CART_2026, its statistics agent | `/managed/agent_resources/jobs/spool/dotti-stats` | yes | 85 s ago | no | CANCELLED 1, COMPLETED 6 |
-| Dotti_B7H3CART_2026, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/dotti-transform` | yes | 85 s ago | no | CANCELLED 9, COMPLETED 80, FAILED 9 |
+| Brudno_InVivoCART_2026, its presenter agent | `/managed/agent_resources/jobs/spool/brudno-presenter` | yes | 9 s ago | no | COMPLETED 3 |
+| Brudno_InVivoCART_2026, its project_manager agent | `/managed/agent_resources/jobs/spool/brudno-pm` | yes | 9 s ago | no | COMPLETED 3 |
+| Brudno_InVivoCART_2026, its rationale agent | `/managed/agent_resources/jobs/spool/brudno-rationale` | yes | 9 s ago | no | COMPLETED 5 |
+| Brudno_InVivoCART_2026, its reproducibility agent | `/managed/agent_resources/jobs/spool/brudno-repro` | yes | 9 s ago | no | COMPLETED 13, FAILED 1 |
+| Brudno_InVivoCART_2026, its science_context agent | `/managed/agent_resources/jobs/spool/brudno-context` | yes | 9 s ago | no | no jobs |
+| Brudno_InVivoCART_2026, its statistics agent | `/managed/agent_resources/jobs/spool/brudno-stats` | yes | 9 s ago | no | COMPLETED 1 |
+| Brudno_InVivoCART_2026, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/brudno-transform` | yes | 10 s ago | no | CANCELLED 4, COMPLETED 89, FAILED 4, OUT_OF_MEMORY 2 |
+| Binder_Selection_Model, its analysis agent | `/managed/agent_resources/jobs/spool/binder-analyst` | yes | 62 s ago | no | no jobs |
+| Binder_Selection_Model, its communicator agent | `/managed/agent_resources/jobs/spool/binder-communicator` | yes | 62 s ago | no | no jobs |
+| Binder_Selection_Model, its project_manager agent | `/managed/agent_resources/jobs/spool/binder-pm` | yes | 62 s ago | no | no jobs |
+| Binder_Selection_Model, its rationale agent | `/managed/agent_resources/jobs/spool/binder-rationale` | yes | 62 s ago | no | no jobs |
+| Binder_Selection_Model, its reproducibility agent | `/managed/agent_resources/jobs/spool/binder-repro` | yes | 62 s ago | no | no jobs |
+| Binder_Selection_Model, its statistics agent | `/managed/agent_resources/jobs/spool/binder-stats` | yes | 62 s ago | no | no jobs |
+| Binder_Selection_Model, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/binder-transform` | yes | 62 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its analysis agent | `/managed/agent_resources/jobs/spool/hess-analyst` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its communicator agent | `/managed/agent_resources/jobs/spool/hess-communicator` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its figure_fidelity agent | `/managed/agent_resources/jobs/spool/hess-figure` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its presenter agent | `/managed/agent_resources/jobs/spool/hess-presenter` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its project_manager agent | `/managed/agent_resources/jobs/spool/hess-pm` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its raft_run_designer agent | `/managed/agent_resources/jobs/spool/hess-raft` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its rationale agent | `/managed/agent_resources/jobs/spool/hess-rationale` | yes | 66 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its reproducibility agent | `/managed/agent_resources/jobs/spool/hess-repro` | yes | 67 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its statistics agent | `/managed/agent_resources/jobs/spool/hess-stats` | yes | 67 s ago | no | no jobs |
+| Hess_DH82_Neoantigen_2026, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/hess-transform` | yes | 67 s ago | no | no jobs |
+| Dotti_B7H3CART_2026, its analysis agent | `/managed/agent_resources/jobs/spool/dotti-analyst` | yes | 5 s ago | no | COMPLETED 72, FAILED 19, OUT_OF_MEMORY 1 |
+| Dotti_B7H3CART_2026, its communicator agent | `/managed/agent_resources/jobs/spool/dotti-communicator` | yes | 5 s ago | no | CANCELLED 1, COMPLETED 6 |
+| Dotti_B7H3CART_2026, its figure_fidelity agent | `/managed/agent_resources/jobs/spool/dotti-figure` | yes | 5 s ago | no | CANCELLED 2, COMPLETED 9 |
+| Dotti_B7H3CART_2026, its presenter agent | `/managed/agent_resources/jobs/spool/dotti-presenter` | yes | 5 s ago | no | CANCELLED 1, COMPLETED 5 |
+| Dotti_B7H3CART_2026, its project_manager agent | `/managed/agent_resources/jobs/spool/dotti-pm` | yes | 6 s ago | no | no jobs |
+| Dotti_B7H3CART_2026, its raft_run_designer agent | `/managed/agent_resources/jobs/spool/dotti-raft` | yes | 6 s ago | no | no jobs |
+| Dotti_B7H3CART_2026, its rationale agent | `/managed/agent_resources/jobs/spool/dotti-rationale` | yes | 6 s ago | no | CANCELLED 1, COMPLETED 9 |
+| Dotti_B7H3CART_2026, its reproducibility agent | `/managed/agent_resources/jobs/spool/dotti-repro` | yes | 6 s ago | no | CANCELLED 1, COMPLETED 16, FAILED 2 |
+| Dotti_B7H3CART_2026, its science_context agent | `/managed/agent_resources/jobs/spool/dotti-context` | yes | 6 s ago | no | no jobs |
+| Dotti_B7H3CART_2026, its statistics agent | `/managed/agent_resources/jobs/spool/dotti-stats` | yes | 6 s ago | no | CANCELLED 1, COMPLETED 7 |
+| Dotti_B7H3CART_2026, its transformation_fidelity agent | `/managed/agent_resources/jobs/spool/dotti-transform` | yes | 6 s ago | no | CANCELLED 9, COMPLETED 82, FAILED 9 |
 | Project Analysis Agent | none | | | | |
-| Rationale Audit | `/managed/agent_resources/jobs/spool/rationale` | yes | 4 s ago | no | COMPLETED 105, FAILED 8 |
-| Reproducibility Audit | `/managed/agent_resources/jobs/spool/reproducibility` | yes | 5 s ago | no | CANCELLED 14, COMPLETED 368, FAILED 92, OUT_OF_MEMORY 3, TIMEOUT 2 |
-| Transformation Fidelity Audit | `/managed/agent_resources/jobs/spool/transformation_fidelity` | yes | 6 s ago | no | CANCELLED 146, COMPLETED 1827, FAILED 103, OUT_OF_MEMORY 13, TIMEOUT 1 |
-| Statistical Validation Audit | `/managed/agent_resources/jobs/spool/statistics` | yes | 10 s ago | no | CANCELLED 3, COMPLETED 645, FAILED 21, OUT_OF_MEMORY 1 |
-| Figure Fidelity Audit | `/managed/agent_resources/jobs/spool/figure_fidelity` | yes | 12 s ago | no | COMPLETED 89, FAILED 11 |
+| Rationale Audit | `/managed/agent_resources/jobs/spool/rationale` | yes | 17 s ago | no | COMPLETED 105, FAILED 8 |
+| Reproducibility Audit | `/managed/agent_resources/jobs/spool/reproducibility` | yes | 18 s ago | no | CANCELLED 14, COMPLETED 368, FAILED 92, OUT_OF_MEMORY 3, TIMEOUT 2 |
+| Transformation Fidelity Audit | `/managed/agent_resources/jobs/spool/transformation_fidelity` | yes | 19 s ago | no | CANCELLED 146, COMPLETED 1827, FAILED 103, OUT_OF_MEMORY 13, TIMEOUT 1 |
+| Statistical Validation Audit | `/managed/agent_resources/jobs/spool/statistics` | yes | 24 s ago | no | CANCELLED 3, COMPLETED 645, FAILED 21, OUT_OF_MEMORY 1 |
+| Figure Fidelity Audit | `/managed/agent_resources/jobs/spool/figure_fidelity` | yes | 26 s ago | no | COMPLETED 89, FAILED 11 |
 | Scientific Context Review | none | | | | |
 | Project Manager Agent | none | | | | |
-| Scientific Presenter Agent | `/managed/agent_resources/jobs/spool/presenter` | yes | 12 s ago | no | CANCELLED 2, COMPLETED 62, FAILED 6 |
+| Scientific Presenter Agent | `/managed/agent_resources/jobs/spool/presenter` | yes | 26 s ago | no | CANCELLED 2, COMPLETED 62, FAILED 6 |
 | RAFT Run Designer | none | | | | |
 | RAFT Assistant Agent | none | | | | |
-| Loki | `/managed/agent_resources/jobs/spool/loki` | yes | 12 s ago | no | COMPLETED 30 |
-| Heimdall | `/managed/agent_resources/jobs/spool/heimdall` | yes | 12 s ago | no | COMPLETED 25 |
+| Loki | `/managed/agent_resources/jobs/spool/loki` | yes | 26 s ago | no | COMPLETED 30 |
+| Heimdall | `/managed/agent_resources/jobs/spool/heimdall` | yes | 26 s ago | no | COMPLETED 25 |
 | Resource Audit | none | | | | |
 | Communicator | none | | | | |
 | Project Meta-Agent | none | | | | |
