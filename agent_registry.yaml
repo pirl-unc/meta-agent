@@ -191,10 +191,7 @@ agents:
   # their manager, and an agent's own THIS_AGENTS_RULES.md stays that agent's (META-R06).
   - {at: "{root}/analysis_agent_def",                   from: "{root}/analysis_agent_def",                                 mode: rw}   # the analysis domain's definitions, this agent's to write
   - {at: "{root}/system",                               from: "{root}/system",                                             mode: rw}   # the machine's homes and config
-  # FOLD WINDOW (MQ102): read-write while the fold of the nested repositories runs, so the
-  # nine Git records under system/tools/<tool>/repo can become plain folders. Put back to
-  # mode: ro when the fold verifies; nothing else in the store is written in the window.
-  - {at: "{root}/system/tools",                         from: "{root}/system/tools",                                       mode: rw}   # the frozen tool store, read-only as every consumer binds it (ARC-CS09, ARC-CS14)
+  - {at: "{root}/system/tools",                         from: "{root}/system/tools",                                       mode: ro}   # the frozen tool store, read-only as every consumer binds it (ARC-CS09, ARC-CS14)
   - {at: "{root}/adversarial_runs",                     from: "{root}/adversarial_runs",                                   mode: rw}   # a held-out run's folder
   - {at: "{general}/resource_audit/comms/inbox",           from: "{general}/resource_audit/comms/inbox",                         mode: rw}
   - {at: "{general}/resource_audit/rules",                 from: "{general}/resource_audit/rules",                               mode: rw}   # its AGENT_TYPE_RULES.md, read-only to it (the user, 2026-10-31)

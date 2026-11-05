@@ -416,8 +416,8 @@ Heimdall observes the audit system against Loki's hidden mutation truth. Its pur
 * ARC-H14: A miss resets the class: it becomes a test in the auditor's repository, and the class needs two clean held-out catches after the fix.
 * ARC-H15: The system is trusted when every class has an owning auditor trusted for it.
 * ARC-H16: Records are tied to commits, so a change to an auditor's code calls for a new held-out run before the class is trusted again, and a new project calls for its own runs, because the faults Loki can plant depend on the project.
-* ARC-H17: A held-out run tests one commit of each auditor: the driver records that commit before the auditor's session starts and denies the session the tools that edit the auditor's tracked files. A result the auditor nonetheless writes at another commit shows code that had seen the copy, and the run's record is a development one for that auditor.
-* ARC-H29: A run records the identity of everything that can change what an auditor does: its own commit, and the commit of the shared skills checkout the session started with. An auditor's commit alone does not identify its behaviour while any rule it follows lives outside its repository.
+* ARC-H17: A held-out run tests one state of each auditor: the driver records that auditor's own files, by checksum and by the commit of the repository that holds them, before its session starts, and denies the session the tools that edit them. A result the auditor nonetheless writes at another commit shows code that had seen the copy, and the run's record is a development one for that auditor.
+* ARC-H29: A run records the identity of everything that can change what an auditor does: a checksum of the auditor's own files, and a checksum of the shared skills folder the session started with. The checksum is the identity, because a commit of the repository that holds either moves with every unrelated change to that repository; the commit is recorded beside it, and is what a baseline entry's recorded evaluator commit is compared with.
 * ARC-H18: Heimdall's status tool prints this as a table, auditor by class, so trust is read, not felt.
 
 **What a control is.**
@@ -440,7 +440,7 @@ Heimdall observes the audit system against Loki's hidden mutation truth. Its pur
 
 * ARC-J01: The Resource Audit tunes how fast the system runs and never what it computes.
 * ARC-J02: Its evidence is the record every batch job leaves (what it asked for, what it used, how long it waited), and when each agent's interactive session was busy.
-* ARC-J03: It edits the two files that set job resources, `agent_resources/jobs/tuning/policy.yaml` and `agent_resources/jobs/tuning/settings/<agent>.yaml`, directly and without a message to anyone, because those files belong to the job system and to no agent.
+* ARC-J03: It edits the two files that set job resources, `policy.yaml` and `settings/<agent>.yaml` in its own tuning folder, directly and without a message to anyone, because those files belong to the job system and to no other agent. The job system's `site.yaml` names that folder, so the broker reads it where this agent writes it.
 * ARC-J04: What it may not change it recommends to the Meta-Agent with the numbers: an agent's interactive allocation, its rule file, and which of its work it sends to batch.
 * ARC-J05: It mounts no agent's workspace, scripts, artifacts or results, so it cannot become another verifier or another analyst.
 
@@ -618,11 +618,11 @@ show, and it is the unit a reader, a statistician, and a reviewer care about.
 * ARC-CS05: A script grounds every path on its own file location, never on an environment variable, a fixed mount, or the working directory.
 * ARC-CS06: The source data are reached through the project's `workspace/data`, which resolves to the same dataset directory in every run.
 * ARC-CS07: A scientific tool that only the workflow layer runs lives in the container that layer fetches for it. An agent image holds what the agent itself runs, and accretes no tool on behalf of a workflow process.
-* ARC-CS08: An established tool that a canonical script already runs lives in the shared tool store, `system/tools/` on the machine that built it, where each tool is its own versioned resource: `<tool>/repo/` for its recipes and `<tool>/versions/<version>/` for a built installation with a `BUILD.yaml` recording where it came from and which project and step asked for it.
+* ARC-CS08: An established tool that a canonical script already runs lives in the shared tool store, `system/tools/` on the machine that built it, where each tool has one folder: `<tool>/repo/` for its recipes and `<tool>/versions/<version>/` for a built installation with a `BUILD.yaml` recording where it came from and which project and step asked for it.
 * ARC-CS13: An external tool a project newly needs is run by the workflow layer, in the container that layer fetches for it (ARC-CS07), and not from inside a canonical script.
 * ARC-CS14: The tool store takes no new tool.
 * ARC-CS15: Where a step cannot be expressed as a workflow process, so that a canonical script has to call the tool itself, the user decides that before the tool is built.
-* ARC-CS12: One repository per tool, never one for every tool, so that a tool's recipe history belongs to that tool and a tool published to another location carries no other tool's history.
+* ARC-CS12: One folder per tool, never one folder for every tool, so that a tool published to another location carries no other tool's recipes. The store keeps no Git history: it takes no new tool (ARC-CS14), so its recipes are frozen with the installations they built.
 * ARC-CS09: The tool store is bound read-only at its own host path, so a script resolves one path in all four runs of ARC-CS03.
 * ARC-CS10: A project's lock names the tool versions it uses, and a tool version is removed only on the evidence ARC-LK19 to ARC-LK21 require of every shared resource.
 * ARC-CS11: A language package stays in the image. It is built against the interpreter the image ships and cannot be shared across image versions.
@@ -702,7 +702,7 @@ moment the round is dispatched, rather than when someone notices it ended.
 * ARC-PI15: The image registers a hook that refuses the same in any spelling before any rule or prompt, with one exception, narrow and deliberate: the hook directs an agent to move what it would delete into its workspace's own `.trash/`, so an agent may empty that one directory and nothing else, a boundary enforced by containment rather than by pattern.
 * ARC-PI16: The image's managed settings keep every session out of bypass mode.
 * ARC-PI17: An unattended session runs in a mode that denies, rather than asks about, anything outside its allow list.
-* ARC-PI18: A mirror is the third: the host program fetches every agent repository, without force, into a directory no container binds, so what is written in text survives a wiped workspace or a rewritten history, and what is computed regenerates from the data and the scripts.
+* ARC-PI18: A mirror is the third: the host program fetches every repository the system keeps, without force, into a directory no container binds, so what is written in text survives a wiped workspace or a rewritten history, and what is computed regenerates from the data and the scripts.
 * ARC-PI19: An instruction arriving through an inbox item, a Remote Control device or the keyboard meets the same three.
 * ARC-PI24: The binds and the mirror must hold against an agent that tries to get around them, whether by mistake, by persistence in finishing a task, or because text it read steered it. The image's denies and hook are required only to catch accidents; nothing depends on them stopping a determined agent.
 * ARC-PI25: An agent takes instructions from three sources only: the user, its own rule file and skills, and its inbox.
@@ -784,16 +784,16 @@ or lower the bar its own results are judged against.
 
 ## 11. Shared deterministic software
 
-* ARC-SW01: Work that no longer needs judgment is performed by ordinary tested code, kept in three shared repositories under `agent_resources/`, one per language the system uses:
+* ARC-SW01: Work that no longer needs judgment is performed by ordinary tested code, kept in one shared folder of the analysis domain's agent definitions:
 
-| Repository | What it holds | Mounted at |
+| Folder | What it holds | How a script reaches it |
 |---|---|---|
-| `agent_analysis_r` | the R package `agentanalysis`: artifact and figure I/O, declared transformations, table summaries, provenance capture | `/software/r` |
-| `agent_analysis_py` | the Python package `agent_analysis`: manifests, checksums, validation, table handling | `/software/py` |
-| `agent_analysis_sh` | small shell and orchestration utilities: chain runners, launcher helpers, checksum listers | `/software/sh` |
+| `agent_analysis_r` | the R package `agentanalysis`: artifact and figure I/O, declared transformations, table summaries, provenance capture | installed in the `agent_r` image; `library(agentanalysis)` |
+
+* ARC-SW31: One language has a shared library. Work in another language that would be shared goes to an established package, or to the project that needs it, until a second project needs it and a library for that language is created with its own decision record.
 
 * ARC-SW02: They are software, not skills (ARC-E05).
-* ARC-SW03: The software is versioned and pinned because it changes what the scripts produce; the skills are not (ARC-SK03).
+* ARC-SW03: The software is pinned because it changes what the scripts produce; the image that installs it is what pins it (ARC-SW12), and the skills are pinned by nothing (ARC-SK03).
 * ARC-SW04: Nor are they infrastructure: the job system (ARC-B01 to ARC-B09), the images and the guard are the machinery the agents run in; the shared software is what the analyses and audits call.
 
 A skill describes a procedure or a way of reasoning an agent follows; a
@@ -811,24 +811,24 @@ function in these repositories performs an operation without an agent.
 
 **Versioning.**
 
-* ARC-SW12: Each repository has the layout every versioned resource has (ARC-LK08, ARC-LK16, ARC-LK19): a `repo/` development checkout and one plain copy of each release tag under `versions/vX.Y.Z/`, semantic version tags, and removal of a release only when no listed project pins it.
-* ARC-SW13: A release of the R package is installed, by a job in the pinned `agent_r` image, into a `library/` inside its worktree, which leaves with the worktree, as a built image does; the Python and shell repositories run from their worktree as they are.
+* ARC-SW12: The library is a source folder of the analysis domain's agent definitions and cuts no releases of its own: the `agent_r` image installs it at build, so the image version a project pins is what pins the library, and a change in the library reaches a project only through an image release.
+* ARC-SW13: The image definition names the library version it installs, and the build fails when what it installed differs from what it pinned (ARC-LK31), so the image's software record carries the library as it carries every other package.
 * ARC-SW14: Dependencies come from the pinned image: a shared function uses only packages the image holds, and a new dependency is an image release first.
-* ARC-SW15: A script that loads shared software runs unchanged in all four ways (ARC-CS03): inside a container the mount is `/software/<name>`, on the host it is the path the lock records, and the project's own library resolves which applies.
+* ARC-SW15: A script that loads shared software runs unchanged in all four ways (ARC-CS03), because it loads the library the image carries and resolves no path of its own.
 
 **The lock.**
 
-* ARC-SW16: A project that calls shared software pins each repository's release in `contract.lock.yaml` under `software.<repository>` (version, commit, path), for the same reason it pins the image: a change in it changes what the scripts produce.
+* ARC-SW16: A project that calls shared software pins it by pinning the image that installs it, and names no release of its own in `contract.lock.yaml`.
 * ARC-SW17: An artifact or figure records the implementation that helped produce it in its manifest's `software` block (name, version, `source_commit`, the functions called), and the Reproducibility Audit compares those entries with the lock.
 * ARC-SW18: The contract's `shared_software.md` owns these interfaces.
 
 **Validation records, tied to the implementation checked.**
 
-* ARC-SW19: Each repository keeps `validation/`, one record per check, in the contract's `validation-record.schema.yaml`.
+* ARC-SW19: The library keeps `validation/`, one record per check, in the contract's `validation-record.schema.yaml`.
 * ARC-SW20: A record names the source file, its sha256, the release and the commit; who checked it, which is never the session that wrote it; the method (an established package's result on the same input, an independent reimplementation, synthetic data with a known answer, or prior audited outputs); and what was compared, with the numbers.
 * ARC-SW21: A record is never edited; a later check is a new record that supersedes the old.
 * ARC-SW22: The contract's `validation_status.py` reports each source file as validated, changed since validation, failing, or never validated, by comparing the recorded checksum with the file now.
-* ARC-SW23: A release is made only when every file is validated.
+* ARC-SW23: The library is installed into an image only when every file is validated.
 
 So confidence accumulates: an implementation is audited once per version, and
 every later audit can rely on the record instead of repeating the work.
@@ -846,7 +846,7 @@ contract already forbids a `same_implementation` check from passing alone.
 
 **Ownership.**
 
-* ARC-SW29: The Meta-Agent stewards all three repositories: it runs the determinization review, decides what enters, writes or takes over the code with its tests, keeps the validation records and the changelog, releases, pins the releases in the affected projects, and removes what nothing pins.
+* ARC-SW29: The Meta-Agent stewards the library: it runs the determinization review, decides what enters, writes or takes over the code with its tests, keeps the validation records and the changelog, and names the version an image release installs.
 * ARC-SW30: This is a Meta-Agent responsibility, not an agent's, until it is enough work to justify a role of its own; no such agent is created before then.
 
 ## 12. Resource locking and version alignment
@@ -886,14 +886,13 @@ it.
 * ARC-LK06: A rerun of production happens when the software record differs or when the user orders one.
 * ARC-LK07: A build pins what it installs, by a dated package snapshot or by a file of exact versions, so that a rebuild from the same sources gives the same record.
 * ARC-LK31: A build compares what it installed with what it pinned and fails when the two differ, rather than recording whatever it installed.
-* ARC-LK08: The Analysis Contract and the three shared software repositories are each maintained as a versioned Git resource using a canonical repository plus one directory per release; the skills collection is one checkout with no versions (ARC-SK03):
+* ARC-LK08: A shared resource is a source folder of the repository that holds it, with its released copies beside that folder and not tracked. The Analysis Contract and the agent images keep a version number and a release step; the skills collection and the shared library cut no versions (ARC-SK03, ARC-SW12):
 
 ```text
-agent_resources/
+shared_resources/
 ├── contracts/
-│   ├── repo/
-│   └── versions/
-│       └── vX.Y.Z/
+│   ├── repo/                   # the source: contract/, schemas/, tools/, tests/, VERSION, CHANGELOG.md
+│   └── versions/vX.Y.Z/        # a plain copy of each release, with RELEASE_COMMIT; not tracked
 ├── skills/
 │   └── repo/                   # one checkout, bound as it is; no versions/
 ├── images/
@@ -903,14 +902,16 @@ agent_resources/
 │   │   ├── VERSION             # stamped into the next release
 │   │   ├── agent_base.def      # ubuntu + layer; no R
 │   │   └── agent_r.def         # the Vincent lab's R image + layer + single-cell stack
-│   └── versions/
-│       └── vX.Y.Z/             # worktree; agent_base.sif and agent_r.sif built here, gitignored
-├── agent_analysis_r/           # the shared R package (ARC-SW01)
-│   ├── repo/                   # DESCRIPTION, R/, tests/testthat/, validation/, tools/release.sh
-│   └── versions/vX.Y.Z/        # worktree; library/ installed here in agent_r, gitignored
-├── agent_analysis_py/          # the shared Python package: repo/ and versions/
-└── agent_analysis_sh/          # shared shell utilities: repo/ and versions/
+│   └── versions/vX.Y.Z/        # a plain copy of each release; the built .sif files, not tracked
+├── jobs/
+│   ├── repo/                   # the source (ARC-J03); site.yaml, mirror.yaml and notify.yaml here, untracked
+│   └── versions/vX.Y.Z/        # a plain copy of each release; the current one and the one it replaced
+└── agent_analysis_r/
+    └── repo/                   # the shared R package (ARC-SW01), installed into agent_r; no versions/
 ```
+
+* ARC-LK37: A release exports the one source folder from the commit the repository has for it, refuses an uncommitted or untracked file in that folder, and tags the resource and the version together, so one repository can carry the releases of several resources.
+* ARC-LK38: A release reads its review as a file-by-file comparison against the released copy it replaces, and reports a release commit the repository no longer resolves rather than failing on it, so a resource whose history the repository no longer has still releases.
 
 * ARC-LK09: Two images serve every agent. `agent_base` runs the Meta-Agent, Heimdall, the Resource Audit, and evaluators that read manifests; `agent_r` runs analysis agents, Loki, and the evaluators that open R objects or rerun the scripts (Transformation Fidelity, Statistical Validation, and the Reproducibility Audit for its rerun, which must happen in the pinned image to mean anything).
 * ARC-LK10: The R image is built from the Vincent lab's R image, not from `agent_base`, because R and the Vincent lab packages come from there; the two share the layer script rather than a parent.
@@ -924,7 +925,7 @@ The images README documents the guard.
 
 * ARC-LK16: `versions/` holds only the releases that some project still pins.
 * ARC-LK17: When the last project moves off a version, its worktree is removed, and for the images the built `.sif` files go with it.
-* ARC-LK18: The release tag in `repo/` keeps a contract or skills version recoverable, but not a built image, since a rebuild is not bit-identical.
+* ARC-LK18: The release tag in the repository that holds the source folder keeps a contract version recoverable while that repository has the commit the tag names; where it does not, the released copy beside the folder is the only copy. A built image is recoverable from neither, since a rebuild is not bit-identical.
 * ARC-LK19: Removal needs positive evidence: a register of every project, mounted or not, and a reading of every listed project's lock.
 * ARC-LK20: A project that is not mounted into the current session is not an unused one, and nothing is removed while one is missing.
 * ARC-LK21: Nothing bound into a live agent's container is removed or replaced while that agent runs.

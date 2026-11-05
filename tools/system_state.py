@@ -70,11 +70,19 @@ import live_sessions  # noqa: E402
 
 DOCS = HERE.parent / "docs"
 CACHE = HERE.parent / "claude_home" / ".cache" / "sif_sha256.json"
-RESOURCES = {"contract": "contracts", "skills": "skills", "image": "images",
-             "software/agent_analysis_r": "agent_analysis_r", "software/agent_analysis_py": "agent_analysis_py",
-             "software/agent_analysis_sh": "agent_analysis_sh"}
-# One checkout that every agent binds as it is; no versions/, no pin (D-39).
-UNVERSIONED = {"skills"}
+# Each resource: the folder it is bound at under the resources root, and where the same
+# folder sits in the tree. The second is what Git is asked about: a resource's source
+# folder is one folder of a repository (ARC-LK08), and the bind at the resources root
+# starts below that repository's root, so Git sees no repository there at all.
+RESOURCES = {"contract": ("contracts", "analysis_agent_def/shared_resources/contracts"),
+             "skills": ("skills", "meta/agent_def/shared_resources/skills"),
+             "image": ("images", "meta/agent_def/shared_resources/images"),
+             "jobs": ("jobs", "meta/agent_def/shared_resources/jobs"),
+             "software/agent_analysis_r": ("agent_analysis_r", "analysis_agent_def/shared_resources/agent_analysis_r")}
+# Resources with no versions/: one checkout every agent binds as it is, and a library the
+# image installs, so the image's own pin is what pins it (ARC-SW12).
+UNVERSIONED = {"skills": "not versioned; every agent binds repo/",
+               "software/agent_analysis_r": "not versioned; the agent_r image installs it"}
 
 
 def lock_entry(lock, key):
@@ -118,37 +126,100 @@ def git(path, *args):
 
 
 def git_state(path):
+    """What Git says about a folder: its own repository where it has one, and otherwise
+    the repository that holds it, with every answer scoped to the folder. A shared
+    resource's source folder is one folder of a larger repository (ARC-LK08), so the
+    commit that matters for it is the last one that touched it, not that repository's
+    HEAD, and `uncommitted_changes` counts only what is uncommitted inside it."""
     path = Path(path)
-    if not (path / ".git").exists():
+    top = git(path, "rev-parse", "--show-toplevel")
+    if not top:
         return {"repository": False}
-    status = git(path, "status", "--porcelain")
+    own = Path(top).resolve() == path.resolve()
+    rel = "." if own else (git(path, "rev-parse", "--show-prefix") or "").rstrip("/")
+    scope = [] if own else ["--", rel]
+    status = git(Path(top), "status", "--porcelain", *(["--"] + [rel] if not own else []))
+    commit = git(Path(top), "log", "-1", "--format=%H", *scope)
     return {
         "repository": True,
-        "commit": git(path, "rev-parse", "HEAD"),
-        "describe": git(path, "describe", "--tags", "--always"),
-        "committed_at": git(path, "log", "-1", "--format=%cI"),
-        "subject": git(path, "log", "-1", "--format=%s"),
+        "own_repository": own,
+        "holder": None if own else str(top),
+        "folder": None if own else rel,
+        "commit": commit,
+        "describe": (git(Path(top), "describe", "--tags", "--always", commit)
+                     if own and commit else None),
+        "committed_at": git(Path(top), "log", "-1", "--format=%cI", *scope),
+        "subject": git(Path(top), "log", "-1", "--format=%s", *scope),
         "uncommitted_changes": len(status.splitlines()) if status is not None else None,
     }
 
 
-def version_state(v, repo):
+# What a released copy holds that its source folder does not, or holds differently by
+# design: the commit the release was exported from, the built images, the location files
+# the release installs from the working folder, and caches.
+RELEASE_EXTRAS = {"RELEASE_COMMIT", "site.yaml", "mirror.yaml", "notify.yaml", "DSB_README.md"}
+# Operational files beside the source: a backup a session wrote before editing, and the
+# software record a build writes into the version folder.
+RELEASE_IGNORE = (".bak.", ".before_", ".software.yaml")
+
+
+def source_vs_release(source, released):
+    """The files that differ between a resource's source folder and a released copy of
+    it, which is what says whether a release carries the source as it now stands. The
+    commit cannot answer it: a release exported before the fold of the nested
+    repositories names a commit the holding repository does not have (ARC-LK38)."""
+    source, released = Path(source), Path(released)
+
+    def files(root):
+        out = {}
+        for f in root.rglob("*"):
+            if not f.is_file() or f.is_symlink():
+                continue
+            rel = f.relative_to(root)
+            if rel.name in RELEASE_EXTRAS or rel.suffix in (".sif", ".pyc", ".pyo") \
+                    or any(s in rel.name for s in RELEASE_IGNORE) \
+                    or "__pycache__" in rel.parts or ".pytest_cache" in rel.parts \
+                    or rel.parts[0] in ("versions", "library"):
+                continue
+            out[str(rel)] = f
+        return out
+
+    a, b = files(source), files(released)
+    changed = sorted(set(a) ^ set(b))
+    for rel in sorted(set(a) & set(b)):
+        try:
+            if a[rel].read_bytes() != b[rel].read_bytes():
+                changed.append(rel)
+        except OSError:
+            changed.append(rel)
+    return sorted(changed)
+
+
+def version_key(name):
+    """A version folder's name as a sortable tuple, so v0.2.9 sorts below v0.2.90."""
+    return tuple(int(x) if x.isdigit() else -1 for x in name.lstrip("v").split("."))
+
+
+def version_state(v, repo, holder=None):
     """A released version folder: a linked worktree (older releases) or a plain copy of
     the tag with the commit in RELEASE_COMMIT (D-112). A copy's drift is its tracked
-    files differing from that commit; untracked files such as a built .sif do not count."""
+    files differing from that commit; untracked files such as a built .sif do not count.
+    `holder` is where the repository that holds the source folder can be seen, which is
+    the tree rather than the bind at the resources root."""
     v, repo = Path(v), Path(repo)
     if (v / ".git").exists():
         return git_state(v)
-    commit = read_text(v / "RELEASE_COMMIT") or git(repo, "rev-parse", f"{v.name}^{{commit}}")
+    ask = Path(holder) if holder else repo
+    commit = read_text(v / "RELEASE_COMMIT") or git(ask, "rev-parse", f"{v.name}^{{commit}}")
     if not commit:
         return {"repository": False}
-    diff = git(repo, f"--work-tree={v}", "diff", "--name-only", commit)
+    diff = git(ask, f"--work-tree={v}", "diff", "--name-only", commit)
     return {
         "repository": True,
         "commit": commit,
-        "describe": git(repo, "describe", "--tags", "--always", commit),
-        "committed_at": git(repo, "log", "-1", "--format=%cI", commit),
-        "subject": git(repo, "log", "-1", "--format=%s", commit),
+        "describe": git(ask, "describe", "--tags", "--always", commit),
+        "committed_at": git(ask, "log", "-1", "--format=%cI", commit),
+        "subject": git(ask, "log", "-1", "--format=%s", commit),
         "uncommitted_changes": len(diff.splitlines()) if diff is not None else None,
     }
 
@@ -256,15 +327,19 @@ def skill_imports_state(ws, skills_repo):
 
 # ---------------------------------------------------------------- resources
 
-def resource_state(resources_root, do_checksums):
+def resource_state(resources_root, do_checksums, tree_root=None):
     out = {}
-    for key, folder in RESOURCES.items():
+    for key, (folder, in_tree) in RESOURCES.items():
         base = Path(resources_root) / folder
         repo = base / "repo"
+        # Git is asked at the tree path, where the repository that holds the source folder
+        # is visible; everything else is read at the bind, which is what the agents use.
+        tree_repo = (Path(tree_root) / in_tree / "repo") if tree_root else None
+        ask = tree_repo if tree_repo and tree_repo.is_dir() else repo
         entry = {
             "path": str(base),
             "mounted": base.is_dir(),
-            "repo": {**git_state(repo), "VERSION": read_text(repo / "VERSION")} if repo.is_dir() else None,
+            "repo": {**git_state(ask), "VERSION": read_text(repo / "VERSION")} if repo.is_dir() else None,
             "versions": {},
         }
         # What a repo/ holds for a release it has not cut yet. The contract's changelog
@@ -285,9 +360,10 @@ def resource_state(resources_root, do_checksums):
             entry["unreleased"] = held
 
         vdir = base / "versions"
+        newest = None
         if vdir.is_dir():
-            for v in sorted(p for p in vdir.iterdir() if p.is_dir()):
-                ver = {**version_state(v, repo), "VERSION": read_text(v / "VERSION"), "pinned_by": []}
+            for v in sorted(p for p in vdir.iterdir() if p.is_dir() and not p.is_symlink()):
+                ver = {**version_state(v, repo, holder=ask), "VERSION": read_text(v / "VERSION"), "pinned_by": []}
                 if key.startswith("software/"):
                     ver["installed"] = (v / "library").is_dir() if key.endswith("_r") else (v / "COMMIT").exists()
                 if key == "image":
@@ -299,6 +375,9 @@ def resource_state(resources_root, do_checksums):
                             built["sha256"] = sha256_cached(sif)
                         ver["built"][sif.name] = built
                 entry["versions"][v.name] = ver
+            newest = max(entry["versions"], key=version_key, default=None)
+        if newest and repo.is_dir():
+            entry["source_differs"] = source_vs_release(repo, vdir / newest)
         out[key] = entry
     return out
 
@@ -1048,13 +1127,15 @@ def findings(state, archived_layout=None):
         if r.get("unreleased"):
             f.append(f"{key}: {len(r['unreleased'])} item(s) held for the next release, "
                      f"in repo/CHANGELOG.md under Unreleased: {'; '.join(r['unreleased'])}")
-        d = (r.get("repo") or {}).get("describe") or ""
         if key in UNVERSIONED:
             if r["versions"]:
                 f.append(f"{key}: is not versioned, but versions/ still holds {', '.join(r['versions'])}")
             continue
-        if d.count("-") >= 2 and d.rsplit("-", 2)[1].isdigit():
-            f.append(f"{key}: repo/ is {d.rsplit('-', 2)[1]} commit(s) past release {d.rsplit('-', 2)[0]}; no worktree serves them")
+        newest = max(r["versions"], key=version_key, default=None)
+        if newest and r.get("source_differs"):
+            d = r["source_differs"]
+            f.append(f"{key}: {len(d)} file(s) in the source folder that release {newest} does not carry: "
+                     + ", ".join(d[:5]) + (f", and {len(d) - 5} more" if len(d) > 5 else ""))
         for v, wt in r["versions"].items():
             if wt.get("VERSION") and f"v{wt['VERSION']}" != v:
                 f.append(f"{key} {v}: VERSION file says {wt['VERSION']}")
@@ -1238,15 +1319,17 @@ def render_md(state):
     w("")
     w("## Shared resources")
     w("")
-    w("| Resource | repo/ HEAD | versions/ | pinned by | built |")
+    w("| Resource | source commit | versions/ | pinned by | built |")
     w("|---|---|---|---|---|")
     for key, r in state["resources"].items():
         if not r["mounted"]:
             w(f"| {key} | not mounted | | | |")
             continue
-        head = f"{r['repo']['describe']} ({short(r['repo']['commit'])})" if r["repo"] else "no repo/"
+        rp = r["repo"] or {}
+        head = (f"{rp['describe']} ({short(rp.get('commit'))})" if rp.get("describe")
+                else short(rp.get("commit")) if rp.get("repository") else "no repo/")
         if key in UNVERSIONED and not r["versions"]:
-            w(f"| {key} | {short(r['repo']['commit']) if r['repo'] else 'no repo/'} | not versioned; every agent binds repo/ | | |")
+            w(f"| {key} | {head} | {UNVERSIONED[key]} | | |")
             continue
         for v, wt in r["versions"].items() or {"(none)": {}}.items():
             pinned = ", ".join(wt.get("pinned_by", [])) or "no project"
@@ -1387,7 +1470,8 @@ def session_line(s):
 def build(args):
     projects_cfg = read_yaml(DOCS / "projects.yaml")["projects"]
     components_cfg = read_yaml(DOCS / "components.yaml")["components"]
-    resources = resource_state(args.resources, args.checksums)
+    tree_root = (read_yaml(DOCS / "components.yaml").get("layout_roots") or [None])[0]
+    resources = resource_state(args.resources, args.checksums, tree_root)
     global JOBS_AGENTS, JOBS_REPO
     JOBS_REPO = jobs_repo = Path(args.resources) / "jobs"
     # The source is repo/ and the running code a release under versions/ (D-103); before

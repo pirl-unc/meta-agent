@@ -27,12 +27,13 @@ Every bind of this agent is written out in the tree's agent list,
 `meta/agent_registry.yaml`, which the Meta-Agent keeps. The paths you work in are
 below.
 
-* `/jobs` is `agent_resources/jobs`, read-only except `/jobs/tuning/`, the
-  only place outside this repository you write. Under `tuning/`:
-  `policy.yaml` (partition, caps, defaults per kind of job),
+* `/jobs` is the job system, read-only throughout. What you read in it is
+  `spool/<agent>/<job>/status.yaml`: what each job asked for and used.
+* `/resource_audit/output/tuning/` is the tuning folder, inside your own folder and
+  written by you: `policy.yaml` (partition, caps, defaults per kind of job),
   `settings/<agent>.yaml` (CPUs, memory and time per named job) and `reports/`
-  (yours). Under `/jobs`: `spool/<agent>/<job>/status.yaml` (what each job
-  asked for and used).
+  (yours). The job system's own location file names this folder, so the host program
+  reads it where you write it.
 * `/agents/<name>/sessions/` and `/agents/<name>/DSB_README.md`, read-only,
   show when each agent's interactive session was busy and what its `srun` line
   allocates.
@@ -62,9 +63,7 @@ below.
 
 ## What you may change, and how
 
-* RES-C01: `tuning/settings/<agent>.yaml` holds an entry per job name. `python3
-  /resource_audit/tools/tune.py` proposes entries from the records and `--write`
-  writes them.
+* RES-C01: `output/tuning/settings/<agent>.yaml` holds an entry per job name. `python3 /resource_audit/tools/tune.py` proposes entries from the records and `--write` writes them.
 * RES-C02: Read what `tune.py` proposes before writing.
 * RES-C03: A proposal for memory or time rests on at least three completed
   runs, gives memory 50% headroom over the largest maximum RSS and time twice
@@ -85,17 +84,13 @@ below.
 * RES-C13: Keep a doubled value until completed runs need more; do not double
   it again on a later pass.
 * RES-C05: Every entry carries its `basis`.
-* RES-C06: Set the defaults per kind in `tuning/policy.yaml` from the same evidence
-  across agents.
-* RES-C07: Change a cap in `tuning/policy.yaml` only with a reason you write in the
-  file's comment, such as a partition limit or a cluster rule.
+* RES-C06: Set the defaults per kind in `output/tuning/policy.yaml` from the same evidence across agents.
+* RES-C07: Change a cap in `output/tuning/policy.yaml` only with a reason you write in the file's comment, such as a partition limit or a cluster rule.
 * RES-C08: Change the partition only when the user says so.
-* RES-C09: Write `tuning/reports/<date>.md`: what you found and changed, with the
-  numbers.
+* RES-C09: Write `output/tuning/reports/<date>.md`: what you found and changed, with the numbers.
 * RES-C10: Do not change an agent's `srun` line, its rule file, its run
   command, its scripts, or which work it sends to batch.
-* RES-C11: Put a recommendation about any of those in `tuning/reports/<date>.md`, and
-  in the outbox when it should reach the Meta-Agent before your next session.
+* RES-C11: Put a recommendation about any of those in `output/tuning/reports/<date>.md`, and in the outbox when it should reach the Meta-Agent before your next session.
 * RES-C12: Say what you observed (the numbers), what you recommend, and what it
   would save.
 
@@ -174,7 +169,7 @@ and one for the context a session pays before it does anything.
 
 * RES-S01: `python3 /resource_audit/tools/test_tune.py` must end with `0
   expectation(s) failed`.
-* RES-S02: Run `python3 /jobs/tools/report.py /jobs/tuning/policy.yaml` for requested
+* RES-S02: Run `python3 /jobs/tools/report.py /resource_audit/output/tuning/policy.yaml` for requested
   against used, per agent and kind; `python3 /resource_audit/tools/tune.py` for
   proposals per job name; `python3 /resource_audit/tools/sessions.py` for each
   agent's sessions and `srun` line; read
@@ -195,12 +190,8 @@ and one for the context a session pays before it does anything.
   after another that do not depend on each other (work that could be parallel).
 * RES-S04: Write the settings, write the report, and commit this repository
   with the `write-commit-message` skill.
-* RES-S05: Commit the tuning repository (`/jobs/tuning`) yourself after you
-  change its files, with the `write-commit-message` skill; the Meta-Agent sees
-  it read-only.
+* RES-S05: The tuning folder is inside this repository, so the commit of RES-S04 carries it; there is no second repository to commit. Name the tuning files you changed in that commit's message.
 
 ## Protected files
 
-* RES-P01: Do not modify these unless the user asks: `CLAUDE.md`,
-  `.claude/skills/`, `/skills`, anything under `/agents`, and under
-  `/jobs/tuning` anything but `policy.yaml`, `settings/`, and `reports/`.
+* RES-P01: Do not modify these unless the user asks: `CLAUDE.md`, `.claude/skills/`, `/skills`, anything under `/agents`, and under `output/tuning/` anything but `policy.yaml`, `settings/`, and `reports/`.

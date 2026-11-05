@@ -2300,3 +2300,61 @@ questions:
     pins is reachable; nothing else about the store's boundary changes, and a reader session
     is unaffected, since the launcher forces every row of a reader's list read-only whatever
     the registry says. The restore is the last step of the fold in `WORKLIST.md`.
+
+- id: MQ103
+  question: Where does the shared R package reach an analysis from, once it cuts no versions?
+  state: decided
+  decision: >-
+    From the `agent_r` image, which installs it at build. The image definition names the
+    package version it installs, the build already fails when what it installed differs from
+    what it pinned (`ARC-LK31`), and the image version a project pins in
+    `contract.lock.yaml` therefore pins the package with it. A project names no release of
+    the package, there is no `/software/r` mount and no `software` block in a lock, and a
+    script loads it as it loads any other library the image carries. The requirement changes
+    are `ARC-SW01`, `ARC-SW03`, `ARC-SW12`, `ARC-SW13`, `ARC-SW15`, `ARC-SW16`, `ARC-SW19`,
+    `ARC-SW23` and `ARC-SW29` in the specification, `META-W04` in this agent's rule file and
+    its type rules, and the shared software entry in `docs/agent_registry.md`; the contract's
+    own `shared_software.md` and two schemas are held under Unreleased in its changelog.
+  decided_by: the Meta-Agent
+  date: '2026-11-05'
+  note: >-
+    What prompted it: the fold of the nested repositories retired `agent_analysis_py` and
+    `agent_analysis_sh` and folded `agent_analysis_r` into the analysis domain's definitions
+    with no versions of its own (`MQ96`), which leaves the specification's whole pinning
+    route for shared software without a thing to pin. Neither library was ever released and
+    no project ever pinned one, so nothing changes for any project today. What it costs: a
+    change to the package reaches a project only through an image release, which is slower
+    than a release of the package alone would have been; what it buys is one pin where there
+    were two, and a package whose identity the image's software record already carries.
+  consequences: >-
+    Work in another language that would be shared has nowhere to go: `ARC-SW31` says it goes
+    to an established package or to the project that needs it until a second project needs it
+    and a library for that language is created with its own record. The first candidate this
+    blocks is the one result writer that would replace the four the auditors carry, which the
+    registry lists.
+
+- id: MQ104
+  question: What does a held-out run record to identify an auditor's code and the skills?
+  state: decided
+  decision: >-
+    A checksum of the files, recorded beside the commit rather than in place of it. The
+    driver writes, before the audit sessions start, each auditor's own files by checksum and
+    by the commit of the repository that holds them, and a checksum of the shared skills
+    folder; `auditors_at_start.yaml` beside the run's truth carries all three and the run
+    record in `runs.yaml` carries them too. The checksum is the identity, because a commit of
+    `analysis_agent_def` or of `meta` moves with every unrelated change to it. The commit
+    stays because a baseline entry's `evaluator_commit`, which each auditor writes itself, is
+    compared with it, and replacing the commit would make every control's baseline read as
+    stale.
+  decided_by: the Meta-Agent
+  date: '2026-11-05'
+  note: >-
+    What prompted it: the fold left the auditors and the skills inside repositories that hold
+    every agent definition, so the commit a run recorded for either stopped identifying it
+    (`MQ97` settled that a checksum is what to record, and this settles that it goes beside
+    the commit rather than replacing it). The skills checksum is also the first time a run
+    records the skills at all: `ARC-H29` required it and nothing wrote it. Shipped in job
+    system 0.2.92. What it costs: two more fields in a run record. What it leaves: the
+    auditors still write a commit into their baseline entries, so the comparison Loki makes
+    on a control is still commit-based, which the open question on reusable baselines
+    (`MQ38`) is where to settle.

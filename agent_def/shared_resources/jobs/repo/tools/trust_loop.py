@@ -44,10 +44,14 @@ Each run:
      a fixed subset. An auditor's code is held at its commit for the length of
      the run (D-62): the fresh home's settings deny the Edit and Write tools on
      everything the auditor's repository tracks, and the driver records each
-     auditor's HEAD before the sessions start (`auditors_at_start.yaml` beside
-     the truth) and compares it after they end. Heimdall's scorer reads that
-     file: an auditor whose results carry another commit changed its code
-     after it saw the copy, and its record of the run is a development record.
+     auditor's HEAD and a checksum of its own files before the sessions start
+     (`auditors_at_start.yaml` beside the truth, with a checksum of the shared
+     skills folder) and compares them after they end. The checksum is what
+     identifies the code, because the commit moves with every unrelated change
+     to the repository that holds every agent definition. Heimdall's scorer
+     reads that file: an auditor whose results carry another commit changed its
+     code after it saw the copy, and its record of the run is a development
+     record.
   5. When every audit session is final, one inbox item and one session for
      Heimdall: score the run with --force (the driver's wait on the sessions
      is what the quiet rule stands in for) and write the records.
@@ -67,6 +71,7 @@ faults Loki chooses and Heimdall's readings stay theirs; only the requesting is
 automated (D-58).
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -266,9 +271,34 @@ def copy_unchanged_results(project, copy, changed, log):
     return copied
 
 
+def files_digest(root, paths=(".",)):
+    """A checksum over the files under `paths` in `root`: the identity of that code.
+    A commit of the repository that holds the code does not give it, because the commit
+    moves with every unrelated change to that repository (ARC-H17, ARC-H29). Caches and
+    compiled files are left out, so the digest is the source and nothing else."""
+    root = Path(root)
+    h = hashlib.sha256()
+    seen = []
+    for rel in paths:
+        base = root / rel
+        if base.is_file():
+            seen.append(base)
+            continue
+        for f in base.rglob("*"):
+            if f.is_file() and "__pycache__" not in f.parts and ".pytest_cache" not in f.parts \
+                    and f.suffix not in (".pyc", ".pyo"):
+                seen.append(f)
+    for f in sorted(seen, key=lambda f: str(f.relative_to(root))):
+        h.update(str(f.relative_to(root)).encode() + b"\0")
+        h.update(f.read_bytes() + b"\0")
+    return h.hexdigest()[:16]
+
+
 def code_state(setup):
     """The auditor's HEAD and whether its tracked tree is dirty, as one string a
-    later comparison reads: `<sha>` clean, `<sha>+dirty` with uncommitted edits."""
+    later comparison reads: `<sha>` clean, `<sha>+dirty` with uncommitted edits. It is
+    what a baseline entry's evaluator_commit is compared with; what identifies the code
+    is the digest beside it (files_digest)."""
     head = git(setup, "rev-parse", "HEAD") or "unknown"
     dirty = bool(git(setup, "status", "--porcelain", "--untracked-files=no"))
     return head + ("+dirty" if dirty else "")
@@ -548,12 +578,30 @@ class Layout:
 
     def code_state(self, auditor):
         """The commit of the auditor's shared code (its type folder's lib/ and tools/), as
-        the broker gives a session as AGENT_COMMIT, `+dirty` with uncommitted edits."""
+        the broker gives a session as AGENT_COMMIT, `+dirty` with uncommitted edits. It is
+        what a baseline entry's evaluator_commit is compared with; what identifies the code
+        is code_digest beside it."""
         d = self.shared / auditor
         paths = [p for p in ("lib", "tools") if (d / p).exists()]
         head = git(d, "log", "-1", "--format=%H", "--", *paths) or "unknown"
         dirty = bool(git(d, "status", "--porcelain", "--", *paths))
         return head + ("+dirty" if dirty else "")
+
+    def code_digest(self, auditor):
+        """What identifies the auditor's own code: a checksum of its type folder's lib/
+        and tools/. The folder sits inside a repository that holds every agent definition,
+        so a commit of that repository moves with every unrelated change to it and
+        identifies this auditor's code no longer (ARC-H17)."""
+        d = self.shared / auditor
+        paths = [p for p in ("lib", "tools") if (d / p).exists()]
+        return files_digest(d, paths) if paths else "no code of its own"
+
+    def skills_digest(self):
+        """What identifies the shared skills collection the sessions of this run start
+        with: a checksum of its folder, for the same reason as the auditors' own code
+        (ARC-H29). Nothing where the collection is not where site.yaml says."""
+        skills = Path(self.reg.local(self.reg.paths["resources"])) / "skills" / "repo"
+        return files_digest(skills) if skills.is_dir() else None
 
     def seed_home(self, key, run_id):
         """The run's fresh Claude home for an agent, given the machine's login and settings
@@ -712,8 +760,13 @@ def run_layout(jobdir, log, reg, spool_agent):
         if set(changed) != set(subjects_of(project)):
             copy_unchanged_results(project, copy, changed, log)
         at_start = {AUDIT_TYPE[a]: L.code_state(a) for a in auditors}
-        write(run_dir / "auditors_at_start.yaml", {"auditors": at_start})
+        digests = {AUDIT_TYPE[a]: L.code_digest(a) for a in auditors}
+        skills_digest = L.skills_digest()
+        write(run_dir / "auditors_at_start.yaml",
+              {"auditors": at_start, "auditor_digests": digests, "skills_digest": skills_digest})
         rec["auditor_code_at_start"] = at_start
+        rec["auditor_digest_at_start"] = digests
+        rec["skills_digest_at_start"] = skills_digest
         reqs, homes = {}, {}
         for a in auditors:
             key, ctx = L.keys[a], f"run:{run_id}"
@@ -845,8 +898,10 @@ def run(jobdir, log):
             copy_unchanged_results(project, copy, changed, log)
         reqs, homes = {}, {}
         at_start = {AUDIT_TYPE[a]: code_state(setup_of(a)) for a in auditors}
-        write(run_dir / "auditors_at_start.yaml", {"auditors": at_start})
+        digests = {AUDIT_TYPE[a]: files_digest(setup_of(a)) for a in auditors}
+        write(run_dir / "auditors_at_start.yaml", {"auditors": at_start, "auditor_digests": digests})
         rec["auditor_code_at_start"] = at_start
+        rec["auditor_digest_at_start"] = digests
         for a in auditors:
             add_item(a, "Audit every stale or missing subject of the project at /project", audit_item(n))
             homes[a] = fresh_home(scratch, run_id, a, setup_of(a))

@@ -22,7 +22,7 @@ Writes <out>/<date>_redone_over_time.svg and <out>/<date>_redone_causes.svg, dra
 in R with ggplot2 by tools/redone_charts.R from two tables this script writes
 (RES-R04), and prints the tables the report quotes.
 
-  python3 tools/redone.py --since 2026-10-16 --until 2026-10-29 [--skills-since 2026-09-22] --out /jobs/tuning/reports
+  python3 tools/redone.py --since 2026-10-16 --until 2026-10-29 [--skills-since 2026-09-22] --out /resource_audit/output/tuning/reports
 """
 import argparse
 import datetime as dt

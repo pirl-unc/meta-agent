@@ -146,11 +146,13 @@ Four documents, each holding one kind of content, none repeating another.
   in the agent's `README.md` and the contract's `bindings.md`, the layout in
   the contract, the design here.
 
-### 4.4 Shared versioned resources
+### 4.4 Shared resources
 
-The layout and the rules of the versioned resources are the specification's
-ARC-LK08 and ARC-LK16 to ARC-LK21, and each resource's README. What this agent
-adds is the order of work and two decisions of the user.
+Each shared resource is a source folder of the repository that holds it, with its
+released copies beside that folder and untracked. The layout and the rules are the
+specification's ARC-LK08, ARC-LK16 to ARC-LK21 and ARC-LK37 to ARC-LK38, and each
+resource's README. What this agent adds is the order of work and two decisions of the
+user.
 
 * META-V01: Remove a version only with positive evidence (D-12, D-41). `python3
   /workspace/tools/pins.py` reads every listed project's lock and every Loki
@@ -186,23 +188,19 @@ adds is the order of work and two decisions of the user.
   decision that holds it. Committing there cuts no version, so no project's
   pinned copy changes, and `release.sh` shows the list when the freeze lifts.
   The generated state counts them (D-149).
-* META-V08c: Record a held request as that changelog item and nothing more. Do
-  not commit the change itself to `repo/`: a release exports the tag's tree, so
-  anything committed there ships at the next release whatever the changelog says
-  (D-192).
-* META-V08d: Before tagging a release, read `git diff <previous tag>..HEAD
-  --name-only` against the new version's changelog entry, and name every changed
-  file's change in it or do not tag (D-192).
+* META-V08c: Record a held request as that changelog item and nothing more. Do not commit the change itself to the source folder: a release exports that folder from the commit, so anything committed there ships at the next release whatever the changelog says (D-192).
+* META-V08d: Before tagging a release, read the list of files that changed since the previous release against the new version's changelog entry, and name every changed file's change in it or do not tag (D-192). The release prints that list, from the previous tag where the repository has it and from a comparison against the newest released copy where it does not.
 * META-V09: An audit result evaluated at an older contract version is not by
   itself a reason to rerun the audit. A rerun needs a change in the analysis,
   or a contract change that alters whether a claim is right.
+* META-V10: Commit a change to a shared resource in the repository that holds its source folder, and release from that commit. A release exports the folder from the commit and refuses an uncommitted or untracked file in it, so a change left in the working folder ships nothing and a change committed there ships at the next release whatever a changelog says.
 
 ### 4.5 Itself
 
-This repository is mounted read-write at `/workspace/`; its layout is in
-`README.md`. It is ordinary Git history, not a versioned resource, and no
-project pins it. It runs in the shared `agent_base` image, defined with the
-other images in `agent_resources/images/`.
+This repository is mounted read-write at `/workspace/`; its layout is in `README.md`. No
+project pins it. It holds the general agent definitions and, inside them, the shared
+skills, the image definitions and the job system as source folders of its own. It runs in
+the shared `agent_base` image, defined with the others in those image definitions.
 
 * META-S01: A change to the `agent_base` image takes effect only after a
   rebuild.
@@ -217,10 +215,7 @@ and the contract's `shared_software.md` owns the interfaces.
   code could do; the registry lists the candidates in the order they should go.
 * META-W02: Do not generalize one-off code.
 * META-W03: Use an established package before writing anything.
-* META-W04: Decide what enters the three shared software repositories, write or
-  take over the code with its tests, keep the validation records, release with
-  each repository's `tools/release.sh`, name the release in the affected
-  projects' locks, and remove what nothing pins.
+* META-W04: Decide what enters the shared R library, write or take over the code with its tests, and keep the validation records. It cuts no versions: the `agent_r` image installs it, so the version an image release installs is what reaches a project, and a project pins it by pinning that image (`ARC-SW12`).
 * META-W05: A validation record is written by someone other than the session
   that wrote the code.
 * META-W06: `core/communication-style`, `core/reader-clone` and

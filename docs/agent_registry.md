@@ -402,15 +402,15 @@ The Scientific Context Review is outside this map. A claim whose interpretation 
 
 ## 7. Shared deterministic software and its candidates
 
-Three repositories under `analysis_agent_def/shared_resources/` hold the software the analyses and audits call without judgment (ARC-SW01); the contract's `shared_software.md` owns their interfaces.
+One folder, `analysis_agent_def/shared_resources/agent_analysis_r/`, holds the software the analyses and audits call without judgment (ARC-SW01); the contract's `shared_software.md` owns its interface.
 
-- **Owns.** `agent_analysis_r` (the R package `agentanalysis`), `agent_analysis_py` (the Python package `agent_analysis`), `agent_analysis_sh` (shell and orchestration utilities): the code, its tests, its validation records (`validation/`, one per check, tied to the source file's checksum, release and commit), the release procedure (`tools/release.sh`, refused while `validation_status.py` reports an unvalidated file), and a changelog.
-- **Does not own.** Judgment of any kind; the auditors' verification helpers, which stay theirs so that the verification path and the production path share nothing under check; the job system, the images and the guard, which are infrastructure.
+- **Owns.** `agent_analysis_r`, the R package `agentanalysis`: the code, its tests, its validation records (`validation/`, one per check, tied to the source file's checksum), and a changelog. It is a source folder of that repository and cuts no versions of its own.
+- **Does not own.** Judgment of any kind; the auditors' verification helpers, which stay theirs so that the verification path and the production path share nothing under check; the job system, the images and the guard, which are infrastructure. Nothing in Python or shell: both sibling libraries are retired, and work in another language goes to an established package or to the project that needs it (ARC-SW31).
 - **Inputs.** Candidates from the determinization review (below); validation records from the auditors and the Meta-Agent.
-- **Outputs.** Releases under `versions/`, mounted read-only at `/software/{r,py,sh}`; the `software` entries in artifact manifests; the `software` pins in project locks.
-- **Consumers.** Analysis agents (through `lib/contract.R` and the lock); auditors, for what is not under audit and for citing validation records (`validated_implementation`); the Reproducibility Audit, which compares manifests with the lock.
-- **Steward.** The Meta-Agent: determinization review, admission, code, records, releases, pins, removal. Not an agent of its own until the work justifies one.
-- **Compatibility.** Dependencies come from the pinned image; a new dependency is an image release first. A release removes nothing a listed project pins.
+- **Outputs.** The package as the `agent_r` image installs it, which the image version a project pins pins with it; the `software` entries in artifact manifests.
+- **Consumers.** Analysis agents; auditors, for what is not under audit and for citing validation records (`validated_implementation`); the Reproducibility Audit, which compares manifests with the lock.
+- **Steward.** The Meta-Agent: determinization review, admission, code, records, and the version an image release installs. Not an agent of its own until the work justifies one.
+- **Compatibility.** Dependencies come from the image that installs the package; a new dependency and a new package version are both an image release.
 
 ### Candidates, from the determinization review
 
@@ -442,7 +442,7 @@ write) lets a script write an object without the check by forgetting the first c
 - Numbers quoted in project prose against the current tables. Over four passes of the analysis loop the Rationale Audit found, each pass anew, that `docs/DECISIONS.md`, a slide, or a README limitation quoted a value from an earlier run of the chain (1.79 where the table gives 1.83). Every rerun shifts values a little, and every place that restates a value by hand drifts. The check is deterministic: a value in prose either equals a value in the artifact's tables it names or is marked as a previous chain's, as the project's `DECISIONS.md` preamble already requires. A validator in the contract's `tools/` (or the project's own) that reads the marked quotations and compares them is the next step; the Rationale Audit no longer asks this.
 - A claim's `stated_in` entries name a section that states the claim with its numbers, not one that only poses the question. The Rationale Audit raised it for three claims in the loop's fourth pass. It is a rule about the claims file and the READMEs, checkable by a program with the claim's numbers in hand; it belongs in the contract's claims validator.
 - Four auditors now carry the same `tools/validate_result.py` (schema plus the contract's rules: `method` on every check, `same_implementation` never PASS, `upstream` on a figure result, `cause` on every non-PASS check) and two carry a Python result writer with the same `check()`, `write()`, and superseded logic. Both enforce contract rules, so they belong in the contract's `tools/`, versioned with the rules they enforce; the next contract release should take them and the auditors should call `/contract/tools/...`.
-- Four auditors carry a result writer of one shape (`rationale_result.py`, `figure_result.py`, `statistics_result.py`, and the `Result` half of the transformation helpers): the audit-result document, the three-statement check, the worst-status roll-up, the same-audit-or-archive rule on write. What differs per auditor is only how the subject is identified. A `Result` class in `agent_analysis_py` with a subject-identity hook would replace the four; the validator above goes with it.
+- Four auditors carry a result writer of one shape (`rationale_result.py`, `figure_result.py`, `statistics_result.py`, and the `Result` half of the transformation helpers): the audit-result document, the three-statement check, the worst-status roll-up, the same-audit-or-archive rule on write. What differs per auditor is only how the subject is identified. One `Result` class with a subject-identity hook would replace the four; the validator above goes with it. There is no Python library to put it in (ARC-SW31), so where it goes is the first question this candidate raises.
 
 ## 7.1 Shared infrastructure: the job broker
 

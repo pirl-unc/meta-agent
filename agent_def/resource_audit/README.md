@@ -3,8 +3,9 @@
 Tunes how fast the agent system runs and never what it computes. It reads what every
 batch job asked for and used (`spool/*/*/status.yaml` under the job system) and when each
 agent's interactive session was busy, and it edits the two files that set job resources:
-`tuning/policy.yaml` (partition, caps, defaults per kind of job) and
-`tuning/settings/<agent>.yaml` (CPUs, memory and time per named job). Recommendations
+`output/tuning/policy.yaml` (partition, caps, defaults per kind of job) and
+`output/tuning/settings/<agent>.yaml` (CPUs, memory and time per named job), in its own
+folder, which the job system's location file names for the host program. Recommendations
 about things it may not change (an agent's `srun` allocation, which of its work goes to
 batch) go to the Meta-Agent through its report and its outbox. `CLAUDE.md` is its one
 rule file, which reads the three tiers: the tree's general rules, `rules/AGENT_TYPE_RULES.md`
@@ -57,5 +58,5 @@ agent list sets what those sessions run with.
 
 ## Outputs
 
-`tuning/settings/*.yaml` and `tuning/policy.yaml` in the job system (edited in place),
-`tuning/reports/<date>.md`, and `redone_work/` here.
+`output/tuning/settings/*.yaml` and `output/tuning/policy.yaml` here (edited in place),
+`output/tuning/reports/<date>.md`, and `redone_work/`.

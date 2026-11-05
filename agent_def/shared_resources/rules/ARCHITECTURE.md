@@ -444,7 +444,7 @@ Heimdall observes the audit system against Loki's hidden mutation truth. Its pur
 
 * ARC-J01: The Resource Audit tunes how fast the system runs and never what it computes.
 * ARC-J02: Its evidence is the record every batch job leaves (what it asked for, what it used, how long it waited), and when each agent's interactive session was busy.
-* ARC-J03: It edits the two files that set job resources, `agent_resources/jobs/tuning/policy.yaml` and `agent_resources/jobs/tuning/settings/<agent>.yaml`, directly and without a message to anyone, because those files belong to the job system and to no agent (D-25).
+* ARC-J03: It edits the two files that set job resources, `policy.yaml` and `settings/<agent>.yaml` in its own tuning folder, directly and without a message to anyone, because those files belong to the job system and to no other agent (D-25). The job system's own location file names that folder, so the host program reads it where this agent writes it.
 * ARC-J04: What it may not change it recommends to the Meta-Agent with the numbers: an agent's interactive allocation, its rule file, and which of its work it sends to batch.
 * ARC-J05: It mounts no agent's workspace, scripts, artifacts or results, so it cannot become another verifier or another analyst.
 
@@ -622,8 +622,8 @@ show, and it is the unit a reader, a statistician, and a reviewer care about.
 * ARC-CS05: A script grounds every path on its own file location, never on an environment variable, a fixed mount, or the working directory.
 * ARC-CS06: The source data are reached through the project's `workspace/data`, which resolves to the same dataset directory in every run.
 * ARC-CS07: A tool of the domain's own stack that only the workflow layer runs lives in the container that layer fetches for it. An agent image holds what the agent itself runs, and accretes no tool on behalf of a workflow process.
-* ARC-CS08: An established tool that a canonical script runs lives in the shared tool store, `agent_resources/tools/`, where each tool is its own versioned resource: `<tool>/repo/` for its recipes and `<tool>/versions/<version>/` for a built tree with a `BUILD.yaml` recording where it came from and which project and step asked for it.
-* ARC-CS12: One repository per tool, never one for every tool, so that a tool's recipe history belongs to that tool and a tool published to another location carries no other tool's history.
+* ARC-CS08: An established tool that a canonical script runs lives in the shared tool store on the machine that built it, where each tool has one folder: `<tool>/repo/` for its recipes and `<tool>/versions/<version>/` for a built tree with a `BUILD.yaml` recording where it came from and which project and step asked for it.
+* ARC-CS12: One folder per tool, never one folder for every tool, so that a tool published to another location carries no other tool's recipes.
 * ARC-CS09: The tool store is bound read-only at its own host path, so a script resolves one path in all four runs of ARC-CS03.
 * ARC-CS10: A project's lock names the tool versions it uses, and a tool version is removed only on the evidence ARC-LK19 to ARC-LK21 require of every shared resource.
 * ARC-CS11: A language package stays in the image. It is built against the interpreter the image ships and cannot be shared across image versions.
@@ -780,16 +780,14 @@ itself could quietly raise or lower the bar its own results are judged against
 
 ## 11. Shared deterministic software
 
-* ARC-SW01: Work that no longer needs judgment is performed by ordinary tested code, kept in three shared repositories under `agent_resources/`, one per language the system uses (D-36):
+* ARC-SW01: Work that no longer needs judgment is performed by ordinary tested code, kept in one shared folder per language of the domain's agent definitions (D-36). The analysis domain has one, for R:
 
-| Repository | What it holds | Mounted at |
+| Folder | What it holds | How a script reaches it |
 |---|---|---|
-| `agent_analysis_r` | the R package `agentanalysis`: artifact and figure I/O, declared transformations, table summaries, provenance capture | `/software/r` |
-| `agent_analysis_py` | the Python package `agent_analysis`: manifests, checksums, validation, table handling | `/software/py` |
-| `agent_analysis_sh` | small shell and orchestration utilities: chain runners, launcher helpers, checksum listers | `/software/sh` |
+| `agent_analysis_r` | the R package `agentanalysis`: artifact and figure I/O, declared transformations, table summaries, provenance capture | installed in the domain's image; `library(agentanalysis)` |
 
 * ARC-SW02: They are software, not skills (ARC-E05).
-* ARC-SW03: The software is versioned and pinned because it changes what the scripts produce; the skills are not (ARC-SK03).
+* ARC-SW03: The software is pinned because it changes what the scripts produce; the image that installs it is what pins it (ARC-SW12), and the skills are pinned by nothing (ARC-SK03).
 * ARC-SW04: Nor are they infrastructure: the job system (ARC-B01 to ARC-B09), the images and the guard are the machinery the agents run in; the shared software is what the analyses and audits call.
 
 A skill describes a procedure or a way of reasoning an agent follows; a
@@ -878,14 +876,13 @@ result: the language runtime and every package come from it.
 * ARC-LK06: A rerun of production happens when the software record differs or when the user orders one.
 * ARC-LK07: A build pins what it installs, by a dated package snapshot or by a file of exact versions, so that a rebuild from the same sources gives the same record.
 * ARC-LK31: A build compares what it installed with what it pinned and fails when the two differ, rather than recording whatever it installed (D-160).
-* ARC-LK08: The domain's contract and its shared software repositories are each maintained as a versioned Git resource using a canonical repository plus one directory per release; the skills collection is one checkout with no versions (ARC-SK03):
+* ARC-LK08: A shared resource is a source folder of the repository that holds it, with its released copies beside that folder and not tracked. The domain's contract and the agent images keep a version number and a release step; the skills collection and the shared library cut no versions (ARC-SK03, ARC-SW12):
 
 ```text
-agent_resources/
+shared_resources/
 ├── contracts/
-│   ├── repo/
-│   └── versions/
-│       └── vX.Y.Z/
+│   ├── repo/                   # the source: the contract, its schemas, its tools, VERSION
+│   └── versions/vX.Y.Z/        # a plain copy of each release, with RELEASE_COMMIT; not tracked
 ├── skills/
 │   └── repo/                   # one checkout, bound as it is; no versions/
 ├── images/
@@ -893,16 +890,18 @@ agent_resources/
 │   │   ├── agent_layer.sh      # the shared install: tools, Claude Code, the guard
 │   │   ├── agent_guard.sh      # the startup guard, generic across roles
 │   │   ├── VERSION             # stamped into the next release
-│   │   ├── agent_base.def      # ubuntu + layer; no R
+│   │   ├── agent_base.def      # ubuntu + layer; no domain stack
 │   │   └── <domain>.def        # the domain's own image: its base + the layer + its stack
-│   └── versions/
-│       └── vX.Y.Z/             # worktree; the built .sif files live here, gitignored
-├── agent_analysis_r/           # the shared R package (ARC-SW01)
-│   ├── repo/                   # the package itself, its tests, its validation records, tools/release.sh
-│   └── versions/vX.Y.Z/        # worktree; library/ installed here in the image, gitignored
-├── agent_analysis_py/          # the shared Python package: repo/ and versions/
-└── agent_analysis_sh/          # shared shell utilities: repo/ and versions/
+│   └── versions/vX.Y.Z/        # a plain copy of each release; the built .sif files, not tracked
+├── jobs/
+│   ├── repo/                   # the source (ARC-J03); its location files here, untracked
+│   └── versions/vX.Y.Z/        # a plain copy of each release; the current one and the one before
+└── agent_analysis_r/
+    └── repo/                   # the shared R package (ARC-SW01), installed into the image
 ```
+
+* ARC-LK37: A release exports the one source folder from the commit the repository has for it, refuses an uncommitted or untracked file in that folder, and tags the resource and the version together, so one repository can carry the releases of several resources.
+* ARC-LK38: A release reads its review as a file-by-file comparison against the released copy it replaces, and reports a release commit the repository no longer resolves rather than failing on it, so a resource whose history the repository no longer has still releases.
 
 * ARC-LK09: Two images serve every agent (D-08). The base image runs the Meta-Agent, Heimdall, the Resource Audit, and the evaluators that read records; the domain's own image runs its analysis agents, Loki (D-23), and the evaluators that open the domain's data objects or rerun its scripts, the reproducibility rerun above all, which must happen in the pinned image to mean anything (ADOM-LK09).
 * ARC-LK11: No agent repository keeps an `image/` directory.

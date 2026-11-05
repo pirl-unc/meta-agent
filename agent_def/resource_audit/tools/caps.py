@@ -16,7 +16,7 @@ the tables this script writes (RES-U06):
 
 Spools named in --skip are left out (the frozen older layout's agents).
 
-  python3 tools/caps.py --since 2026-10-17 --until 2026-10-31 --out /jobs/tuning/reports --skip NAME ...
+  python3 tools/caps.py --since 2026-10-17 --until 2026-10-31 --out /resource_audit/output/tuning/reports --skip NAME ...
 """
 import argparse
 import csv
