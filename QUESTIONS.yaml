@@ -2630,3 +2630,36 @@ questions:
     copy; the source folder's VERSION is raised to 0.2.98 and the release is the user's or
     the primary's to cut. Thirty checks pin it in the job system's own suite, which passes
     whole, along with every other suite in that repository.
+
+- id: MQ115
+  question: What does a removal of an adversarial run keep, and what does it drop?
+  state: decided
+  decision: >-
+    A scored run is shrunk to its records rather than deleted: `held_out_results/`,
+    `baseline.yaml` and `project/` go, because they are what a score was made from, and
+    `truth.yaml`, `mutations/`, `scores/`, `snapshot.yaml`, `MUTATED_COPY.md` and
+    `auditors_at_start.yaml` stay, which is everything the loop dashboard and the trust
+    table read. A run Heimdall never scored is deleted whole, because no trust record and
+    no auditor-improvement entry names it. `tools/adversarial_runs.py` carries all of it
+    and refuses three cases: a run a trust record names, unless `--with-records` takes
+    those records too, because a scorecard going while its records stay makes every catch
+    of that run count as its own subject and meets the two-separate-subjects bar of
+    `ARC-H13` with one fault; a run named by an entry in Heimdall's
+    `auditor_improvements.yaml` whose status is not `fixed`; and a run holding the Claude
+    home of a live session. Both actions print what would go and remove nothing without
+    `--go`, and transcripts under `homes/` are never removed (`META-M24`).
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    The runs folder held 437 MB in 9,077 files, which made a listing of it unreadable and
+    grew with every round. The pass took it to 69 MB and `adversarial_runs/removed.md`
+    holds one line per run saying what went. Two consequences are worth knowing. The two
+    runs deleted whole exist now only in the filesystem's rolling snapshot, so they are
+    gone when it is replaced. And what a shrink drops is the evidence behind a score: the
+    score itself can be read from its scorecard afterwards, but an auditor's own words on
+    the mutated copy cannot, so a later question about why an auditor missed a mutation
+    has only the scorecard to go on. The hold on a run with unfinished findings was
+    written after the first pass had run, and the round of 2026-10-15 lost the 1,172 files
+    its three commissioned findings are checked against; they were restored from that
+    snapshot and compared file by file against it, and the tool now refuses that run by
+    name.
