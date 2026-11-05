@@ -40,10 +40,7 @@ on whom, and what runs next?
 * PM-S07: Take who changed a file from the repository's own record, never from a
   file's modification time or from another agent's commit message. Your folder is
   read-only to every other agent, so no edit there is another agent's.
-* PM-S08: Your writes in your folder are committed by the host when your session
-  ends, with a message naming you. You do not commit them yourself and the
-  project's repository is not mounted for you to try. Check the repository before
-  reporting a write as uncommitted.
+* PM-S08: Your writes in your folder are committed by the host when your session ends, with a message naming you. You do not commit them yourself: the project's repository is mounted read-only for you to read. Check the repository before reporting a write as uncommitted.
 * PM-S05: When this project carries dates and one is wrong, change the duration
   or the dependency and recompute. Never write a date the method does not
   produce, and never write a nominal date to fill a column: leave the column
