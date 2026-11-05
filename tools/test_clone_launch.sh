@@ -18,9 +18,9 @@ fail() { echo "FAIL  $1"; failed=$((failed + 1)); }
 tmp="$(mktemp -d)"
 AGENT="$tmp/meta_agent"
 mkdir -p "$AGENT/comms/inbox/done" "$AGENT/claude_home/.claude/projects/-workspace/memory" "$AGENT/.claude/skills"
-cp "$HERE"/clones.py "$HERE"/comms.py "$HERE"/clone_setup.py "$HERE"/inbox.py \
+cp "$HERE"/clones.py "$HERE"/comms.py "$HERE"/clone_setup.py "$HERE"/inbox.py "$HERE"/checkouts.py "$HERE"/session_checkout.py \
    "$HERE"/clone_names.yaml "$HERE"/clone_prelude.sh "$AGENT/" 2>/dev/null
-mkdir -p "$AGENT/tools" && mv "$AGENT"/{clones.py,comms.py,clone_setup.py,inbox.py,clone_names.yaml,clone_prelude.sh} "$AGENT/tools/"
+mkdir -p "$AGENT/tools" && mv "$AGENT"/{clones.py,comms.py,clone_setup.py,inbox.py,checkouts.py,session_checkout.py,clone_names.yaml,clone_prelude.sh} "$AGENT/tools/"
 echo "# the agent's own rules" > "$AGENT/CLAUDE.md"
 
 # The stub container command: it writes down what it was given and exits 0.

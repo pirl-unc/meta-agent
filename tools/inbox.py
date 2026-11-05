@@ -961,7 +961,7 @@ sys.exit(0)
 # sessions carried it untracked for five days, which is half of what stopped the
 # Brudno trust loop on 2026-10-20 (D-318). `evaluator-conventions` is not here: it
 # goes to evaluators only.
-EVERY_AGENT_SKILLS = ("communication-style", "reader-clone", "session-digest")
+EVERY_AGENT_SKILLS = ("communication-style", "reader-clone", "session-checkouts", "session-digest")
 
 
 def link_core_skills(ws: pathlib.Path):
@@ -1136,6 +1136,12 @@ def install(ws: pathlib.Path, outbox: bool = True) -> None:
     style_hook.write_text(STYLE_SCRIPT)
     prompt_hook = ws / ".claude" / "hooks" / "session_prompt.sh"
     prompt_hook.write_text(PROMPT_SCRIPT)
+    # The check-out hook and its tool go in beside the others, because an agent of a
+    # project binds none of this folder. Both do nothing until `comms/checkouts/` exists.
+    checkout_hook = ws / ".claude" / "hooks" / "session_checkout.py"
+    checkout_tool = ws / ".claude" / "hooks" / "checkouts.py"
+    checkout_hook.write_text((pathlib.Path(__file__).resolve().parent / "session_checkout.py").read_text())
+    checkout_tool.write_text((pathlib.Path(__file__).resolve().parent / "checkouts.py").read_text())
     data = json.loads(settings.read_text()) if settings.exists() else {}
     hooks = data.setdefault("hooks", {})
     entries = hooks.setdefault("SessionStart", [])
@@ -1178,6 +1184,7 @@ def install(ws: pathlib.Path, outbox: bool = True) -> None:
     if not any(h.get("command") == STOP_COMMAND
                for e in stops for h in e.get("hooks", [])):
         stops.append({"hooks": [{"type": "command", "command": STOP_COMMAND}]})
+    install_checkout_hooks(hooks)
     # No subagent fan-out in an interactive session either (D-54): an agent does its work in
     # one session and sends heavy compute to the job system. Unattended sessions get the same
     # rule from the broker's allow list; a re-grant for one agent is a deliberate edit here.
@@ -1197,8 +1204,24 @@ def install(ws: pathlib.Path, outbox: bool = True) -> None:
     print("  " + commit_installed(
         # Not the comms folders: they are runtime state and the repository ignores
         # them. What is committed is the code and the links this tool wrote.
-        ws, [hook, stop_hook, style_hook, prompt_hook, settings, *linked],
+        ws, [hook, stop_hook, style_hook, prompt_hook, checkout_hook, checkout_tool, settings, *linked],
         "The inbox folders, the session hooks and the shared skills, installed by the Meta-Agent"))
+
+
+def install_checkout_hooks(hooks: dict) -> None:
+    """Register the check-out hook for every event it answers, once each."""
+    command = 'python3 "${CLAUDE_PROJECT_DIR:-/workspace}/.claude/hooks/session_checkout.py" '
+    rows = (("PreToolUse", "Write|Edit|NotebookEdit", "edit"), ("PreToolUse", "Bash", "before"),
+            ("PostToolUse", "Bash", "after"), ("Stop", None, "stop"),
+            ("UserPromptSubmit", None, "prompt"))
+    for event, matcher, word in rows:
+        entries = hooks.setdefault(event, [])
+        if any(h.get("command") == command + word for e in entries for h in e.get("hooks", [])):
+            continue
+        entry = {"hooks": [{"type": "command", "command": command + word}]}
+        if matcher:
+            entry = {"matcher": matcher, **entry}
+        entries.append(entry)
 
 
 def migrate(ws: pathlib.Path) -> None:

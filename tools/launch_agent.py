@@ -371,6 +371,15 @@ def commit_project_files(project_dir, agent_name):
 # read-only, so every path the agent's rule file and tools name still resolves; only what
 # may be written changes (ARC-CM19).
 READER_AT = "/reader"
+# The agent types whose later sessions write the agent's own folder too, each taking the
+# paths it changes from tools/checkouts.py (ARC-CM23). Every other type's later session
+# stays a reader.
+WRITING_TYPES = ("meta", "project_manager", "analysis")
+
+
+def clone_writes(s):
+    """Whether a later session of this agent writes its folder rather than only reading."""
+    return s["agent"].get("type") in WRITING_TYPES
 
 
 def bound_at(s, container):
@@ -421,6 +430,8 @@ def reader_binds(s, slot, setup):
     same way.
     """
     ws, home = slot["workspace"], slot["home"]
+    workdir = next((c for h, c, m in s["binds"] if h == setup and m == "rw"), None)
+    writes = clone_writes(s) and workdir
     # Every inbox the registry gives this agent read-write is a door a reader keeps: it
     # is how a reader queues what it cannot write itself (META-M26). Its own inbox is
     # not one of those rows, because it sits inside the agent's own folder, so it is
@@ -433,10 +444,20 @@ def reader_binds(s, slot, setup):
     writable = [(ws, READER_AT, "rw"), (home, "/claude_home", "rw")] + inboxes
     taken = [c for _, c, _ in writable]
     out = []
-    for host, container, _ in s["binds"]:
+    for host, container, mode in s["binds"]:
         if any(container == t or container.startswith(t.rstrip("/") + "/") for t in taken):
             continue
-        out.append((host, container, "ro"))
+        # A writing clone keeps the agent's own folder as the primary binds it, and what
+        # the registry lays read-only inside it. Everything else is read-only, because
+        # the check-outs reach only that folder.
+        mine = writes and (container == workdir or container.startswith(workdir.rstrip("/") + "/"))
+        out.append((host, container, mode if mine else "ro"))
+    if writes:
+        # The job spool and the broker's control folder also lie inside this agent's own
+        # folder by another path, and they stay the primary's (ARC-CM19).
+        for host, container, mode in s["binds"]:
+            if mode == "rw" and container.endswith(("/spool", "/control")) and host.startswith(setup + "/"):
+                out.append((host, workdir.rstrip("/") + host[len(setup):], "ro"))
     return out + writable
 
 
@@ -449,7 +470,9 @@ def as_reader(s, slot, make=False):
     read the tree and write nothing."""
     setup = bound_at(s, s["agent"]["workdir"])
     s["binds"] = reader_binds(s, slot, setup) + reader_memory(s, slot, slot["home"], make)
-    s["agent"] = dict(s["agent"], workdir=READER_AT)
+    shared = s["agent"]["workdir"] if clone_writes(s) else None
+    s["agent"] = dict(s["agent"], workdir=READER_AT, shared_tree=shared)
+    s["slot_name"] = slot["name"]
     return s
 
 
@@ -488,12 +511,14 @@ def furnish_reader(s, slot, setup, project_key, agent_name):
     argv = [str(setup), str(slot["workspace"]), "--name", slot["name"],
             "--agent", short_name(s, project_key, agent_name),
             "--mount", s["agent"]["workdir"].strip("/")]
+    if clone_writes(s):
+        argv.append("--writes")
     code = clone_setup.main(argv)
     if code:
         fail(66, f"the reader's workspace at {slot['workspace']} could not be furnished")
 
 
-def note_writable(slot, binds):
+def note_writable(slot, binds, shared=None):
     """Replace the marker in the reader's rule file with the paths the launcher actually
     bound writable. A reader told it cannot reach the primary queues nothing; one that
     believes a path writable when it is not loses the work it wrote there."""
@@ -508,6 +533,8 @@ def note_writable(slot, binds):
             what = "this session's own workspace, where it drafts"
         elif container == "/claude_home":
             what = "this session's own state; the primary's is untouched"
+        elif container == shared:
+            what = "the agent's own folder, by check-out only"
         elif container == str(pathlib.Path(slot["workspace"]).parents[2]):
             what = "the inbox of this agent's primary session"
         elif container.rstrip("/").endswith("inbox"):
@@ -574,6 +601,13 @@ def command(s, session_tmp, threads, args):
         cmd += ["--env", f"AGENT_COMMIT={commit}", "--env", f"AGENT_COMMIT_STATE={state}"]
     if s.get("project_files_commit"):
         cmd += ["--env", f"AGENT_PROJECT_FILES_COMMIT={s['project_files_commit']}"]
+    # Who this session is to the check-outs, and the folder they cover (ARC-CM23). A
+    # primary has no slot name set, and the tool reads that as the primary.
+    shared = s["agent"].get("shared_tree") or (workdir if clone_writes(s) else None)
+    if shared:
+        cmd += ["--env", f"AGENT_SHARED_TREE={shared}",
+                "--env", f"AGENT_SLOT={s.get('slot_name') or 'primary'}",
+                "--env", f"AGENT_SLOT_JOB={os.environ.get('SLURM_JOB_ID', '')}"]
     # Where the tree is, for a tool that loads this launcher inside the container:
     # tools/check_restart.py, which the session-stop hook runs. The launcher works the
     # tree out from its own location, and inside the container that location is
@@ -637,7 +671,10 @@ def main(argv):
             s = as_reader(s, slot)
         header(project_key, s)
         if slot and slot["role"] != "primary":
-            print(f"slot:          {slot['name']} ({slot['role']}), slot {slot['slot']}")
+            # A later session of a type that writes is a clone, not a reader: the word
+            # is what a reader of this listing goes by, and the binds above it differ.
+            kind = "a clone that writes by check-out" if clone_writes(s) else slot["role"]
+            print(f"slot:          {slot['name']} ({kind}), slot {slot['slot']}")
         print("binds:")
         for host, container, mode in s["binds"]:
             print(f"  {host}:{container}:{mode}")
@@ -665,7 +702,10 @@ def main(argv):
     scratch = pathlib.Path(s["names"]["root"]) / "system" / "scratch" / "agent_tmp"
     if dry:
         if slot:
-            print(f"slot:          {slot['name']} ({slot['role']}), slot {slot['slot']}")
+            # A later session of a type that writes is a clone, not a reader: the word
+            # is what a reader of this listing goes by, and the binds above it differ.
+            kind = "a clone that writes by check-out" if clone_writes(s) else slot["role"]
+            print(f"slot:          {slot['name']} ({kind}), slot {slot['slot']}")
         header(project_key, s, with_code=True)
         print("would run:")
         cmd = command(s, f"{scratch}/<a new folder per session>", "<the allocation's cpus>", args)
@@ -715,11 +755,16 @@ def main(argv):
         reader = slot["role"] != "primary"
         print(f"slot: {slot['name']}, "
               + ("the primary; this session writes as the registry says" if not reader
+                 else "a clone; it writes the agent's folder by check-out, and its own workspace"
+                 if clone_writes(s)
                  else "a reader; it writes its own workspace, its own Claude home and the inboxes"))
+        if clone_writes(s):
+            (pathlib.Path(bound_at(s, s["agent"]["workdir"])) / "comms" / "checkouts").mkdir(
+                parents=True, exist_ok=True)
         if reader:
             furnish_reader(s, slot, bound_at(s, s["agent"]["workdir"]), project_key, agent_name)
             s = as_reader(s, slot, make=True)
-            note_writable(slot, s["binds"])
+            note_writable(slot, s["binds"], s["agent"].get("shared_tree"))
             home = bound_at(s, "/claude_home")
 
     # The writable folders, each with the sentinel the image's guard requires; the

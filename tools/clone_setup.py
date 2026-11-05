@@ -65,6 +65,42 @@ container actually allows rather than what anyone believed it would allow.
 """
 
 
+WRITER_RULES = """# {agent} {name}: a clone that writes
+
+You are {agent}, in the session called **{name}**. Several sessions of this
+agent can be open at once, and each writes the agent's own folder at `/{mount}`.
+The first one open is the primary; this one is not it.
+
+* CLN-R02: Read the agent's own rule file at `/{mount}/CLAUDE.md` before
+  anything else, and follow it. Everything it says about what this agent is for
+  still holds; what differs is what this session may write.
+* CLN-W01: Follow the `session-checkouts` skill: check out a path in `/{mount}`
+  before you change it, and release it when the change is finished.
+* CLN-W02: Draft and test in this workspace, and check out only to install,
+  test and commit the finished change.
+* CLN-W03: Write nothing but `/{mount}`, this workspace, your own Claude home and
+  the inboxes you may post to. Everything else is mounted read-only.
+* CLN-R05: Start no session and submit no job. The job spool is read-only here,
+  so what you queue runs when a person or the primary starts that agent.
+* CLN-W04: Leave to the primary a job, a release and an edit of a project's lock.
+  Where the work needs one, write an inbox item for the primary and say in the
+  item that it came from this session.
+* CLN-R07: Follow the `reader-clone` skill for what you hand to the primary: every
+  step of a request these binds allow is yours, and only what they do not allow
+  goes to it.
+
+Your own messages arrive in `comms/inbox/` here, which is how the primary
+answers you.
+
+## What this session may write
+
+Written by the launcher from the binds it made, so this list is what the
+container actually allows rather than what anyone believed it would allow.
+
+<!-- clone-writable: the launcher did not write the list; the inbox of this agent's primary session is `{primary_inbox}` on the host, which is also its path here. -->
+"""
+
+
 def at_the_mount(text: str, mount: str) -> str:
     """The agent's own imports, rewritten to the mount a reader has for them.
 
@@ -89,6 +125,8 @@ def main(argv=None) -> int:
                     help="the agent's short name, as it signs a reply")
     ap.add_argument("--mount", default="meta_agent",
                     help="where the agent's repository is bound in the reader")
+    ap.add_argument("--writes", action="store_true",
+                    help="this session writes the agent's folder by check-out")
     ap.add_argument("--memory-at", type=pathlib.Path,
                     help="the mount point this session's Claude home needs for "
                          "the primary's memory folder, created here so the "
@@ -110,7 +148,7 @@ def main(argv=None) -> int:
     # writable bind inside the read-only mount of the agent's tree is refused.
     # This is only the fallback; the launcher replaces the marker with every
     # path it bound (a reader session of this agent, 2026-10-17).
-    rules = RULES.format(agent=a.agent, name=a.name, mount=a.mount.strip("/"),
+    rules = (WRITER_RULES if a.writes else RULES).format(agent=a.agent, name=a.name, mount=a.mount.strip("/"),
                          primary_inbox=inbox_dir(workspace_of(a.setup)))
     if own.exists():
         rules += ("\n---\n\n# The agent's own rules, as the primary follows them\n\n"
