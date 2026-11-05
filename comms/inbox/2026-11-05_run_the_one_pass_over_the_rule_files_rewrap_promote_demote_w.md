@@ -101,3 +101,15 @@ The item stays open. The rewrap half was already done; this session did one fami
 **The misfiled domain tier must not be retired, against the survey's recommendation.** The survey's last section calls `analysis_agent_def/shared_resources/DOMAIN_RULES.md` the one not-in-force file with nothing holding it, on the grounds that no session reads it and no question turns on it, and calls moving it to `.trash/` ordinary maintenance needing nobody's word. A question does turn on it: the open question about whether the unfinished split of this agent's rule file and of the specification is carried through (`MQ41`) names four files that hold halves of that split, and the domain tier is one of the four. Its own header says the same. Removing it would take one tier out of a split while the question of whether to finish the split is still with the user. The file stays, and the survey's other observation about it holds and is worth correcting separately: the question record names it at a path from before the move, and it now sits in the analysis domain's repository rather than this one.
 
 **What is left.** Eight families of the first section, 25 of the second, four of the five disagreements, and the eight rules too specific for their tier. Each is a judgment per family with its own requirement-change report.
+
+## Progress, 2026-11-05, primary session 29a553ee: a second promotion family
+
+**Where a new library check goes is one rule in the evaluator conventions now.** Six evaluators each carried it in their own type file, identical but for the agent's own folder name in the path, and every copy already cited the two library rules in the skill it should have been part of.
+
+* Added: `EVA-V09` in `core/evaluator-conventions`. Where every agent has a folder, a check that needs a new library entry goes in `lib/` in the agent's own folder in the project, with its test, never in the shared library, and `install_lib.py` copies it into the results beside the shared code. The path is taken from the agent's own folder rather than written out six times.
+* Removed, each superseded by that rule: `CTX-B05`, `FIG-B04`, `RAT-B04`, `REP-B08`, `STA-B04`, `TRA-B04`.
+* Verified: an inventory of all 329 requirements in the seven files before the edit, compared after, reports one id added, six removed and 323 preserved with their words unchanged. `check_history.py` over the seven reports nothing.
+* The skill carries its dated changelog entry (`META-V06`), so the change reaches every evaluator at its next start; the collection cuts no version.
+* Commits: `630f8b4` here and `fe78130` in the analysis domain's repository.
+
+**What is left.** Eight families of the survey's first section, 24 of the second, four disagreements and the eight rules too specific for their tier.
