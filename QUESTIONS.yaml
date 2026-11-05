@@ -2501,3 +2501,36 @@ questions:
     reached directly, because the alternative puts a manager session between a blocked
     agent and its answer. The user asked for the aggregation in the same breath, so the
     page's index and grouping are part of this decision rather than a later refinement.
+
+- id: MQ111
+  question: What does an agent's `CLAUDE.md` hold?
+  state: decided
+  decision: >-
+    Nothing but the lines that say which rule files and skills to load. Every agent's
+    `CLAUDE.md` is a redirect: the general rules every agent follows, that agent's type
+    rules, its domain tier where it has one, and its own `THIS_AGENTS_RULES.md`. The
+    Meta-Agent was the last agent holding its rules inline, 114 requirements in
+    `CLAUDE.md` beside a type-rules file that said of itself that it was not in force;
+    those requirements are now the type file's, word for word, and `CLAUDE.md` is three
+    import lines. The third names the writing skill at the path this agent mounts the
+    collection at, because the general rules name it at `/skills/core/`, which this agent
+    does not bind; a registry row binding the collection there would let that line go.
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    The user asked it plainly: "shouldn't claude.md files just redirect to tell what other
+    rules and/or skills to load". It settles the question a reader session had put about
+    which of the two copies of this agent's rules governs, and it finishes the split that
+    the type-rules file had described as unfinished since 2026-10-22. What it cost: the
+    type file's domain-neutral phrasing of 36 requirements, which was older than the
+    wording in force and in one case named the decision archive rather than the decision
+    file; where a second domain gets a Meta-Agent, the domain tier is where its own
+    wording goes. Verified by inventory: 114 requirements before and after, none lost,
+    none added, one reworded, which is the requirement that names where the writing skill
+    comes from, and 106 ids that stood in two files now stand in one.
+  consequences: >-
+    This agent reads the general tier for the first time, so the nine rules of the ask
+    channel and the rest of `ALL_AGENT_RULES.md` now govern it as they govern every other
+    agent. Whether the import chain expands is shown by the next session of this agent:
+    the requirement about the writing skill's last line (`META-G01`) is what reports an
+    import that reached nothing.
