@@ -27,6 +27,10 @@ import time
 DEFAULT_ROOTS = ("/workspace/claude_home/.claude/projects",
                  "/claude_home/.claude/projects")
 
+# The two entry types that hold what was said. Every other type a transcript
+# carries is machine payload.
+SPOKEN = ("user", "assistant")
+
 
 def session_name(path: pathlib.Path) -> str:
     """A session's files are named for its date and the head of its id, so the
@@ -58,6 +62,13 @@ def write_words(path: pathlib.Path, out: pathlib.Path) -> int:
         except Exception:
             continue
         who = e.get("type")
+        # An `api-request-blob` entry carries the whole request sent to the
+        # model: the managed rule file, the agent's own, and every hook's
+        # output. Copying those entries made the conversation of a session with
+        # two user turns 136 KB, held the rule files a second time, and numbered
+        # the payload among the turns a digest cites (2026-11-05).
+        if who not in SPOKEN:
+            continue
         uuid = str(e.get("uuid") or "")[:8]
         c = (e.get("message") or {}).get("content")
         blocks = (c if isinstance(c, list)

@@ -71,5 +71,26 @@ with tempfile.TemporaryDirectory() as t:
     run(d)
     ok(kept.stat().st_mtime_ns == stamp, "a transcript older than its copy is not copied again")
 
+    # The harness records the whole request sent to the model as an entry of its
+    # own, which holds the rule files and every hook's output. One of those is
+    # not a turn, and copying it put the rules into the conversation a second
+    # time (2026-11-05).
+    payload = d / "payload"
+    payload.mkdir()
+    tr = transcript(payload, "ca407eeb-0d5e-4e3c-9f4f-6a3e0b6a1d55", 2)
+    with open(tr, "a") as fh:
+        fh.write(json.dumps({
+            "type": "api-request-blob",
+            "uuid": "ffffffff",
+            "timestamp": "2026-10-28T12:00:09Z",
+            "message": {"content": [
+                {"type": "text", "text": "the managed rule file, sent again"}]},
+        }) + "\n")
+    run(payload)
+    out = payload / "words" / "2026-10-28_ca407eeb.md"
+    body = out.read_text()
+    ok(body.count("## [t") == 2, "the request sent to the model is not copied as a turn")
+    ok("sent again" not in body, "nothing of the request payload reaches the conversation")
+
 print(f"\n{failed} expectation(s) failed")
 sys.exit(1 if failed else 0)
