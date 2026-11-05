@@ -15,7 +15,7 @@ here, and `THIS_AGENTS_RULES.md`.
 
 This folder is at the top of the one-folder-per-agent tree, beside `analyses/`, `meta/`
 and `system/`, because the agent belongs to no project: it measures what every agent's
-work costs. It is a repository of its own, and this agent is its only writer.
+work costs. It is a folder of the Meta-Agent's repository since the fold of the nested repositories, and this agent is its only writer; the Meta-Agent commits it with the message this agent leaves in `COMMIT_MSG.txt`.
 
 It is started with no project named:
 

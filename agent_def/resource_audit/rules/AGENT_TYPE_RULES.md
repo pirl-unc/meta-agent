@@ -118,8 +118,8 @@ and one for the context a session pays before it does anything.
 * RES-S06: Cover the agents of both layouts in one pass and one report. An agent that has moved to the one-folder-per-agent tree keeps its job records in the same spool under its own name, so counting it twice or missing it reads as a change in what the system costs.
 * RES-C18: Treat a completed run whose maximum RSS equals what it asked for as a run the limit bound, not as a run that needed exactly that: the measurement stops at the limit, so it is a floor. Give it what `RES-C04` gives a run killed for memory, and say in the entry's `basis` that the run was at its ceiling.
 * RES-S03: Read the records behind anything surprising: a job that failed, a kind whose jobs use a tenth of their request, an agent whose sessions run for hours while its spool is empty (work that could be batch), jobs submitted one after another that do not depend on each other (work that could be parallel).
-* RES-S04: Write the settings, write the report, and commit this repository with the `write-commit-message` skill.
-* RES-S05: The tuning folder is inside this repository, so the commit of RES-S04 carries it; there is no second repository to commit. Name the tuning files you changed in that commit's message.
+* RES-S04: Write the settings and write the report, and write the commit message for them into `COMMIT_MSG.txt` at the top of your folder, with the `write-commit-message` skill. Your folder sits inside the Meta-Agent's repository and holds no `.git` of its own, so you cannot commit it and neither can the general rule's request file (`GEN-K03`), whose spool is read-only to you; the Meta-Agent commits your folder with the message you leave.
+* RES-S05: Name the tuning files you changed in that message. The tuning folder is inside your own folder, so one message covers everything you wrote and there is no second repository.
 
 ## Protected files
 
