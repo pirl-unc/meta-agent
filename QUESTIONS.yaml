@@ -2534,3 +2534,34 @@ questions:
     agent. Whether the import chain expands is shown by the next session of this agent:
     the requirement about the writing skill's last line (`META-G01`) is what reports an
     import that reached nothing.
+
+- id: MQ112
+  question: What happens to the tmux window an agent start was typed in?
+  state: decided
+  decision: >-
+    It closes as the agent's own window opens. A plain agent name typed inside a tmux
+    window moves the client to the new window and then kills the window it was typed in,
+    so the window of an agent the user has finished with is not left open on a dead
+    shell. Two windows are left alone: one that still holds a Slurm allocation of its own
+    name, because something is running in it, and one whose name does not end in a slot
+    number, which is a tmux session of the user's own and may hold work in its other
+    windows. A start typed at a login-node prompt outside tmux is unchanged.
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    The user asked for it plainly: "can you make it so the shortcuts for runing agents in
+    interactive sessions kill the current tmux session before trying to start their own".
+    "The current session" is read as tmux reads it, the session this client is attached
+    to, rather than an existing session of the agent being started. Killing it whatever
+    is in it was not taken: four agent sessions were live when this was written, and a
+    tmux session of the user's own may hold several windows with work running in them.
+    The window a person can type a shortcut in holds no allocation of its own anyway,
+    because the srun inside it has exited, so the two exceptions cost the user nothing
+    they asked for.
+  consequences: >-
+    It reaches tools/start_agent.sh, which starts every agent of the tree, the
+    Meta-Agent among them. `agent-run`, which starts the agents still in the older
+    layout (the gamer, the RAFT assistant), goes through the job system's
+    tools/agent_host.sh and would need a release of the job system to carry the same
+    change; that is the primary's to cut. Thirteen checks pin this in
+    tools/test_launch_agent.sh, with stand-ins for tmux, squeue and srun.

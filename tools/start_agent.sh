@@ -18,6 +18,12 @@
 #
 # tmux owns the login node's shell and the allocation lives inside it, so a dropped
 # connection leaves the session running: `tmux attach -t brudno-pm` returns to it.
+#
+# Typed inside a tmux window, it closes that window as it opens its own, so the window
+# of the agent you have finished with does not stay open on a dead shell. Two windows
+# are left alone: one that still holds an allocation of its own name, because something
+# is running in it, and one not named as this script names an agent's window, which is
+# a session of your own and may hold work in its other windows.
 # --dry-run prints what it would run and starts nothing, on any node, and names what
 # would refuse the start: another session of the agent open, a home with no login.
 # --sign-in is for the first start of an agent whose Claude home has never been signed
@@ -304,11 +310,44 @@ if [ "$SIGN_IN" = 1 ]; then
     INNER="$START; echo \"signed in; the allocation is released\""
 fi
 ALLOC="srun --pty -p $PARTITION -t 8:00:00 --job-name=$NAME --cpus-per-task=$CPUS --mem=16g bash -lc '$INNER'"
+# The window this start was typed in, which it leaves behind. Typing the next agent's
+# name in the window the last one ran in used to leave that window open for good: a
+# login shell, a dead allocation and a screen nobody attaches to again. So the window
+# being left goes as this one opens (the user, 2026-11-05).
+#
+# Only a window this script named is killed, which is every window whose last
+# dash-separated word is its slot number: <short name>-<agent>-<slot>. A session of the
+# person's own, which may hold several windows with work running in them, is left alone,
+# and so is a window that still holds an allocation of its own name, because something
+# is running in it. The window being started is never the window being left.
+LEAVING=""; LEAVING_STAYS=""
+if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
+    CUR="$(tmux display-message -p '#S' 2>/dev/null || true)"
+    if [ -n "$CUR" ] && [ "$CUR" != "$NAME" ]; then
+        case "${CUR##*-}" in
+            ''|*[!0-9]*)
+                LEAVING_STAYS="$CUR is not named as an agent's window, so it stays open" ;;
+            *)
+                HELD_CUR=""
+                if command -v squeue >/dev/null 2>&1; then
+                    HELD_CUR="$(squeue -h -u "$WHO" -n "$CUR" -t R,PD -o %i 2>/dev/null || true)"
+                fi
+                if [ -n "$HELD_CUR" ]; then
+                    LEAVING_STAYS="$CUR still holds an allocation, so it stays open"
+                else
+                    LEAVING="$CUR"
+                fi ;;
+        esac
+    fi
+fi
+
 echo "tmux session: $NAME"
 echo "allocation:   $PARTITION, $CPUS cpus, 16g, 8:00:00 ($CPUS_FROM)"
 echo "+ tmux new-session -d -s $NAME"
 echo "+ tmux send-keys -t $NAME \"$ALLOC\" C-m"
 echo "+ tmux attach -t $NAME"
+[ -z "$LEAVING" ] || echo "+ tmux kill-session -t $LEAVING  (the window this was typed in)"
+[ -z "$LEAVING_STAYS" ] || echo "$LEAVING_STAYS"
 [ "$DRY" = 1 ] && exit 0
 
 command -v tmux >/dev/null || { echo "start_agent: no tmux here; run this on the login node" >&2; exit 1; }
@@ -334,4 +373,11 @@ else
     tmux new-session -d -s "$NAME"
     tmux send-keys -t "$NAME" "$ALLOC" C-m
 fi
-if [ -n "${TMUX:-}" ]; then exec tmux switch-client -t "$NAME"; else exec tmux attach -t "$NAME"; fi
+# The client moves to the new window first, and the window it came from is killed after
+# that: the kill ends every process in it, this script among them, so nothing of this
+# start may be left to do.
+if [ -z "${TMUX:-}" ]; then
+    exec tmux attach -t "$NAME"
+fi
+tmux switch-client -t "$NAME"
+[ -z "$LEAVING" ] || exec tmux kill-session -t "$LEAVING"

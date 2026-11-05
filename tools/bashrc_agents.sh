@@ -18,6 +18,10 @@
 # computes for hours and answers nobody, so each audit and the review has the `-job` name
 # alone (the user, 2026-10-29).
 #
+# A plain name typed inside a tmux window closes that window as the new one opens, so
+# the window of the agent you have finished with is not left open on a dead shell. A
+# window still holding an allocation stays, and so does a tmux session of your own.
+#
 # The `-job` name asks the broker instead: no allocation of yours and no tmux. For the
 # agents a person drives it comes up on a compute node waiting for you, under the name it
 # answers to on the phone; an audit does its inbox and stops. Every agent in the tree has

@@ -23,6 +23,7 @@ FAILED=0
 ok()   { echo "ok    $1"; }
 fail() { echo "FAIL  $1"; [ -z "${2:-}" ] || printf '      %s\n' "$2"; FAILED=$((FAILED + 1)); }
 has()  { case "$2" in *"$3"*) ok "$1" ;; *) fail "$1" "$2" ;; esac; }
+hasnt() { case "$2" in *"$3"*) fail "$1" "$2" ;; *) ok "$1" ;; esac; }
 
 # --- the real tree, read only ----------------------------------------------------
 # The contract version in both is written as `pinned`: the list is here for which paths
@@ -421,6 +422,68 @@ out="$(bash "$S" "$P" meta --dry-run 2>&1)"; st=$?
 out="$(bash "$S" nonesuch --dry-run 2>&1)"; st=$?
 [ $st -ne 0 ] && has "start_agent: an unknown single name names the agents that take none" "$out" "resource_audit" \
     || fail "start_agent: an unknown single name exits 0" "$out"
+
+# --- start_agent.sh and the tmux window the start was typed in --------------------
+# Stand-ins for tmux, squeue and srun on PATH: the fake tmux records every call and
+# refuses has-session, so the start opens its own window rather than attaching to one,
+# and nothing real is allocated or killed.
+mkdir -p "$T/bin3"
+cat > "$T/bin3/tmux" <<'SH'
+#!/usr/bin/env bash
+[ -z "${FAKE_TMUX_LOG:-}" ] || printf '%s\n' "$*" >> "$FAKE_TMUX_LOG"
+case "$1" in
+    display-message) printf '%s\n' "${FAKE_TMUX_SESSION:-}" ;;
+    has-session)     exit 1 ;;
+esac
+exit 0
+SH
+cat > "$T/bin3/squeue" <<'SH'
+#!/usr/bin/env bash
+printf '%s' "${FAKE_SQUEUE_OUT:-}"
+SH
+cat > "$T/bin3/srun" <<'SH'
+#!/usr/bin/env bash
+exit 0
+SH
+chmod +x "$T/bin3/tmux" "$T/bin3/squeue" "$T/bin3/srun"
+inside() { PATH="$T/bin3:$PATH" TMUX="${TMUX_SET-/tmp/tmux-1000/default,1,0}" \
+    FAKE_TMUX_SESSION="$1" FAKE_SQUEUE_OUT="${2:-}" bash "$S" meta --dry-run 2>&1; }
+
+out="$(inside brudno-pm-1)"
+has "start_agent: the window the start was typed in is closed as the new one opens" "$out" \
+    "+ tmux kill-session -t brudno-pm-1"
+out="$(inside brudno-pm-1 123456)"
+has "start_agent: a window still holding an allocation stays open" "$out" \
+    "brudno-pm-1 still holds an allocation"
+hasnt "start_agent: and is not killed" "$out" "kill-session"
+out="$(inside mywork)"
+has "start_agent: a tmux session of the person's own stays open" "$out" \
+    "is not named as an agent's window"
+hasnt "start_agent: and is not killed" "$out" "kill-session"
+out="$(inside "$(printf '%s' "$out" | sed -n 's/^tmux session: \(.*\)$/\1/p')")"
+hasnt "start_agent: the window being started is never the window being closed" "$out" "kill-session"
+out="$(TMUX_SET= inside brudno-pm-1)"
+hasnt "start_agent: a start outside tmux closes nothing" "$out" "kill-session"
+has "start_agent: and attaches as it did before" "$out" "+ tmux attach -t"
+
+# The calls themselves, in order: the client moves to the new window before the old one
+# is killed. The other way round leaves the person detached while the agent starts in a
+# window they cannot see.
+L3="$T/tmux3.log"; : > "$L3"
+PATH="$T/bin3:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=brudno-pm-1 \
+    FAKE_TMUX_LOG="$L3" bash "$S" meta >/dev/null 2>&1
+log="$(cat "$L3")"
+has "start_agent: the new window is opened" "$log" "new-session -d -s meta-"
+has "start_agent: the allocation is typed into it" "$log" "send-keys -t meta-"
+has "start_agent: the client is moved to it" "$log" "switch-client -t meta-"
+has "start_agent: the window left behind is killed" "$log" "kill-session -t brudno-pm-1"
+ord3="$(printf '%s\n' "$log" | grep -n -e switch-client -e kill-session | cut -d: -f1 | tr '\n' ' ')"
+case "$ord3" in
+    *" "*) a3="${ord3%% *}"; b3="${ord3#* }"; b3="${b3%% *}"
+           [ "$a3" -lt "$b3" ] && ok "start_agent: the client moves before the old window is killed" \
+               || fail "start_agent: the old window is killed before the client moves" "$log" ;;
+    *) fail "start_agent: the client did not move, or the old window was not killed" "$log" ;;
+esac
 
 # --- start_agent.sh --job, the batch route: the Meta-Agent, whom the broker may not start
 out="$(bash "$S" meta --job --rc Meta-job --dry-run 2>&1)"
