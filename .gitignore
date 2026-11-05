@@ -13,8 +13,14 @@ agent_def/*/comms/
 # definitions' own repo/.gitignore keeps their location files out.
 agent_def/shared_resources/jobs/*
 !agent_def/shared_resources/jobs/repo/
-agent_def/shared_resources/images/*
-!agent_def/shared_resources/images/repo/
+# The image definitions are the folder itself since the repo/ level was removed.
+# What is tracked is the source beside this list; what is not is the built images,
+# the location files and the state the host writes.
+agent_def/shared_resources/images/versions/
+agent_def/shared_resources/images/proposed/
+agent_def/shared_resources/images/release
+agent_def/shared_resources/images/*.log
+agent_def/shared_resources/images/.copied_from
 agent_def/shared_resources/skills/*
 !agent_def/shared_resources/skills/repo/
 

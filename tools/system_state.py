@@ -327,14 +327,25 @@ def skill_imports_state(ws, skills_repo):
 
 # ---------------------------------------------------------------- resources
 
+
+def source_folder(base):
+    """Where a shared resource's source sits: the folder itself, or its repo/ level.
+
+    The repo/ level is being removed, one resource at a time, so both shapes are
+    live at once and a resource that has lost it keeps its source at the folder
+    the released copies sit beside.
+    """
+    inner = Path(base) / "repo"
+    return inner if inner.is_dir() else Path(base)
+
 def resource_state(resources_root, do_checksums, tree_root=None):
     out = {}
     for key, (folder, in_tree) in RESOURCES.items():
         base = Path(resources_root) / folder
-        repo = base / "repo"
+        repo = source_folder(base)
         # Git is asked at the tree path, where the repository that holds the source folder
         # is visible; everything else is read at the bind, which is what the agents use.
-        tree_repo = (Path(tree_root) / in_tree / "repo") if tree_root else None
+        tree_repo = source_folder(Path(tree_root) / in_tree) if tree_root else None
         ask = tree_repo if tree_repo and tree_repo.is_dir() else repo
         entry = {
             "path": str(base),
@@ -753,7 +764,7 @@ def manifest_state(ws):
 def audit_view_state(mount, contract_version, resources):
     """The per-claim overall statuses from the contract's audit view (audit_contract.md,
     "The audit view"), taken from the pinned contract's tool, else repo/'s."""
-    for base in (resources / "contracts" / "versions" / str(contract_version or ""), resources / "contracts" / "repo"):
+    for base in (resources / "contracts" / "versions" / str(contract_version or ""), source_folder(resources / "contracts")):
         tool = base / "tools" / "audit_view.py"
         if tool.exists():
             break
