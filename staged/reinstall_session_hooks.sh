@@ -1,11 +1,14 @@
 #!/bin/bash
-# Rewrites every agent's four hooks from the Meta-Agent's installer, so that the
-# session-start collision check knows which project a session of the same agent type
-# serves. Until it is run, a project's evaluator refuses to work while the same
-# evaluator of another project is running, and the refused session writes no result.
+# Rewrites every agent's hooks and skill links from the Meta-Agent's installer. What
+# it carries now is the check-out hook and its tool, which keep the sessions of one
+# agent from overwriting each other's work, and a link to the session-checkouts skill;
+# it also carries the session-start collision check, which tells a session of an agent
+# type from the same type's session on another project. The check-out hook does nothing
+# in an agent whose folder has no comms/checkouts/, which the launcher creates at the
+# first start of a clone that writes.
 #
 # **On a login node:** on the host, not in an agent session. It prints one line per
-# agent folder and ends with the count. Running it again rewrites the same four hook
+# agent folder and ends with the count. Running it again rewrites the same hook
 # files from the same templates and changes nothing else.
 #
 # The Meta-Agent cannot do this itself: an agent's own folder inside a project is
@@ -37,17 +40,15 @@ for a in yaml.safe_load(open('$reg')).get('agents') or []:
 ")
 done
 
-# The agents that belong to no project, each where the job system says its setup is.
-while read -r ws; do
+# The agents that belong to no project. The fold put three of them inside this agent's
+# own folder, under agent_def/, and the job system's site.yaml still names the archived
+# older layout for two of them and nothing for the Resource Audit, so the folders are
+# named here from the layout they are in.
+for ws in "$ROOT"/meta/agent_def/loki "$ROOT"/meta/agent_def/heimdall \
+          "$ROOT"/meta/agent_def/resource_audit \
+          /proj/bgvincentlab/users/dbortone/raft_assistant_agent; do
     install_into "$ws"
-done < <(python3 -c "
-import yaml
-site = yaml.safe_load(open('$SITE'))
-for name in ('loki', 'heimdall', 'raft', 'resource_audit'):
-    row = (site.get('agents') or {}).get(name) or {}
-    if row.get('setup'):
-        print(row['setup'])
-")
+done
 
 # The Meta-Agent's own workspace keeps no outbox: nothing is above it.
 install_into "$ROOT/meta" --no-outbox

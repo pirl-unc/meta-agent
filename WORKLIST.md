@@ -2,11 +2,21 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
-## Before anything else: job system 0.2.93, which no session can be submitted without
+## Check-outs: installed here, and two steps that are not this session's
 
-This agent's work is done and the release is the user's to run, as a batch job from the jobs folder, `/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs`, with `bash release`: it needs a container runtime, which a login node has none of.
+The user's decision is `MQ107`: a later session of this agent, of a project manager or of an analysis agent writes the agent's own folder and the sessions keep apart by check-out. The tools, the hooks, the skill, the launcher's clone binds and every requirement are committed, and the job system's release that keeps the host's commit off a held file is installed as 0.2.95. Drafted in the session Mario, whose item is in `comms/inbox/done/`.
 
-Requiring `contract.version` in a project's lock refused every session of all four projects from the evening of 2026-11-04, when the pinning change (`MQ95`) took that block out of the locks; 42 agents read as unplannable, every manager among them. The registry now takes the newest contract release where a lock pins none, the round counter resolves a project's audit folders and reads them from the host, and `VERSION` names 0.2.93. Until the release is installed, the only project that can start a session is Dotti, through the stopgap the user is running, which appends a `contract: version: v0.1.67` block to that project's tracked lock.
+* **Every agent's hooks and skill links have to be rewritten once**, which installs the check-out hook and the new skill for all of them. A project's agent folder is read-only to this agent, so the user runs `staged/reinstall_session_hooks.sh` on a login node. Until then only the folders this session could reach carry it, which is none of them: the install refused on every project agent and was left for that script.
+* **Git's pre-commit hook is not placed.** `.git/hooks/pre-commit` is what refuses a commit a session makes of a file it does not hold, and this session's permission layer refuses to write an executable Git hook. The file to place is `comms/clones/Mario/workspace/drafts/pre-commit`, at mode 755.
+* **Nothing is verified in a real container yet.** No clone that writes has started: the first start of one creates `comms/checkouts/`, which is what turns the guard on for that agent, and what to check is a `take`, a refused edit and a `commit`.
+* **The primary is guarded only once its own hooks are rewritten.** The guard refuses a write to a path no session holds, so until that script runs, a primary session can still overwrite a clone's held file.
+* **`test_commit_audits.py` in the job system ends in an IndexError**, with and without this change, reading an empty commit message. It predates this work.
+
+## Job system releases: 0.2.94 unblocked every project, and 0.2.95 carries the check-outs
+
+Both are released and installed, by the broker's own pass. 0.2.94 is what lets a lock pin no contract: every project plans a session again, each binding contract release 0.1.67, where 0.2.92 refused all four. 0.2.95 keeps the host's commit of an agent's folder off a file a session has checked out.
+
+What had happened: requiring `contract.version` in a project's lock refused every session of all four projects from the evening of 2026-11-04, when the pinning change (`MQ95`) took that block out of the locks, and 42 agents read as unplannable with every manager among them. The registry takes the newest contract release where a lock pins none, and the round counter resolves a project's audit folders and reads them from the host. 0.2.93 went out from the commit that raised the version, which was before the registry fix, so 0.2.94 is the release that carries it: a version bump belongs in the last commit of a set, because the broker releases the moment it is committed.
 
 * **Take the stopgap off Dotti's lock after the release.** It is an edit to a tracked file, so it shows in the project's repository; the release makes it unnecessary and the lock should name no contract again, as the other three do.
 
@@ -24,11 +34,12 @@ Both come from a reader session's survey after the fold, in `comms/inbox/2026-11
 * **This agent reads no `ALL_AGENT_RULES.md`**, so the one tier that governs every other agent governs this one through nothing. The ask channel's own requirements would bind every agent except the one that wrote them.
 * **Two bind rows wait on the user**, because a bind is a boundary change: Loki's and Heimdall's inboxes, which the fold put inside this agent's own folder, so a reader can write no inbox for either. The rows are drafted in that reader's `drafts/agent_registry.meta_session_rows.md`, with the stale note in the entry that says a reader cannot start from the tree.
 
-## The ask channel, drafted and waiting on two answers
+## The ask channel: installed, with two steps only the host can take
 
-This agent's, and it cannot be installed yet. A reader session drafted the whole of it on 2026-11-04 and 2026-11-05: `asks.py` with nineteen checks, the nine rules for `ALL_AGENT_RULES.md`, seven architecture requirements, three question records and an example page, all in `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clones/Will/workspace/drafts/`, with the install steps in `comms/inbox/2026-11-05_install_the_ask_channel_the_queue_of_decisions_the_user_answ.md`.
+Installed on 2026-11-05 (`8fefe97`): `tools/asks.py` with 27 checks, `GEN-Q01` to `GEN-Q09` in the general rules every agent reads, `ARC-CM28` to `ARC-CM33` and `ARC-US09` in both copies of the specification, and the three records `MQ108` to `MQ110`, which carry the user's own answers to the two questions it waited on. The page and the ask folders are runtime traffic and Git keeps neither.
 
-Two of the nine rules depend on answers the user has not given: the criteria that let an agent take its own recommendation without asking, and whether a project agent's ask reaches the user directly or its manager first. Installing before those answers would put rules in every agent's context that the user has not agreed to, so nothing is installed.
+* **The hook reinstall puts it in front of the agents.** Until `staged/reinstall_session_hooks.sh` runs again, no agent has `asks.py` beside its hooks and no session-start hook prints its asks, so nothing of the channel reaches an agent. A project's agent folder is read-only to this agent, which is why that script exists.
+* **The broker's pass that carries a typed answer back is not declared.** One pass every ten minutes running `tools/asks.py` is what moves an answer from the page into the asking agent's folder; this session's permission layer refuses to add a recurring pass, so the block belongs in `agent_def/shared_resources/jobs/repo/periodic.yaml` and the version raised with it. Until then, any session of this agent syncs by running the tool, which every rewrite of the page does anyway.
 
 ## 0. The approved move: what is left of it
 
