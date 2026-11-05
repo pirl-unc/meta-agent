@@ -49,12 +49,14 @@ entry is missing, or a project's image recipe and its locked image disagree; 69 
 image cannot run this layout; 70 a session of this agent is already running (a running
 job of the allocation's name).
 """
+import json
 import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 
 import yaml
@@ -631,6 +633,23 @@ def command(s, session_tmp, threads, args):
     return cmd + [s["image"]] + list(args)
 
 
+
+def expired_login(cred):
+    """Whether a Claude home's credentials file is there and no longer usable.
+
+    A missing file brings a session up at a sign-in screen, which the note below
+    already covers. A file whose refresh token has expired does not: the session
+    starts, makes its first request and dies with "OAuth session expired and could
+    not be refreshed", which no warning anywhere named. Three homes failed that way
+    in one afternoon before the file was read rather than counted.
+    """
+    try:
+        with open(cred, encoding="utf-8") as fh:
+            at = json.load(fh).get("claudeAiOauth", {}).get("refreshTokenExpiresAt")
+    except Exception:
+        return False
+    return bool(at) and at / 1000 < time.time()
+
 def main(argv):
     # An agent that works on the whole system is named on its own: this agent and the
     # Resource Audit belong to no project, and the tree's own list says so with
@@ -843,6 +862,11 @@ def main(argv):
         given = (given, mine, mine.read_bytes() if mine.exists() else None)
 
     cred = os.path.join(home or "", ".claude", ".credentials.json")
+    if home and expired_login(cred):
+        sys.stderr.write(f"note: {home} has a login whose refresh token has expired, so this "
+                         "session will start and then fail to authenticate. Move the file aside "
+                         "and sign in again:\n")
+        sys.stderr.write(f"      mv {cred} {cred}.expired\n")
     if home and not (os.path.exists(cred) and os.path.getsize(cred) > 0):
         sys.stderr.write(f"note: {home} has no login, so this session comes up at a sign-in screen "
                          "and reaches nobody; sign it in once with `claude auth login` inside it.\n")
