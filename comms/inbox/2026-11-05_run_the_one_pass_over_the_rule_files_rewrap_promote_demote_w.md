@@ -64,3 +64,11 @@ What it measured over the 40 files of the pass, and then did on copies of all 40
 * **The contract-pinning edit is its own item**, queued in this inbox on the same day, naming nine files and thirteen statements. If it has not been done when this pass runs, the pass covers it; the survey's section on disagreements states the wording.
 * **Two questions are still with the user** and must not be pre-empted: whether the three files marked "not in force" go now (1,449 lines, drift measured in the survey), and whether the Brudno gamer and the RAFT assistant are brought under the general tier.
 * **Those two agents' own rule files are theirs to write** (`META-R06`), so their rewrap and any import reach them as inbox items rather than being edited here. Between them they hold 88 requirements, 82 of them wrapped.
+
+## Progress, 2026-11-05, primary session 15478283
+
+Not started, and left pending. The sleep and the Dotti manager's outbox were this session's work, and the pass is a file-by-file job over every rule file with two commits each; starting it at the end of a session would leave it half done with no record of where it stopped.
+
+One part of its specification is already carried out, so the pass should skip it: the thirteen statements saying the contract is pinned per project are corrected in nine files (`fa5c328` in `analysis_agent_def`), which was the survey's own disagreement between a higher rule and a lower one that had its own item.
+
+The worklist carries the pass, with the survey named as its specification and the two-commits-per-file rule this item settles.

@@ -30,3 +30,11 @@ Three of the five findings need no decision and are drafted. Two wait on the use
 ## What this session could not settle
 
 Which copy governs, and nothing else. The three findings above are drafted with their checks passing, and the two that wait need one answer between them.
+
+## Progress, 2026-11-05, primary session 15478283
+
+Left pending on purpose: the two findings that wait on the user are what this item turns on, and one of the three ready fixes cannot be installed from a session of this agent.
+
+* **Installed:** the import rewriting, as `46f5cf5`. `tools/clone_setup.py` and `tools/test_clone_setup_imports.py` are the drafted files, byte for byte, and the eight checks pass from `tools/`. A reader of Loki, a manager or an analysis agent now reaches that agent's own tiers.
+* **Not installed, and a proposal rather than a fix:** the two read-write rows for Loki's and Heimdall's inboxes, and the deletion of the `open:` note beside them. A bind is a filesystem boundary, which this agent proposes and does not change (`META-X01`), and the write to `agent_registry.yaml` was refused by this session's own permission layer when it was tried. Both are named in the worklist with the draft that holds the rows.
+* **Waiting on the user, and recorded in the worklist:** which copy of this agent's rules governs, and that this agent reads no `ALL_AGENT_RULES.md` at all. One answer settles both, and the merge is an `instruction-file-maintenance` job that follows it.
