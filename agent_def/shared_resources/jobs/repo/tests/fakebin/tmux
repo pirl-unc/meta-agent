@@ -1,0 +1,11 @@
+#!/bin/bash
+# fake tmux: enough of it to show which command the launcher runs, for a container that
+# has no tmux. Every call is appended to FAKE_TMUX_LOG; `has-session` succeeds for a name
+# listed in FAKE_TMUX_SESSIONS and fails otherwise; everything else succeeds.
+echo "$*" >> "${FAKE_TMUX_LOG:-/dev/null}"
+if [ "${1:-}" = has-session ]; then
+    want=""
+    while [ $# -gt 0 ]; do case "$1" in -t) want="$2"; shift;; esac; shift; done
+    case " ${FAKE_TMUX_SESSIONS:-} " in *" $want "*) exit 0;; *) exit 1;; esac
+fi
+exit 0

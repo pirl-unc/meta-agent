@@ -1,0 +1,5 @@
+jobs:
+  chain_force:
+    cpus: 3
+    basis: CPU use up to 1.72 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'

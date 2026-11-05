@@ -1,0 +1,221 @@
+jobs:
+  A02:
+    mem: 9G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 5.8G over 22 run(s); +50%; longest 1 min over 22 run(s); x2; CPU
+      use up to 0.97 core(s) over 22 run(s); +50%
+    updated: '2026-09-24'
+  A06:
+    mem: 8G
+    time: 00:15:00
+    cpus: 2
+    basis: OUT_OF_MEMORY at the 4G requested on 3 runs (20261015_141435 at 4,194,404K;
+      20261015_142238 at 4,190,400K; 20261015_142759 at 4,182,168K), which cancelled
+      36 jobs that waited on the first two; doubled from that request (RES-C04), kept
+      until completed runs need more (RES-C13). Was 4G from max RSS 2.6G over 21 runs
+      (2026-09-24).
+    updated: '2026-10-29'
+  A07:
+    mem: 4G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 2.3G over 21 run(s); +50%; longest 1 min over 21 run(s); x2; CPU
+      use up to 1.00 core(s) over 21 run(s); +50%
+    updated: '2026-09-24'
+  A08:
+    mem: 12G
+    time: 00:15:00
+    cpus: 3
+    basis: max RSS 7.9G over 25 run(s); +50%; longest 2 min over 25 run(s); x2; CPU
+      use up to 1.34 core(s) over 25 run(s); +50%
+    updated: '2026-09-24'
+  A10:
+    mem: 8G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 4.7G over 31 run(s); +50%; longest 4 min over 31 run(s); x2; CPU
+      use up to 0.97 core(s) over 31 run(s); +50%
+    updated: '2026-09-24'
+  A12:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.5G over 23 run(s); +50%; longest 1 min over 23 run(s); x2; CPU
+      use up to 0.98 core(s) over 23 run(s); +50%
+    updated: '2026-09-24'
+  A13:
+    mem: 4G
+    time: 00:15:00
+    cpus: 2
+    basis: OUT_OF_MEMORY at the 2G requested on 3 runs (20261015_142759 at 2,097,248K;
+      20261020_205821 at 2,090,904K; 20261020_210803 at 2,097,000K); doubled from
+      that request (RES-C04). Completed runs since then peaked lower (20261021_160955
+      at 1,422,588K), so 4G stays until completed runs need more (RES-C13). Was 2G
+      from max RSS 0.3G over 32 runs (2026-09-24).
+    updated: '2026-10-29'
+  A14:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.5G over 24 run(s); +50%; longest 0 min over 24 run(s); x2; CPU
+      use up to 0.92 core(s) over 24 run(s); +50%
+    updated: '2026-09-24'
+  A16:
+    mem: 12G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 7.5G over 27 run(s); +50%; longest 2 min over 27 run(s); x2; CPU
+      use up to 1.27 core(s) over 27 run(s); +50%
+    updated: '2026-09-24'
+  A17:
+    mem: 7G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 4.2G over 32 run(s); +50%; longest 2 min over 32 run(s); x2; CPU
+      use up to 0.99 core(s) over 32 run(s); +50%
+    updated: '2026-09-24'
+  A17b:
+    mem: 15G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 9.6G over 33 run(s); +50%; longest 6 min over 33 run(s); x2; CPU
+      use up to 0.99 core(s) over 33 run(s); +50%
+    updated: '2026-09-24'
+  A20:
+    mem: 6G
+    time: 00:15:00
+    cpus: 2
+    basis: OUT_OF_MEMORY at the 3G requested (20261020_205822, 3,133,568K); doubled
+      from that request (RES-C04), kept until completed runs need more (RES-C13).
+      Was 3G from max RSS 1.4G over 28 runs (2026-09-24).
+    updated: '2026-10-29'
+  A21:
+    mem: 4G
+    time: 00:15:00
+    cpus: 2
+    basis: OUT_OF_MEMORY at the 2G requested on 2 runs (20261015_142759 at 2,093,528K;
+      20261020_205822 at 2,085,028K); doubled from that request (RES-C04), kept until
+      completed runs need more (RES-C13). Was 2G from max RSS 0.3G over 26 runs (2026-09-24).
+    updated: '2026-10-29'
+  A22:
+    mem: 7G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 4.6G over 31 run(s); +50%; longest 3 min over 31 run(s); x2; CPU
+      use up to 0.98 core(s) over 31 run(s); +50%
+    updated: '2026-09-24'
+  A23:
+    mem: 6G
+    time: 00:15:00
+    cpus: 2
+    basis: OUT_OF_MEMORY at the 3G requested on 2 runs (20261015_142759 at 3,142,108K;
+      20261020_205822 at 3,132,100K); doubled from that request (RES-C04), kept until
+      completed runs need more (RES-C13). Was 3G from max RSS 1.8G over 32 runs (2026-09-24).
+    updated: '2026-10-29'
+  A25:
+    cpus: 2
+    time: 01:00:00
+    basis: 1 run(s) timed out at 00:30:00; doubled (tune.py proposal, written by the
+      Meta-Agent at the user's request)
+    updated: '2026-09-26'
+  F06:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.4G over 20 run(s); +50%; longest 2 min over 20 run(s); x2; CPU
+      use up to 0.89 core(s) over 20 run(s); +50%
+    updated: '2026-09-24'
+  F07:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.4G over 22 run(s); +50%; longest 0 min over 22 run(s); x2; CPU
+      use up to 0.88 core(s) over 22 run(s); +50%
+    updated: '2026-09-24'
+  F08:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.5G over 24 run(s); +50%; longest 1 min over 24 run(s); x2; CPU
+      use up to 0.92 core(s) over 24 run(s); +50%
+    updated: '2026-09-24'
+  F10:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.5G over 24 run(s); +50%; longest 2 min over 24 run(s); x2; CPU
+      use up to 0.99 core(s) over 24 run(s); +50%
+    updated: '2026-09-24'
+  F13:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.3G over 24 run(s); +50%; longest 0 min over 24 run(s); x2; CPU
+      use up to 0.77 core(s) over 24 run(s); +50%
+    updated: '2026-09-24'
+  F14:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.3G over 22 run(s); +50%; longest 1 min over 22 run(s); x2; CPU
+      use up to 0.90 core(s) over 22 run(s); +50%
+    updated: '2026-09-24'
+  F16:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.4G over 22 run(s); +50%; longest 1 min over 22 run(s); x2; CPU
+      use up to 0.97 core(s) over 22 run(s); +50%
+    updated: '2026-09-24'
+  F17:
+    mem: 3G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.9G over 25 run(s); +50%; longest 1 min over 25 run(s); x2; CPU
+      use up to 0.95 core(s) over 25 run(s); +50%
+    updated: '2026-09-24'
+  F20:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 1.1G over 23 run(s); +50%; longest 0 min over 23 run(s); x2; CPU
+      use up to 0.97 core(s) over 23 run(s); +50%
+    updated: '2026-09-24'
+  F21:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.3G over 26 run(s); +50%; longest 0 min over 26 run(s); x2; CPU
+      use up to 0.72 core(s) over 26 run(s); +50%
+    updated: '2026-09-24'
+  F22:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.3G over 25 run(s); +50%; longest 0 min over 25 run(s); x2; CPU
+      use up to 0.84 core(s) over 25 run(s); +50%
+    updated: '2026-09-24'
+  F23:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 26 run(s); +50%; longest 0 min over 26 run(s); x2; CPU
+      use up to 0.66 core(s) over 26 run(s); +50%
+    updated: '2026-09-24'
+  session:
+    cpus: 2
+    mem: 32G
+    basis: 'memory 32G (RES-C18, RES-C04): 2 completed session(s) ended at their memory
+      ceiling, the most recent 20261023_121114_session at 16773168K of 16G, and 2
+      ended OUT_OF_MEMORY; the run was at its ceiling, so its RSS is a floor, and
+      the memory is doubled from the 16G those runs asked for. CPUs: run 20260926_012138_session
+      (kind agent_session) ended OUT_OF_MEMORY at the 8G it requested, max RSS 8.0G,
+      9 oom_kill events; doubled from that request (RES-C04). 20260925_035158_session
+      also ran out of memory at 8G, and 20260925_182342_session completed at 8.0G,
+      the limit. CPUs and time stay at the kind''s defaults. CPUs, 2026-10-30: 116
+      completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 1.39 core(s)
+      (run 20261023_121114_session), median 0.19; +25% rounded up gives 2 (RES-C15).
+      Kept at 2 against the user''s question of 2026-10-29 whether sessions can drop
+      to one.'
+    updated: '2026-10-31'

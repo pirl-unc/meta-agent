@@ -6,11 +6,17 @@ __pycache__/
 agent_def/*/comms/
 # The draft a reply is checked on (communication-style COM-L18): overwritten, not content.
 .style_draft.md
-# The shared versioned resources inside the general definitions: each is a repository of
-# its own with its own tags, and the built images are large (MQ6 decides how they travel).
-agent_def/shared_resources/jobs/
-agent_def/shared_resources/images/
-agent_def/shared_resources/skills/
+# The shared versioned resources inside the general definitions are folders of this
+# repository since the fold of the nested repositories (MQ96). What is tracked in each is
+# its source folder; what is not is its released copies, the built images, the location
+# files and the state the host writes beside them. The job system's and the image
+# definitions' own repo/.gitignore keeps their location files out.
+agent_def/shared_resources/jobs/*
+!agent_def/shared_resources/jobs/repo/
+agent_def/shared_resources/images/*
+!agent_def/shared_resources/images/repo/
+agent_def/shared_resources/skills/*
+!agent_def/shared_resources/skills/repo/
 
 # The backup a session writes before editing a script or a config here: an operational
 # copy, not content.

@@ -1,0 +1,10 @@
+jobs:
+  session:
+    cpus: 1
+    basis: '11 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 0.40 core(s)
+      (run 20261020_175448_session), median 0.16; +25% rounded up gives 1 (RES-C15). At 1
+      CPU the slowest run (20261016_212105_session, 13 min on 2) would take 26 min, inside
+      the kind''s 08:00:00 (RES-C17). One CPU by the user''s decision of 2026-10-29 for this
+      agent; a later measurement above one is a finding to report, not a reason to raise this
+      entry.'
+    updated: '2026-10-30'

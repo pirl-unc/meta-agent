@@ -1,0 +1,17 @@
+jobs:
+  session:
+    cpus: 2
+    mem: 32G
+    basis: 'memory 32G (RES-C18, RES-C04): 9 completed session(s) ended at their memory
+      ceiling, the most recent 20261020_205547_session at 16777284K of 16G, and 1
+      ended OUT_OF_MEMORY; the run was at its ceiling, so its RSS is a floor, and
+      the memory is doubled from the 16G those runs asked for. CPUs: run 20261012_110449_session
+      (kind agent_session) ended OUT_OF_MEMORY at the 8G it requested, max RSS 8.0G
+      (8,389,036K), 8 oom_kill events; doubled from that request (RES-C04). 20261012_100703_session
+      completed at 8.0G (8,380,788K), the limit; the 22 sessions before it peaked
+      at 0.45-1.25G. CPUs and time stay at the kind''s defaults; the longest session
+      ran 00:19:46 of 08:00:00. CPUs, 2026-10-30: 98 completed run(s) to 2026-10-30
+      (kind agent_session): CPU use up to 1.33 core(s) (run 20261022_135743_session),
+      median 0.21; +25% rounded up gives 2 (RES-C15). Kept at 2 against the user''s
+      question of 2026-10-29 whether sessions can drop to one.'
+    updated: '2026-10-31'

@@ -1,0 +1,19 @@
+jobs:
+  session:
+    cpus: 2
+    basis: 'memory 16G (RES-C18, RES-C04): 1 completed session(s) ended at their memory
+      ceiling, the most recent 20261029_003425_session at 8388704K of 8G; the run
+      was at its ceiling, so its RSS is a floor, and the memory is doubled from the
+      8G those runs asked for. CPUs: 29 completed run(s) to 2026-10-30 (kind agent_session):
+      CPU use up to 1.54 core(s) (run 20261029_003425_session), median 0.12; +25%
+      rounded up gives 2 (RES-C15). Kept at 2 against the user''s question of 2026-10-29
+      whether sessions can drop to one.'
+    updated: '2026-10-31'
+    mem: 16G
+  digests:
+    cpus: 1
+    basis: '1 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 0.14
+      core(s) (run 20261029_195220_digests), median 0.14; +25% rounded up gives 1
+      (RES-C15). At 1 CPU the slowest run (20261029_195220_digests, 1 min on 2) would
+      take 3 min, inside the kind''s 08:00:00 (RES-C17).'
+    updated: '2026-10-30'

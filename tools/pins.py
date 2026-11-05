@@ -183,9 +183,10 @@ def main():
 
     # The job system's mirror runs Git inside an image it names (mirror.yaml, gitignored,
     # beside the policy); removing that image silently stops the mirror.
-    # The copy in use is in the jobs folder; the next release installs proposed/'s (D-105).
+    # The copy in use is in the jobs folder; the next release installs the source
+    # folder's, which is repo/ since the fold of the nested repositories (D-105, MQ96).
     for label, mirror in (("in use", Path(args.resources) / "jobs" / "mirror.yaml"),
-                          ("next release", Path(args.resources) / "jobs" / "proposed" / "mirror.yaml")):
+                          ("next release", Path(args.resources) / "jobs" / "repo" / "mirror.yaml")):
         if mirror.exists():
             m = re.search(r"images/versions/(v[0-9][0-9.]*)/", (yaml.safe_load(mirror.read_text()) or {}).get("image") or "")
             if m:
@@ -195,7 +196,7 @@ def main():
     # release_image.yaml, read from the released job system, never from code under
     # review (D-105). A version only the release names is still pinned.
     for label, pin in (("in use", Path(args.resources) / "jobs" / "versions" / "current" / "release_image.yaml"),
-                       ("next release", Path(args.resources) / "jobs" / "proposed" / "release_image.yaml")):
+                       ("next release", Path(args.resources) / "jobs" / "repo" / "release_image.yaml")):
         if pin.exists():
             version = (yaml.safe_load(pin.read_text()) or {}).get("version")
             if version:
@@ -204,9 +205,9 @@ def main():
 
     # The job system's registry names an image version for each agent that has no project
     # lock (image_version in site.yaml): the released copy is what the broker runs today,
-    # and proposed/'s is what the next release will run (D-103, D-105).
+    # and the source folder's is what the next release will run (D-103, D-105).
     for label, site in (("released", Path(args.resources) / "jobs" / "versions" / "current" / "site.yaml"),
-                        ("next release", Path(args.resources) / "jobs" / "proposed" / "site.yaml")):
+                        ("next release", Path(args.resources) / "jobs" / "repo" / "site.yaml")):
         if site.exists():
             for agent, entry in ((yaml.safe_load(site.read_text()) or {}).get("agents") or {}).items():
                 if entry.get("image_version"):

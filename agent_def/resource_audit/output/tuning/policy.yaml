@@ -1,0 +1,97 @@
+# The batch rules every job follows; no agent's own files hold any of them. The
+# host program (broker.py) reads this file on every loop, so an edit takes effect
+# at once; nothing pins it, because it changes how fast work runs, never what it
+# produces (D-24). the Resource Audit edits it from what the jobs recorded.
+
+poll_seconds: 20              # how often the spools are scanned and requests submitted
+# How often Slurm itself is asked for job state, in one `squeue -u` call covering every
+# job. Research Computing's guideline is one call every two minutes per user; slurmctld
+# serves the whole cluster, so polling it harder is felt as slow squeue/sbatch/scancel by
+# everyone, our own jobs included (D-96). Submission stays on poll_seconds above.
+queue_seconds: 120
+# How often sacct is asked for the interactive allocations the user started, which is
+# how they are found now that a squeue snapshot diff would miss any shorter than
+# queue_seconds (D-96). sacct reads slurmdbd, not the scheduler, and this is one call.
+allocations_seconds: 600
+partition: general            # the batch partition; `sinfo -s` lists them
+account: null                 # set when the cluster requires one
+heartbeat_stale_seconds: 120  # jobs.py warns when the broker's heartbeat is older
+
+# Defaults per job kind; a request may lower or raise them up to the caps.
+kinds:
+  default:       {cpus: 2, mem: 8G,   time: "01:00:00"}
+  # r_step 2026-09-24 (Resource Audit reports/2026-09-24.md): 354 completed Brudno
+  # runs over all 21 chain scripts, with cpu_time now recorded on every one. Max
+  # RSS 4.6G and longest 6 min, both 16_tcell_compartment.R; no script has ever
+  # used more than 1.29 of the 4 CPUs requested and most sit at 0.9-1.0. Was
+  # 4 CPUs/8G/00:30:00 (set 2026-09-18 from 24 runs, CPUs held at 4 pending
+  # cpu_time); before that 32G/04:00:00, then 16G/01:00:00. Now 1.5x the CPU,
+  # 1.3x the memory and 2.5x the time seen; settings/<agent>.yaml takes over per
+  # script after three runs.
+  # r_step time 2026-10-06 (D-141, the user's decision; reports/2026-10-06.md):
+  # two Brudno runs hit the 00:15:00 limit today, 25_metabolic_panel.R (TIMEOUT
+  # at 00:15:07 on c130502, cpu 14:49) and 28_stress_signatures.R (TIMEOUT at
+  # 00:15:01 on c130403, cpu 14:48). Step 25 completed in 4:26-8:37 on its 11
+  # completed runs (rerun today in 6:55 and 6:39); step 28 in 1:37-1:49 on its
+  # 4 other runs. 00:30:00 is 2x the request that timed out (RES-C04) and 3.5x
+  # the longest completed step-25 run. CPUs and memory unchanged.
+  r_step:        {cpus: 2, mem: 6G,   time: "00:30:00"}   # one canonical analysis script
+  # audit_subject 2026-09-18: 36 completed transformation_fidelity runs over
+  # all 27 subjects, max RSS 7.9G (A08), longest 1 min 40 s (F06), CPU use at
+  # most 1.09 cores of the 2 requested; was 16G and 02:00:00. 1.5x the memory,
+  # 18x the time seen.
+  audit_subject: {cpus: 2, mem: 12G,  time: "00:30:00"}   # one auditor recompute of one subject
+  rerun:         {cpus: 8, mem: 64G,  time: "12:00:00"}   # a whole chain in a clone
+  agent_session: {cpus: 2, mem: 8G,   time: "08:00:00"}   # an unattended Claude Code session doing its inbox
+  # analysis_loop 2026-09-24: 4 Brudno runs, max RSS 1.5G of the 2G requested
+  # (75%) and longest 569 min; the entry carried no basis before. 2x the memory
+  # and 2x the time seen.
+  analysis_loop: {cpus: 1, mem: 3G,   time: "19:00:00"}   # the analysis loop driver (tools/loop.py), on the host, no container
+  # trust_loop 2026-09-24: 6 Brudno runs. Max RSS 2,083-2,095 MB against the 2G
+  # requested on all 4 completed runs, 99-100% of the limit every time, which
+  # never OOMed only because the runs sit at that ceiling rather than over it;
+  # 4G is 2x the largest seen. The old 48:00:00 exceeded the 24:00:00 cap below,
+  # so every one of the 6 runs was silently capped and the file stated a limit
+  # that was never enforced; the longest run was 328 min, so 12:00:00 is 2x the
+  # time seen and is inside the cap. The entry carried no basis before.
+  trust_loop:    {cpus: 1, mem: 4G,   time: "12:00:00"}   # the trust loop driver (tools/trust_loop.py): Loki, the audits of the copy, Heimdall; on the host
+caps:
+  cpus: 16
+  mem: 128G
+  time: "24:00:00"
+  concurrent_per_spool: 20    # jobs of one agent in PENDING or RUNNING at once
+
+# An agent_session request starts the agent itself as a job (tools/session.py),
+# named after the agent; it is held while a Slurm job of that name is queued or
+# running, or while the agent's session file was written in the last
+# session_fresh_seconds, so two sessions of one agent never overlap. This is
+# also the quiet window before the host commits a workspace, so it must stay
+# above the longest quiet gap inside a live session: the agents run
+# `jobs.py wait --timeout 540` as one blocking call while their jobs run, and
+# write no transcript for up to 540 s, so a value below ~600 risks committing a
+# session's half-written workspace. Lower it only after those wait timeouts are
+# shortened (in the agents' rule files).
+session_fresh_seconds: 600
+# The model every unattended session runs on. An interactive start takes the
+# model from the agent's own claude_home, and only the Meta-Agent's names one,
+# so every unattended session fell back to the account default: the five
+# auditors that re-audited the whole analysis on 2026-09-25 and the presenter's
+# first session all ran on Sonnet, and nothing said so (D-99, D-101). The value
+# is passed to `claude --model` and is an alias, not a dated id, so a session
+# takes the newest Opus the CLI in the image knows. An agent that should run on
+# something else is a line in settings/<agent>.yaml, not an edit here.
+session_model: opus[1m]
+# How often the host commits each quiet agent's workspace and auditor results
+# (tools/commit_audits.py; the agents bind only their own subtree and cannot).
+# This is a poll interval, not a quiet window: after a session goes quiet the
+# loop waits up to this long for the next commit pass, so it is kept short.
+audit_commit_seconds: 60
+
+# Requests arrive in spool/<agent>/; each agent mounts its own folder read-write.
+# settings/<agent>.yaml gives named jobs their own CPUs, memory and time and wins
+# over the kind's defaults and over what the agent asked for.
+
+# Loop end notifications (D-55) live in notify.yaml beside this file, which is
+# gitignored because a push topic is a private address (notify.example.yaml is the
+# template). Both keys are off when unset.
+auto_release: true

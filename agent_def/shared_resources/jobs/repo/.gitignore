@@ -1,0 +1,11 @@
+__pycache__/
+# Location content: where things are on this host and which agents exist here. Never
+# committed (the repository is publishable); tools/release.sh copies it into the version.
+site.yaml
+site.yaml.*
+# Location content the release installs into the jobs folder (D-105); never committed.
+mirror.yaml
+mirror.yaml.*
+notify.yaml
+# The write sentinel the agent guard requires on a writable bind (D-09); location state.
+.allow_agent_work

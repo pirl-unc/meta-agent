@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(rm -r*)",
+      "Bash(rm -R*)",
+      "Bash(rm -f -r*)",
+      "Bash(rm --recursive*)",
+      "Bash(rmdir *)",
+      "Bash(git clean*)",
+      "Bash(git reset --hard*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push --mirror*)",
+      "Bash(git branch -D*)",
+      "Bash(shred *)",
+      "Bash(mkfs*)",
+      "Bash(dd *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/agent-deny-hook",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Skill|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/agent-skill-guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/agent-skill-guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

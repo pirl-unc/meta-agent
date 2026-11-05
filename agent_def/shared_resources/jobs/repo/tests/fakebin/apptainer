@@ -1,0 +1,28 @@
+#!/bin/bash
+# fake apptainer: records its whole command line, then runs the program on this host
+# in the directory bound at /workspace, with --env values exported. A session (run
+# with -p) records its Claude arguments instead of starting Claude.
+log="${FAKE_APPTAINER_LOG:?}"
+printf '%q ' "$@" >> "$log"; echo >> "$log"
+mode="$1"; shift
+# The working directory is the source bound at --pwd, which is /workspace for a project
+# with one workspace and the agent's own folder for a project with one folder per agent.
+declare -A bound=()
+pwd_dst=/workspace
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --bind) src="${2%%:*}"; rest="${2#*:}"; dst="${rest%%:*}"; bound["$dst"]="$src"; shift 2;;
+    --env) export "$2"; shift 2;;
+    --pwd) pwd_dst="$2"; shift 2;;
+    --no-mount|--workdir) shift 2;;
+    --containall|--cleanenv) shift;;
+    *) break;;
+  esac
+done
+ws="${bound[$pwd_dst]:-}"
+image="$1"; shift
+[ -f "$image" ] || { echo "fake apptainer: no image $image" >&2; exit 255; }
+cd "$ws"
+if [ "$mode" = run ] && [ "${1:-}" = "--exec" ]; then shift; echo guarded > "${FAKE_APPTAINER_LOG}.guard"; fi
+if [ "$mode" = run ] && [ "${1:-}" = "-p" ]; then printf '%s\n' "$@" > session_args.txt; exit 0; fi
+exec "$@"

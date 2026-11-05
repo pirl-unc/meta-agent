@@ -1,0 +1,7 @@
+jobs:
+  session:
+    cpus: 2
+    basis: '89 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 1.15 core(s)
+      (run 20260919_014446_session), median 0.42; +25% rounded up gives 2 (RES-C15). Kept
+      at 2 against the user''s question of 2026-10-29 whether sessions can drop to one.'
+    updated: '2026-10-30'

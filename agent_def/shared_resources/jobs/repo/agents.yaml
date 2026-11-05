@@ -1,0 +1,663 @@
+# What each kind of agent may touch when the broker runs its work: the image, every
+# bind and its mode, and the kinds of job it may ask for. This file is the authority
+# for every batch job and every unattended session; nothing an agent can write is
+# consulted (D-103). It is data, not behaviour: there is no field for extra Apptainer
+# arguments, and registry.py refuses any key it does not know.
+#
+# Sources are symbols the broker resolves from site.yaml and the request's approved
+# context, never from the request itself:
+#   {setup}     the agent's setup directory           {agent}    the agent's name
+#   {project}   the project the work runs against      {data}     that project's data
+#   {contract}  the contract version the project's lock pins (a released worktree)
+#   {skills}    the skills collection                  {jobs}     this job system
+#   {spool}     the agent's own request folder         {rerun}    the Reproducibility clone
+#   {lock_copy} a private copy of the project's lock   {empty}    a fresh empty directory
+#   {loki_copies} where Loki's copies of projects live
+#   {each_key}, {each_setup}   one entry of the list named by `each` (site.yaml)
+#   {each_input} one of the project's further read-only input locations, with `each:
+#                project.inputs`; a project that names none in site.yaml gets no bind
+# /claude_home is not listed: the broker binds the agent's approved Claude home for a
+# session and a fresh per-job home for a job.
+#
+# prepare: mkdir      create the source directory before binding it
+#          sentinel   create it and its .allow_agent_work (the image's guard needs one
+#                     in every read-write bind)
+# optional: true      skip the bind when the source does not exist
+#
+# image.from: lock    the version the project's lock pins; `file` names the image
+#             site    the agent's image_version in site.yaml
+# copies: true        the agent may be run against a project other than its own, when
+#                     the Meta-Agent or a loop driver endorses the request: a Loki copy
+#                     with a fresh Claude home (`project: loki:<run>`), or another
+#                     project this location lists (`project: project:<name>`), which is
+#                     how one auditor serves every project. A role without this flag is
+#                     always run against its own project.
+# threads: true       OMP/OpenBLAS/MKL threads follow the job's CPUs
+
+# From this image version on, the image's guard takes --exec, and a batch job starts
+# through it (apptainer run IMAGE --exec ...) so its write boundary is checked as a
+# session's is; an older image runs the job with apptainer exec (images v0.1.10).
+guard_exec_since: v0.1.10
+
+roles:
+  analysis:
+    image: {from: lock, file: agent_r}
+    kinds: [default, r_step, rerun, agent_session]
+    threads: true
+    binds:
+      - {src: "{project}/workspace", dst: /workspace, mode: rw}
+      - {src: "{project}/workspace/audit", dst: /workspace/audit, mode: ro, prepare: mkdir}
+      - {src: "{project}/workspace/scientific_context", dst: /workspace/scientific_context, mode: ro, prepare: mkdir}
+      # The project manager owns the schedule; the analysis agent reads it (D-241).
+      - {src: "{project}/workspace/schedule", dst: /workspace/schedule, mode: ro, prepare: mkdir}
+      # The workflow run directory the project's results partly come from, read-only: the
+      # analysis declares its outputs as inputs with their checksums and never writes
+      # there (project_layout.md "raft/", D-121, D-191). At its own host path, as the
+      # data and the declared inputs are, so a manifest's recorded path resolves in a
+      # job exactly as it does in a session (D-113).
+      - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+      - {src: "{lock_copy}", dst: /contract.lock.yaml, mode: ro}
+      - {src: "{data}", dst: "{data}", mode: ro}
+      # Data of an earlier project that this one reuses rather than regenerates, each at
+      # its own host path so a script reaches it through the same workspace symlink in a
+      # job as in a session (D-113).
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+      - {src: "{references}", dst: /references, mode: ro, optional: true}
+      # The shared tool store at its own host path, so a script finds one path in a
+      # session, a job, a host shell and RStudio (ARC-CS09). Read-only: a tool is
+      # installed by its recipe, never by an analysis.
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+    # A project that keeps one folder per agent: the analysis agent works in its own
+    # folder inside the project, reads the project around it, and its rules are beside it
+    # rather than under its working tree (the layout's bind tables). Its channels and its
+    # output are inside that folder, so it needs no /agent_lib binds; the shared folder
+    # the type tier comes from holds rules and the launcher and nothing writable.
+    layout:
+      # One home per project in the tree, which is what this agent is: it serves one
+      # project alone, and the tree's own launcher binds that same home, so a session
+      # started in a terminal and one the broker starts keep one set of transcripts.
+      home: per_project
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        - {src: "{jobs}", dst: /jobs, mode: ro}
+        - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+        - {src: "{data}", dst: "{data}", mode: ro}
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs}
+        - {src: "{references}", dst: /references, mode: ro, optional: true}
+        - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+
+  statistics:
+    image: {from: lock, file: agent_r}
+    kinds: [default, audit_subject, agent_session]
+    copies: true
+    threads: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{project}/workspace/audit/statistics", dst: /project/workspace/audit/statistics, mode: rw, prepare: sentinel}
+      # Against a Loki copy only: Heimdall's scores of this auditor's earlier runs and
+      # its production transcripts, both inside the setup it binds at /workspace. A
+      # held-out score measures checking, and what these hold is the answer (D-37).
+      - {src: "{empty}", dst: /workspace/evaluation, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home, mode: ro, copy_only: true}
+      - {src: "{data}", dst: "{data}", mode: ro}
+      # The workflow run directory that produced this project's declared inputs, at its
+      # own host path as {data} is, so a path a manifest records resolves here as it
+      # does in the analysis. Read-only and optional: an auditor reads the run, and a
+      # project without one is unaffected.
+      - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+      # The shared tool store at its own host path, read-only, as the analysis gets it:
+      # an auditor that reruns or recomputes a step calls the tool versions the
+      # project's lock names (the contract's bindings.md).
+      # The same two read-only locations the analysis role binds, so an auditor can
+      # resolve a declared input instead of recording it unmeasurable. Hess_DH82 was
+      # the first project to name further inputs and a reference store, and without
+      # these 81 declared inputs across 20 of its 28 subjects did not resolve, the
+      # reproducibility rerun reached 1 of 28 steps, and 11 statistics results carried
+      # a limitation instead of a recount (the auditors' outbox items of 2026-10-15).
+      # Read-only, and optional, so a project that names neither is unaffected.
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+      - {src: "{references}", dst: /references, mode: ro, optional: true}
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+    # A project that keeps one folder per agent: this agent works in its own folder
+    # inside the project, reads the project around it, and its code, channels and rules
+    # are beside it rather than under its working tree (the layout's bind tables).
+    layout:
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{setup}/lib", dst: /agent_lib/lib, mode: rw, prepare: sentinel}
+        - {src: "{setup}/tools", dst: /agent_lib/tools, mode: rw, prepare: sentinel}
+        - {src: "{setup}/comms", dst: /agent_lib/comms, mode: rw, prepare: sentinel}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        - {src: "{jobs}", dst: /jobs, mode: ro}
+        - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+        - {src: "{data}", dst: "{data}", mode: ro}
+        - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+        - {src: "{references}", dst: /references, mode: ro, optional: true}
+        - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+
+
+  transformation_fidelity:
+    image: {from: lock, file: agent_r}
+    kinds: [default, audit_subject, agent_session]
+    copies: true
+    threads: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{project}/workspace/audit/transforms", dst: /project/workspace/audit/transforms, mode: rw, prepare: sentinel}
+      # Against a Loki copy only: Heimdall's scores of this auditor's earlier runs and
+      # its production transcripts, both inside the setup it binds at /workspace. A
+      # held-out score measures checking, and what these hold is the answer (D-37).
+      - {src: "{empty}", dst: /workspace/evaluation, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home_loki, mode: ro, copy_only: true}
+      - {src: "{data}", dst: "{data}", mode: ro}
+      # The workflow run directory that produced this project's declared inputs, at its
+      # own host path as {data} is, so a path a manifest records resolves here as it
+      # does in the analysis. Read-only and optional: an auditor reads the run, and a
+      # project without one is unaffected.
+      - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+      # The shared tool store at its own host path, read-only, as the analysis gets it:
+      # an auditor that reruns or recomputes a step calls the tool versions the
+      # project's lock names (the contract's bindings.md).
+      # The same two read-only locations the analysis role binds, so an auditor can
+      # resolve a declared input instead of recording it unmeasurable. Hess_DH82 was
+      # the first project to name further inputs and a reference store, and without
+      # these 81 declared inputs across 20 of its 28 subjects did not resolve, the
+      # reproducibility rerun reached 1 of 28 steps, and 11 statistics results carried
+      # a limitation instead of a recount (the auditors' outbox items of 2026-10-15).
+      # Read-only, and optional, so a project that names neither is unaffected.
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+      - {src: "{references}", dst: /references, mode: ro, optional: true}
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+    # A project that keeps one folder per agent: this agent works in its own folder
+    # inside the project, reads the project around it, and its code, channels and rules
+    # are beside it rather than under its working tree (the layout's bind tables).
+    layout:
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{setup}/lib", dst: /agent_lib/lib, mode: rw, prepare: sentinel}
+        - {src: "{setup}/tools", dst: /agent_lib/tools, mode: rw, prepare: sentinel}
+        - {src: "{setup}/comms", dst: /agent_lib/comms, mode: rw, prepare: sentinel}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        - {src: "{jobs}", dst: /jobs, mode: ro}
+        - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+        - {src: "{data}", dst: "{data}", mode: ro}
+        - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+        - {src: "{references}", dst: /references, mode: ro, optional: true}
+        - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+
+
+  reproducibility:
+    image: {from: lock, file: agent_r}
+    kinds: [default, audit_subject, rerun, agent_session]
+    copies: true
+    threads: true
+    rerun: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{project}/workspace/audit/reproducibility", dst: /project/workspace/audit/reproducibility, mode: rw, prepare: sentinel}
+      # Against a Loki copy only: Heimdall's scores of this auditor's earlier runs and
+      # its production transcripts, both inside the setup it binds at /workspace. A
+      # held-out score measures checking, and what these hold is the answer (D-37).
+      - {src: "{empty}", dst: /workspace/evaluation, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home, mode: ro, copy_only: true}
+      - {src: "{rerun}", dst: /rerun, mode: rw}
+      - {src: "{data}", dst: "{data}", mode: ro}
+      # The workflow run directory that produced this project's declared inputs, at its
+      # own host path as {data} is, so a path a manifest records resolves here as it
+      # does in the analysis. Read-only and optional: an auditor reads the run, and a
+      # project without one is unaffected.
+      - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+      # The shared tool store at its own host path, read-only, as the analysis gets it:
+      # an auditor that reruns or recomputes a step calls the tool versions the
+      # project's lock names (the contract's bindings.md).
+      # The same two read-only locations the analysis role binds, so an auditor can
+      # resolve a declared input instead of recording it unmeasurable. Hess_DH82 was
+      # the first project to name further inputs and a reference store, and without
+      # these 81 declared inputs across 20 of its 28 subjects did not resolve, the
+      # reproducibility rerun reached 1 of 28 steps, and 11 statistics results carried
+      # a limitation instead of a recount (the auditors' outbox items of 2026-10-15).
+      # Read-only, and optional, so a project that names neither is unaffected.
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+      - {src: "{references}", dst: /references, mode: ro, optional: true}
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+    # A project that keeps one folder per agent: this agent works in its own folder
+    # inside the project, reads the project around it, and its code, channels and rules
+    # are beside it rather than under its working tree (the layout's bind tables).
+    layout:
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{setup}/lib", dst: /agent_lib/lib, mode: rw, prepare: sentinel}
+        - {src: "{setup}/tools", dst: /agent_lib/tools, mode: rw, prepare: sentinel}
+        - {src: "{setup}/comms", dst: /agent_lib/comms, mode: rw, prepare: sentinel}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        - {src: "{jobs}", dst: /jobs, mode: ro}
+        - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+        - {src: "{rerun}", dst: /rerun, mode: rw}
+        - {src: "{data}", dst: "{data}", mode: ro}
+        - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+        - {src: "{references}", dst: /references, mode: ro, optional: true}
+        - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+
+
+  figure_fidelity:
+    image: {from: lock, file: agent_r}
+    kinds: [agent_session]
+    copies: true
+    threads: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{project}/workspace/audit/figures", dst: /project/workspace/audit/figures, mode: rw, prepare: sentinel}
+      # Against a Loki copy only: Heimdall's scores of this auditor's earlier runs and
+      # its production transcripts, both inside the setup it binds at /workspace. A
+      # held-out score measures checking, and what these hold is the answer (D-37).
+      - {src: "{empty}", dst: /workspace/evaluation, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home_loki, mode: ro, copy_only: true}
+      - {src: "{data}", dst: "{data}", mode: ro}
+      # The workflow run directory that produced this project's declared inputs, at its
+      # own host path as {data} is, so a path a manifest records resolves here as it
+      # does in the analysis. Read-only and optional: an auditor reads the run, and a
+      # project without one is unaffected.
+      - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      # The shared tool store at its own host path, read-only, as the analysis gets it:
+      # an auditor that reruns or recomputes a step calls the tool versions the
+      # project's lock names (the contract's bindings.md).
+      # The same two read-only locations the analysis role binds, so an auditor can
+      # resolve a declared input instead of recording it unmeasurable. Hess_DH82 was
+      # the first project to name further inputs and a reference store, and without
+      # these 81 declared inputs across 20 of its 28 subjects did not resolve, the
+      # reproducibility rerun reached 1 of 28 steps, and 11 statistics results carried
+      # a limitation instead of a recount (the auditors' outbox items of 2026-10-15).
+      # Read-only, and optional, so a project that names neither is unaffected.
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+      - {src: "{references}", dst: /references, mode: ro, optional: true}
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+    # A project that keeps one folder per agent: this agent works in its own folder
+    # inside the project, reads the project around it, and its code, channels and rules
+    # are beside it rather than under its working tree (the layout's bind tables).
+    layout:
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{setup}/lib", dst: /agent_lib/lib, mode: rw, prepare: sentinel}
+        - {src: "{setup}/tools", dst: /agent_lib/tools, mode: rw, prepare: sentinel}
+        - {src: "{setup}/comms", dst: /agent_lib/comms, mode: rw, prepare: sentinel}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        - {src: "{data}", dst: "{data}", mode: ro}
+        - {src: "{project}/raft", dst: "{project}/raft", mode: ro, optional: true}
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+        - {src: "{references}", dst: /references, mode: ro, optional: true}
+        - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+
+
+  rationale:
+    image: {from: lock, file: agent_base}
+    kinds: [agent_session]
+    copies: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{project}/workspace/audit/rationale", dst: /project/workspace/audit/rationale, mode: rw, prepare: sentinel}
+      # Against a Loki copy only: Heimdall's scores of this auditor's earlier runs and
+      # its production transcripts, both inside the setup it binds at /workspace. A
+      # held-out score measures checking, and what these hold is the answer (D-37).
+      - {src: "{empty}", dst: /workspace/evaluation, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home, mode: ro, copy_only: true}
+      - {src: "{empty}", dst: /workspace/claude_home_loki, mode: ro, copy_only: true}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      # The shared tool store at its own host path, read-only, as the analysis gets it:
+      # an auditor that reruns or recomputes a step calls the tool versions the
+      # project's lock names (the contract's bindings.md).
+      # The same two read-only locations the analysis role binds, so an auditor can
+      # resolve a declared input instead of recording it unmeasurable. Hess_DH82 was
+      # the first project to name further inputs and a reference store, and without
+      # these 81 declared inputs across 20 of its 28 subjects did not resolve, the
+      # reproducibility rerun reached 1 of 28 steps, and 11 statistics results carried
+      # a limitation instead of a recount (the auditors' outbox items of 2026-10-15).
+      # Read-only, and optional, so a project that names neither is unaffected.
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+      - {src: "{references}", dst: /references, mode: ro, optional: true}
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+    # A project that keeps one folder per agent: this agent works in its own folder
+    # inside the project, reads the project around it, and its code, channels and rules
+    # are beside it rather than under its working tree (the layout's bind tables).
+    layout:
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{setup}/lib", dst: /agent_lib/lib, mode: rw, prepare: sentinel}
+        - {src: "{setup}/tools", dst: /agent_lib/tools, mode: rw, prepare: sentinel}
+        - {src: "{setup}/comms", dst: /agent_lib/comms, mode: rw, prepare: sentinel}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+        - {src: "{references}", dst: /references, mode: ro, optional: true}
+        - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+
+
+  scientific_context:
+    image: {from: lock, file: agent_base}
+    kinds: [agent_session]
+    copies: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      # bound over the audits so the reviewer cannot read them
+      - {src: "{empty}", dst: /project/workspace/audit, mode: ro}
+      - {src: "{project}/workspace/scientific_context", dst: /project/workspace/scientific_context, mode: rw, prepare: sentinel}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+    # A project that keeps one folder per agent: this agent works in its own folder
+    # inside the project, reads the project around it, and its code, channels and rules
+    # are beside it rather than under its working tree (the layout's bind tables).
+    layout:
+      binds:
+        - {src: "{project}", dst: /project, mode: ro}
+        - {src: "{project}/{agent_folder}", dst: "/project/{agent_folder}", mode: rw, prepare: sentinel}
+        - {src: "{project}/{agent_folder}/rules", dst: "/project/{agent_folder}/rules", mode: ro}
+        - {src: "{general_rules}", dst: /general_rules, mode: ro}
+        - {src: "{setup}/rules", dst: /agent_rules, mode: ro}
+        - {src: "{setup}/lib", dst: /agent_lib/lib, mode: rw, prepare: sentinel}
+        - {src: "{setup}/tools", dst: /agent_lib/tools, mode: rw, prepare: sentinel}
+        - {src: "{setup}/comms", dst: /agent_lib/comms, mode: rw, prepare: sentinel}
+        - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+        - {src: "{contract}", dst: /contract, mode: ro}
+        - {src: "{skills}", dst: /skills, mode: ro}
+        # Bound over every auditor's folder, so the review reads the analysis and not
+        # what the audits found, as it binds an empty folder over workspace/audit in a
+        # project with one workspace.
+        - {src: "{empty}", dst: /project/rationale, mode: ro}
+        - {src: "{empty}", dst: /project/reproducibility, mode: ro}
+        - {src: "{empty}", dst: /project/transformation_fidelity, mode: ro}
+        - {src: "{empty}", dst: /project/statistics, mode: ro}
+        - {src: "{empty}", dst: /project/figure_fidelity, mode: ro}
+
+
+  presenter:
+    image: {from: lock, file: agent_r}
+    kinds: [default, agent_session]
+    # One presenter serves every analysis: the decks it builds are the project's own,
+    # under {project}/workspace/presentations, so pointing it at another project moves
+    # every bind with it. Its site.yaml entry carries `needs_project`, so a request that
+    # does not say which analysis is refused rather than taking the entry's default.
+    copies: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{project}/workspace/presentations", dst: /project/workspace/presentations, mode: rw, prepare: sentinel}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+
+  # One project manager per project (D-241). It reads the project, writes the schedule
+  # folder and nothing else of the project's, and starts the sessions the schedule calls
+  # for. It is the only role that may write another agent's request folder and inbox, and
+  # only for the agents its site.yaml entry lists: writing a request folder is starting
+  # that agent, so those lists are the permission, and the user approved them on
+  # 2026-10-16. The analysis agent's inbox sits under its workspace/ and every other
+  # agent's at its setup root, which is why there are two lists rather than one. No raw
+  # data, and no bind for another project.
+  project_manager:
+    image: {from: lock, file: agent_base}
+    kinds: [agent_session]
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      # The project's repository, read-only, so a manager can ask Git what its agents
+      # have actually committed: `git -C /project/workspace log`, and `status` with
+      # `--no-optional-locks`, which writes nothing. Without it there is no repository
+      # under /project at all and every Git command answers "not a git repository". The
+      # one-folder-per-agent layout gives its manager the whole project read-only for the
+      # same reason; here only `.git` is bound, because the project root also holds the
+      # analysis agent's Claude home and a manager has no business in its conversations.
+      # Read-only: committing for an agent is the host program's, which does it when that
+      # agent is quiet (tools/commit_audits.py), so no second writer enters the tree.
+      - {src: "{project}/.git", dst: /project/.git, mode: ro, optional: true}
+      - {src: "{project}/workspace/schedule", dst: /project/workspace/schedule, mode: rw, prepare: sentinel}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+      - {src: "{jobs}/spool/{each_key}", dst: "/jobs/spool/{each_key}", mode: rw, prepare: sentinel, each: may_start_analysis}
+      # A project keeps its channels in workspace/meta_comms/ or in workspace/comms/, and
+      # both are bound here so a manager reaches its analysis agent's inbox either way.
+      # Each is optional, so the folder a project does not have is neither bound nor created.
+      - {src: "{each_setup}/workspace/meta_comms/inbox", dst: "/agents/{each_key}/inbox", mode: rw, prepare: sentinel, optional: true, each: may_start_analysis}
+      - {src: "{each_setup}/workspace/comms/inbox", dst: "/agents/{each_key}/inbox", mode: rw, prepare: sentinel, optional: true, each: may_start_analysis}
+      - {src: "{jobs}/spool/{each_key}", dst: "/jobs/spool/{each_key}", mode: rw, prepare: sentinel, each: may_start_agents}
+      - {src: "{each_setup}/meta_comms/inbox", dst: "/agents/{each_key}/inbox", mode: rw, prepare: sentinel, each: may_start_agents}
+
+  # Drills the user on the analysis's steps and the biology behind them, as small web
+  # games in its own repository. It performs no science: no claim, artifact, figure or
+  # manifest, so no contract bind and no lock copy (D-176).
+  #
+  # The project is bound one level down rather than whole: docs/, scripts/ and the rule
+  # file only. Its claims/, audit/, artifacts/, figures/ and raw data are absent, which
+  # is what keeps a drill off the project's results, as the presenter's missing data bind
+  # works (D-95).
+  #
+  # agent_session only, and no /jobs bind: it submits nothing, so no drill can queue
+  # ahead of analysis or audit work, which is the reason this agent is separate at all.
+  # agent_base from site.yaml, not from a lock: it pins nothing.
+  gamer:
+    image: {from: site, file: agent_base}
+    kinds: [agent_session]
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{project}/workspace/docs", dst: /project/docs, mode: ro}
+      - {src: "{project}/workspace/scripts", dst: /project/scripts, mode: ro}
+      - {src: "{project}/workspace/CLAUDE.md", dst: /project/CLAUDE.md, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+
+  loki:
+    image: {from: lock, file: agent_r}
+    kinds: [agent_session]
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      - {src: "{data}", dst: "{data}", mode: ro}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}
+
+  heimdall:
+    image: {from: site, file: agent_base}
+    kinds: [agent_session]
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      - {src: "{loki_copies}", dst: /mutated_data, mode: ro, prepare: mkdir}
+      - {src: "{each_setup}/evaluation", dst: "/auditors/{each_key}/evaluation", mode: rw, prepare: sentinel, each: auditors}
+      - {src: "{skills}", dst: /skills, mode: ro}
+
+  # Installs, configures and debugs RAFT/LENS. It starts no workflow run and submits
+  # no workflow job: the user runs the Nextflow driver on the host (D-119, D-120), so
+  # this role is an ordinary agent session with no Slurm access of its own.
+  #
+  # The /workflows bind arrived with 0.2.10, once the user cut the first release
+  # (D-190). The project bind is read-only, because a workflow run's outputs reach a
+  # project as declared inputs (D-121), never by this agent writing them.
+  #
+  # agent_base, not an image of its own (D-123). The RAFT install that matters is the
+  # one on the host, which runs the workflow; a copy in this agent's image would be a
+  # second install it could debug instead of the one that failed. When a pinned
+  # workflows release exists it is bound read-only at its host path, and the toolchain
+  # comes from there.
+  raft:
+    image: {from: site, file: agent_base}
+    kinds: [agent_session]
+    # As the presenter: one assistant prepares a run for whichever analysis it is
+    # pointed at, and its site.yaml entry carries `needs_project`, so a request says
+    # which. Without this flag a request naming a project was refused and a request
+    # naming none took the entry's default, so no batch session of it could ever run
+    # against the project the request meant (the user, 2026-10-23).
+    copies: true
+    binds:
+      - {src: "{setup}", dst: /workspace, mode: rw}
+      # The project it is preparing a run for, read-only throughout: a workflow run's
+      # outputs reach a project as declared inputs (D-121), never by this agent writing
+      # them.
+      - {src: "{project}/workspace", dst: /project/workspace, mode: ro}
+      # The project's contract, through its lock, as the presenter has them.
+      - {src: "{lock_copy}", dst: /project/contract.lock.yaml, mode: ro}
+      - {src: "{contract}", dst: /contract, mode: ro}
+      # The raw data, and the earlier project's data this one reuses, each at its own
+      # host path so a parameter file names the same path inside the container as the
+      # user's host driver will (D-113).
+      - {src: "{data}", dst: "{data}", mode: ro}
+      - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
+      # The lab's reference root, where this agent writes the builds it imports (D-124).
+      # Writable, and deliberately WITHOUT prepare: sentinel: the guard refuses to write
+      # in a bind that has no .allow_agent_work, and placing that file is the user's act,
+      # not something a session arranges for itself. Optional, so the agent starts and
+      # says the root is absent rather than failing to launch.
+      - {src: "{references}", dst: /references, mode: rw, optional: true}
+      # The pinned RAFT/LENS release, read-only: the install whose behaviour this agent
+      # answers for is the one the user's driver runs (D-123, RAF-U07), and `raft` and
+      # `nextflow` live there rather than in the image. Optional, because no release has
+      # been cut yet: until one exists the bind is skipped and the agent reports, as
+      # RAF-M01 requires, that it could reach neither program.
+      # Bound at its own host path, not at /workflows: the release's venv records its own
+      # absolute path in pyvenv.cfg and in every console script's shebang, so `raft` only
+      # runs where that path resolves. This is ARC-CS09's reason as well — one path in a
+      # session, a job, a host shell and RStudio — and here it is not a convenience but
+      # the difference between a runnable release and an unrunnable one (D-193).
+      - {src: "{workflows}", dst: "{workflows}", mode: ro, optional: true}
+      # The development clone of the lab's canine LENS, read-write: RAF-U11 lets this
+      # agent author the canine changes and their configuration there and nowhere else,
+      # and D-167 keeps the release itself read-only above. Optional, and deliberately
+      # without prepare: sentinel — placing .allow_agent_work is the user's act, as for
+      # the reference root.
+      - {src: "{workflows_dev}", dst: "{workflows_dev}", mode: rw, optional: true}
+      # One folder inside the project, read-write: the pipeline reference this agent writes
+      # for the project's readers (the processes a run executes, their tools, inputs and
+      # outputs, and the arms the run does not take). The same shape as the project
+      # manager's schedule folder above: one folder, this agent's alone, with the rest of
+      # the project read-only, so everything a reader needs about the analysis is in the
+      # analysis (the user, 2026-10-21, D-346). The step descriptions are not written here:
+      # they are the analysis agent's, in its own documents.
+      - {src: "{project}/workspace/pipeline", dst: /project/workspace/pipeline, mode: rw, prepare: sentinel}
+      # The project's own workflow run directory, read-only: RAF-Q03 has this agent find a
+      # failed run's cause in the run's working directory and logs, and the contract
+      # reserves project/raft/ for it (project_layout.md, D-191). Read-only because the
+      # run is the user's host act and its outputs reach the project as declared inputs
+      # (RAF-B05, RAF-U04).
+      - {src: "{project}/raft", dst: /project/raft, mode: ro, optional: true}
+      # The shared tool store, read-only and at its own host path, as the analysis role has
+      # it (ARC-CS09). This agent writes the reference store, and an index build in it runs
+      # the tool that reads the genome: without this bind it can write a build it has no way
+      # to make. Found on 2026-10-12, when a bwa-mem2 index of ROS_Cfam_1.0 was wanted and
+      # no role could both run an aligner and write /references (D-212).
+      - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
+      - {src: "{skills}", dst: /skills, mode: ro}
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
+
+  resources:
+    # The R image, for its plotting packages: the Resource Audit charts what was redone
+    # and what it cost (RES-R04), and drew them as hand-written SVG while it ran in
+    # agent_base (the user, 2026-10-29).
+    image: {from: site, file: agent_r}
+    kinds: [agent_session]
+    # Its folder is at the top of the one-folder-per-agent tree and is bound at a path of
+    # its own, which its rules, its channels and its tools all name; the tree's launcher
+    # binds the same path, so a session the broker starts and one started in a terminal
+    # work in the same place.
+    workdir: /resource_audit
+    binds:
+      - {src: "{setup}", dst: /resource_audit, mode: rw, prepare: sentinel}
+      # Its own rules are read-only to it, as every agent's are, and the tree's first rule
+      # tier comes from the shared rules folder.
+      - {src: "{setup}/rules", dst: /resource_audit/rules, mode: ro}
+      - {src: "{general_rules}", dst: /general_rules, mode: ro}
+      # The job system read-only throughout: the tuning files this agent writes
+      # (policy.yaml, settings/, reports/) are in its own folder since the fold of the
+      # nested repositories, bound read-write above, and site.yaml's paths.tuning is what
+      # tells the broker where they are (D-103, MQ96).
+      - {src: "{jobs}", dst: /jobs, mode: ro}
+      - {src: "{each_setup}/claude_home/.claude/sessions", dst: "/agents/{each_key}/sessions", mode: ro, prepare: mkdir, each: watched}
+      - {src: "{each_setup}/DSB_README.md", dst: "/agents/{each_key}/DSB_README.md", mode: ro, optional: true, each: watched}
+      # The one-folder-per-agent tree, read-only. Its agents' job records are already in
+      # the spool above under the same names, and what each of their allocations asked
+      # for and used is in allocations.yaml beside it. Nothing inside a Claude home is
+      # bound: a session folder there holds that session's peer token beside its
+      # records, and no agent reads another agent's secrets to count its minutes.
+      - {src: "{layout_root}/system/config.yaml", dst: /tree/config.yaml, mode: ro, optional: true}
+      # The generated rows about what the agents' sessions cost, written by the
+      # Meta-Agent's tools from the agents' transcripts and read here instead of the
+      # conversations (RES-R07, RES-R08). /measured/README.md gives every field of
+      # every file in it, and the tree's launcher binds the same folder at the same
+      # path, so a session the broker starts reads the rows a session started in a
+      # terminal reads.
+      - {src: "{layout_root}/meta/docs/measured", dst: /measured, mode: ro}
+      - {src: "{skills}", dst: /skills, mode: ro}

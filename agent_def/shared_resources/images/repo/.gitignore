@@ -1,0 +1,9 @@
+# Built images live in the versioned worktree that built them, never in repo/.
+*.sif
+# The software record copied out of each built image, beside it.
+*.software.yaml
+# Exact host paths; README.md keeps the generic form.
+DSB_README.md
+# The image guard needs this file in every folder an agent writes; it is not content,
+# and a release exports this tree, so it has no business in a released image version.
+.allow_agent_work

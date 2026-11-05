@@ -1,0 +1,7 @@
+#!/bin/bash
+# fake srun: the launcher only types an srun line into a tmux window, so this stands in
+# for the check that srun is on PATH. Being executed means the launcher ran the
+# allocation itself, which is the ordering that loses a session when the connection
+# drops, so it fails loudly rather than pretending to allocate.
+echo "fake srun was executed; the launcher should only type it into the tmux window: $*" >&2
+exit 97

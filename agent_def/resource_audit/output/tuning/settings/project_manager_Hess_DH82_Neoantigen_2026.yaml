@@ -1,0 +1,23 @@
+jobs:
+  session:
+    cpus: 1
+    mem: 12G
+    basis: DECIDED by the user 2026-10-16 (Meta-Agent inbox items of that date) on one run,
+      below RES-C03's three for memory; not a proposal to revisit. Run 20261016_144325_session
+      (Slurm 5167474, COMPLETED, kind agent_session) took 00:11:12 elapsed and 01:49.653 of
+      CPU time, 0.16 of one core averaged, against the 2 CPUs requested; RES-C15 gives 1 CPU.
+      Its max RSS was 6.4G (6,712,588K), 80% of the 8G requested, less headroom than RES-C03's
+      50%. The RAFT agent's session on 2026-10-12 completed at 7.99G (8,380,788K, run 20261012_100703_session)
+      and was then killed OUT_OF_MEMORY at 8G (8,389,036K, run 20261012_110449_session), so
+      an agent session can grow past 8G. Memory 12G by the user's decision; time stays at
+      the kind's 08:00:00.
+    updated: '2026-10-16'
+  digests:
+    cpus: 1
+    basis: '25 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 0.24 core(s)
+      (run 20261020_192529_digests), median 0.06; +25% rounded up gives 1 (RES-C15). At 1
+      CPU the slowest run (20261023_133422_digests, 12 min on 2) would take 23 min, inside
+      the kind''s 08:00:00 (RES-C17). One CPU by the user''s decision of 2026-10-29 for this
+      agent; a later measurement above one is a finding to report, not a reason to raise this
+      entry.'
+    updated: '2026-10-30'

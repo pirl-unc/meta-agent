@@ -35,15 +35,17 @@ set -euo pipefail
 TREE=/proj/bgvincentlab/users/dbortone/agent_work
 JOBS=$TREE/meta/agent_def/shared_resources/jobs
 WHICH="${1:-}"
-[ -n "$WHICH" ] || { echo "name the repository: meta, a domain's definitions (analysis_agent_def), a project key, a versioned resource (skills, contracts, images, jobs, tuning, agent_analysis_r), or a path" >&2; exit 2; }
+# The fold of the nested repositories left three kinds of repository and no others:
+# meta, a domain's definitions, and one per project (MQ96). The shared skills, the image
+# definitions, the job system, its tuning records, the contract and the analysis libraries
+# are folders of the first two now, so naming one of them here names the repository that
+# holds it.
+[ -n "$WHICH" ] || { echo "name the repository: meta, a domain's definitions (analysis_agent_def), a project key, or a path" >&2; exit 2; }
 case "$WHICH" in
     /*)            SRC="$WHICH" ;;
-    meta)          SRC=$TREE/meta ;;
+    meta|skills|images|jobs|tuning)   SRC=$TREE/meta ;;
     *_agent_def)   SRC=$TREE/$WHICH ;;
-    skills|images|jobs)  SRC=$TREE/meta/agent_def/shared_resources/$WHICH/repo ;;
-    tuning|proposed)     SRC=$JOBS/$WHICH ;;
-    contracts|agent_analysis_r|agent_analysis_py|agent_analysis_sh)
-                   SRC=$TREE/analysis_agent_def/shared_resources/$WHICH/repo ;;
+    contracts|agent_analysis_r)       SRC=$TREE/analysis_agent_def ;;
     *)             SRC=$TREE/analyses/$WHICH ;;
 esac
 [ -d "$SRC" ] || { echo "no such repository: $SRC" >&2; exit 1; }

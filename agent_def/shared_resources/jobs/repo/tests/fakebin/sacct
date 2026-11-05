@@ -1,0 +1,8 @@
+#!/bin/bash
+db="${FAKE_SLURM_DB:?}"; id=""
+while [ $# -gt 0 ]; do case "$1" in -j) id="$2"; shift;; esac; shift; done
+[ -f "$db/$id.exit" ] || exit 0
+code=$(cat "$db/$id.exit"); state=COMPLETED; [ "$code" != "0" ] && state=FAILED
+[ "$(cat "$db/$id.state")" = "CANCELLED" ] && state=CANCELLED
+echo "$id|$state|$code:0|00:00:03||fakenode|2026-09-18T12:00:00|2026-09-18T12:00:03|00:00.010"
+echo "$id.batch|$state|$code:0|00:00:03|2048K|fakenode|2026-09-18T12:00:00|2026-09-18T12:00:03|00:02.500"

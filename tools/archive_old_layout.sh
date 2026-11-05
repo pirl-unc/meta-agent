@@ -101,6 +101,6 @@ cat <<NEXT
 Done. What is left, in order:
   1. The job system's site.yaml still names the old paths (the periodic passes, the
      older agents' setups, Loki's older run copies). The Meta-Agent repoints it in
-     proposed/ and raises VERSION; you run \`bash release\` in the jobs folder.
+     the source folder and raises VERSION; you run \`bash release\` in the jobs folder.
   2. Then: bash $0 --unlink
 NEXT

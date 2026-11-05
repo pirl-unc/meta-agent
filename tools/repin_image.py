@@ -18,7 +18,7 @@ that reaches only some of them leaves agents split across two images:
     Audit on the old image while every project moved (2026-10-31);
   * the job system's mirror.yaml, which runs Git inside an image it names;
   * the job system's site.yaml, image_version of each agent with no project lock.
-    Both are written in jobs/proposed/, the only part of the job system this agent
+    Both are written in the job system's source folder, the part of it this agent
     writes, and reach the host at the job system's next release, which is the
     user's (D-103, D-105); until then the mirror and those agents' batch sessions
     keep the old image.
@@ -111,7 +111,7 @@ def plan(version, projects_yaml, resources, components, meta_root=ROOT,
             changes.append(("registry", f"{agent} (agent_registry.yaml)", path, current, sif,
                             _registry_writer(path, agent, version)))
 
-    mirror = resources / "jobs" / "proposed" / "mirror.yaml"
+    mirror = resources / "jobs" / "repo" / "mirror.yaml"
     if mirror.exists():
         text = mirror.read_text()
         m = re.search(r"images/versions/(v[0-9][0-9.]*)/", text)
@@ -119,7 +119,7 @@ def plan(version, projects_yaml, resources, components, meta_root=ROOT,
             changes.append(("job system", "mirror.yaml", mirror, m.group(1), "agent_base.sif",
                             _mirror_writer(mirror, version)))
 
-    site = resources / "jobs" / "proposed" / "site.yaml"
+    site = resources / "jobs" / "repo" / "site.yaml"
     if site.exists():
         for agent, entry in ((yaml.safe_load(site.read_text()) or {}).get("agents") or {}).items():
             if entry.get("image_version"):

@@ -1,0 +1,23 @@
+jobs:
+  session:
+    cpus: 1
+    basis: 'memory 16G (RES-C18, RES-C04): 2 completed session(s) ended at their memory
+      ceiling, the most recent 20260925_235211_session at 8383192K of 8G; the run
+      was at its ceiling, so its RSS is a floor, and the memory is doubled from the
+      8G those runs asked for. CPUs: 27 completed run(s) to 2026-10-30 (kind agent_session):
+      CPU use up to 0.42 core(s) (run 20261016_133331_session), median 0.26; +25%
+      rounded up gives 1 (RES-C15). At 1 CPU the slowest run (20260920_202136_session,
+      30 min on 2) would take 60 min, inside the kind''s 08:00:00 (RES-C17). One CPU
+      by the user''s decision of 2026-10-29 for this agent; a later measurement above
+      one is a finding to report, not a reason to raise this entry.'
+    updated: '2026-10-31'
+    mem: 16G
+  digests:
+    cpus: 1
+    basis: '1 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 0.15
+      core(s) (run 20261029_195257_digests), median 0.15; +25% rounded up gives 1
+      (RES-C15). At 1 CPU the slowest run (20261029_195257_digests, 2 min on 2) would
+      take 5 min, inside the kind''s 08:00:00 (RES-C17). One CPU by the user''s decision
+      of 2026-10-29 for this agent; a later measurement above one is a finding to
+      report, not a reason to raise this entry.'
+    updated: '2026-10-30'

@@ -1,0 +1,95 @@
+Bootstrap: docker
+From: ubuntu:26.04
+
+# The base agent image: Claude Code, Python, Node, Git, Graphviz, LibreOffice,
+# and the shared mount guard, with no R. For the Meta-Agent, Loki, Heimdall,
+# the aggregator, and any evaluator that reads manifests rather than R objects.
+# Build inside a versioned worktree: apptainer build agent_base.sif agent_base.def
+
+%labels
+    Name "agent_base"
+    Base "ubuntu:26.04"
+
+# pins/ holds the exact version of every Python and Node package the layer
+# installs, so a rebuild reproduces the software record instead of taking what the
+# index serves that day; the layer fails the build when what it installed differs
+# (D-159). node_package.json is shared by the three images; the requirements file
+# is per interpreter.
+%files
+    agent_layer.sh /opt/agent/agent_layer.sh
+    agent_guard.sh /opt/agent/agent_guard.sh
+    agent_deny_hook.sh /opt/agent/agent_deny_hook.sh
+    agent_skill_guard.py /opt/agent/agent_skill_guard.py
+    tests/test_deny_hook.sh /opt/agent/test_deny_hook.sh
+    tests/test_skill_guard.sh /opt/agent/test_skill_guard.sh
+    tests/test_guard_workdir.sh /opt/agent/test_guard_workdir.sh
+    tests/test_nested_session.sh /opt/agent/test_nested_session.sh
+    managed-settings.json /opt/agent/managed-settings.json
+    managed-claude.md /opt/agent/managed-claude.md
+    agent_software_record.py /opt/agent/agent_software_record.py
+    VERSION        /opt/agent/VERSION
+    pins/node_package.json /opt/agent/node_package.json
+    pins/agent_base.requirements.txt /opt/agent/requirements.txt
+
+%post
+    set -eu
+    bash /opt/agent/agent_layer.sh agent_base
+
+    # The zone the clock reads (TZ in %environment). Without the data the container
+    # falls back to UTC silently, which is the fault this sets out to remove.
+    [ -f /usr/share/zoneinfo/America/New_York ] || { echo "tzdata is missing: TZ cannot resolve" >&2; exit 1; }
+
+    # The software layer's record, last, after every install.
+    python3 /opt/agent/agent_software_record.py agent_base
+
+%environment
+    export HOME=/claude_home
+    export DISABLE_UPDATES=1
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+    export PATH=/opt/agent/venv/bin:$PATH
+    export NODE_PATH=/opt/agent/node/node_modules
+    # Nothing outside the image may shadow its packages: no pip user site,
+    # no user R library. A missing package is an outbox item, not a local install.
+    export PYTHONNOUSERSITE=1
+    export R_LIBS_USER=/nonexistent
+    # The clock an agent reads is the one the reader uses: every time written for them
+    # is US Eastern with am or pm, and a container keeping UTC made each one a
+    # conversion an agent had to remember. America/New_York, not EST, so the zone
+    # carries daylight saving rather than standing four hours off for half the year.
+    # Recorded stamps keep their offset, and the contract compares instants from 0.1.65.
+    export TZ=America/New_York
+
+%runscript
+    exec /usr/local/bin/agent-guard "$@"
+
+%test
+    test -s /etc/claude-code/managed-settings.json || { echo "missing managed settings" >&2; exit 1; }
+    test -s /etc/claude-code/CLAUDE.md || { echo "missing managed instructions" >&2; exit 1; }
+    test -s /etc/agent_software.yaml || { echo "missing software record" >&2; exit 1; }
+    if printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /workspace"}}' | agent-deny-hook 2>/dev/null; then echo "deny hook let rm -rf through" >&2; exit 1; fi
+    # The whole .trash/ boundary, not just one case (D-86). The packaged test
+    # runs from a directory holding the hook and the settings it checks.
+    mkdir -p /tmp/denytest && cp /usr/local/bin/agent-deny-hook /tmp/denytest/agent_deny_hook.sh \
+        && cp /opt/agent/managed-settings.json /tmp/denytest/ \
+        && mkdir -p /tmp/denytest/tests && cp /opt/agent/test_deny_hook.sh /tmp/denytest/tests/ \
+        && bash /tmp/denytest/tests/test_deny_hook.sh > /tmp/denytest/out 2>&1 \
+        || { echo "deny hook self-test failed:" >&2; cat /tmp/denytest/out >&2; exit 1; }
+    tail -1 /tmp/denytest/out
+    # The skill guard, the same way: the installed guard, the settings it checks, and
+    # its own cases, run from a directory holding all three.
+    mkdir -p /tmp/skilltest/tests && cp /usr/local/bin/agent-skill-guard /tmp/skilltest/agent_skill_guard.py \
+        && cp /opt/agent/managed-settings.json /tmp/skilltest/ \
+        && cp /opt/agent/test_skill_guard.sh /tmp/skilltest/tests/ \
+        && bash /tmp/skilltest/tests/test_skill_guard.sh > /tmp/skilltest/out 2>&1 \
+        || { echo "skill guard self-test failed:" >&2; cat /tmp/skilltest/out >&2; exit 1; }
+    tail -1 /tmp/skilltest/out
+    for cmd in claude python3 node npm git rg dot libreoffice pdftoppm mountpoint findmnt sha256sum; do
+        command -v "$cmd" >/dev/null || { echo "missing $cmd" >&2; exit 1; }
+    done
+    claude --version
+    git worktree -h 2>&1 | grep -q -- '--relative-paths'
+    node -e "require('pptxgenjs'); require('sharp'); require('image-size');"
+    /opt/agent/venv/bin/python -c "import pptx, PIL, cairosvg, lxml, yaml, jsonschema, pytest"
+    cat /etc/agent_image.yaml
+    head -n 3 /etc/agent_software.yaml

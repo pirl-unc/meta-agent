@@ -1,0 +1,10 @@
+jobs:
+  02_library_read_qc.R:
+    mem: 12G
+    basis: 'memory 12G (RES-C18, RES-C04): the one run, 20261102_155752_02_library_read_qc.R
+      on 2026-11-02, was killed OUT_OF_MEMORY after 00:02:01 at max RSS 6291532K of the
+      6G it asked for (the r_step default), with 9 oom_kill events; the run was at its
+      ceiling, so its RSS is a floor, and the memory is doubled from the 6G that run
+      asked for. Above the 8G floor the user approved on 2026-11-03. CPUs and time stay
+      at the kind''s 2 and 00:30:00: no run has completed.'
+    updated: '2026-11-03'

@@ -1,0 +1,108 @@
+jobs:
+  A02:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.9G over 3 run(s); +50%; longest 1 min over 3 run(s); x2; CPU
+      use up to 0.77 core(s) over 3 run(s); +25%
+    updated: '2026-10-31'
+  A10:
+    cpus: 1
+    basis: CPU use up to 0.78 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  A27c:
+    cpus: 1
+    basis: CPU use up to 0.76 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F08:
+    cpus: 1
+    basis: CPU use up to 0.67 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F12c:
+    cpus: 1
+    basis: CPU use up to 0.76 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F13:
+    cpus: 1
+    basis: CPU use up to 0.76 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F14:
+    cpus: 1
+    basis: CPU use up to 0.77 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  F14b:
+    cpus: 1
+    basis: CPU use up to 0.70 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F14c:
+    cpus: 1
+    basis: CPU use up to 0.80 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F14d:
+    cpus: 1
+    basis: CPU use up to 0.58 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F14e:
+    cpus: 1
+    basis: CPU use up to 0.66 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F14f:
+    cpus: 1
+    basis: CPU use up to 0.63 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F14g:
+    cpus: 1
+    basis: CPU use up to 0.69 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F21:
+    cpus: 1
+    basis: CPU use up to 0.78 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F22:
+    cpus: 1
+    basis: CPU use up to 0.70 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F24:
+    cpus: 1
+    basis: CPU use up to 0.64 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F25:
+    cpus: 1
+    basis: CPU use up to 0.68 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F27:
+    cpus: 1
+    basis: CPU use up to 0.62 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F28:
+    cpus: 1
+    basis: CPU use up to 0.75 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F29:
+    cpus: 1
+    basis: CPU use up to 0.73 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F30:
+    cpus: 1
+    basis: CPU use up to 0.72 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F31:
+    cpus: 1
+    basis: CPU use up to 0.61 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F32:
+    cpus: 1
+    basis: CPU use up to 0.62 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  F33:
+    cpus: 1
+    basis: CPU use up to 0.53 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  F34:
+    cpus: 1
+    basis: CPU use up to 0.52 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  F35:
+    cpus: 1
+    basis: CPU use up to 0.48 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'

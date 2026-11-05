@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Checks for write_words.py: which conversation copies it writes and which it keeps.
+
+    python3 test_write_words.py
+"""
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+failed = 0
+
+
+def ok(cond, what):
+    global failed
+    print(("ok   " if cond else "FAIL ") + what)
+    if not cond:
+        failed += 1
+
+
+def transcript(d: pathlib.Path, name: str, turns: int, stamp="2026-10-28") -> pathlib.Path:
+    """A transcript of `turns` plain exchanges, in the shape the copier reads."""
+    p = d / f"{name}.jsonl"
+    with open(p, "w") as fh:
+        for i in range(turns):
+            fh.write(json.dumps({
+                "type": "user" if i % 2 == 0 else "assistant",
+                "uuid": f"{i:08d}",
+                "timestamp": f"{stamp}T12:00:0{i % 10}Z",
+                "message": {"content": [{"type": "text", "text": f"turn {i}"}]},
+            }) + "\n")
+    return p
+
+
+def run(d: pathlib.Path, *args) -> str:
+    r = subprocess.run([sys.executable, str(HERE / "write_words.py"), str(d), *args],
+                       capture_output=True, text=True)
+    return r.stdout + r.stderr
+
+
+with tempfile.TemporaryDirectory() as t:
+    d = pathlib.Path(t)
+    tr = transcript(d, "08d8f6b7-c7e6-40d3-bd87-bbfb2b94d75e", 4)
+    run(d)
+    out = d / "words" / "2026-10-28_08d8f6b7.md"
+    ok(out.exists(), "the conversation is copied beside the transcript, named for its date and id")
+    ok(out.read_text().count("## [t") == 4, "every turn is in the copy")
+
+    # Nothing has changed: the copy is kept, which is what makes a sleep cheap.
+    before = out.stat().st_mtime_ns
+    run(d)
+    ok(out.stat().st_mtime_ns == before, "a copy whose transcript has not changed is kept")
+
+    # The session is resumed: the transcript grows, and the copy is older than it.
+    transcript(d, "08d8f6b7-c7e6-40d3-bd87-bbfb2b94d75e", 9)
+    time.sleep(0.01)
+    run(d)
+    ok(out.read_text().count("## [t") == 9,
+       "a copy older than its transcript is written again, with the turns the session gained")
+
+    # The guard is on the transcript's own time, not on the count.
+    older = transcript(d, "1545c45b-899b-42a2-a95d-41ea84e5b125", 2)
+    run(d)
+    kept = d / "words" / "2026-10-28_1545c45b.md"
+    stamp = kept.stat().st_mtime_ns
+    import os
+    os.utime(older, (kept.stat().st_atime, kept.stat().st_mtime - 60))
+    run(d)
+    ok(kept.stat().st_mtime_ns == stamp, "a transcript older than its copy is not copied again")
+
+print(f"\n{failed} expectation(s) failed")
+sys.exit(1 if failed else 0)

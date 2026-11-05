@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="756" viewBox="0 0 1340 756">
+<rect width="1340" height="756" fill="#fcfcfb"/>
+<text x="24.0" y="30.0" font-size="16" fill="#0b0b0b" text-anchor="start" font-weight="bold" font-family="Helvetica, Arial, sans-serif">Causes of work done twice, ranked by cost, 2026-10-16 to 2026-10-29</text>
+<text x="24.0" y="62.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="bold" font-family="Helvetica, Arial, sans-serif">Replies: thousand characters written again, by rule and what the check found (count in brackets)</text>
+<text x="762.0" y="89.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it</text>
+<rect x="770" y="78" width="271.7" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it: 618k, 107 time(s)</title></rect>
+<text x="1047.7" y="90.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">618k  (107)</text>
+<text x="762.0" y="115.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: a number that points into a list</text>
+<rect x="770" y="104" width="69.6" height="16" rx="2" fill="#2a78d6"><title>style check: a number that points into a list: 158k, 28 time(s)</title></rect>
+<text x="845.6" y="116.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">158k  (28)</text>
+<text x="762.0" y="141.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it + a number that points into a list</text>
+<rect x="770" y="130" width="62.9" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it + a number that points into a list: 143k, 14 time(s)</title></rect>
+<text x="838.9" y="142.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">143k  (14)</text>
+<text x="762.0" y="167.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">an inbox item arrived and was not read</text>
+<rect x="770" y="156" width="53.8" height="16" rx="2" fill="#2a78d6"><title>an inbox item arrived and was not read: 122k, 22 time(s)</title></rect>
+<text x="829.8" y="168.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">122k  (22)</text>
+<text x="762.0" y="193.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: something to run, with no block to paste</text>
+<rect x="770" y="182" width="20.0" height="16" rx="2" fill="#2a78d6"><title>style check: something to run, with no block to paste: 45k, 9 time(s)</title></rect>
+<text x="796.0" y="194.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">45k  (9)</text>
+<text x="762.0" y="219.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: a time the reader has to convert</text>
+<rect x="770" y="208" width="15.0" height="16" rx="2" fill="#2a78d6"><title>style check: a time the reader has to convert: 34k, 7 time(s)</title></rect>
+<text x="791.0" y="220.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">34k  (7)</text>
+<text x="762.0" y="245.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it + a time the reader has to convert</text>
+<rect x="770" y="234" width="13.4" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it + a time the reader has to convert: 31k, 5 time(s)</title></rect>
+<text x="789.4" y="246.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">31k  (5)</text>
+<text x="762.0" y="271.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it + a number that points into a list + something to run, with no block to paste</text>
+<rect x="770" y="260" width="6.2" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it + a number that points into a list + something to run, with no block to paste: 14k, 1 time(s)</title></rect>
+<text x="782.2" y="272.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">14k  (1)</text>
+<text x="762.0" y="297.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it + a block to run with the message going on after it</text>
+<rect x="770" y="286" width="4.4" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it + a block to run with the message going on after it: 10k, 2 time(s)</title></rect>
+<text x="780.4" y="298.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">10k  (2)</text>
+<text x="762.0" y="323.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">the user left notes</text>
+<rect x="770" y="312" width="3.9" height="16" rx="2" fill="#2a78d6"><title>the user left notes: 9k, 3 time(s)</title></rect>
+<text x="779.9" y="324.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">9k  (3)</text>
+<text x="762.0" y="349.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: a block to run with no place named + a continuation the paste will not survive</text>
+<rect x="770" y="338" width="3.7" height="16" rx="2" fill="#2a78d6"><title>style check: a block to run with no place named + a continuation the paste will not survive: 9k, 2 time(s)</title></rect>
+<text x="779.7" y="350.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">9k  (2)</text>
+<text x="762.0" y="375.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it + something to run, with no block to paste</text>
+<rect x="770" y="364" width="3.5" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it + something to run, with no block to paste: 8k, 1 time(s)</title></rect>
+<text x="779.5" y="376.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">8k  (1)</text>
+<text x="762.0" y="401.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: a number that points into a list + something to run, with no block to paste</text>
+<rect x="770" y="390" width="2.8" height="16" rx="2" fill="#2a78d6"><title>style check: a number that points into a list + something to run, with no block to paste: 6k, 1 time(s)</title></rect>
+<text x="778.8" y="402.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">6k  (1)</text>
+<text x="762.0" y="427.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">style check: an id with no words before it + a number that points into a list + a time the reader has to convert</text>
+<rect x="770" y="416" width="2.6" height="16" rx="2" fill="#2a78d6"><title>style check: an id with no words before it + a number that points into a list + a time the reader has to convert: 6k, 1 time(s)</title></rect>
+<text x="778.6" y="428.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">6k  (1)</text>
+<text x="24.0" y="480.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="bold" font-family="Helvetica, Arial, sans-serif">Jobs: CPU-hours held by the run that was redone, by the cause its record names (count in brackets)</text>
+<text x="762.0" y="507.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">hit its time limit</text>
+<rect x="770" y="496" width="352.1" height="16" rx="2" fill="#eb6834"><title>hit its time limit: 16.0, 1 time(s)</title></rect>
+<text x="1128.1" y="508.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">16.0  (1)</text>
+<text x="762.0" y="533.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">the record does not say why (remote-control session)</text>
+<rect x="770" y="522" width="273.2" height="16" rx="2" fill="#eb6834"><title>the record does not say why (remote-control session): 12.4, 10 time(s)</title></rect>
+<text x="1049.2" y="534.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">12.4  (10)</text>
+<text x="762.0" y="559.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">the record does not say why</text>
+<rect x="770" y="548" width="12.5" height="16" rx="2" fill="#eb6834"><title>the record does not say why: 0.6, 4 time(s)</title></rect>
+<text x="788.5" y="560.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.6  (4)</text>
+<text x="762.0" y="585.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">ran out of memory</text>
+<rect x="770" y="574" width="11.3" height="16" rx="2" fill="#eb6834"><title>ran out of memory: 0.5, 6 time(s)</title></rect>
+<text x="787.3" y="586.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.5  (6)</text>
+<text x="762.0" y="611.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">cancelled: a job it waited for ended OUT_OF_MEMORY</text>
+<rect x="770" y="600" width="2.0" height="16" rx="2" fill="#eb6834"><title>cancelled: a job it waited for ended OUT_OF_MEMORY: 0.0, 3 time(s)</title></rect>
+<text x="778.0" y="612.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.0  (3)</text>
+<text x="762.0" y="637.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">cancelled by the agent</text>
+<rect x="770" y="626" width="2.0" height="16" rx="2" fill="#eb6834"><title>cancelled by the agent: 0.0, 1 time(s)</title></rect>
+<text x="778.0" y="638.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.0  (1)</text>
+<text x="762.0" y="663.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal" font-family="Helvetica, Arial, sans-serif">cancelled: a job it waited for ended FAILED</text>
+<rect x="770" y="652" width="2.0" height="16" rx="2" fill="#eb6834"><title>cancelled: a job it waited for ended FAILED: 0.0, 1 time(s)</title></rect>
+<text x="778.0" y="664.0" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.0  (1)</text>
+</svg>

@@ -123,14 +123,14 @@ def fixture(root, built):
         {"name": "RAFT Assistant Agent", "setup": "raft"},
     ]}))
 
-    (resources / "jobs" / "proposed").mkdir(parents=True)
-    (resources / "jobs" / "proposed" / "mirror.yaml").write_text(
+    (resources / "jobs" / "repo").mkdir(parents=True)
+    (resources / "jobs" / "repo" / "mirror.yaml").write_text(
         f"image: {HOST}/v0.1.5/agent_base.sif\nremote: git@example.invalid:mirror.git\n")
     # An agent with no project lock takes its image from site.yaml, where an entry
     # is written either as one flow mapping or as a block of indented lines. The
     # paths block above it has a key of the same name as one of the agents, which
     # is the real file's shape and what a key searched for file-wide found first.
-    (resources / "jobs" / "proposed" / "site.yaml").write_text(
+    (resources / "jobs" / "repo" / "site.yaml").write_text(
         "paths:\n"
         "  resources: /host/agent_resources\n"
         "  token: /host/agent_resources/secrets/t\n"
@@ -144,8 +144,8 @@ def fixture(root, built):
     return dict(resources=resources, versions=versions, projects=projects_yaml,
                 components=components,
                 meta=meta, project=project, heimdall=heimdall, raft=raft,
-                mirror=resources / "jobs" / "proposed" / "mirror.yaml",
-                site=resources / "jobs" / "proposed" / "site.yaml", managed=root / "managed")
+                mirror=resources / "jobs" / "repo" / "mirror.yaml",
+                site=resources / "jobs" / "repo" / "site.yaml", managed=root / "managed")
 
 
 def run(f, *extra):

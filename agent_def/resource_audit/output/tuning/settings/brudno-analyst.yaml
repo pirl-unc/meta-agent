@@ -1,0 +1,52 @@
+jobs:
+  session:
+    cpus: 1
+    basis: '2 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 0.33
+      core(s) (run 20261028_220929_session), median 0.21; +25% rounded up gives 1
+      (RES-C15). At 1 CPU the slowest run (20261028_220929_session, 10 min on 2) would
+      take 19 min, inside the kind''s 08:00:00 (RES-C17).'
+    updated: '2026-10-30'
+  14g_partner_gene_selection.R:
+    cpus: 1
+    basis: CPU use up to 0.73 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  27_car_call_methods.R:
+    cpus: 1
+    basis: CPU use up to 0.63 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  27b_call_thinning.R:
+    cpus: 3
+    basis: CPU use up to 1.87 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  27d_rule_displays.R:
+    cpus: 1
+    basis: CPU use up to 0.64 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  28b_stress_evidence.R:
+    cpus: 1
+    basis: CPU use up to 0.47 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  29_contrast_figures.R:
+    cpus: 1
+    basis: CPU use up to 0.66 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  32_within_arm_composite.R:
+    cpus: 1
+    basis: CPU use up to 0.58 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  figures_F31.R:
+    cpus: 1
+    basis: CPU use up to 0.32 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  figures_F33.R:
+    cpus: 1
+    basis: CPU use up to 0.41 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  figures_F34.R:
+    cpus: 1
+    basis: CPU use up to 0.39 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  figures_F35.R:
+    cpus: 1
+    basis: CPU use up to 0.76 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'

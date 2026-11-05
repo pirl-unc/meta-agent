@@ -1,0 +1,339 @@
+jobs:
+  01_inventory_inputs.R:
+    cpus: 2
+    mem: 12G
+    time: 00:30:00
+    basis: 'MEASURED, 4 completed runs 2026-10-02 to 2026-10-12 (under three names):
+      max RSS 6,291,296-6,292,296K, i.e. 6.0 GiB = 100.0% of the 6G limit on every
+      run, so the true need is unknown and 6.0G is a lower bound; 2x that ceiling
+      (completed-at-ceiling rule, as trust_loop in policy.yaml 2026-09-24) rather
+      than RES-C03''s 1.5x of a censored value; longest 8 min 41 s (2026-10-12), x2,
+      rounded up to 00:30:00; CPU use up to 0.90 core(s), +50%'
+    updated: '2026-10-12'
+  step01_inventory:
+    cpus: 2
+    mem: 12G
+    time: 00:30:00
+    basis: 'MEASURED, same runs and rule as 01_inventory_inputs.R (the name the 2026-10-07
+      and 2026-10-12 runs used): max RSS 6.0 GiB = 100.0% of the 6G limit on all 4
+      runs; 2x the ceiling; longest 8 min 41 s, x2; CPU 0.90 core(s)'
+    updated: '2026-10-12'
+  21_align_wes.R:
+    cpus: 10
+    mem: 64G
+    time: '12:00:00'
+    basis: 'MEASURED, 3 runs at 16 CPUs/32G/12:00:00. Job 20261012_145438 ran OUT_OF_MEMORY
+      at max RSS 33,542,212K (32.0 GiB, the 32G limit) after 26 min; memory doubled
+      from that failed request to 64G (RES-C04). The 2 completed runs (20261012_160657,
+      20261022_143046) peaked at 33,551,236K and 33,550,732K, 100% of the limit, so
+      32G is a lower bound and 64G stays until completed runs need more (RES-C13).
+      CPU use up to 7.77 cores (cpu_time 13:03:33 over 1:40:49), +25% = 10 (RES-C15),
+      49% of the 16 held, so RES-C16 does not hold it; 1:40:49 x 16/10 = 2:41 inside
+      12:00:00 (RES-C17). time kept: 2 completed runs, fewer than the 3 RES-C03 needs;
+      longest 1:40:49. Job 20261020_174949_21_align_wes (no .R) matched no entry and
+      took the r_step default 6G; it is not evidence about this step. Was ESTIMATE
+      16 CPUs/32G from a bwa rate (2026-10-12).'
+    updated: '2026-10-29'
+  22_wes_coverage.R:
+    cpus: 2
+    mem: 16G
+    time: 02:00:00
+    basis: CPU use up to 1.24 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  23_wes_candidate_read_evidence.R:
+    cpus: 2
+    mem: 16G
+    time: 01:00:00
+    basis: 1 completed run(s) at their memory ceiling at 8G; doubled
+    updated: '2026-10-31'
+  24_second_variant_read_phase.R:
+    cpus: 2
+    mem: 16G
+    time: 01:00:00
+    basis: 2 completed run(s) at their memory ceiling at 8G; doubled
+    updated: '2026-10-31'
+  session:
+    cpus: 1
+    basis: 'memory 16G (RES-C18, RES-C04): 15 completed session(s) ended at their
+      memory ceiling, the most recent 20261031_005631_session at 8383388K of 8G; the
+      run was at its ceiling, so its RSS is a floor, and the memory is doubled from
+      the 8G those runs asked for. time 16:00:00 (RES-C04): 20261020_195519_session
+      ended TIMEOUT at 08:00:11 of 08:00:00 while a person was still typing into it;
+      doubled from that request, inside the 24:00:00 cap. CPUs: 71 completed run(s)
+      to 2026-10-30 (kind agent_session): CPU use up to 0.77 core(s) (run 20261020_131346_session),
+      median 0.08; +25% rounded up gives 1 (RES-C15). At 1 CPU the slowest run (20261020_144907_session,
+      87 min on 2) would take 174 min, inside the kind''s 08:00:00 (RES-C17).'
+    updated: '2026-10-31'
+    mem: 16G
+    time: '16:00:00'
+  01_inventory_inputs:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-10-31'
+  02_parse_variant_table:
+    cpus: 1
+    basis: CPU use up to 0.44 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  05_variant_consequence_flow:
+    cpus: 1
+    basis: CPU use up to 0.23 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  06_figure_variant_consequence_flow:
+    cpus: 1
+    basis: CPU use up to 0.66 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  08_lift_candidates_to_ros_cfam.R:
+    cpus: 1
+    basis: CPU use up to 0.78 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  11_reference_manifest:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
+      use up to 0.68 core(s) over 3 run(s); +25%
+    updated: '2026-10-31'
+  11_reference_manifest.R:
+    cpus: 1
+    basis: CPU use up to 0.29 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  12_figure_consequence_retention:
+    cpus: 1
+    basis: CPU use up to 0.60 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  14_analysis_summary.R:
+    cpus: 1
+    basis: CPU use up to 0.63 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  15_clone_rnaseq_manifest.R:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-10-31'
+  20_bcftools_norm_comparison.R:
+    cpus: 1
+    basis: CPU use up to 0.65 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  21_align_wes:
+    mem: 12G
+    cpus: 2
+    basis: 1 run(s) out of memory at 6G; doubled
+    updated: '2026-10-31'
+  28_cta_self_gene_list:
+    cpus: 1
+    basis: CPU use up to 0.50 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  29_cta_call_candidates.R:
+    cpus: 1
+    basis: CPU use up to 0.34 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  34_cross_arm_mhcflurry.R:
+    cpus: 1
+    basis: CPU use up to 0.54 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  35_cross_arm_call_candidates.R:
+    cpus: 1
+    basis: CPU use up to 0.40 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  35_cross_arm_call_candidates_v2:
+    cpus: 1
+    basis: CPU use up to 0.39 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  36_assemble_search_package:
+    cpus: 1
+    basis: CPU use up to 0.69 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  36_assemble_search_package.R:
+    cpus: 1
+    basis: CPU use up to 0.77 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  38_allele_representation.R:
+    cpus: 1
+    basis: CPU use up to 0.44 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  39_figure_candidates_by_arm_clone.R:
+    cpus: 1
+    basis: CPU use up to 0.41 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  40_figure_candidate_affinity_by_arm_clone.R:
+    cpus: 1
+    basis: CPU use up to 0.40 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  41_four_dog_proteome_concordance.R:
+    cpus: 1
+    basis: CPU use up to 0.58 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  Hess_DH82_Neoantigen_2026:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.6G over 5 run(s); +50%; longest 5 min over 5 run(s); x2; CPU
+      use up to 0.98 core(s) over 5 run(s); +25%
+    updated: '2026-10-31'
+  analysis_summary_refresh:
+    cpus: 1
+    basis: CPU use up to 0.56 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  annot_probe:
+    cpus: 1
+    basis: CPU use up to 0.70 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  bcftools_norm_comparison:
+    cpus: 1
+    basis: CPU use up to 0.61 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  dh82_step01_inventory:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-10-31'
+  dh82_step11_refmanifest_v2:
+    cpus: 1
+    basis: CPU use up to 0.42 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  dh82_step14_summary_v2:
+    cpus: 1
+    basis: CPU use up to 0.68 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  ensembl_probe:
+    cpus: 1
+    basis: CPU use up to 0.25 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  gzip_probe:
+    cpus: 1
+    basis: CPU use up to 0.79 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  image_probe:
+    cpus: 1
+    basis: CPU use up to 0.47 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  picard_version:
+    cpus: 1
+    basis: CPU use up to 0.13 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  probe_27:
+    cpus: 1
+    basis: CPU use up to 0.64 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  rerun_20:
+    cpus: 1
+    basis: CPU use up to 0.72 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  rerun_27:
+    cpus: 1
+    basis: CPU use up to 0.40 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  rerun_38:
+    cpus: 1
+    basis: CPU use up to 0.36 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  rest_probe:
+    cpus: 1
+    basis: CPU use up to 0.06 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step02_parse_variants:
+    cpus: 1
+    basis: CPU use up to 0.58 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step03_ref_build:
+    cpus: 1
+    basis: CPU use up to 0.49 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step05_consequence_flow:
+    cpus: 1
+    basis: CPU use up to 0.51 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step06_fig_flow:
+    cpus: 1
+    basis: CPU use up to 0.51 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step09_known_variation:
+    time: 01:00:00
+    cpus: 2
+    basis: 1 run(s) timed out at 00:30:00; doubled
+    updated: '2026-10-31'
+  step11_ref_manifest:
+    cpus: 1
+    basis: CPU use up to 0.32 core(s) over 2 run(s); +25%
+    updated: '2026-10-31'
+  step11_rerun:
+    cpus: 1
+    basis: CPU use up to 0.32 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step12_fig_retention:
+    cpus: 1
+    basis: CPU use up to 0.46 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step14_final:
+    cpus: 1
+    basis: CPU use up to 0.63 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step14_rerun:
+    cpus: 1
+    basis: CPU use up to 0.42 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step14_summary:
+    cpus: 1
+    basis: CPU use up to 0.48 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step14_summary_retry:
+    cpus: 1
+    basis: CPU use up to 0.43 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step15_clone_rnaseq:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-10-31'
+  step16_final:
+    cpus: 1
+    basis: CPU use up to 0.50 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step16_large_indel:
+    cpus: 1
+    basis: CPU use up to 0.72 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step16_repro:
+    cpus: 1
+    basis: CPU use up to 0.45 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step17_annot_regions:
+    cpus: 1
+    basis: CPU use up to 0.74 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step17_rerun:
+    cpus: 1
+    basis: CPU use up to 0.68 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step18_allele_peptides:
+    cpus: 1
+    basis: CPU use up to 0.27 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step18_run_a:
+    cpus: 1
+    basis: CPU use up to 0.44 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step18_run_b:
+    cpus: 1
+    basis: CPU use up to 0.60 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step18_sourced:
+    cpus: 1
+    basis: CPU use up to 0.67 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step_current_10:
+    cpus: 1
+    basis: CPU use up to 0.51 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'
+  step_current_all:
+    mem: 12G
+    time: 00:15:00
+    cpus: 1
+    basis: 3 completed run(s) at their memory ceiling at 6G; doubled; longest 2 min
+      over 3 run(s); x2; CPU use up to 0.63 core(s) over 3 run(s); +25%
+    updated: '2026-10-31'
+  trivial_probe:
+    cpus: 1
+    basis: CPU use up to 0.14 core(s) over 1 run(s); +25%
+    updated: '2026-10-31'

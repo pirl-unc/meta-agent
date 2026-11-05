@@ -1,0 +1,143 @@
+Bootstrap: localimage
+From: /proj/bgvincentlab/imgs/benjaminvincentlab-rserver-binfotron-4.4.1.05.img
+
+# The R agent image: the lab's R image plus the same agent layer as
+# agent_base and the single-cell stack. For analysis agents and for the
+# evaluators that must open the analysis's R objects (Transformation Fidelity,
+# Statistical Validation). A project pins this image in contract.lock.yaml,
+# because it is what is expected to reproduce an R-derived result.
+# Build inside a versioned worktree: apptainer build agent_r.sif agent_r.def
+
+%labels
+    Name "agent_r"
+    Base "benjaminvincentlab-rserver-binfotron-4.4.1.05.img"
+
+# pins/ holds the exact version of every Python and Node package the layer
+# installs, so a rebuild reproduces the software record instead of taking what the
+# index serves that day; the layer fails the build when what it installed differs
+# (D-159). node_package.json is shared by the three images; the requirements file
+# is per interpreter.
+%files
+    agent_layer.sh /opt/agent/agent_layer.sh
+    agent_guard.sh /opt/agent/agent_guard.sh
+    agent_deny_hook.sh /opt/agent/agent_deny_hook.sh
+    agent_skill_guard.py /opt/agent/agent_skill_guard.py
+    tests/test_deny_hook.sh /opt/agent/test_deny_hook.sh
+    tests/test_skill_guard.sh /opt/agent/test_skill_guard.sh
+    tests/test_guard_workdir.sh /opt/agent/test_guard_workdir.sh
+    tests/test_nested_session.sh /opt/agent/test_nested_session.sh
+    managed-settings.json /opt/agent/managed-settings.json
+    managed-claude.md /opt/agent/managed-claude.md
+    agent_software_record.py /opt/agent/agent_software_record.py
+    VERSION        /opt/agent/VERSION
+    pins/node_package.json /opt/agent/node_package.json
+    pins/agent_r.requirements.txt /opt/agent/requirements.txt
+
+%post
+    set -eu
+    bash /opt/agent/agent_layer.sh agent_r
+
+    # Single-cell packages beyond the lab image. SingleCellExperiment is the
+    # primary object ecosystem; Seurat reads the Trailmaker-derived RDS files.
+    # CRAN is read at a dated snapshot so a rebuild installs the same versions;
+    # move the date only in a release that means to change the software layer.
+    CRAN_SNAPSHOT=2026-09-18
+    # iNEXT compares repertoires at equal sample coverage rather than at equal sample
+    # size, under Hill numbers, with confidence intervals: the Dotti project's request of
+    # 2026-10-28, which nothing in the image does (vegan rarefies by sample size).
+    Rscript -e "options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/${CRAN_SNAPSHOT}')); \
+        install.packages(c('Seurat', 'qs2', 'harmony', 'msigdbr', 'iNEXT'), Ncpus = 4)"
+    Rscript -e "BiocManager::install(c( \
+            'SingleCellExperiment', 'scater', 'scran', 'scuttle', 'scDblFinder', \
+            'UCell', 'BiocNeighbors', 'BiocParallel', 'bluster', 'edgeR', 'limma', \
+            'muscat', 'fgsea', 'SingleR', 'celldex' \
+        ), ask = FALSE, update = FALSE, Ncpus = 4)"
+    # Variant annotation and sequence work, requested by the Hess project on 2026-10-02:
+    # re-annotating lifted variants against an Ensembl GTF, and reading the clone RNA-seq.
+    # txdbmaker carries makeTxDbFromGFF since Bioconductor 3.19, when it left GenomicFeatures.
+    Rscript -e "BiocManager::install(c( \
+            'VariantAnnotation', 'GenomicFeatures', 'txdbmaker', 'ensembldb', 'BSgenome', \
+            'tximport', 'Rsubread', 'ShortRead' \
+        ), ask = FALSE, update = FALSE, Ncpus = 4)"
+    # The same request's Python packages (pysam, pandas, numpy, openpyxl, requests)
+    # are installed by the layer, from pins/agent_r.requirements.txt with every
+    # version exact. They were a second, unpinned pip run here until 0.1.14 (D-159).
+    # %environment puts that environment first on PATH, but R builds its own PATH at
+    # startup, so from an R step 'python3' was /usr/bin/python3 and the packages above
+    # were unreachable (the Hess project's probe of 0.1.12, 2026-10-07). Renviron.site is
+    # read after R's own Renviron, so this line, last, wins.
+    echo 'PATH=/opt/agent/venv/bin:${PATH}' >> "$(R RHOME)/etc/Renviron.site"
+
+    # The zone the clock reads (TZ in %environment). Without the data the container
+    # falls back to UTC silently, which is the fault this sets out to remove.
+    [ -f /usr/share/zoneinfo/America/New_York ] || { echo "tzdata is missing: TZ cannot resolve" >&2; exit 1; }
+
+    # The software layer's record, last, after every install.
+    python3 /opt/agent/agent_software_record.py agent_r
+
+%environment
+    export HOME=/claude_home
+    export DISABLE_UPDATES=1
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+    export PATH=/opt/agent/venv/bin:$PATH
+    export NODE_PATH=/opt/agent/node/node_modules
+    # Nothing outside the image may shadow its packages: no pip user site,
+    # no user R library. A missing package is an outbox item, not a local install.
+    export PYTHONNOUSERSITE=1
+    export R_LIBS_USER=/nonexistent
+    # The clock an agent reads is the one the reader uses: every time written for them
+    # is US Eastern with am or pm, and a container keeping UTC made each one a
+    # conversion an agent had to remember. America/New_York, not EST, so the zone
+    # carries daylight saving rather than standing four hours off for half the year.
+    # Recorded stamps keep their offset, and the contract compares instants from 0.1.65.
+    export TZ=America/New_York
+
+%runscript
+    exec /usr/local/bin/agent-guard "$@"
+
+%test
+    test -s /etc/claude-code/managed-settings.json || { echo "missing managed settings" >&2; exit 1; }
+    test -s /etc/claude-code/CLAUDE.md || { echo "missing managed instructions" >&2; exit 1; }
+    test -s /etc/agent_software.yaml || { echo "missing software record" >&2; exit 1; }
+    if printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /workspace"}}' | agent-deny-hook 2>/dev/null; then echo "deny hook let rm -rf through" >&2; exit 1; fi
+    # The whole .trash/ boundary, not just one case (D-86). The packaged test
+    # runs from a directory holding the hook and the settings it checks.
+    mkdir -p /tmp/denytest && cp /usr/local/bin/agent-deny-hook /tmp/denytest/agent_deny_hook.sh \
+        && cp /opt/agent/managed-settings.json /tmp/denytest/ \
+        && mkdir -p /tmp/denytest/tests && cp /opt/agent/test_deny_hook.sh /tmp/denytest/tests/ \
+        && bash /tmp/denytest/tests/test_deny_hook.sh > /tmp/denytest/out 2>&1 \
+        || { echo "deny hook self-test failed:" >&2; cat /tmp/denytest/out >&2; exit 1; }
+    tail -1 /tmp/denytest/out
+    # The skill guard, the same way: the installed guard, the settings it checks, and
+    # its own cases, run from a directory holding all three.
+    mkdir -p /tmp/skilltest/tests && cp /usr/local/bin/agent-skill-guard /tmp/skilltest/agent_skill_guard.py \
+        && cp /opt/agent/managed-settings.json /tmp/skilltest/ \
+        && cp /opt/agent/test_skill_guard.sh /tmp/skilltest/tests/ \
+        && bash /tmp/skilltest/tests/test_skill_guard.sh > /tmp/skilltest/out 2>&1 \
+        || { echo "skill guard self-test failed:" >&2; cat /tmp/skilltest/out >&2; exit 1; }
+    tail -1 /tmp/skilltest/out
+    for cmd in claude R Rscript python3 node git rg dot pdftotext mountpoint findmnt sha256sum; do
+        command -v "$cmd" >/dev/null || { echo "missing $cmd" >&2; exit 1; }
+    done
+    claude --version
+    Rscript --version
+    Rscript -e "required = c('housekeeping', 'datasetprep', 'binfotron', 'PostRNASeqAlign'); \
+        stopifnot(all(vapply(required, requireNamespace, logical(1), quietly = TRUE)))"
+    Rscript -e "required = c('Seurat', 'SingleCellExperiment', 'scater', 'scran', 'scuttle', \
+        'scDblFinder', 'UCell', 'edgeR', 'limma', 'muscat', 'fgsea', 'qs2', 'iNEXT'); \
+        stopifnot(all(vapply(required, requireNamespace, logical(1), quietly = TRUE))); \
+        print(sapply(required, packageVersion))"
+    Rscript -e "required = c('VariantAnnotation', 'GenomicFeatures', 'txdbmaker', 'ensembldb', \
+        'BSgenome', 'tximport', 'Rsubread', 'ShortRead'); \
+        stopifnot(all(vapply(required, requireNamespace, logical(1), quietly = TRUE))); \
+        print(sapply(required, packageVersion))"
+    /opt/agent/venv/bin/python -c "import pysam, pandas, numpy, openpyxl, requests; print(pysam.__version__, pandas.__version__, numpy.__version__)"
+    # Reachable the way a script reaches them, not only installed: an absolute path to
+    # the environment's interpreter passed while an R step could not see it at all.
+    Rscript -e "p = Sys.which('python3'); stopifnot(p == '/opt/agent/venv/bin/python3'); \
+        stopifnot(system('python3 -c \"import pysam, pandas, numpy, openpyxl, requests\"') == 0); \
+        cat('python3 from R:', p, '\n')"
+    python3 -c "import pysam, pandas, numpy, openpyxl, requests; import sys; print('python3 from a shell:', sys.executable)"
+    cat /etc/agent_image.yaml
+    head -n 3 /etc/agent_software.yaml

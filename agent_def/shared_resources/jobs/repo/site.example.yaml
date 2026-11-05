@@ -1,0 +1,160 @@
+# An example of site.yaml, with invented names: where the symbols of agents.yaml are
+# on this host, and which agents exist here.
+# Location content, never committed (gitignored in repo/): a release copies this file
+# into versions/vX.Y.Z/ beside agents.yaml, and the broker reads only that copy, so a
+# change here takes effect at the next release, after the user has read its diff.
+paths:
+  resources: /path/to/lab/agent_resources
+  token: /path/to/lab/agent_resources/secrets/jrr.token
+  # No credentials file is bound into a session, so there is nothing to name here: a
+  # session signs in from the Claude home it starts in, and this broker refuses to
+  # submit a session into a home that has never been signed in. The token above serves
+  # a session that is not remote-controlled, and a job that is no session at all.
+  # Optional. The Resource Audit's tuning records: policy.yaml, settings/<agent>.yaml
+  # and its reports. They sit in that agent's own output folder, tracked with the rest of
+  # the agent definitions and committed from the host. Without this key the broker reads
+  # tuning/ beside spool/, inside the job system's own state folder.
+  tuning: /path/to/lab/agent_work/meta/agent_def/resource_audit/output/tuning
+  rerun_root: /path/to/lab/scratch/reruns
+  trust_homes: /path/to/lab/scratch/trust_homes
+  # Every Claude home in the one-folder-per-agent tree: a home cannot sit in the
+  # folder an agent writes there, so the tree keeps them together, one per agent
+  # and one per project for an agent that serves one project alone.
+  layout_homes: /path/to/lab/agent_work/system/homes
+  # The top of the one-folder-per-agent tree. A project there whose agent_registry.yaml
+  # says job_system: true has its agents read from that file, each named by the
+  # project's short name and its own (brudno-rationale); every folder one gets is a row
+  # of the file, filled from here: {root} is this, {shared} its meta/shared_resources.
+  layout_root: /path/to/lab/agent_work
+  # Optional. Each job's /tmp and /var/tmp, through apptainer --workdir, one folder per
+  # job. Without it, /tmp is apptainer's 64 MB tmpfs.
+  tmp_root: /path/to/lab/scratch/agent_tmp
+  loki_copies: /path/to/lab/auditing_agents/loki/mutated_data
+  # The lab's reference root: the reference builds, shared between projects and species,
+  # outside any versioned resource (D-124). Needed only where an agent binds it.
+  references: /path/to/lab/references
+  # The shared tool store: established tools a canonical script runs, one tool to
+  # a versioned resource (D-131 to D-133). Every location that runs an analysis
+  # names it, even where it is not yet created; the bind is optional.
+  tools: /path/to/agent_resources/tools
+  # The pinned RAFT/LENS release the user's driver runs, bound read-only into the RAFT
+  # assistant so it inspects the install it answers for (D-123). Not created yet; the
+  # bind is optional, so a session starts and says the programs are out of reach.
+  workflows: /proj/bgvincentlab/users/dbortone/agent_resources/workflows
+  # The development clone of the lab's canine LENS, where the RAFT assistant authors the
+  # canine changes (RAF-U11). Not the release: that is read-only above.
+  workflows_dev: /proj/bgvincentlab/users/dbortone/workflows_dev
+  # The rule tier every agent reads first in a tree that keeps one folder per agent,
+  # bound at /general_rules. One folder for every agent and every project there.
+  general_rules: /path/to/lab/agent_work/meta/agent_def/shared_resources/rules
+
+projects:
+  Example_Project:
+    path: /path/to/lab/analyses/Example_Project
+    data: /path/to/datasets/Example_Project
+  Second_Project:
+    path: /path/to/lab/analyses/Second_Project
+    data: /path/to/datasets/Second_Project
+    # Further read-only input locations this project reuses, typically the data or the
+    # outputs of an earlier project. Each is bound at its own host path, as data is, so
+    # a symlink in the project's workspace resolves the same way in a job as in an
+    # interactive session. A project that needs none leaves `inputs` out.
+    inputs:
+      earlier_project_data: /path/to/datasets/Earlier_Project
+      earlier_project_archive: /path/to/lab/archive/Earlier_Project
+
+# Agents the broker may not start, with their setup directories. The login-node
+# launcher (tools/agent_host.sh) starts these interactively only and says why. The
+# Meta-Agent is here because the broker starting the agent that endorses its own
+# requests would be a change to the boundaries, which is the user's to approve.
+# A copy of a project built in the one-folder-per-agent layout, beside the original and
+# keeping its name, which is why it is a map of its own. An agent reaches it as
+# `--project layout:<name>` and gets its role's layout bind list instead of the ordinary
+# one. An entry moves into `projects` above, and this map goes, when the copy becomes
+# the project.
+layout_projects:
+  Example_Project:
+    path: /path/to/lab/agent_work/analyses/Example_Project
+    data: /path/to/lab/datasets/Example_Project
+
+host_only_agents:
+  meta_agent: /path/to/meta_agent
+
+# Short names a person types, case-insensitive and checked before any partial match, so
+# `hess` names one thing and never asks which. The launcher (tools/agent_host.sh) reads
+# the first map for an agent and the second for a project; nothing else reads either
+# (the user, 2026-10-17).
+agent_aliases:
+  meta: meta_agent
+  hess: Hess_DH82_Neoantigen_2026
+  hess-pm: project_manager_Hess_DH82_Neoantigen_2026
+  brudno: Brudno_InVivoCART_2026
+  brudno-pm: project_manager_Brudno_InVivoCART_2026
+  binder: Binder_Selection_Model
+  # Several aliases may name one agent, and the shortest is the one a session is named
+  # after. An analysis agent is named both after its project and as that project's
+  # analyst, so the three names of one project read alike: `hess-analyst`, `hess-pm`,
+  # `hess-raft`.
+  hess-analyst: Hess_DH82_Neoantigen_2026
+  # An alias may be a mapping, and then it carries the project too: this one is
+  # `raft --project hess`. It is how an agent that serves whichever analysis it is
+  # pointed at is named by a person, and such an agent carries `needs_project` below,
+  # so a start that does not say which analysis is refused.
+  hess-raft: {agent: raft, project: hess}
+  # One alias per project it can be pointed at. A session is named after the project
+  # the request names, not after the shortest of these.
+  brudno-raft: {agent: raft, project: brudno}
+  context: scientific_context
+  figure: figure_fidelity
+  transform: transformation_fidelity
+  repro: reproducibility
+  stats: statistics
+
+project_aliases:
+  hess: Hess_DH82_Neoantigen_2026
+  brudno: Brudno_InVivoCART_2026
+  binder: Binder_Selection_Model
+
+# `layout_setup` is where an agent's own code, rules and channels sit in a tree that
+# keeps one folder per agent, and its name is the folder that agent writes inside each
+# project there.
+agents:
+  # Example_Project's manager (D-241). may_start_* is its permission: each agent named there
+  # gets two read-write binds, its inbox and its request folder, and nothing else can be
+  # started. Loki, Heimdall, the Resource Audit, the Meta-Agent and every other project's
+  # agent are deliberately absent.
+  project_manager_Example_Project:
+    role: project_manager
+    setup: /path/to/project_managers/Example_Project
+    project: Example_Project
+    lists:
+      may_start_analysis: [Example_Project]
+      may_start_agents: [statistics, transformation_fidelity, reproducibility, figure_fidelity, rationale, scientific_context, presenter, raft]
+  Example_Project: {role: analysis, setup: /path/to/lab/analyses/Example_Project, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/analysis}
+  Second_Project: {role: analysis, setup: /path/to/lab/analyses/Second_Project, project: Second_Project}
+  statistics: {role: statistics, setup: /path/to/lab/auditing_agents/statistics, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/statistics}
+  transformation_fidelity: {role: transformation_fidelity, setup: /path/to/lab/auditing_agents/transformation_fidelity, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/transformation_fidelity}
+  reproducibility: {role: reproducibility, setup: /path/to/lab/auditing_agents/reproducibility, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/reproducibility}
+  figure_fidelity: {role: figure_fidelity, setup: /path/to/lab/auditing_agents/figure_fidelity, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/figure_fidelity}
+  rationale: {role: rationale, setup: /path/to/lab/auditing_agents/rationale, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/rationale}
+  scientific_context: {role: scientific_context, setup: /path/to/lab/auditing_agents/scientific_context, project: Example_Project, layout_setup: /path/to/lab/agent_work/meta/shared_resources/science_context}
+  presenter: {role: presenter, setup: /path/to/lab/presenter_agent, project: Example_Project, needs_project: true}
+  raft: {role: raft, setup: /path/to/lab/raft_assistant_agent, project: Example_Project, image_version: v0.1.9, needs_project: true}
+  loki: {role: loki, setup: /path/to/lab/auditing_agents/loki, project: Example_Project}
+  heimdall:
+    role: heimdall
+    setup: /path/to/lab/auditing_agents/heimdall
+    image_version: v0.1.9
+    lists:
+      auditors: {transformation: transformation_fidelity, figure: figure_fidelity, rationale: rationale, statistics: statistics, reproducibility: reproducibility}
+  resources:
+    # An agent of the one-folder-per-agent tree that serves no project: its folder is at
+    # the top of the tree, and `home` is where its Claude home sits, outside the folder it
+    # writes, so a session the broker starts and one started by the tree's own launcher
+    # keep one set of transcripts and one sign-in.
+    role: resources
+    setup: /path/to/lab/agent_work/resource_audit
+    home: /path/to/lab/agent_work/system/homes/resource_audit
+    image_version: v0.1.9
+    lists:
+      watched: [Example_Project, rationale, transformation_fidelity, figure_fidelity, statistics, scientific_context, reproducibility, loki]

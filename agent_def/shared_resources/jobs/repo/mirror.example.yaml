@@ -1,0 +1,33 @@
+# Copy to mirror.yaml (gitignored: it holds host paths) beside policy.yaml. Every
+# pass, at most once per every_seconds, broker.py fetches each repository below
+# into a bare mirror under dir, a directory no container binds. Branches and tags
+# are fetched without force, so a rewritten history is rejected and logged, never
+# mirrored over; a deleted branch stays in the mirror. Git runs inside the agent
+# image named here, because the host's Git cannot open the three shared
+# repositories (their worktrees use extensions.relativeWorktrees). git_command, a
+# list, replaces that for tests.
+dir: /path/to/agent_resources/mirrors
+every_seconds: 600
+image: /path/to/agent_resources/images/versions/vX.Y.Z/agent_base.sif
+#
+# Every component repository the architecture defines belongs here: one line per
+# project, per auditor, per review, Loki, Heimdall, the Resource Audit, and every
+# shared resource. A repository that is absent, or listed at a path it no longer
+# has, is skipped with a log line and nothing else, so the omission is silent.
+# Adding the repository is a step of setting a component up (README.md, "Give an
+# agent batch compute", step 4), not a later tidy (D-83).
+repos:
+  - /path/to/meta_agent
+  # one line per entry in the Meta-Agent's docs/projects.yaml
+  - /path/to/analyses/<project>
+  # one line per audit agent, plus the review, Loki, Heimdall, the Resource Audit
+  - /path/to/auditing_agents/<auditor>
+  # shared versioned resources
+  - /path/to/agent_resources/contracts/repo
+  - /path/to/agent_resources/skills/repo
+  - /path/to/agent_resources/images/repo
+  - /path/to/agent_resources/jobs
+  # shared deterministic software
+  - /path/to/agent_resources/agent_analysis_r/repo
+  - /path/to/agent_resources/agent_analysis_py/repo
+  - /path/to/agent_resources/agent_analysis_sh/repo

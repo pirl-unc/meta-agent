@@ -23,8 +23,10 @@ limit, so it is a floor. Otherwise a proposal needs --min-runs completed runs, a
 a doubled value is kept when the completed runs would propose less. Jobs of a --skip-kind (by default
 agent_session: a session's length follows its inbox, not a script, so the
 longest seen is no ceiling, and a session killed at its limit loses its report)
-get no proposal. --write puts each proposal into <jobs>/tuning/settings/<agent>.yaml
-with its basis and today's date; without it the tool prints and changes nothing.
+get no proposal. --write puts each proposal into <tuning>/settings/<agent>.yaml with its
+basis and today's date, where <tuning> is this agent's own output/tuning folder, the job
+system's site.yaml naming it for the broker (paths.tuning); without --write the tool
+prints and changes nothing.
 Existing entries are replaced only when the proposal differs.
 """
 import argparse
@@ -163,6 +165,8 @@ def propose(records, min_runs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--jobs", type=Path, default=Path("/jobs"))
+    ap.add_argument("--tuning", type=Path, default=Path("/resource_audit/output/tuning"),
+                    help="where the tuning files are written; this agent's own folder")
     ap.add_argument("--min-runs", type=int, default=3)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--skip-kind", action="append", default=None, metavar="KIND",
@@ -185,8 +189,15 @@ def main():
             print(f"{agent}/{name}: kind {kind} is not tuned per job; no proposal")
             continue
         prop, basis, n = propose(records, a.min_runs)
-        # tuning/settings/ since the job system split its code from its tuning (D-103)
-        sdir = a.jobs / "tuning" / "settings" if (a.jobs / "tuning").is_dir() else a.jobs / "settings"
+        # The tuning files are this agent's own output since the fold of the nested
+        # repositories (D-103, MQ96); the two older shapes are read where they are still
+        # the ones on disk, so a fixture and an unmoved folder both work.
+        if a.tuning.is_dir():
+            sdir = a.tuning / "settings"
+        elif (a.jobs / "tuning").is_dir():
+            sdir = a.jobs / "tuning" / "settings"
+        else:
+            sdir = a.jobs / "settings"
         sfile = sdir / f"{agent}.yaml"
         doc = (yaml.safe_load(sfile.read_text()) or {}) if sfile.exists() else {}
         doc.setdefault("jobs", {})

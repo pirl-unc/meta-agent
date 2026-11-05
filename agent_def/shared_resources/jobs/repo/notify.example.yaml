@@ -1,0 +1,3 @@
+# Copy to notify.yaml (gitignored) and fill in; both keys are off when unset (D-55).
+# notify_email: you@example.com                     # Slurm mail when the analysis_loop job ends
+# notify_webhook: https://ntfy.sh/your-private-topic   # the loop's one-line signal, by curl

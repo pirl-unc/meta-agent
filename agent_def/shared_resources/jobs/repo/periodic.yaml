@@ -1,0 +1,38 @@
+# The recurring passes the host program makes, one entry each.
+#
+# The cluster has no user crontab and this program is the one thing that keeps running
+# (the user, 2026-10-17), so anything that has to happen on a schedule happens here. The
+# list lives in the job system's own tracked file rather than in tuning/policy.yaml,
+# which is the Resource Audit's to own: an interval for recurring work is not resource
+# tuning (D-141, D-281). A release copies this file beside the code and the broker reads
+# only that copy, so a change takes effect at the next release, after the user has read
+# its diff.
+#
+# Each entry has a name, which is also the stamp file it keeps under the jobs folder
+# (`.last_<name>`), an interval in seconds, and what to do:
+#
+#   digests   ask each agent whose transcripts are old enough to digest its own sessions
+#   revisits  check every managed project's schedule for a hold, a question or a step
+#             that was put off until a step which is now done, and tell that project's
+#             manager through its inbox. It tells; it starts nothing (D-281).
+#   command   run a program on the host. `{name}` in an argument is replaced from the
+#             paths block of site.yaml, plus `{jobs}` for the jobs folder itself.
+passes:
+  - name: digest_check
+    do: digests
+    every_seconds: 86400          # a day (D-355)
+  - name: revisits
+    do: revisits
+    every_seconds: 86400          # a day; a manager also checks its own at session start
+  - name: context_load
+    do: command
+    every_seconds: 604800         # a week, beside the instruction-file measurement: what
+                                  # every agent is handed before it does anything, and what
+                                  # a skill costs summed over the agents carrying it (D-320)
+    command: ["python3", "{meta_agent}/tools/context_load.py",
+              "--append", "{jobs}/state/context_load.tsv"]
+  - name: instruction_set
+    do: command
+    every_seconds: 604800         # a week: the user asked for the instruction-file pass
+    command: ["python3", "{meta_agent}/tools/rule_mechanisms.py",
+              "--append", "{jobs}/state/instruction_set.tsv"]

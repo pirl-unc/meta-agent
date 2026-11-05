@@ -1,0 +1,17 @@
+#!/bin/bash
+# fake sbatch: runs the batch script now, records the exit code, prints a job id
+script="${@: -1}"
+db="${FAKE_SLURM_DB:?}"
+id=$(( $(cat "$db/next" 2>/dev/null || echo 1000) ))
+echo $((id + 1)) > "$db/next"
+if grep -q -- '--dependency=afterok:' "$script"; then
+  for dep in $(grep -o -- '--dependency=afterok:[0-9:]*' "$script" | cut -d: -f2- | tr ':' ' '); do
+    if [ "$(cat "$db/$dep.exit" 2>/dev/null)" != "0" ]; then echo "1" > "$db/$id.exit"; echo "CANCELLED" > "$db/$id.state"; echo "$id"; exit 0; fi
+  done
+fi
+out=$(grep -o -- '--output=.*' "$script" | head -1 | cut -d= -f2)
+err=$(grep -o -- '--error=.*' "$script" | head -1 | cut -d= -f2)
+if [ -n "$FAKE_SLURM_HOLD" ] && [ ! -f "$db/$id.release" ]; then echo "PENDING" > "$db/$id.state"; cp "$script" "$db/$id.script"; echo "$id"; exit 0; fi
+bash "$script" >"${out:-/dev/null}" 2>"${err:-/dev/null}"; code=$?
+echo "$code" > "$db/$id.exit"; echo "DONE" > "$db/$id.state"
+echo "$id"

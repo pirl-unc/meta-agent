@@ -1,0 +1,16 @@
+#!/bin/bash
+db="${FAKE_SLURM_DB:?}"; id=""; user=""; fmt=""
+while [ $# -gt 0 ]; do case "$1" in -j) id="$2"; shift;; -u) user="$2"; shift;; -o) fmt="$2"; shift;; esac; shift; done
+if [ -n "$id" ]; then
+  [ "$(cat "$db/$id.state" 2>/dev/null)" = "PENDING" ] && echo "PENDING|"
+  exit 0
+fi
+# listing: one line per entry in $db/queue (id|name|state|node|elapsed). The real squeue
+# prints the fields the format asks for, and one caller asks for the name alone.
+[ -f "$db/queue" ] || exit 0
+if [ "$fmt" = "%j" ]; then
+  cut -d'|' -f2 "$db/queue"
+else
+  cat "$db/queue"
+fi
+exit 0

@@ -1,0 +1,8 @@
+# The image the release runs in (tools/release_host.sh). The release runs inside an
+# image only because the shared repositories' worktree links need a newer Git than the
+# cluster's. It is named here, with its checksum, because the image folder is one the
+# Meta-Agent can write: the host checks the file before running anything in it, and this
+# file is read from the released version, never from code under review (D-105).
+version: v0.1.10
+file: agent_base.sif
+sha256: eb1f9599e66df5cd3a0fc7f4bd228b24a81232f420571e91ded24d6a7ddc0e14

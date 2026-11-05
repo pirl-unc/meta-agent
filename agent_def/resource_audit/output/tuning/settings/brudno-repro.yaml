@@ -1,0 +1,27 @@
+jobs:
+  session:
+    cpus: 1
+    basis: '2 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 0.12
+      core(s) (run 20261029_002953_session), median 0.09; +25% rounded up gives 1
+      (RES-C15). At 1 CPU the slowest run (20261029_002953_session, 84 min on 2) would
+      take 167 min, inside the kind''s 08:00:00 (RES-C17). One CPU by the user''s
+      decision of 2026-10-29 for this agent; a later measurement above one is a finding
+      to report, not a reason to raise this entry.'
+    updated: '2026-10-30'
+  A07:
+    cpus: 1
+    basis: 'CPU use up to 0.62 core(s) over 1 run(s); +25% (RES-C14: one run is enough
+      for CPUs; memory and time are not set here)'
+    updated: '2026-10-30'
+  A17:
+    cpus: 1
+    basis: 'CPU use up to 0.80 core(s) over 1 run(s); +25% (RES-C14: one run is enough
+      for CPUs; memory and time are not set here)'
+    updated: '2026-10-30'
+  chain_force:
+    cpus: 3
+    basis: max RSS 5.2G over 3 run(s); +50%; longest 78 min over 3 run(s); x2; CPU
+      use up to 1.65 core(s) over 3 run(s); +25%
+    updated: '2026-10-31'
+    mem: 8G
+    time: 02:45:00
