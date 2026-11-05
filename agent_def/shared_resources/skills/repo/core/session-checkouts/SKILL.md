@@ -26,6 +26,12 @@ python3 .claude/hooks/checkouts.py commit -m "The message" --state
 * CKO-T05: Write in `--why` what the change is, in words another session can judge the wait by.
 * CKO-T06: When a path is refused, work on something else or write to the holder's inbox. Never write around a refusal, and never wait in a loop.
 
+## Saying what is held
+
+* CKO-S01: Say in the reply which paths this session took and which it released, and why it took them. A session that writes without saying so leaves the user reading a reply whose work is invisible, and another session reading a list of holds with no account of what they are for.
+* CKO-S02: Where a hold is still open when the reply is sent, say that too, and what it waits on (`CKO-H04`).
+* CKO-S03: Name the paths, not the count. "I took `tools/clones.py` and released it" is the line; "took two paths" is not.
+
 ## Holding as little as possible
 
 * CKO-H01: A clone drafts and tests a change in its own workspace, and takes the paths only to install, test and commit it.
