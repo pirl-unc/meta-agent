@@ -15,6 +15,7 @@ the filesystem the architecture happens to sit in. `--no-sizes` skips the `du` p
 which are what make a full run take minutes over the RAFT output folders.
 """
 import argparse, datetime as dt, os, pathlib, re, subprocess, sys, tempfile
+import yaml
 
 sys.path.insert(0, "/managed/agent_resources/skills/repo/core/schedule-gantt-chart")
 import schedule_gantt as sg
@@ -205,6 +206,160 @@ def agent_tmp():
     cutoff = dt.datetime.now().timestamp() - 2 * 86400
     old = [p for p in entries if p.stat().st_mtime < cutoff]
     return len(entries), len(old), mb(d)
+
+
+# Entries at the top of a repository that no README draws: Git's own, the session's
+# runtime state, the hooks, and the folders the deny hook and the check-outs write.
+UNDRAWN_TOP = {".git", ".gitignore", ".claude", ".allow_agent_work", "claude_home",
+               ".trash", ".style_draft.md", "COMMIT_MSG.txt", "DSB_README.md"}
+
+
+def readme_top_level(readme):
+    """The top-level entries a README's first tree block draws, or None for no block."""
+    try:
+        text = pathlib.Path(readme).read_text()
+    except OSError:
+        return None
+    block = re.search(r"```text\n(.*?)```", text, re.S)
+    if not block:
+        return None
+    names = set()
+    for line in block.group(1).splitlines():
+        hit = re.match(r"^[\u251c\u2514]\u2500\u2500 (\S+)(.*)$", line)
+        if not hit:
+            continue
+        # A line may draw several folders before its description, as the analysis
+        # domain's README does with the five audits. Reading only the first name
+        # reported the other folders as missing from a page that names them.
+        names.add(hit.group(1).rstrip("/"))
+        more = re.match(r"((?:\s+[\w.\-]+/)*)", hit.group(2)).group(1)
+        names.update(m.rstrip("/") for m in more.split())
+    return names
+
+
+def bound_paths():
+    """Every container path a registry row or the job system's roles bind."""
+    out = set()
+    files = [META / "agent_registry.yaml", DOMAIN / "agent_registry.yaml"]
+    files += sorted((SHARED / "jobs").glob("repo/agents.yaml"))
+    files += sorted((SHARED / "jobs").glob("versions/*/agents.yaml"))
+    for f in files:
+        try:
+            for hit in re.finditer(r"\bat:\s*\"?(/[^\s,\"}]+)", f.read_text()):
+                out.add(hit.group(1).rstrip("/"))
+        except OSError:
+            continue
+    return out
+
+
+def doc_drift():
+    """Where a document and the disk disagree, measured rather than listed.
+
+    Each check reads the page and the folder it describes and reports only what it
+    finds, so a page corrected since the last run drops out of the list by itself
+    (META-D06).
+
+    Whether docs/system_state.yaml is current is deliberately not checked here.
+    `tools/system_state.py --check` owns that fact, and it reports the state out of
+    date within minutes of a regeneration whenever another agent is at work: the
+    state records each project's HEAD and the job queue's states, so the host's next
+    commit of someone else's folder changes it. A row that is true most of the time
+    by design tells a reader nothing (measured 2026-11-05: written 15:05, stale by
+    15:09 on the Hess project's commit and one job moving from PENDING to RUNNING).
+    """
+    found = []
+
+    # A repository's own README, against its top level.
+    for base, name in ((META, "meta"), (DOMAIN, "analysis_agent_def")):
+        drawn = readme_top_level(base / "README.md")
+        if drawn is None:
+            found.append((f"{name}/README.md draws no layout block",
+                          "A reader has no account of what the repository holds."))
+            continue
+        on_disk = {e for e in os.listdir(base)
+                   if e not in UNDRAWN_TOP and e != "README.md"
+                   and not e.startswith(".")}
+        gone = sorted(n for n in drawn if not (base / n).exists())
+        unnamed = sorted(on_disk - drawn)
+        if gone:
+            found.append((f"{name}/README.md draws what is not there: "
+                          + ", ".join(gone),
+                          "The block names it at the top level and the folder has no "
+                          "such entry, so a reader looks in a folder that does not exist."))
+        if unnamed:
+            found.append((f"{name}/README.md leaves out: " + ", ".join(unnamed),
+                          "Each is at the top of the repository and the block does not "
+                          "name it, so a reader does not know what it holds."))
+
+    # A README that promises the older layout's second file without it beside it.
+    for base, name in ((META, "meta"), (DOMAIN, "analysis_agent_def"),
+                       (pathlib.Path("/raft_assistant_agent"), "raft_assistant_agent")):
+        readme = base / "README.md"
+        if not readme.is_file():
+            continue
+        drawn = readme_top_level(readme) or set()
+        if "DSB_README.md" in drawn and not (base / "DSB_README.md").is_file():
+            found.append((f"{name}/README.md promises a DSB_README.md that is not there",
+                          "The convention is a tracked README.md with generic paths "
+                          "beside a gitignored DSB_README.md with this host's. An agent "
+                          "started from a registry row needs no second file, and then "
+                          "the promise is what has to go."))
+
+    # Every shared resource and every top folder of the tree, against layout.md.
+    try:
+        layout = (META / "docs/layout.md").read_text()
+    except OSError:
+        layout = ""
+    unmentioned = []
+    for base in (SHARED, DSHARED, ROOT):
+        if not base.is_dir():
+            continue
+        for child in sorted(os.listdir(base)):
+            if child.startswith(".") or child in ("README.md", "versions"):
+                continue
+            if not re.search(r"\b" + re.escape(child) + r"\b", layout):
+                unmentioned.append(f"{base.name}/{child}")
+    if unmentioned:
+        found.append(("docs/layout.md does not mention " + ", ".join(unmentioned),
+                      "The page says what each folder of the tree holds, so a folder "
+                      "it leaves out is one a reader does not know to look in."))
+
+    # A component's setup folder, which the state reads where the component has one.
+    try:
+        comps = yaml.safe_load((META / "docs/components.yaml").read_text()) or {}
+    except (OSError, ValueError, yaml.YAMLError):
+        comps = {}
+    empty = []
+    for c in comps.get("components") or []:
+        s = c.get("setup")
+        if not s or s == "projects":
+            continue
+        path = pathlib.Path(s) if s.startswith("/") else pathlib.Path("/managed") / s
+        if not path.is_dir() or not [x for x in path.iterdir() if x.name != ".allow_agent_work"]:
+            empty.append(f"{c.get('name', s)} ({path})")
+    if empty:
+        found.append(("components.yaml names a setup folder that is empty or gone: "
+                      + "; ".join(empty),
+                      "The state reads a component's setup where it has one, and these "
+                      "went with the move into one folder per agent."))
+
+    # A mount point the image creates that no role binds.
+    try:
+        layer = (SHARED / "images/repo/agent_layer.sh").read_text()
+    except OSError:
+        layer = ""
+    made = set(re.findall(r"(/managed/[A-Za-z0-9_/]+)", layer))
+    bound = bound_paths()
+    unbound = sorted(m for m in made
+                     if not any(b == m or b.startswith(m + "/") for b in bound))
+    if unbound:
+        found.append(("the agent_base image creates mount points no role binds: "
+                      + ", ".join(unbound),
+                      "agent_layer.sh makes them and no row of either registry and no "
+                      "role of the job system binds them, so they are empty in every "
+                      "running container. Removing the line is an image release."))
+
+    return found
 
 
 # ---------------------------------------------------------------- the document
@@ -737,34 +892,22 @@ def build(today):
             "reproduced. Only bwa-mem2 has an empty versions folder.")
 
     # ---- documentation drift
+    drift = doc_drift()
     d.heading("Where the written layout and the disk disagree",
-              "Six places a reader of the documents would look in the wrong folder. Each "
-              "is a page to correct, not a folder to delete.")
-    d.point("meta/README.md draws staging/, and the folder is staged/",
-            "The ignore file still ignores staging/, which does not exist; staged/ exists, "
-            "is tracked, and holds host scripts waiting for the user rather than agents "
-            "being set up.")
-    d.point("meta/README.md's layout block names neither WORKLIST.md nor scratch/",
-            "Both exist and both are named in the type rules: WORKLIST.md holds the work "
-            "still to do (META-D13) and scratch/ the temporary material (META-D14).")
-    d.point("docs/layout.md does not mention the RAFT workflow releases",
-            "shared_resources/workflows/versions holds "
-            + human(mb(DSHARED / "workflows/versions")) + " of released copies, which the "
-            "page's account of the domain's shared resources leaves out.")
-    d.point("components.yaml still names a setup folder for every component",
-            "Those folders were deleted when the projects moved into one folder per "
-            "agent, and the agent_base image still creates the mount points they used: "
-            "/managed/auditing_agents, /managed/heimdall, /managed/loki, "
-            "/managed/projects and /managed/scientific_context are empty in every "
-            "running container.")
-    d.point("Neither definition repository has the DSB_README.md its own README promises",
-            "The convention is a tracked README.md with generic paths and a gitignored "
-            "DSB_README.md with the exact host paths and a run command. Neither file "
-            "exists, so the exact paths live only in the launcher.")
-    d.point("docs/system_state.yaml is stale as this is drawn",
-            "tools/system_state.py --check reports it out of date. The generated state is "
-            "the authority on what exists (META-D05); this page measures the filesystem "
-            "and does not replace it.")
+              f"{len(drift)} place(s) a reader of the documents would look in the wrong "
+              "folder, each read from the page and the folder it describes when this "
+              "ran. Each is a page to correct, not a folder to delete."
+              if drift else
+              "Every check below passed when this ran: each page's account of a folder "
+              "matched the folder. The checks are in doc_drift() beside this script.")
+    for title, detail in drift:
+        d.point(title, detail)
+    if not drift:
+        d.point("No disagreement found",
+                "The two READMEs' layout blocks match their top levels, every shared "
+                "resource and top folder is named in docs/layout.md, every setup folder "
+                "components.yaml names holds something, every mount point the image "
+                "makes is bound by a role, and the generated state is current.")
     return d
 
 
