@@ -51,6 +51,10 @@ The user answered in the same session, 2026-11-05, and the drafts now carry the 
 * The user asked in the same breath for one place that gathers every ask, so the page gained an index at its top, one line per ask with who asked and what it is holding up, and the asks beneath it grouped under their project, oldest first, with the agents that belong to no project last. Six more checks in `test_asks.py` pin it; all twenty-five pass.
 * `ASKS.example_with_several_projects.md` beside the drafts shows the page with four projects and one agent that belongs to none on it. The asks in it are invented and the file says so.
 
+## One gap in these drafts, found while writing them
+
+A reader session's own asks are gathered by nothing. `asks.py` finds the agents through `/workspace/docs/components.yaml`, and a session slot's workspace is not a component, so an ask a reader writes sits in its slot folder and never reaches the user's page. The reader sessions of this agent are where a good deal of its drafting happens, so cover them when installing: gather `comms/clones/*/workspace/comms/asks/*.md` beside each agent's own folder, and label such an ask with its slot so the user can see which session is waiting. The answer to one belongs to the primary when the slot's session has ended, which is a line for the rules beside `GEN-Q06`.
+
 ## What this session could not settle
 
 Nothing but the two asks. The tool, the rules, the architecture requirements and the question records are drafts only because a reader session cannot write `/workspace`.
