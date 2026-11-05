@@ -657,13 +657,33 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
         shared = [s for s, d, _ in plan.binds
                   if d in ("/agent_lib/lib", "/agent_lib/tools", "/agent_lib/tests")]
         if shared:
-            where, paths = q(shared[0]), " ".join(q(p) for p in shared)
-            out.append(f'AGENT_COMMIT="$(git -C {where} log -1 --format=%H -- {paths} 2>/dev/null)"')
-            out.append('[ -n "$AGENT_COMMIT" ] || AGENT_COMMIT=unknown')
-            out.append(f'if [ "$AGENT_COMMIT" = unknown ]; then AGENT_COMMIT_STATE=unknown')
-            out.append(f'elif [ -n "$(git -C {where} status --porcelain -- {paths} 2>/dev/null)" ]; then')
+            # Each path is asked of the repository that holds it. An agent whose shared
+            # code spans both definition repositories, which every type the general
+            # repository defines and a domain refines does, used to be asked as one git
+            # call with a pathspec from the other repository in it: git answers that with
+            # "is outside repository" and exit 128, and `set -e` killed the session three
+            # seconds in with both logs empty. Where the code does span two, the hashes
+            # are joined with `+`: a reader comparing one run against the next still sees
+            # a change in either repository, which is what this value is for.
+            out.append("AGENT_COMMIT=; AGENT_COMMIT_STATE=clean")
+            out.append("_agent_roots=")
+            for path in shared:
+                out.append(f'_r="$(git -C {q(path)} rev-parse --show-toplevel 2>/dev/null)"')
+                out.append('case " $_agent_roots " in *" $_r "*) ;; *)')
+                out.append('  [ -n "$_r" ] && _agent_roots="$_agent_roots $_r" ;;')
+                out.append('esac')
+            out.append('for _r in $_agent_roots; do')
+            paths = " ".join(q(path) for path in shared)
+            out.append(f'  _p=; for _c in {paths}; do case "$_c" in "$_r"/*) _p="$_p $_c" ;; esac; done')
+            out.append('  [ -n "$_p" ] || continue')
+            out.append('  _h="$(git -C "$_r" log -1 --format=%H -- $_p 2>/dev/null)"')
+            out.append('  [ -n "$_h" ] || continue')
+            out.append('  AGENT_COMMIT="${AGENT_COMMIT:+$AGENT_COMMIT+}$_h"')
+            out.append('  if [ -n "$(git -C "$_r" status --porcelain -- $_p 2>/dev/null)" ]; then')
             out.append('    AGENT_COMMIT_STATE=dirty')
-            out.append('else AGENT_COMMIT_STATE=clean; fi')
+            out.append('  fi')
+            out.append('done')
+            out.append('[ -n "$AGENT_COMMIT" ] || { AGENT_COMMIT=unknown; AGENT_COMMIT_STATE=unknown; }')
             cmd += ["--env", '"AGENT_COMMIT=$AGENT_COMMIT"',
                     "--env", '"AGENT_COMMIT_STATE=$AGENT_COMMIT_STATE"']
     tmp_root = REG["reg"].paths.get("tmp_root") if REG["reg"] else None

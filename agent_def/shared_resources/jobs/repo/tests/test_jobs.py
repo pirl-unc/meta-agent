@@ -718,10 +718,20 @@ def main():
                "the rendered session starts in its own folder and tells the image's guard that is its working tree")
         expect("AGENT_COMMS=/agent_lib/comms" in sy,
                "and where its channels are, which in this tree are beside its code (D-367)")
-        expect(f"git -C {typel / 'lib'} log -1 --format=%H" in sy
+        expect("rev-parse --show-toplevel" in sy
+               and 'log -1 --format=%H -- $_p' in sy
                and "AGENT_COMMIT=$AGENT_COMMIT" in sy,
                "and the last commit that changed the code it runs, read where the "
                "repository is whole (D-368)")
+        # Every type the general repository defines and a domain refines has its lib in
+        # one repository and its tools in the other. Asking one repository with a
+        # pathspec from the other is "is outside repository" and exit 128, which under
+        # `set -e` killed the session three seconds in with both logs empty and took
+        # every project manager, the communicator, Loki and Heimdall with it.
+        expect(all(f"log -1 --format=%H -- {q}" not in sy
+                   for q in (str(typel / "lib"), str(typel / "tools"))),
+               "and no pathspec is passed to a repository that may not hold it, which "
+               "is exit 128 and a session dead in three seconds with empty logs")
         expect("AGENT_COMMIT_STATE=$AGENT_COMMIT_STATE" in sy
                and "AGENT_COMMIT_STATE=dirty" in sy and "AGENT_COMMIT_STATE=clean" in sy,
                "with the state beside it, as the terminal launcher passes it and every "
