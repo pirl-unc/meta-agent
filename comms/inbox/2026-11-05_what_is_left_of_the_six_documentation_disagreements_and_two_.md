@@ -11,7 +11,9 @@ Three of the six were corrected in this session, in files this reader may write:
 
 The map's drift section no longer lists any of this by hand. `doc_drift()` in `diagrams/filesystem_map/draw_filesystem_map.py` now measures each check against the page and the folder it describes, so a page corrected since the last run drops out by itself (META-D06). It costs no measurable time. What it reports now is the three items below.
 
-## `analysis_agent_def/README.md` leaves out three of its own folders
+## Withdrawn: `analysis_agent_def/README.md` leaves out three of its own folders
+
+**This row was a false positive and is settled.** That README's block draws several folders on one line, as it does with the five audits, and the check read only the first name on each line. Another session of this agent corrected `readme_top_level()` in the drawing script on 2026-11-05, with the reason in a comment beside it; the check now reports nothing for that page. Nothing is owed here. The original row read:
 
 Its layout block names neither `figure_fidelity`, `rationale` nor `reproducibility`, each of which is a folder at the top of that repository. This reader binds that repository read-only, so the correction is the primary's.
 
