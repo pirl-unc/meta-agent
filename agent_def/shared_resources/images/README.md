@@ -18,41 +18,40 @@ project pins it in `contract.lock.yaml` under `image:` (Analysis Contract
 v0.1.12). `agent_base` is not pinned; the agents that run it evaluate outputs
 rather than produce them.
 
-Only the Meta-Agent mounts this directory, read-only except `proposed/`, where it
+Only the Meta-Agent mounts this directory, read-only except where it
 writes changes (D-106). Other agents are launched from a built `.sif` by its host
 path and never see the directory.
 
 ## Layout
 
-The same `repo/` + `versions/` pattern as the contract. The
+The source sits in the folder itself, with its released copies in `versions/` beside it, as every shared resource does since the `repo/` level went. The
 definitions are versioned in Git; each release is a plain copy of its tag under
 `versions/`, with the commit in `RELEASE_COMMIT`, and the images built from that
-release live inside that folder, never in `repo/` (D-112).
+release live inside that folder, never beside the source (D-112).
 
 ```text
 images/
 ├── .allow_agent_work
-├── release                      # link to the job system's released images_release_host.sh; the user runs it
-├── proposed/                    # the Meta-Agent's clone of repo/, where it commits changes
-├── repo/                        # the released history; only a release writes it
-│   ├── VERSION                  # the version the next release stamps
-│   ├── agent_layer.sh           # the shared install, run from %post
-│   ├── agent_guard.sh           # the startup guard, installed as /usr/local/bin/agent-guard
-│   ├── agent_deny_hook.sh       # the blocking hook, installed as /usr/local/bin/agent-deny-hook
-│   ├── managed-settings.json    # deny rules, no bypass mode, the hook; installed under /etc/claude-code/
-│   ├── managed-claude.md        # managed instructions: only the user, rule files and inbox instruct; installed as /etc/claude-code/CLAUDE.md
-│   ├── tests/                   # test_deny_hook.sh (what the hook refuses), test_guard_workdir.sh
-│   │                            #   (the working tree the guard checks and starts in), test_software_record.sh
-│   │                            #   (the record parses and repeats), test_definition_files.sh (every
-│   │                            #   %files source exists; runs outside an image)
-│   ├── agent_base.def
-│   ├── agent_r.def
-│   ├── agent_raft.def           # the RAFT/LENS toolchain image; never built
-│   ├── pins/                    # exact versions of the Python and Node packages
-│   │   ├── node_package.json    # the three images' Node packages, and overrides for the hoisted ones
-│   │   ├── agent_base.requirements.txt   # the venv of agent_base and agent_raft
-│   │   └── agent_r.requirements.txt      # the venv of agent_r (Python 3.10, so other versions)
-│   └── tools/pin_image.py       # writes a built image into a project's lock
+├── release                       # link to the job system's released images_release_host.sh; the user runs it
+├── Dockerfile                    # the same image as a container recipe, for a machine with no Apptainer
+├── VERSION                       # the version the next release stamps
+├── agent_layer.sh                # the shared install, run from %post
+├── agent_guard.sh                # the startup guard, installed as /usr/local/bin/agent-guard
+├── agent_deny_hook.sh            # the blocking hook, installed as /usr/local/bin/agent-deny-hook
+├── managed-settings.json         # deny rules, no bypass mode, the hook; installed under /etc/claude-code/
+├── managed-claude.md             # managed instructions: only the user, rule files and inbox instruct; installed as /etc/claude-code/CLAUDE.md
+├── tests/                        # test_deny_hook.sh (what the hook refuses), test_guard_workdir.sh
+│                              #   (the working tree the guard checks and starts in), test_software_record.sh
+│                              #   (the record parses and repeats), test_definition_files.sh (every
+│                              #   %files source exists; runs outside an image)
+├── agent_base.def
+├── agent_r.def
+├── agent_raft.def                # the RAFT/LENS toolchain image; never built
+├── pins/                         # exact versions of the Python and Node packages
+│   ├── node_package.json    # the three images' Node packages, and overrides for the hoisted ones
+│   ├── agent_base.requirements.txt   # the venv of agent_base and agent_raft
+├── agent_r.requirements.txt      # the venv of agent_r (Python 3.10, so other versions)
+├── tools/pin_image.py            # writes a built image into a project's lock
 └── versions/
     └── v0.1.1/                  # plain copy of tag v0.1.1
         ├── (the same files)
@@ -296,6 +295,10 @@ run command reads `image.path` from the lock, and the guard checks name and
 version at startup.
 
 ## Changelog
+
+- **Unreleased.** A Docker recipe beside the Apptainer one, for a machine with no Apptainer.
+
+  `Dockerfile` builds the same image from the same `agent_layer.sh` and the same files `agent_base.def` lists, with its %environment lines as ENV and its %runscript as ENTRYPOINT. Apptainer runs %test as the last step of a build and Docker has no such step, so the whole-image checks moved into `tests/image_test.sh`, which the Dockerfile runs as a build layer; `agent_base.def` still carries its own copy of them in %test, and a release that makes it call the script instead would stop the two drifting. Nothing about the Apptainer build or any released version changes. Files changed: `Dockerfile`, `tests/image_test.sh`, this note.
 
 - **v0.1.21** (proposed 2026-11-02). A session comes up doing its inbox again, and the
   guard stops comparing the contract version with the lock.
