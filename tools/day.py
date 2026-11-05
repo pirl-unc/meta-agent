@@ -12,11 +12,19 @@ It reads five records and reports each one's day, newest first:
   sessions   every unattended agent session that ran, with how long it took
   commits    every commit in every repository, with how many files it touched
   closed     inbox items moved into a done/ folder that day
+  produced   what each project wrote that day: artifacts, figures, claims,
+             decks and audit results
 
 Nothing here ranks or summarises: which three to five of these are the day's
 highlights is a judgment, and a tool that guessed it would be wrong on the days
 that matter. What it removes is the half hour of reading six Git logs to find
 out what there is to choose from.
+
+A highlight is something the system achieved, not something that was committed.
+`produced` is listed first for that reason: a day on which an analysis gained
+seven artifacts is a better day than one with forty commits of plumbing, and the
+first version of this tool read only the Git logs and so could not tell them
+apart.
 """
 import argparse
 import datetime as dt
@@ -143,13 +151,68 @@ def closed_items(day_from, day_to):
     return out
 
 
+# Where a project writes what it makes, under each agent's folder in it.
+PRODUCED = (("artifact", "*/output/artifacts/*"), ("figure", "*/output/figures/*"),
+            ("claim", "*/output/claims/*"), ("deck", "*/output/presentations/*"))
+
+
+def produced(day_from, day_to):
+    """(project, kind, subject) for everything each project wrote in the span."""
+    out, start, end = [], None, None
+    try:
+        start = dt.datetime.fromisoformat(day_from + "T00:00:00").timestamp()
+        end = dt.datetime.fromisoformat(day_to + "T23:59:59").timestamp()
+    except ValueError:
+        return out
+    analyses = ROOT / "analyses"
+    if not analyses.is_dir():
+        return out
+    for project in sorted(p for p in analyses.iterdir() if p.is_dir()):
+        seen = set()
+        for kind, pattern in PRODUCED:
+            for f in project.glob(pattern.replace("*/", "*/", 1) + "*"):
+                try:
+                    if not f.is_file() or not (start <= f.stat().st_mtime <= end):
+                        continue
+                except OSError:
+                    continue
+                rel = f.relative_to(project).parts
+                # The subject is the folder under artifacts/ or figures/, where
+                # there is one, and otherwise the file itself.
+                subject = rel[3] if len(rel) > 4 else rel[-1]
+                seen.add((kind, subject))
+        for kind, subject in sorted(seen):
+            out.append((project.name, kind, subject))
+    for project in sorted(p for p in analyses.iterdir() if p.is_dir()):
+        for f in project.glob("*/output/*/audit.yaml"):
+            try:
+                if start <= f.stat().st_mtime <= end:
+                    out.append((project.name, "audit result",
+                                f"{f.parent.parent.parent.name} {f.parent.name}"))
+            except OSError:
+                pass
+    return out
+
+
 def report(day_from, day_to, out=sys.stdout):
     cs = commits(day_from, day_to)
     ds = decisions(day_from, day_to)
     ss, rs = broker_lines(day_from, day_to)
     ks = closed_items(day_from, day_to)
+    ps = produced(day_from, day_to)
     span = day_from if day_from == day_to else f"{day_from} to {day_to}"
     print(f"# What was done, {span}\n", file=out)
+
+    print(f"## What the projects produced ({len(ps)})", file=out)
+    for project in sorted({p[0] for p in ps}):
+        rows = [p for p in ps if p[0] == project]
+        print(f"  {project} ({len(rows)})", file=out)
+        for _, kind, subject in rows:
+            print(f"    {kind:13s} {subject[:70]}", file=out)
+    if not ps:
+        print("  none: no project wrote an artifact, figure, claim, deck or"
+              " audit result", file=out)
+    print("", file=out)
 
     print(f"## Decisions recorded ({len(ds)})", file=out)
     for day, rid, q in sorted(ds):
@@ -195,7 +258,7 @@ def report(day_from, day_to, out=sys.stdout):
     if not ks:
         print("  none", file=out)
     return {"commits": cs, "decisions": ds, "sessions": ss,
-            "releases": rs, "closed": ks}
+            "releases": rs, "closed": ks, "produced": ps}
 
 
 def main(argv=None):
