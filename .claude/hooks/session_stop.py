@@ -122,7 +122,12 @@ if _fresh:
         except OSError:
             pass
         _titles.append(f"  {_item}: {_title}")
-    block_once("inbox_arrived",
+    import hashlib
+    # Once per set of items, not once per session, for the same reason as the notes
+    # above: an item written after the first stop is one nothing else will mention.
+    _fresh_digest = hashlib.sha1(
+        "\n".join(_fresh).encode("utf-8", "replace")).hexdigest()[:12]
+    block_new_message("inbox_arrived", _fresh_digest,
                "AN INBOX ITEM ARRIVED WHILE YOU WERE WORKING, AND YOU HAVE NOT READ IT.\n\n"
                + "\n".join(_titles)
                + "\n\nNothing else will tell you: the session-start hook ran before it was "
@@ -158,7 +163,15 @@ try:
 except OSError:
     _notes = ""
 if _notes.strip():
-    block_once("notes_guard",
+    import hashlib
+    # Once per note, not once per session. A note written after this session's first
+    # stop would otherwise never be handed over, and the session would end with it
+    # unread. The digest is of the notes themselves, so an unchanged file is quiet
+    # and each new note stops the session once; the cap keeps a session that cannot
+    # deal with a note from being held by it.
+    _note_digest = hashlib.sha1(
+        _notes.strip().encode("utf-8", "replace")).hexdigest()[:12]
+    block_new_message("notes_guard", _note_digest,
                "THE USER LEFT NOTES FOR YOU WHILE YOU WERE WORKING, in "
                + NOTES + ". They are not instructions with their decisions "
                "already made, the way an inbox item is: they are things the "
@@ -181,7 +194,8 @@ if _notes.strip():
                "into " + COMMS + "/NOTES.done.md, under the date, with one line "
                "saying what you did about it. A note left in NOTES.md is one "
                "you have not dealt with, and the next session will see it "
-               "again. Say in your reply what the notes were and what you did.")
+               "again. Say in your reply what the notes were and what you did.",
+               limit=8)
 
 # The ids in the message this session is about to send. The reader of a report
 # wrote: "i can't ever know what those numbers refer to and i'll never have time
@@ -258,7 +272,7 @@ if TRANSCRIPT and os.path.exists(CHECKER):
             ("an id with no words",
              "- An id: the reader does not have the document it comes from and "
              "will not open it. Name the thing in a few words, then put the id "
-             "in parentheses after them if it is any use at all.\n"),
+             "in parentheses after them if it is any use at all (COM-L06).\n"),
             ("number that points into a list",
              "- A position in a list, such as 'requirement 7': say what that "
              "item actually says, because a position cannot be searched for.\n"),
