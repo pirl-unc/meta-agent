@@ -27,7 +27,6 @@ This agent's, as the primary session. The eleven decisions are the records from 
 * Ask the RAFT assistant whether its tests should read the newest release rather than `v0.1.4` and `v0.1.7`. Those two are kept only because 20 of its files and the run designer's name them as the default they run Nextflow and Python from, which is 4.4 GB held by a test fixture; moving the tests forward would release it.
 * Settle this agent's own skill import to the one form the rest of the tree uses. Of the 29 skill imports in the tree's rule files, 28 read `@.claude/skills/<name>/SKILL.md` and one reads the path its container binds, which is this agent's. Both reach the skill, and the generated state's check now reads both, but one form is better than two. The link is already in `.claude/skills/`, so the change is one line; what stops it being made blind is that an import that does not expand is only visible at the next session's start, which is where the check would catch it.
 * Clear the history out of this agent's own `agent_def/meta/rules/AGENT_TYPE_RULES.md`: 40 dates, decision ids and attributions, which the `instruction-file-maintenance` checker refuses the file for (`IFM-H02`, `IFM-H06`). The copy in `CLAUDE.md` passes, so the two files disagree on this and only the type rules file needs the pass. None of the 40 is a requirement; each is a parenthesis to delete.
-* Dry-run the image repin from the host once. `tools/repin_image.py` moved back to `meta/tools/` and its self-test passes there, but this session's permission classifier refused to run the tool itself, so its reading of the four locks and the job system's files at the new path is unverified.
 * Answer the two questions the move opened: whether the seven versioned resource repositories with no remote restart (`MQ88`), and where the code an agent wrote inside a project belongs (`MQ89`, which needs each manager's answer first).
 
 ## 0a. The first held-out Loki round in `agent_work`
@@ -91,7 +90,7 @@ This agent's, and the next large piece of work. The decisions are the one on wha
 
 **The pinning changes are installed.** The four locks name no contract and carry a comment saying why; each project holds `meta_data/image/agent_base/` and `meta_data/image/agent_r/`, the recipe copied from the release its lock names with a link to the built image, ignored by `meta_data/.gitignore`; `tools/image_recipe.py` takes a copy and `tools/check_image_recipe.py` checks one, each with its own self-test; a start runs that check and refuses a copy that has drifted; `tools/repin_image.py` moves the lock and the recipes in one run; `tools/launch_agent.py`, `tools/project_paths.py`, `tools/system_state.py` and `tools/pins.py` read the newest release where they read a pin; the five evaluator libraries, the review's and the manager's read the version of the contract they bound; and the requirement changes `MQ95` lists are in the specification, this agent's rule file, the type rules, the registry and `docs/layout.md`, with the contract's own `versioning.md` and lock schema held under `Unreleased` in its changelog. Which contract a held-out run reads is settled (`MQ101`).
 
-* **The image guard's contract comparison needs a build.** `images/repo/agent_guard.sh` no longer compares a contract version with the lock, and `VERSION` is raised to 0.1.21 with the changelog entry. Until the user builds that version, every agent start warns that `/contract` is at a version the lock pins as nothing; it is a warning and refuses no start (`ARC-LK14`). One sbatch job per image.
+* **Image 0.1.21 is built, and nothing runs it yet.** Both images were built on 2026-11-04 from release commit `99cd3ce`, so the guard in them compares no contract version with the lock and warns nothing about a reader's working tree; an agent reaches that guard only when it starts from 0.1.21, and every pin still names an older version. `python3 tools/repin_image.py v0.1.21 --image agent_base --apply` moves the harness everywhere at once, which is this agent's registry entry, the job system's `mirror.yaml` and the four agents in its `site.yaml` (`D-144`); each project's `agent_r` and the Resource Audit's are moves of their own, and `agent_r` 0.1.21 differs from 0.1.17 by one added R package, `iNEXT` 3.0.2. The tool refuses while any session is live and counts the session that runs it, so the move runs where no agent session has been active for thirty minutes.
 * **The recipe copies are uncommitted in the four projects.** A project's Git is not this agent's to write, so each project commits them at its next agent launch, which the host does.
 * **Three project managers hold the manifest-stamp item.** The Brudno, Binder and Dotti managers were sent what their scripts must change so a new manifest records the contract the run read; the Hess project's `lib/contract.R` already reads `/contract` and needs nothing. Each manager decides which of its agents does it.
 * **Decide whether an agent that runs `agent_base` follows the project's locked `agent_r` release.** `tools/launch_agent.py` takes `agent_base` from the same version folder as the locked `agent_r`, so a project's manager, presenter and communicator move whenever its R image moves. Nothing pins the harness layer and no result rests on it, so those agents could read the newest built `agent_base` instead, which is a few lines of the launcher. Left as it is for now.
@@ -135,7 +134,7 @@ What is measured and settled: the skill-load rows record 231 loads of the writin
 
 What each session is handed is now printed at its own start: `context_load.py --session` lists the rule file, every file the `@` chain carries under it, the roll-up, and the skills listed by name alone that cost nothing until asked for. It is installed in this agent's `SessionStart` only; giving it to the others needs the tool where they can run it, which is the move of the shared tools into `agent_work`.
 
-Ready and waiting on a build: the per-session guard that refuses a second load of one skill, committed in the images' `proposed/` folder at version 0.1.20 with its own checks. The split itself needs no image change, because the tier file is bound and imported.
+Built and waiting on a session that runs it: the per-session guard that refuses a second load of one skill, released at 0.1.20 and in both built images from that version on. The split itself needs no image change, because the tier file is bound and imported.
 
 ## 3. The three design questions still open
 
@@ -151,8 +150,8 @@ started the first one on 2026-11-03 at 11:32 am, which holds this agent's second
 could not before, so `META-V03` sees every live session again.
 
 The guard warns nothing about a reader's working tree from images 0.1.21 on, which is
-proposed and unbuilt; the released guard warns once that `/project` holds no `workspace/`
-for a reader of a project's agent, and starts anyway.
+released and built; a reader of a project's agent started from an older image warns once
+that `/project` holds no `workspace/`, and starts anyway.
 
 The broker's unattended sessions claim no slot: it builds its own command from
 `agents.yaml` rather than through this launcher, and allows one session per agent
