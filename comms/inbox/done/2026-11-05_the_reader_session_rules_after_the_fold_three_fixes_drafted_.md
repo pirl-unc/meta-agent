@@ -38,3 +38,14 @@ Left pending on purpose: the two findings that wait on the user are what this it
 * **Installed:** the import rewriting, as `46f5cf5`. `tools/clone_setup.py` and `tools/test_clone_setup_imports.py` are the drafted files, byte for byte, and the eight checks pass from `tools/`. A reader of Loki, a manager or an analysis agent now reaches that agent's own tiers.
 * **Not installed, and a proposal rather than a fix:** the two read-write rows for Loki's and Heimdall's inboxes, and the deletion of the `open:` note beside them. A bind is a filesystem boundary, which this agent proposes and does not change (`META-X01`), and the write to `agent_registry.yaml` was refused by this session's own permission layer when it was tried. Both are named in the worklist with the draft that holds the rows.
 * **Waiting on the user, and recorded in the worklist:** which copy of this agent's rules governs, and that this agent reads no `ALL_AGENT_RULES.md` at all. One answer settles both, and the merge is an `instruction-file-maintenance` job that follows it.
+
+## Outcome (2026-11-05, primary session 15478283)
+
+The question this item turned on is answered by the user: a `CLAUDE.md` holds nothing but the lines that say which rules and skills to load. Recorded as `MQ111` and installed as `0b69d1b`.
+
+* **Which copy governs:** the type-rules file. This agent's 114 requirements moved into it word for word, and `CLAUDE.md` is three import lines with the reason for the third. The inventory before and after reports 114 requirements both sides, none lost, none added, one reworded, which is the requirement naming where the writing skill's text comes from, since the import moved; the 106 ids that stood in both files now stand in one.
+* **This agent reads no `ALL_AGENT_RULES.md`:** it does now, which is the other finding of this item. The general tier is the first import of the redirect, so the ask channel's nine rules and the rest govern this agent as they govern every other.
+* **The import rewriting** for a reader of another agent was installed earlier today (`46f5cf5`), and it is what carries these relative imports into a clone's copy.
+* **The two bind rows** for Loki's and Heimdall's inboxes are still a proposal: a bind is a boundary change and this session's permission layer refuses to write the registry. The rows are in this slot's `drafts/agent_registry.meta_session_rows.md`, and a third row belongs with them now: binding the shared skills collection at `/skills` for this agent would let the third import line of `CLAUDE.md` go, since the general rules name the writing skill at that path.
+
+What is not proved here: whether the import chain expands inside a container. The next session of this agent shows it, and the requirement about the writing skill's last line is what reports an import that reached nothing.
