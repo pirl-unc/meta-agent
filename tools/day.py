@@ -60,25 +60,51 @@ def run(cmd, cwd=None):
         return ""
 
 
+# A project's own configuration, which belongs to no agent in it.
+PROJECT_OWN = {"meta_data", "PROJECT_RULES.md", "README.md", ".gitignore"}
+
+
+DEFINITION_REPOS = {"meta", "analysis_agent_def"}
+
+
+def whose(paths, repo):
+    """The agents a commit's paths belong to, by the folder each one sits in.
+
+    In a project every agent writes one folder of its own, so the folder names
+    the agent whatever the commit message says. The host's commit pass writes a
+    generic message, so the paths are the only thing that attributes its work.
+
+    A definition repository has no agent folders: its top level is this agent's
+    own structure and the agent types, so a commit there is the Meta-Agent's.
+    """
+    if repo in DEFINITION_REPOS:
+        return ("meta",)
+    out = set()
+    for path in paths:
+        head = path.split("/")[0]
+        if head and head not in PROJECT_OWN and "/" in path:
+            out.add(head)
+    return tuple(sorted(out)) or ("a project's own configuration",)
+
+
 def commits(day_from, day_to):
-    """(day, repo, subject, files touched) for every commit in the span."""
+    """(day, repo, subject, hash, files touched, agents) for each commit."""
     out = []
     for repo in repos():
         log = run(["git", "log", "--no-merges", f"--since={day_from} 00:00",
                    f"--until={day_to} 23:59", "--date=short",
-                   "--pretty=%h\x1f%ad\x1f%s", "--shortstat"], cwd=repo)
-        entry = None
+                   "--pretty=%h\x1f%ad\x1f%s", "--name-only"], cwd=repo)
+        entry, paths = None, set()
         for line in log.splitlines():
             if "\x1f" in line:
                 if entry:
-                    out.append(entry)
-                h, d, s = line.split("\x1f", 2)
-                entry = [d, repo.name, s, 0, h]
-            elif entry and "changed" in line:
-                m = re.search(r"(\d+) files? changed", line)
-                entry[3] = int(m.group(1)) if m else 0
+                    out.append(entry + [len(paths), whose(paths, repo.name)])
+                h, d, subject = line.split("\x1f", 2)
+                entry, paths = [d, repo.name, subject, h], set()
+            elif entry and line.strip():
+                paths.add(line.strip())
         if entry:
-            out.append(entry)
+            out.append(entry + [len(paths), whose(paths, repo.name)])
     return out
 
 
@@ -244,13 +270,28 @@ def report(day_from, day_to, out=sys.stdout):
     for repo in sorted({c[1] for c in authored}):
         rows = [c for c in authored if c[1] == repo]
         print(f"  {repo} ({len(rows)})", file=out)
-        for day, _, subject, files, h in sorted(rows, reverse=True):
+        for day, _, subject, h, files, _who in sorted(rows, reverse=True):
             print(f"    {day}  {h}  {files:3d} file(s)  {subject[:88]}", file=out)
     if not authored:
         print("  none authored", file=out)
     for repo in sorted({c[1] for c in auto}):
         n = len([c for c in auto if c[1] == repo])
         print(f"  {repo}: {n} by the host's commit pass, not listed", file=out)
+
+    # Whose work each commit was, by the folder it touched. The host's pass commits
+    # for an agent under a message of its own, so without this an agent's whole day
+    # reads as one line saying how many files moved.
+    by_agent = {}
+    for c in cs:
+        for who in c[5]:
+            by_agent.setdefault(who, [0, 0])
+            by_agent[who][0] += 1
+            by_agent[who][1] += c[4]
+    print(f"\n## Whose commits they were ({len(by_agent)})", file=out)
+    for who, (n, files) in sorted(by_agent.items(), key=lambda x: -x[1][1]):
+        print(f"  {who:30s} {n:3d} commit(s), {files:4d} file(s)", file=out)
+    if not by_agent:
+        print("  none: every commit touched a project's own configuration", file=out)
 
     print(f"\n## Inbox items closed ({len(ks)})", file=out)
     for day, agent, title in sorted(ks):

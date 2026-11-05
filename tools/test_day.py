@@ -138,3 +138,21 @@ if __name__ == "__main__":
             fn()
     print(f"\n{FAILED} expectation(s) failed")
     sys.exit(1 if FAILED else 0)
+
+
+def test_a_commit_is_attributed_by_the_folder_it_touched():
+    """In a project the folder is the agent; a definition repository is this agent's."""
+    expect("an agent's folder",
+           day.whose({"project_manager/output/SCHEDULE.yaml"}, "Dotti_B7H3CART_2026"),
+           ("project_manager",))
+    expect("two agents in one commit",
+           day.whose({"analysis/output/scripts/a.R", "presenter/output/d.json"},
+                     "Hess_DH82_Neoantigen_2026"),
+           ("analysis", "presenter"))
+    expect("the project's own configuration",
+           day.whose({"meta_data/contract.lock.yaml", "PROJECT_RULES.md"},
+                     "Brudno_InVivoCART_2026"),
+           ("a project's own configuration",))
+    for repo in ("meta", "analysis_agent_def"):
+        expect(f"a definition repository is this agent's: {repo}",
+               day.whose({"agent_def/loki/rules/AGENT_TYPE_RULES.md"}, repo), ("meta",))
