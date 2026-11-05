@@ -8,17 +8,17 @@
 AGENT="${CLAUDE_PROJECT_DIR:-}"
 [ -n "$AGENT" ] || AGENT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 export AGENT
-# 1. Another session of this agent that was active in the last 30 minutes: it
-#    holds the same binds and the same inbox, so two writers would race.
+# 1. Another session of this agent, on the same project, that was active in the last
+#    30 minutes: it holds the same binds and the same inbox, so two writers would
+#    race. A session of the same agent type on another project shares this Claude
+#    home and nothing else, so it is no collision: each session writes the project it
+#    is bound to beside its session id, and a session whose project is recorded and
+#    different is passed over. A session with no project recorded is still reported.
 python3 - <<'PY'
-import glob, json, os, re, sys, time
-# This hook's own session: Claude Code names it on stdin, and its process is an
-# ancestor of this one. Under Remote Control the stdin id can be the bridge's, so
-# the process tree decides too.
-try:
-    me = json.load(sys.stdin).get("session_id")
-except Exception:
-    me = None
+import glob, json, os, re, time
+# This hook's own session: its process is an ancestor of this one. The id Claude Code
+# writes on stdin cannot be read here, because `python3 -` has already taken stdin to
+# read this program, so the process tree is what identifies it.
 ancestors, pid = set(), os.getpid()
 while pid > 1:
     try:
@@ -28,23 +28,72 @@ while pid > 1:
     if not m:
         break
     pid = int(m.group(1)); ancestors.add(pid)
-now = time.time()
-live = []
-for f in glob.glob("/claude_home/.claude/sessions/*.json"):
+SESSIONS = os.environ.get("CLAUDE_SESSIONS_DIR") or "/claude_home/.claude/sessions"
+MARKS = os.environ.get("AGENT_PROJECT_MARKS") or "/claude_home/.claude/agent_projects"
+
+
+# The project this session is bound to, by the short name its registry gives it. An
+# agent that works on no project has none, and neither has one whose project keeps no
+# registry: the check then reports every recent session, as it did before any project
+# was recorded.
+def my_project():
+    regs = [os.environ.get("AGENT_PROJECT_REGISTRY"),
+            "/project/meta_data/agent_registry.yaml", "/project/agent_registry.yaml"]
+    for reg in [r for r in regs if r]:
+        try:
+            m = re.search(r"^short:\s*(\S+)", open(reg).read(), re.M)
+        except OSError:
+            continue
+        if m:
+            return m.group(1)
+    return ""
+
+
+def project_of(session_id):
     try:
-        d = json.load(open(f))
+        return open(os.path.join(MARKS, session_id)).read().strip()
+    except OSError:
+        return ""
+
+
+sessions = []
+for f in glob.glob(SESSIONS + "/*.json"):
+    try:
+        sessions.append(json.load(open(f)))
     except Exception:
         continue
-    if d.get("sessionId") == me or d.get("pid") in ancestors:
+me = next((d.get("sessionId") for d in sessions if d.get("pid") in ancestors), None)
+mine = my_project()
+# A file of a few bytes per session, which is what lets the next session tell a
+# collision from a session of the same type on another project. It is written under the
+# session id where Claude Code has already written the session's own file, and under
+# each ancestor process in any case, because at session start that file may not be
+# there yet and the session's process is one of these.
+if mine:
+    try:
+        os.makedirs(MARKS, exist_ok=True)
+        for key in ([me] if me else []) + [f"pid-{p}" for p in sorted(ancestors)]:
+            with open(os.path.join(MARKS, key), "w") as fh:
+                fh.write(mine)
+    except OSError:
+        pass
+now = time.time()
+live = []
+for d in sessions:
+    if (me and d.get("sessionId") == me) or d.get("pid") in ancestors:
         continue
+    theirs = project_of(d.get("sessionId") or "") or project_of(f"pid-{d.get('pid')}")
+    if mine and theirs and theirs != mine:
+        continue      # the same agent type on another project: another inbox, other binds
     age = (now - d.get("updatedAt", 0) / 1000) / 60
     if age < 30:
         started = time.strftime("%H:%M UTC", time.gmtime(d.get("startedAt", 0) / 1000))
-        live.append(f"pid {d.get('pid')}, {d.get('status')}, active {age:.0f} min ago, started {started}")
+        live.append(f"pid {d.get('pid')}, {d.get('status')}, active {age:.0f} min ago, started {started}"
+                    + (f", project {theirs}" if theirs else ", project not recorded"))
 if live:
     print("ANOTHER SESSION OF THIS AGENT MAY BE RUNNING: " + "; ".join(live)
           + ". It has the same binds and the same inbox. Do not write a result or take an "
-          "inbox item until its file under /claude_home/.claude/sessions/ has stopped "
+          "inbox item until its file under " + SESSIONS + " has stopped "
           "updating for 30 minutes; verify its work instead, or stop and say so.")
 PY
 # 2. An item whose subjects the bound project does not have. A session request may
@@ -165,6 +214,17 @@ for d in "$AGENT"/claude_home/.claude/projects/*/digests /claude_home/.claude/pr
     echo
     break
 done
+# 3c. The agent's own ordered work, where it keeps one. A session asked what comes
+#     next answers from this page rather than working the answer out again from the
+#     repositories, which takes minutes and comes out slightly different each time.
+if [ -s "$AGENT/WORKLIST.md" ]; then
+    echo "WHAT YOU DO NEXT, IN ORDER, kept at $AGENT/WORKLIST.md."
+    echo "Answer \"what's next\" from this page, and rewrite the item you finish before the"
+    echo "session ends; an item it does not hold is one the next session cannot find."
+    echo
+    cat "$AGENT/WORKLIST.md"
+    echo
+fi
 # 4. Pending inbox items: an index of every item first, so a display that cuts the
 #    output short still shows that each item exists and its priority; then each in full.
 d="$C/inbox"
