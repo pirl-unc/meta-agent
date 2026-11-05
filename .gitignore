@@ -44,6 +44,9 @@ staged/*.log
 # Anything a reader queues that has to be kept moves into this agent's own inbox, which
 # is tracked.
 comms/clones/
+# One file per session, saying which paths that session is changing: runtime traffic,
+# written and removed as sessions take and release (session-checkouts skill).
+comms/checkouts/
 # The marker the image's guard looks for in a directory an agent may write, written into
 # every inbox a reader session binds.
 comms/*/.allow_agent_work
