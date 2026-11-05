@@ -2565,3 +2565,36 @@ questions:
     tools/agent_host.sh and would need a release of the job system to carry the same
     change; that is the primary's to cut. Thirteen checks pin this in
     tools/test_launch_agent.sh, with stand-ins for tmux, squeue and srun.
+
+- id: MQ113
+  question: Which agents may raise a dead job's memory or time and submit it again?
+  state: decided
+  decision: >-
+    Every agent, not the project manager alone, and for time as well as memory. An agent
+    raises a job's memory to at most 32 GB, or doubles its time, and submits the job again
+    itself, where the job ended OUT_OF_MEMORY or TIMEOUT, the script is unchanged and the
+    request names what the job measured. It raises it once; a second death, an appetite
+    over 32 GB, and a job whose tuning entry already decides its resources go to the
+    agent's outbox, because an entry wins over anything a request asks for. The two
+    requirements are the general tier's (`GEN-Q10`, `GEN-Q11`) and the project manager's
+    two copies are gone.
+  decided_by: the user
+  date: '2026-11-05'
+  replaces: MQ71
+  note: >-
+    The user's words: "some pm get stuck on jobs needing to raise their memory or cpu for
+    a job. i don't feel like this should be something that needs your attention or even
+    really the pm." What the earlier decision left stuck: the permission was the project
+    manager's alone, so every other agent's dead job travelled up to a manager; it covered
+    memory and not time, so a job killed at its time limit was nobody's to resubmit; and
+    its route for the two remaining cases was the Resource Audit's inbox, which a project
+    manager may not write. CPUs are not in it, because Slurm never kills a job for having
+    too few: a job with too few runs slowly and the agent that measures CPU time is the one
+    that can tell.
+  consequences: >-
+    The ceiling of 32 GB and the measured-peak discipline are the earlier decision's and
+    are unchanged. Two project manager sessions were open when this was written: a session
+    keeps the rules it loaded at its start, so both keep the permission under the project
+    manager's own ids until they end, and every session started after this reads it in the
+    general tier. Whether the broker should instead resubmit a dead job itself is open and
+    is put to the user with this answer.

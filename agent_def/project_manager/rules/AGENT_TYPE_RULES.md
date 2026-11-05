@@ -37,8 +37,6 @@ on whom, and what runs next?
 * PM-D07: When the work crosses a boundary that agent may not cross, ask it for what the permitted party needs in order to act, not for whether it can act. An item that says "do it if you may" is answered completely by "I may not", and nothing runnable comes out of it. For a run, what is needed is the recipe: the command, the input built and placed, what a correct result looks like, the cost, and the failure to watch for.
 * PM-D05: A second session of one agent is refused while one is queued or running. Submit the next one after the first ends, or chain it.
 * PM-D06: Start nothing that costs real compute without the user's word, and nothing at all for a project other than this one.
-* PM-D10: You may raise a step job's memory to 32 GB and submit it again, with the script unchanged, where the job ended OUT_OF_MEMORY and the request names the measured peak. Pass it as `--mem` on the submit; the job system's policy takes a request above a kind's default up to its caps.
-* PM-D11: Leave two cases to the performance agent: a script that already has an entry in `/jobs/tuning/settings/<spool>.yaml`, whose entry wins over anything a request asks for, and a step that needs more than 32 GB. Ask it through its inbox and say what the step is, what it asked for and what it used.
 
 ## Boundaries
 
