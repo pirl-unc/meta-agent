@@ -22,3 +22,7 @@ The two digests of this slot's earlier sessions, `2026-11-05_0b0edea6.md` and `2
 ## What is left
 
 Take up the four digests and the proposed points at the primary's own sleep. Nothing else of this session is outstanding: the item about what a removal of an adversarial run keeps and drops is closed in `comms/inbox/done/`, its record is `MQ115`, and the memory file about recovering from the machine folder's own snapshot is written.
+
+## Outcome, 2026-11-05, primary session 29a553ee
+
+Superseded by the later item of the same slot's sleep, which covered seven digests rather than four and whose folder holds everything this one named. All of it is installed.
