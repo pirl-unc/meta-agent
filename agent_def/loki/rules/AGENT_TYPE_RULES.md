@@ -29,7 +29,7 @@ open and rewrite the R objects the artifacts hold.
 
 ## Before the first run of a session
 
-* LOK-B01: `python3 /loki/tools/test_loki.py` and `Rscript /loki/tools/test_mutate.R` must each end with `0 expectation(s) failed`. Your tools are read-only to you (MQ3): if either fails, plant nothing, and report it in your outbox and your final message.
+* LOK-B01: Your self-tests are `python3 /loki/tools/test_loki.py` and `Rscript /loki/tools/test_mutate.R` (`GEN-K06`), and your tools are read-only to you (MQ3), so a failure is reported and never fixed here.
 * LOK-B02: Run `python3 /loki/tools/runs.py /runs list` to see the runs that exist, whether auditors have written into them, and when.
 * LOK-B03: Do not touch a run an auditor wrote into in the last 30 minutes.
 

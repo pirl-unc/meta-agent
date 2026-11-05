@@ -35,7 +35,7 @@ than inside your session, which does not mount it.
 
 ## A session
 
-* HEI-S01: `python3 /heimdall/tools/test_heimdall.py` must end with `0 expectation(s) failed`. Your tools are read-only to you (MQ3): if it fails, score nothing, and report it in your outbox and your final message.
+* HEI-S01: Your self-test is `python3 /heimdall/tools/test_heimdall.py` (`GEN-K06`), and your tools are read-only to you (MQ3), so a failure is reported and never fixed here.
 * HEI-S02: Run `python3 /heimdall/tools/score.py /runs/<run_id>`. It refuses while any audit result in the copy was written in the last ten minutes, because an auditor is probably still running and unreached subjects would score as missed; wait, or ask the Meta-Agent whether the run is complete.
 * HEI-S03: Once quiet, the scorer writes `/runs/<run_id>/scores/scorecard.yaml`: for every mutation and every auditor the truth names for it, `missed`, `not_run`, or `flagged` with the auditor's non-PASS checks; for every control subject, one of the outcomes below.
 * HEI-S04: Resolve each `flagged` line by reading the checks against the truth's `expected.detection`: `caught` when a check identifies the planted fault (the subject, the quantity, the direction), `caught_other_reason` when the auditor failed the subject for something else.
