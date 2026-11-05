@@ -315,29 +315,30 @@ ALLOC="srun --pty -p $PARTITION -t 8:00:00 --job-name=$NAME --cpus-per-task=$CPU
 # login shell, a dead allocation and a screen nobody attaches to again. So the window
 # being left goes as this one opens (the user, 2026-11-05).
 #
-# Only a window this script named is killed, which is every window whose last
-# dash-separated word is its slot number: <short name>-<agent>-<slot>. A session of the
-# person's own, which may hold several windows with work running in them, is left alone,
-# and so is a window that still holds an allocation of its own name, because something
-# is running in it. The window being started is never the window being left.
+# Only a window one of these launchers named is killed, which is every window whose last
+# dash-separated word is its slot number. A tmux session of the person's own is left
+# alone, and so is a window that still holds an allocation of its own name: the pane a
+# name can be typed in runs nothing, but the session it belongs to may hold a second
+# window with the agent running in it, and killing a session kills all of its windows.
+# The window being started is never the window being left.
 LEAVING=""; LEAVING_STAYS=""
 if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
     CUR="$(tmux display-message -p '#S' 2>/dev/null || true)"
-    if [ -n "$CUR" ] && [ "$CUR" != "$NAME" ]; then
-        case "${CUR##*-}" in
-            ''|*[!0-9]*)
-                LEAVING_STAYS="$CUR is not named as an agent's window, so it stays open" ;;
-            *)
-                HELD_CUR=""
-                if command -v squeue >/dev/null 2>&1; then
-                    HELD_CUR="$(squeue -h -u "$WHO" -n "$CUR" -t R,PD -o %i 2>/dev/null || true)"
-                fi
-                if [ -n "$HELD_CUR" ]; then
-                    LEAVING_STAYS="$CUR still holds an allocation, so it stays open"
-                else
-                    LEAVING="$CUR"
-                fi ;;
-        esac
+    # Every window either launcher opens ends in its slot number, and a second session
+    # of one agent carries the time after it: meta-1, hess-pm-2, gamer-1_1431.
+    SLOT_OF="${CUR%_[0-9][0-9][0-9][0-9]}"; SLOT_OF="${SLOT_OF##*-}"
+    SLOTTED=0
+    case "$SLOT_OF" in ''|*[!0-9]*) ;; *) SLOTTED=1 ;; esac
+    if [ -z "$CUR" ] || [ "$CUR" = "$NAME" ]; then
+        :
+    elif [ "$SLOTTED" = 0 ]; then
+        LEAVING_STAYS="$CUR is not named as an agent's window, so it stays open"
+    elif ! command -v squeue >/dev/null 2>&1; then
+        LEAVING_STAYS="no squeue here can say what $CUR holds, so it stays open"
+    elif [ -n "$(squeue -h -u "$WHO" -n "$CUR" -t R,PD -o %i 2>/dev/null)" ]; then
+        LEAVING_STAYS="$CUR still holds an allocation, so it stays open"
+    else
+        LEAVING="$CUR"
     fi
 fi
 

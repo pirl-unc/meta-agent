@@ -451,11 +451,52 @@ else
     ATTACH=(tmux attach -t "$SESS"); ATTACH_SAYS="attaching to it"
 fi
 
+# The window this start was typed in, which it leaves behind. Typing the next agent's
+# name in the window the last one ran in used to leave that window open for good: a
+# login shell, a dead allocation and a screen nobody attaches to again. So the window
+# being left goes as this one opens (the user, 2026-11-05).
+#
+# Only a window one of these launchers named is killed, which is every window whose last
+# dash-separated word is its slot number, with the time after it where a second session
+# of one agent took the name: gamer-1, gamer-1_1431. A tmux session of the person's own
+# is left alone, and so is a window that still holds an allocation of its own name: the
+# pane a name can be typed in runs nothing, but the session it belongs to may hold a
+# second window with the agent running in it, and killing a session kills all of its
+# windows. The window being started is never the window being left.
+LEAVING=""; LEAVING_STAYS=""
+if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+    CUR="$(tmux display-message -p '#S' 2>/dev/null || true)"
+    SLOT_OF="${CUR%_[0-9][0-9][0-9][0-9]}"; SLOT_OF="${SLOT_OF##*-}"
+    SLOTTED=0
+    case "$SLOT_OF" in ''|*[!0-9]*) ;; *) SLOTTED=1 ;; esac
+    if [[ -z "$CUR" || "$CUR" == "$SESS" ]]; then
+        :
+    elif [[ "$SLOTTED" == 0 ]]; then
+        LEAVING_STAYS="$CUR is not named as an agent's window, so it stays open"
+    elif ! command -v squeue >/dev/null 2>&1; then
+        LEAVING_STAYS="no squeue here can say what $CUR holds, so it stays open"
+    elif [[ -n "$(squeue -h -u "${USER:-$(id -un)}" -n "$CUR" -t R,PD -o %i 2>/dev/null)" ]]; then
+        LEAVING_STAYS="$CUR still holds an allocation, so it stays open"
+    else
+        LEAVING="$CUR"
+    fi
+fi
+# The client moves to the new window first and the window it came from is killed after:
+# the kill ends every process in that window, this script among them.
+leave_behind() {
+    [[ -z "$LEAVING_STAYS" ]] || echo "$LEAVING_STAYS"
+    [[ -z "$LEAVING" ]] || echo "+ tmux kill-session -t $LEAVING  (the window this was typed in)"
+    [[ "$DRY" == 1 ]] && return 0
+    "${ATTACH[@]}"
+    [[ -z "$LEAVING" ]] || exec tmux kill-session -t "$LEAVING"
+    exec "${ATTACH[@]}"
+}
+
 if [[ "$NEW" == 0 ]] && tmux has-session -t "$SESS" 2>/dev/null; then
     echo "$KEY already has a tmux session called $SESS: $ATTACH_SAYS"
     echo "a second concurrent session of an agent that supports it is a reader, which --new opens deliberately"
     echo "+ ${ATTACH[*]}"
-    [[ "$DRY" == 1 ]] || exec "${ATTACH[@]}"
+    leave_behind
     exit 0
 fi
 
@@ -528,5 +569,5 @@ echo "+ ${ATTACH[*]}"
 if [[ "$DRY" == 0 ]]; then
     tmux new-session -d -s "$SESS"
     tmux send-keys -t "$SESS" "$ALLOC" C-m
-    exec "${ATTACH[@]}"
 fi
+leave_behind

@@ -232,6 +232,54 @@ has "a session already running is joined by switching too" "$(cat "$L")" "switch
 has "and it says that is what it did" "$out" "switching this client to it"
 hasnt "and no second session is started" "$(cat "$L")" "new-session"
 
+# The window the start was typed in, which closes as the agent's own window opens, so
+# the window of an agent already finished with is not left open on a dead shell (the
+# user, 2026-11-05).
+mkdir -p "$T/slurm_leave"
+: > "$T/slurm_leave/queue"
+inside() {                       # <session the client is in> [a row for the fake queue]
+    printf '%s' "${2:-}" > "$T/slurm_leave/queue"
+    TMUX=inside FAKE_TMUX_SESSION="$1" PATH="$HERE/fakebin:$PATH" \
+        FAKE_SLURM_DB="$T/slurm_leave" bash "$TOOL" --jobs "$J" --dry-run probe 2>&1
+}
+out="$(inside gamer-1)"
+has "the window the start was typed in closes as the new one opens" "$out" \
+    "+ tmux kill-session -t gamer-1"
+out="$(inside gamer-1_1431)"
+has "a second session's window, which carries the time, closes too" "$out" \
+    "+ tmux kill-session -t gamer-1_1431"
+out="$(inside gamer-1 '9|gamer-1|RUNNING|c1|0:10')"
+has "a window that still holds an allocation stays open" "$out" "still holds an allocation"
+hasnt "and is not killed" "$out" "kill-session"
+out="$(inside mywork)"
+has "a tmux session of the person's own stays open" "$out" "is not named as an agent's window"
+hasnt "and is not killed" "$out" "kill-session"
+out="$(inside probe)"
+hasnt "the window being started is never the window being closed" "$out" "kill-session"
+out="$(FAKE_TMUX_SESSION=gamer-1 run probe)"
+hasnt "a start outside tmux closes nothing" "$out" "kill-session"
+# What it runs: the client moves to the new window before the old one is killed, because
+# the kill ends every process in the old window, this script among them.
+: > "$L"
+TMUX=inside FAKE_TMUX_SESSION=gamer-1 PATH="$HERE/fakebin:$PATH" FAKE_TMUX_LOG="$L" \
+    FAKE_SLURM_DB="$T/slurm_leave" bash "$TOOL" --jobs "$J" probe >/dev/null 2>&1
+has "the client is moved to the new window" "$(cat "$L")" "switch-client -t probe"
+has "and the window left behind is killed" "$(cat "$L")" "kill-session -t gamer-1"
+leave_order="$(grep -n -e switch-client -e kill-session "$L" | cut -d: -f1 | tr '\n' ' ')"
+case "$leave_order" in
+    *" "*) a="${leave_order%% *}"; b="${leave_order#* }"; b="${b%% *}"
+           [[ "$a" -lt "$b" ]] && ok "the client moves before the old window is killed" \
+               || fail "the old window is killed before the client moves" "$(cat "$L")" ;;
+    *) fail "the client did not move, or the old window was not killed" "$(cat "$L")" ;;
+esac
+: > "$L"
+TMUX=inside FAKE_TMUX_SESSION=gamer-1 PATH="$HERE/fakebin:$PATH" FAKE_TMUX_LOG="$L" \
+    FAKE_TMUX_SESSIONS=probe FAKE_SLURM_DB="$T/slurm_leave" \
+    bash "$TOOL" --jobs "$J" probe >/dev/null 2>&1
+has "joining a session already running closes the old window too" "$(cat "$L")" \
+    "kill-session -t gamer-1"
+
+
 out="$(run probe --batch)"
 has "a batch start hands the request to the broker's session tool" "$out" "tools/session.py probe"
 hasnt "and submits nothing itself" "$out" "sbatch"

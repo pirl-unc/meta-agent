@@ -1,6 +1,6 @@
 #!/bin/bash
-db="${FAKE_SLURM_DB:?}"; id=""; user=""; fmt=""
-while [ $# -gt 0 ]; do case "$1" in -j) id="$2"; shift;; -u) user="$2"; shift;; -o) fmt="$2"; shift;; esac; shift; done
+db="${FAKE_SLURM_DB:?}"; id=""; user=""; fmt=""; name=""
+while [ $# -gt 0 ]; do case "$1" in -j) id="$2"; shift;; -u) user="$2"; shift;; -o) fmt="$2"; shift;; -n) name="$2"; shift;; esac; shift; done
 if [ -n "$id" ]; then
   [ "$(cat "$db/$id.state" 2>/dev/null)" = "PENDING" ] && echo "PENDING|"
   exit 0
@@ -8,9 +8,13 @@ fi
 # listing: one line per entry in $db/queue (id|name|state|node|elapsed). The real squeue
 # prints the fields the format asks for, and one caller asks for the name alone.
 [ -f "$db/queue" ] || exit 0
-if [ "$fmt" = "%j" ]; then
-  cut -d'|' -f2 "$db/queue"
-else
-  cat "$db/queue"
-fi
+rows="$(cat "$db/queue")"
+# -n asks for one job name, which is how a launcher asks what a tmux window holds.
+[ -z "$name" ] || rows="$(printf '%s\n' "$rows" | awk -F'|' -v n="$name" '$2 == n')"
+[ -n "$rows" ] || exit 0
+case "$fmt" in
+  %j) printf '%s\n' "$rows" | cut -d'|' -f2 ;;
+  %i) printf '%s\n' "$rows" | cut -d'|' -f1 ;;
+  *)  printf '%s\n' "$rows" ;;
+esac
 exit 0

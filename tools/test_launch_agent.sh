@@ -456,6 +456,22 @@ out="$(inside brudno-pm-1 123456)"
 has "start_agent: a window still holding an allocation stays open" "$out" \
     "brudno-pm-1 still holds an allocation"
 hasnt "start_agent: and is not killed" "$out" "kill-session"
+out="$(inside gamer-1_1431)"
+has "start_agent: a second session's window, which carries the time, is closed too" "$out" \
+    "+ tmux kill-session -t gamer-1_1431"
+# With nothing to ask about what a window holds, it stays open. The stand-in folder here
+# holds no squeue, which is every container; where the suite is run somewhere that has
+# one, the case cannot be made and is not checked.
+mkdir -p "$T/bin4"
+ln -sf "$T/bin3/tmux" "$T/bin4/tmux"; ln -sf "$T/bin3/srun" "$T/bin4/srun"
+if command -v squeue >/dev/null 2>&1; then
+    ok "start_agent: a window with nothing to ask about it is not checked where squeue exists"
+else
+    out="$(PATH="$T/bin4:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=brudno-pm-1 \
+        bash "$S" meta --dry-run 2>&1)"
+    has "start_agent: with no squeue to ask, the window stays open" "$out" "no squeue here can say"
+    hasnt "start_agent: and is not killed" "$out" "kill-session"
+fi
 out="$(inside mywork)"
 has "start_agent: a tmux session of the person's own stays open" "$out" \
     "is not named as an agent's window"
