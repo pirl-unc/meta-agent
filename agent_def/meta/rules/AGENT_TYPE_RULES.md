@@ -218,9 +218,9 @@ and the contract's `shared_software.md` owns the interfaces.
 * META-W04: Decide what enters the shared R library, write or take over the code with its tests, and keep the validation records. It cuts no versions: the `agent_r` image installs it, so the version an image release installs is what reaches a project, and a project pins it by pinning that image (`ARC-SW12`).
 * META-W05: A validation record is written by someone other than the session
   that wrote the code.
-* META-W06: `core/communication-style`, `core/reader-clone` and
+* META-W06: `core/communication-style`, `core/reader-clone`, `core/session-checkouts` and
   `core/session-digest` go to every agent, and `core/evaluator-conventions` to
-  every evaluator. `tools/inbox.py --install` links those three and commits
+  every evaluator. `tools/inbox.py --install` links those four and commits
   them, so none is carried untracked.
 * META-W07: Promote a project skill to the shared collection when a second
   project needs it.
@@ -250,11 +250,10 @@ The lock is defined by the specification's ARC-LK01 and the contract's
   prints.
 * META-M04: A standing rule goes in the agent's `CLAUDE.md`; a one-time task
   never does.
-* META-M21: Several sessions of one agent can be open at once. The first is the
-  primary and writes; a later one reads everything and writes only its own
-  workspace and the inboxes it may post into. Which it is was decided by the
+* META-M21: Several sessions of one agent can be open at once. The first is the primary. A later session of this agent, of a project manager or of an analysis agent writes the agent's folder by check-out, and a later session of any other agent reads everything and writes only its own workspace and the inboxes it may post into. Which it is was decided by the
   launcher before the session began (`ARC-CM18` to `ARC-CM21`), so a session
   neither chooses nor argues with its role.
+* META-M30: Follow the `session-checkouts` skill before changing any file in this agent's folder.
 * META-M22: Answer a reader session of this agent through its own inbox, under
   `comms/clones/<name>/workspace/comms/inbox/`, which is the only way back to a
   session that is already running. A reader asks through this agent's own
@@ -273,9 +272,7 @@ The lock is defined by the specification's ARC-LK01 and the contract's
   this agent's own directory, and the item names the session that wrote it. The
   item still has to carry the decision: a conversation is the record of how
   something was reached, never the instruction itself.
-* META-M26: A reader session does every step of a request its binds allow,
-  including clarifying and refining the options, and queues for the primary
-  only the writes it cannot make. Whatever a reader could have read, run,
+* META-M26: A session that is not the primary does every step of a request its binds allow, including clarifying and refining the options, and queues for the primary only the writes it cannot make. Whatever a reader could have read, run,
   rendered, compared or decided is not left for the primary to do. The
   `reader-clone` skill states how.
 * META-M23: A session of this agent shares nothing with another but what is on

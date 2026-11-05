@@ -5,6 +5,8 @@ collection is no longer released; later entries are headed by their date.
 
 ## 2026-11-05
 
+- `reader-clone`: its opening names both kinds of later session, because a later session of the Meta-Agent, a project manager or an analysis agent now writes that agent's folder by check-out and is not a reader (`MQ107`). Every `RDR-` requirement is preserved: each already holds for any session that is not the primary, and the one about a write outside its binds holds for both (this agent, 2026-11-05).
+
 - `session-checkouts`: new, and linked into every agent (`CKO-T01` to `CKO-P04`). Several sessions of one agent now write that agent's folder at once, and binds cannot keep them apart, because a bind is fixed when a container starts: a session takes the paths it is about to change, with a reason, and gives them back, and a request takes every path or none so two sessions cannot deadlock. The skill says what to take, how little to hold and for how long, how a change ends in each kind of agent, and what stays with the primary: a job, a release and a project's lock. It is live in an agent whose folder has a `comms/checkouts/`, which the launcher creates at the first start of a clone that writes (the user, 2026-11-05, recorded as `MQ107`).
 
 - `session-digest`: a reader's part of a sleep covers every session in its own slot that has no digest, not its own alone (`SDG-N06`). A slot runs many sessions and only the primary could reach their transcripts under the old wording, so a slot's earlier sessions waited for the primary while the reader that could read them sat idle; one reader read the requirement the broader way and digested the session before its own, which is the reading now written down (slot Will of this agent, 2026-11-05).

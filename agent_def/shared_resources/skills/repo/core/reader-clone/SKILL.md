@@ -5,7 +5,7 @@ description: "How a reader session, any session of an agent that is not its prim
 
 # Reader clone
 
-A reader session reads everything its agent reads and writes only its own workspace and the inboxes it may post into. The primary writes everything else, and it is one session doing every agent's maintenance. The reader's job is to leave the primary as little to do as the binds allow.
+A session that is not the primary reads everything its agent reads. A reader writes only its own workspace and the inboxes it may post into; a clone that writes also writes the agent's folder by check-out, under the `session-checkouts` skill. The primary writes everything else, and it is one session doing every agent's maintenance. The reader's job is to leave the primary as little to do as the binds allow.
 
 ## What the reader does itself
 

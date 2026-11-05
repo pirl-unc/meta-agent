@@ -2408,3 +2408,36 @@ questions:
   consequences: >-
     Until it is answered, three of that manager's items stay open, the Reproducibility Audit's
     clone carries none of that code (`MQ105`), and a lost disk loses it.
+
+- id: MQ107
+  question: >-
+    Can later sessions of an agent do real work at the same time as the primary, rather
+    than only read and queue?
+  state: decided
+  decision: >-
+    Yes, for the Meta-Agent, the project manager and the analysis agent. A later session of
+    one of these binds the agent's own folder as the primary does and writes it by check-out:
+    it takes the paths it changes, each with a reason, and releases them when finished. All
+    sessions share one Git working tree. A clone keeps its own workspace, drafts there, and
+    takes paths only to install, test and commit. The job spool, releases and project locks
+    stay with the primary. Every other agent type's later session stays a reader. A clone
+    binds read-only everything outside the agent's own folder, because a check-out covers
+    only that folder.
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    Asked by the user in the session Mario. The user chose one shared working tree over a
+    Git clone per session, named the three agent types, and kept the spool and releases
+    with the primary. That widens the filesystem boundary in ARC-CM19, which needs the
+    user's approval under META-X01, and the user gave it in these answers.
+
+    The check-out is not a security boundary: every session is the same agent, and a clone
+    can still change a tool the primary runs. It guards against accidents. Write, Edit and
+    NotebookEdit are refused at the call; a shell write is reported after the command;
+    a commit by an agent that commits for itself is refused at Git's pre-commit hook. Reads
+    are not protected, so a session can read a file mid-edit.
+
+    Tested on the NFS mount on 2026-11-05: a plain commit from one session carried in a file
+    another had staged; a commit naming its paths did not; two sessions committing in a
+    tight loop failed 31 of 40 times on index.lock with no retry, and none failed with the
+    tool's retry.
