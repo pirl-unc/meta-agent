@@ -72,3 +72,15 @@ Not started, and left pending. The sleep and the Dotti manager's outbox were thi
 One part of its specification is already carried out, so the pass should skip it: the thirteen statements saying the contract is pinned per project are corrected in nine files (`fa5c328` in `analysis_agent_def`), which was the survey's own disagreement between a higher rule and a lower one that had its own item.
 
 The worklist carries the pass, with the survey named as its specification and the two-commits-per-file rule this item settles.
+
+## Progress, 2026-11-05, primary session 15478283: the rewrap half is done
+
+The first of the two commits this item specifies per file is made, in both repositories (`b800c97` here, `f16555f` in the analysis domain), and it changes no requirement's words.
+
+* 592 requirements across 21 rule files are each on one line now. The rewrapper and its checks are installed as `tools/rewrap_requirements.py` and its test.
+* Verified twice, as this session's own roll-up point about building the inventory first asks: the tool verifies each file after writing against the copy in memory and restores any whose ids, order, words or other lines moved, and none was refused; and an inventory of all 786 requirements in those files, taken before the pass and compared after, reports no id moved and no words changed.
+* Two requirements stay wrapped for a person, because their continuation holds nested bullets whose nesting carries meaning: this agent's approval list and the presenter's requirement about a warning on a slide.
+
+**What is left, and why it is not in this session.** The promotions and the demotions, which are the survey's other three sections: nine rule families two projects wrote separately that belong to the type, 26 families several types wrote separately that belong to the general tier or a shared skill with 191 duplicate lines, five disagreements between a higher rule and a lower one, and eight rules too specific for their tier. Each is a judgment per family, with the requirement-change report the `instruction-file-maintenance` skill asks for, and the rewrap being in first is what makes each of those diffs readable. One of the five disagreements is already settled: nine type-rule files stopped saying the contract is pinned per project (`fa5c328` in the analysis domain).
+
+The item stays open for that half.
