@@ -553,13 +553,43 @@ class Registry:
             return copy
         return self.layout_projects[self.agent(name)["project"]]["path"]
 
+    def newest_contract(self):
+        """The newest contract release in the folder site.yaml's paths.contracts names.
+
+        No lock pins the Analysis Contract (`MQ95`, `ARC-LK32`): every project reads the
+        newest release. The contract travels with its domain's definition repository
+        rather than with the general one, so it is not under site.yaml's resources."""
+        named = str(self.paths.get("contracts") or "")
+        if not named:
+            return ""
+        rel = [d for d in sorted(Path(named).glob("v*")) if VERSION.match(d.name)]
+        if not rel:
+            return ""
+        return str(max(rel, key=lambda d: _vtuple(d.name)))
+
     def _contract_dir(self, project, cv):
-        """Where the contract version a project pins is read. The project's own lock names
-        the path, and the contract travels with its domain's definition repository rather
-        than with the general one, so this is not derived from site.yaml's resources."""
+        """Where the contract a session reads is: the path the project's lock names, where a
+        copy made for an adversarial run still pins one; the release of the version it
+        names; otherwise the newest release, which is what every project reads."""
         doc = _read(self.in_project(project, "contract.lock.yaml"))
-        return str(((doc.get("contract") or {}).get("path")) or "") \
-            or f"{self.paths['resources']}/contracts/versions/{cv}"
+        named = str(((doc.get("contract") or {}).get("path")) or "")
+        if named:
+            return named
+        if VERSION.match(cv or ""):
+            # The releases are in the folder paths.contracts names, beside the domain's
+            # definitions; the resources path held them until the fold moved them (MQ96),
+            # so that folder is still read where the release is there and not here.
+            for where in (str(self.paths.get("contracts") or ""),
+                          f"{self.paths['resources']}/contracts/versions"):
+                if where and (Path(where) / cv).is_dir():
+                    return str(Path(where) / cv)
+            _fail(f"{self.lock_file(project)} pins contract {cv}, and no release of that "
+                  f"version is in {self.paths.get('contracts') or 'site.yaml paths.contracts'}")
+        newest = self.newest_contract()
+        if not newest:
+            _fail(f"{self.lock_file(project)} pins no contract and site.yaml names no "
+                  "paths.contracts, so the contract release to bind cannot be found")
+        return newest
 
     def _registry_fill(self, name, text, run=None):
         """A registry row's path with this machine's values in place of its names."""
@@ -918,14 +948,26 @@ class Registry:
         return here
 
     def lock(self, project):
-        """The contract and image versions a project's lock pins, checked to be versions."""
-        doc = _read(self.in_project(project, "contract.lock.yaml"))
+        """The contract and image versions a project's lock pins.
+
+        The image is pinned and is checked to be a version. The contract is not: the
+        decision that a lock pins only what alters an output (`MQ95`) took that block out
+        of every lock, and requiring it refused every session of all four projects from
+        the evening of 2026-11-04 (the Dotti manager, 2026-11-05). An empty contract
+        version means the newest release, which `_contract_dir` resolves. A lock that
+        still names one, as a copy made for an adversarial run can, is read as before.
+        """
+        at = self.in_project(project, "contract.lock.yaml")
+        doc = _read(at)
         cv = str(((doc.get("contract") or {}).get("version")) or "")
         iv = str(((doc.get("image") or {}).get("version")) or "")
-        if not VERSION.match(cv):
-            _fail(f"{project}/contract.lock.yaml: contract.version {cv!r} is not vX.Y.Z")
+        if cv and not VERSION.match(cv):
+            _fail(f"{at}: contract.version {cv!r} is not vX.Y.Z")
         if not VERSION.match(iv):
-            _fail(f"{project}/contract.lock.yaml: image.version {iv!r} is not vX.Y.Z")
+            # The path that was read, not the project root with the plain name against it:
+            # the message named a root lock that does not exist and is not needed, and the
+            # project was sent to create one (the Dotti manager, 2026-11-05).
+            _fail(f"{at}: image.version {iv!r} is not vX.Y.Z")
         return cv, iv
 
     # -- the plan --------------------------------------------------------------------
@@ -952,7 +994,7 @@ class Registry:
         if project and (role["image"]["from"] == "lock" or "{contract}" in bindstr
                         or "{lock_copy}" in bindstr):
             cv, iv = self.lock(project)
-            contract = f"{res}/contracts/versions/{cv}"
+            contract = self._contract_dir(project, cv)
             plan.lock_source = self.lock_file(project)
         if "{workflows_dev}" in bindstr and not self.paths.get("workflows_dev"):
             _fail(f"{name}: role {a['role']} binds the canine LENS development clone, "
