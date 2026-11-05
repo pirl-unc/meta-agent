@@ -2691,3 +2691,29 @@ questions:
     the one place a time is set and a later pass has nothing to lower; the four that
     remain are raises above their kind. Their `basis` lines still describe the time
     reasoning that produced them, and the next pass rewrites those.
+
+- id: MQ117
+  question: How much time headroom does this cluster's queue actually allow?
+  state: decided
+  decision: >-
+    Enough that the limits go up again. A job of no stated kind and an analysis step get
+    eight hours, an auditor's recompute of one subject four, a whole chain in a clone
+    twenty-four, and an unattended session stays at eight. This supersedes the four
+    defaults set earlier the same day in `MQ116`, whose rule stands untouched: time is
+    still never tuned down, and a per-job entry still exists only to give a job more than
+    its kind (`RES-C19`).
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    `MQ116` named backfill as what the headroom trades away, and the user said the cluster
+    has not typically been that packed. Measured from `broker.log` over 3,002 jobs that
+    record both a submit and a start: the median wait from submit to start is 83 seconds,
+    the 75th percentile 167 seconds and the 90th under ten minutes, with five waits over
+    an hour in a month. So the backfill cost is not real here and was removed as a reason.
+    On the other side, 11 batch jobs have been killed for time, and each one cancelled the
+    jobs that depended on it: one Hess step took a summary step with it and one Brudno
+    step took two figures. The 193 other records holding `TIMEOUT` are interactive
+    allocations reaching the end of their own eight hours, which is not a failure. What
+    still argues against a longer limit is a hung job holding its node until it, which is
+    why an unattended session stays at eight hours: a session is the kind that hangs, and
+    one sat on a trust prompt nobody could answer on this day.
