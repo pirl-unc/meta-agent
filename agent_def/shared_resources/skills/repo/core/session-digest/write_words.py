@@ -62,6 +62,22 @@ def write_words(path: pathlib.Path, out: pathlib.Path) -> int:
         except Exception:
             continue
         who = e.get("type")
+        # A message the user sends while the agent is working is recorded as an
+        # `attachment` entry of its own and as no `user` entry, so the filter
+        # below drops it. Those interjections are the corrections a digest
+        # exists to quote (`SDG-S02`): one of them, read back from the request
+        # payload, was the only citation of a digest that could not be carried
+        # across when the payload stopped being copied (2026-11-05).
+        att = e.get("attachment") or {}
+        if who == "attachment" and att.get("type") == "queued_command" \
+                and (att.get("origin") or {}).get("kind") == "human":
+            body = (att.get("prompt") or "").strip()
+            if body:
+                turn += 1
+                sent = str(e.get("uuid") or "")[:8]
+                lines.append(f"## [t{turn:03d}] user (sent mid-turn)"
+                             + (f"  `{sent}`" if sent else "") + f"\n\n{body}\n")
+            continue
         # An `api-request-blob` entry carries the whole request sent to the
         # model: the managed rule file, the agent's own, and every hook's
         # output. Copying those entries made the conversation of a session with

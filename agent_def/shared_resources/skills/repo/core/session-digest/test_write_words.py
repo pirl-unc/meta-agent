@@ -92,5 +92,24 @@ with tempfile.TemporaryDirectory() as t:
     ok(body.count("## [t") == 2, "the request sent to the model is not copied as a turn")
     ok("sent again" not in body, "nothing of the request payload reaches the conversation")
 
+    # A message the user sends while the agent is working reaches the transcript
+    # as an attachment entry of its own and as no user entry, and the digest of
+    # one session cited such a message (2026-11-05).
+    midturn = d / "midturn"
+    midturn.mkdir()
+    tr = transcript(midturn, "5e36aef7-43c4-4307-b372-a485e3c59aeb", 2)
+    with open(tr, "a") as fh:
+        fh.write(json.dumps({
+            "type": "attachment",
+            "uuid": "7144e309",
+            "timestamp": "2026-10-28T12:00:09Z",
+            "attachment": {"type": "queued_command", "prompt": "never mind, that is done",
+                           "origin": {"kind": "human"}},
+        }) + "\n")
+    run(midturn)
+    body = (midturn / "words" / "2026-10-28_5e36aef7.md").read_text()
+    ok(body.count("## [t") == 3, "a message the user sent mid-turn is a turn of the conversation")
+    ok("never mind, that is done" in body, "the words of that message are in the copy")
+
 print(f"\n{failed} expectation(s) failed")
 sys.exit(1 if failed else 0)
