@@ -5,6 +5,8 @@ collection is no longer released; later entries are headed by their date.
 
 ## 2026-11-05
 
+- `evaluator-conventions`: where a check that needs a new library entry goes (`EVA-V09`). Six evaluators each carried the same rule in their own type file, identical but for their own folder name in the path, and every copy already cited the two library rules beside it. `CTX-B05`, `FIG-B04`, `RAT-B04`, `REP-B08`, `STA-B04` and `TRA-B04` are removed and this one requirement carries all of what they said: the entry goes in `lib/` in the agent's own folder with its test, never in the shared library, and `install_lib.py` copies it into the results beside the shared code (this agent, 2026-11-05).
+
 - `session-checkouts`: release before the end of a turn rather than leaving a command to release later (`CKO-R05`). A session left two paths held across several turns because the command that would have committed and released them was waiting on a slow pass, which is the shape `CKO-H03` already forbids; the requirement names it, and the tool now ends a hold that records no job on its age, so a session that is not running keeps no path from one that is (the user, 2026-11-05).
 
 - `session-checkouts`: a session says in its reply which paths it took and released, why it took them, and what an open hold waits on (`CKO-S01` to `CKO-S03`). The holds are a file another session reads, and without the reply naming them the user reads work that is invisible and another session reads a list of paths with no account of what they are for. The paths are named rather than counted (the user, 2026-11-05).

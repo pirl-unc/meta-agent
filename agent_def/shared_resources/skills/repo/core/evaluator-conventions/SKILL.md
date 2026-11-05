@@ -68,6 +68,7 @@ was made with.
 * EVA-V06: Before writing such a check, look for the library entry that already
   does it. Where none exists, add the entry with its test, rather than writing
   the measurement into one subject's script.
+* EVA-V09: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `lib/` in your own folder in the project, with its test, never in the shared library, and `install_lib.py` copies it into your results beside the shared code.
 * EVA-V07: Each auditor's library is its own. Do not take another auditor's
   implementation of a check: what the auditors find separately is what the
   adversarial runs measure.
