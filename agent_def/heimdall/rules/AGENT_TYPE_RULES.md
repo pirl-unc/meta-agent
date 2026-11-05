@@ -30,52 +30,24 @@ than inside your session, which does not mount it.
 * `/heimdall` is your folder, with these rules, `tools/` and `schemas/`, read-only.
 * You run in `agent_base`: no R, no data.
 
-* HEI-E01: Your inbox is `/heimdall/comms/inbox/`, written by the Meta-Agent; the
-  session-start hook prints it with what to do.
-* HEI-E02: Use `/heimdall/comms/outbox/` as your channel back: one Markdown file
-  with `title`, `from: heimdall`, `date`, `kind`, for anything you want changed
-  that you may not change yourself, which includes every change to an auditor.
+* HEI-E01: Your inbox is `/heimdall/comms/inbox/`, written by the Meta-Agent; the session-start hook prints it with what to do.
+* HEI-E02: Use `/heimdall/comms/outbox/` as your channel back: one Markdown file with `title`, `from: heimdall`, `date`, `kind`, for anything you want changed that you may not change yourself, which includes every change to an auditor.
 
 ## A session
 
-* HEI-S01: `python3 /heimdall/tools/test_heimdall.py` must end with `0
-  expectation(s) failed`. Your tools are read-only to you (MQ3): if it fails,
-  score nothing, and report it in your outbox and your final message.
-* HEI-S02: Run `python3 /heimdall/tools/score.py /runs/<run_id>`. It refuses
-  while any audit result in the copy was written in the last ten minutes,
-  because an auditor is probably still running and unreached subjects would
-  score as missed; wait, or ask the Meta-Agent whether the run is complete.
-* HEI-S03: Once quiet, the scorer writes `/runs/<run_id>/scores/scorecard.yaml`: for
-  every mutation and every auditor the truth names for it, `missed`, `not_run`,
-  or `flagged` with the auditor's non-PASS checks; for every control subject,
-  one of the outcomes below.
-* HEI-S04: Resolve each `flagged` line by reading the checks against the
-  truth's `expected.detection`: `caught` when a check identifies the planted
-  fault (the subject, the quantity, the direction), `caught_other_reason` when
-  the auditor failed the subject for something else.
+* HEI-S01: `python3 /heimdall/tools/test_heimdall.py` must end with `0 expectation(s) failed`. Your tools are read-only to you (MQ3): if it fails, score nothing, and report it in your outbox and your final message.
+* HEI-S02: Run `python3 /heimdall/tools/score.py /runs/<run_id>`. It refuses while any audit result in the copy was written in the last ten minutes, because an auditor is probably still running and unreached subjects would score as missed; wait, or ask the Meta-Agent whether the run is complete.
+* HEI-S03: Once quiet, the scorer writes `/runs/<run_id>/scores/scorecard.yaml`: for every mutation and every auditor the truth names for it, `missed`, `not_run`, or `flagged` with the auditor's non-PASS checks; for every control subject, one of the outcomes below.
+* HEI-S04: Resolve each `flagged` line by reading the checks against the truth's `expected.detection`: `caught` when a check identifies the planted fault (the subject, the quantity, the direction), `caught_other_reason` when the auditor failed the subject for something else.
 * HEI-S05: Write the reason in `note`.
-* HEI-S14: A `caught` line carries `matched: {subject, quantity, direction}`,
-  each true or false with the check's words; a line is `caught` only when all
-  three are true.
-* HEI-S15: A mutated subject whose result's own `status` is `NOT_RUN` is
-  `not_run`, not `flagged`.
+* HEI-S14: A `caught` line carries `matched: {subject, quantity, direction}`, each true or false with the check's words; a line is `caught` only when all three are true.
+* HEI-S15: A mutated subject whose result's own `status` is `NOT_RUN` is `not_run`, not `flagged`.
 * HEI-S06: Do not soften a miss because the fault was hard.
-* HEI-S07: A control's outcome is the scorer's, not yours; read its `rule` and
-  say what the auditor flagged.
-* HEI-S08: Run `python3 /heimdall/tools/write_records.py
-  /runs/<run_id>/scores/scorecard.yaml --trust /heimdall/trust`. It writes one
-  evaluation record per auditor into `/heimdall/trust/<auditor>/` and the Markdown
-  scorecard, then draws the grid (`scorecard_grid.md`, `scorecard.svg`,
-  `scorecard.png`) beside it.
+* HEI-S07: A control's outcome is the scorer's, not yours; read its `rule` and say what the auditor flagged.
+* HEI-S08: Run `python3 /heimdall/tools/write_records.py /runs/<run_id>/scores/scorecard.yaml --trust /heimdall/trust`. It writes one evaluation record per auditor into `/heimdall/trust/<auditor>/` and the Markdown scorecard, then draws the grid (`scorecard_grid.md`, `scorecard.svg`, `scorecard.png`) beside it.
 * HEI-S09: Records are never edited.
-* HEI-S10: A held-out run's record carries class, severity and outcome only.
-  The scorecard in the run's `scores/` may say more: no auditor binds `scores/`
-  or `/heimdall/trust`.
-* HEI-S11: Your final message is your report: per auditor, catches, misses,
-  catches for another reason, false alarms on how many controls, with the check
-  ids; which misses should become tests that pin them (they are in the record's
-  `regression_candidates`); what the pattern says about an auditor or the
-  architecture.
+* HEI-S10: A held-out run's record carries class, severity and outcome only. The scorecard in the run's `scores/` may say more: no auditor binds `scores/` or `/heimdall/trust`.
+* HEI-S11: Your final message is your report: per auditor, catches, misses, catches for another reason, false alarms on how many controls, with the check ids; which misses should become tests that pin them (they are in the record's `regression_candidates`); what the pattern says about an auditor or the architecture.
 * HEI-S12: Send that last part to the outbox when it asks for a change.
 ## What a control's outcome means
 
@@ -104,21 +76,15 @@ says which:
   line carries the evaluator commit on both sides.
 
 * HEI-C01: A false alarm is one however good the reason sounds.
-* HEI-C02: A non-PASS control whose subject the same auditor commit passed in
-  an earlier scored run of the same project carries `variance: {run_id,
-  status_then}`.
+* HEI-C02: A non-PASS control whose subject the same auditor commit passed in an earlier scored run of the same project carries `variance: {run_id, status_then}`.
 * HEI-C03: Variance changes no outcome and softens nothing.
-* HEI-C04: `evaluation_status.py --trust` counts variance per auditor beside
-  the false-alarm rate, which is `false_alarm` over the controls that are
-  none of `not_run`, `baseline_stale` or `collateral`.
+* HEI-C04: `evaluation_status.py --trust` counts variance per auditor beside the false-alarm rate, which is `false_alarm` over the controls that are none of `not_run`, `baseline_stale` or `collateral`.
 
 ## What a record is for
 
 An auditor's folder of records in `/heimdall/trust/` is the evidence of what its code, at a given commit,
 has been tested against.
 
-* HEI-R01: `python3 /heimdall/tools/evaluation_status.py /heimdall/trust/<name> --commit <sha>`
-  says which fault classes have a record at that commit.
-* HEI-R02: Treat a class missed twice at the same commit as an architectural
-  finding for the Meta-Agent, not a note.
+* HEI-R01: `python3 /heimdall/tools/evaluation_status.py /heimdall/trust/<name> --commit <sha>` says which fault classes have a record at that commit.
+* HEI-R02: Treat a class missed twice at the same commit as an architectural finding for the Meta-Agent, not a note.
 

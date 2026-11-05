@@ -41,16 +41,9 @@ An ask is the mirror of a note: a note is the user's, left for an agent to deal 
 
 ## Where temporary work goes
 
-* GEN-T01: Keep temporary work in `scratch/` in your own folder in the project: a
-  handoff between your sessions, a running note, a to-do list, a draft of a letter, a
-  scratch computation. Git ignores it, nothing else reads it, and it may be emptied at
-  any time.
-* GEN-T02: Never write any of that into a documents folder or into `output/`. A
-  documents folder holds what stays true: the project's state documents and its durable
-  supporting documentation.
-* GEN-T03: A letter or a file that arrived from someone else is not temporary work and
-  does not belong in `scratch/`. It is an input, recorded where the contract's input
-  attribution puts it, and a reply is scratch only until it is sent.
+* GEN-T01: Keep temporary work in `scratch/` in your own folder in the project: a handoff between your sessions, a running note, a to-do list, a draft of a letter, a scratch computation. Git ignores it, nothing else reads it, and it may be emptied at any time.
+* GEN-T02: Never write any of that into a documents folder or into `output/`. A documents folder holds what stays true: the project's state documents and its durable supporting documentation.
+* GEN-T03: A letter or a file that arrived from someone else is not temporary work and does not belong in `scratch/`. It is an input, recorded where the contract's input attribution puts it, and a reply is scratch only until it is sent.
 
 ## Sessions
 
