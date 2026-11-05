@@ -104,6 +104,18 @@ def time_s(s):
     return days * 86400 + hms[0] * 3600 + hms[1] * 60 + hms[2]
 
 
+def mem_text(mb):
+    """Memory as a request writes it, from megabytes: whole gigabytes where it divides."""
+    mb = int(mb + 0.999)
+    return f"{mb // 1024}G" if mb >= 1024 and mb % 1024 == 0 else f"{mb}M"
+
+
+def time_text(seconds):
+    """A time limit as a request writes it, from seconds."""
+    seconds = int(seconds)
+    return f"{seconds // 3600:02d}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+
+
 def session_model(policy, settings=None):
     """The model an unattended session runs on, or None to leave it to the account.
 
@@ -152,6 +164,11 @@ def resources(policy, job, settings=None):
     for k in ("cpus", "mem", "time"):
         if tuned.get(k):
             base[k] = tuned[k]; source[k] = "settings"
+    # What a retry the broker wrote must ask for wins over the entry: the entry is what
+    # completed runs used, and the job this one repeats has just died above it.
+    for k in ("cpus", "mem", "time"):
+        if (job.get("retry_raise") or {}).get(k):
+            base[k] = job["retry_raise"][k]; source[k] = "retry"
     caps = policy.get("caps") or {}
     capped = []
     if caps.get("cpus") and int(base["cpus"]) > int(caps["cpus"]):
@@ -1077,6 +1094,11 @@ def finalize(spool, jobdir, st, policy=None):
     log(f"{spool.name}/{jobdir.name}: {state} exit {code} in {main[3]}, maxrss {st['max_rss']}, cpu {st['cpu_time']}")
     tell_when_done(policy, spool, jobdir, job, st)
     follow_unfinished(spool, jobdir, st)
+    if policy and state in STARVED:
+        try:
+            retry_starved(policy, spool, jobdir, job, st)
+        except Exception as e:  # a retry problem never changes how the job ended
+            log(f"{spool.name}/{jobdir.name}: retry: {type(e).__name__}: {e}")
 
 
 def tell_when_done(policy, spool, jobdir, job, st):
@@ -1178,6 +1200,122 @@ def cancel(spool, jobdir, st):
     st.update({"state": "CANCELLED", "reason": "cancelled by the agent", "exit_code": 1, "ended_at": now()})
     write(jobdir / "status.yaml", st)
     log(f"{spool.name}/{jobdir.name}: cancelled")
+
+
+# The two ways a job can die for want of what it asked for, and what more of it to ask
+# for. Slurm never kills a job for having too few CPUs: one with too few runs slowly and
+# finishes, so a death says nothing about them and the agent that measures CPU time per
+# script is the one that raises them.
+STARVED = {"OUT_OF_MEMORY": "mem", "TIMEOUT": "time"}
+
+
+def retry_raise_for(policy, job, st, settings):
+    """What a job killed for want of memory or time should ask for: twice what it had,
+    and never above the caps. None where it already had the cap, because then there is
+    nothing left to ask for and the agent is told instead (its outbox)."""
+    what = STARVED.get(st.get("state") or "")
+    if not what:
+        return None
+    res = resources(policy, job, settings)[0]
+    caps = policy.get("caps") or {}
+    size, text = (mem_mb, mem_text) if what == "mem" else (time_s, time_text)
+    had = size(res[what])
+    want = had * 2
+    if caps.get(what):
+        cap = size(caps[what])
+        if had >= cap:
+            return None
+        want = min(want, cap)
+    return {what: text(want)}
+
+
+def copy_request(spool, jobdir, job, suffix, extra):
+    """Write a request that repeats this one, and return its id.
+
+    The broker writes the new request's state record itself, with the context the request
+    it repeats was stamped with: a request that names a context of its own is refused
+    (stamp()), and a repeat has to run where the original ran.
+    """
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "_", str(job.get("name") or job.get("kind") or "job"))[:40]
+    jid = f"{time.strftime('%Y%m%d_%H%M%S', time.gmtime())}_{suffix}_{slug or 'job'}"
+    d = spool / jid
+    if d.exists():
+        return None
+    new = {k: v for k, v in job.items() if k not in ("job_id", "submitted_at", "reason")}
+    new["job_id"] = jid
+    new["submitted_at"] = now()
+    new.update(extra)
+    parent = context_record(spool.name, jobdir.name)
+    sf = Path(REG["jobs"], "state", spool.name, f"{jid}.yaml")
+    sf.parent.mkdir(parents=True, exist_ok=True)
+    write(sf, {"kind": job.get("kind") or "default",
+               "context": parent.get("context") or {k: "default" for k in CONTEXT_KEYS},
+               "endorsed": bool(parent.get("endorsed")), "stamped_at": now(), "repeats": jobdir.name})
+    d.mkdir()
+    write(d / "job.yaml", new)
+    return jid
+
+
+def retry_starved(policy, spool, jobdir, job, st):
+    """A job killed for want of memory or time, asked for again once with twice as much.
+
+    The tuning is set tight from what completed runs used, so a step whose data has grown
+    dies rather than slows, and every such death waited for an agent to notice it and ask
+    again with more; one retry makes that a delay instead. A job that merely failed is
+    left alone, because its script is wrong and not its allocation. An agent session is
+    left alone too: a session that runs out of its hours has work half done, which is for
+    the follow-up session, not for a longer allocation.
+    """
+    if not policy.get("retry_starved", True):
+        return
+    if (job.get("kind") or "default") == "agent_session" or job.get("retry_of"):
+        return
+    settings = read(tuning_folder(Path(REG["jobs"])) / "settings" / f"{spool.name}.yaml") if REG.get("jobs") else {}
+    raise_to = retry_raise_for(policy, job, st, settings)
+    if not raise_to:
+        log(f"{spool.name}/{jobdir.name}: {st.get('state')} with the cap already asked for; not repeated")
+        return
+    said = ", ".join(f"{k} {v}" for k, v in sorted(raise_to.items()))
+    jid = copy_request(spool, jobdir, job, "retry",
+                       {"retry_of": jobdir.name, "retry_raise": raise_to,
+                        "reason": f"{jobdir.name} ended {st.get('state')}; asked again with {said}"})
+    if not jid:
+        return
+    st["retried_as"] = jid
+    write(jobdir / "status.yaml", st)
+    log(f"{spool.name}/{jid}: repeats {jobdir.name}, which ended {st.get('state')}, with {said}")
+
+
+def requeue_behind_retry(spool, jobdir, job, st):
+    """A request cancelled because the job it waited on died, asked for again behind that
+    job's retry.
+
+    Chained jobs are submitted `afterok`, so when one dies everything behind it is
+    cancelled; a retry that repairs the dead job alone leaves the rest of the chain in
+    the state the death left it. One link moves per pass: the next request waits on this
+    one's repeat, which exists once this pass has written it.
+    """
+    if st.get("requeued_as") or job.get("requeue_of"):
+        return
+    after = list(job.get("after") or [])
+    swap = {}
+    for dep in after:
+        depdir = registry_mod.request_dir(spool, dep)
+        ds = read(depdir / "status.yaml") if depdir is not None else {}
+        if ds.get("retried_as") or ds.get("requeued_as"):
+            swap[dep] = ds.get("retried_as") or ds.get("requeued_as")
+    if not swap:
+        return
+    moved = [swap.get(x, x) for x in after]
+    died = ", ".join(sorted(swap))
+    jid = copy_request(spool, jobdir, job, "again",
+                       {"requeue_of": jobdir.name, "after": moved,
+                        "reason": f"{jobdir.name} was cancelled when {died} died; this waits on its repeat"})
+    if not jid:
+        return
+    st["requeued_as"] = jid
+    write(jobdir / "status.yaml", st)
+    log(f"{spool.name}/{jid}: repeats {jobdir.name}, cancelled behind {died}, and waits on {', '.join(moved)}")
 
 
 def mirror_name(repo):
@@ -1683,6 +1821,13 @@ def one_pass(jobs_dir):
                     active += 1
             elif state in ("PENDING", "RUNNING") and fresh:
                 refresh(spool, d, st, by_job, policy)
+            elif state == "CANCELLED" and st.get("reason") != "cancelled by the agent":
+                # All three places that cancel a request behind a dead dependency are
+                # caught here, on the pass after the retry was written.
+                try:
+                    requeue_behind_retry(spool, d, read(d / "job.yaml"), st)
+                except Exception as e:  # a requeue problem never stops the pass
+                    log(f"{spool.name}/{d.name}: requeue: {type(e).__name__}: {e}")
     # Before the mirror, because this is what a release has to be reported by and the
     # fetch below is the pass's longest step.
     try:

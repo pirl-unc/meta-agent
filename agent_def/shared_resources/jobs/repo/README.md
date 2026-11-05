@@ -212,6 +212,18 @@ for the cross-agent form:
   the dependency named, so a wait of hours is visible in `status.yaml` and in the
   dashboard rather than looking like a request nothing has picked up.
 
+## A job killed for want of memory or time is asked for again
+
+The tuning is set tight from what completed runs used, so a step whose data has grown dies rather than slows. The broker writes such a job again itself, and an agent no longer waits for someone to notice.
+
+- **Once, with twice what it had.** A job whose allocation ended `OUT_OF_MEMORY` is written again with twice the memory, one that ended `TIMEOUT` with twice the time, and neither above `caps`. A job that already asked for the cap is not repeated, and the log says so.
+- **The raise wins over a tuning entry**, which otherwise wins over anything a request asks for: the entry is what completed runs used, and this job has just died above it. The new request carries it as `retry_raise`, says which request it repeats in `retry_of`, and the `status.yaml` of the job that died names its repeat in `retried_as`.
+- **CPUs are not raised.** Slurm never kills a job for having too few: one with too few runs slowly and finishes, so a death says nothing about them. They are tuned from the CPU time every completed run records.
+- **A job that merely failed is left alone**, because its script is wrong rather than its allocation. So is an `agent_session` that ran out of its hours: that is work half done, which the follow-up session picks up.
+- **The chain behind it follows the repeat.** Chained jobs are submitted `afterok`, so a death cancels everything behind it. Each cancelled request is written again waiting on the repeat, one link a pass, and names it in `requeued_as`.
+- **An agent waiting on the job waits on its repeat.** `jobs.py wait` follows `retried_as` and `requeued_as`, and `jobs.py status` names the repeat in the row, so a wait that would otherwise end at the death does not have the agent ask for the same raise a second time.
+- **`retry_starved: false` in policy.yaml turns it off**, and needs no release.
+
 ## Start an agent from the login node
 
 One front door for both ways of starting an agent, so the order of the three commands

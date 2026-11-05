@@ -22,7 +22,10 @@ tuning/settings/<agent>.yaml keys on, so keep it stable; where the name matches 
 entry, the file the command runs decides it, and status.yaml names the entry that
 applied under resource_entry. `wait` blocks until
 every job named is final and exits non-zero if any failed; run it in the
-background to be told when the work is done.
+background to be told when the work is done. Where the host program wrote a job
+again, because it was killed for want of memory or time or was cancelled behind
+one that was, `wait` follows that repeat and `status` names it, so the work is
+waited for once and asked for once.
 """
 import argparse
 import os
@@ -181,12 +184,21 @@ def wave(a):
         print(jid)
 
 
+def repeat_of(s):
+    """The request the broker wrote in place of this one, where it wrote one: a job it
+    repeated because the job was killed for want of memory or time, or was cancelled
+    behind one that was (broker.py, retry_starved)."""
+    return s.get("retried_as") or s.get("requeued_as")
+
+
 def fmt_row(jid, st, s):
     extra = ""
     if st in FINAL:
         extra = f"exit {s.get('exit_code')}, {s.get('elapsed', '?')}, maxrss {s.get('max_rss', '?')}"
         if s.get("reason"):
             extra += f", {s['reason']}"
+        if repeat_of(s):
+            extra += f", written again as {repeat_of(s)}"
     elif st == "RUNNING":
         extra = f"on {s.get('node', '?')} since {s.get('started_at', '?')}"
     elif st == "PENDING":
@@ -207,14 +219,22 @@ def status(a):
 
 def wait(a):
     seen = {}
+    ids = list(a.job_ids)
     t0 = time.time()
     while True:
         pending = []
-        for jid in a.job_ids:
+        for i, jid in enumerate(ids):
             r = status_of(a.spool, jid)
             if r is None:
                 sys.exit(f"{jid}: no such job in {a.spool}")
             st, s = r
+            # A job the broker wrote again is waited for as that repeat: the work is the
+            # chain's and not the request id's, and a wait that ended at the death would
+            # have the agent ask for the same raise a second time.
+            if repeat_of(s) and status_of(a.spool, repeat_of(s)) is not None:
+                print(fmt_row(jid, st, s), flush=True)
+                jid = ids[i] = repeat_of(s)
+                st, s = status_of(a.spool, jid)
             if seen.get(jid) != st:
                 print(fmt_row(jid, st, s), flush=True)
                 seen[jid] = st
@@ -233,7 +253,7 @@ def wait(a):
             sys.exit(124)
         time.sleep(a.poll)
     worst = 0
-    for jid in a.job_ids:
+    for jid in ids:
         st, s = status_of(a.spool, jid)
         code = s.get("exit_code")
         if st != "COMPLETED":

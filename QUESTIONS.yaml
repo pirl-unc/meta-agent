@@ -2598,3 +2598,35 @@ questions:
     manager's own ids until they end, and every session started after this reads it in the
     general tier. Whether the broker should instead resubmit a dead job itself is open and
     is put to the user with this answer.
+
+- id: MQ114
+  question: Does the job system itself repeat a job killed for want of memory or time?
+  state: decided
+  decision: >-
+    Yes. The broker writes such a job again once, with twice the memory where the
+    allocation ended OUT_OF_MEMORY and twice the time where it ended TIMEOUT, never above
+    the caps of 16 CPUs, 128 GB and 24 hours; a job that already asked for the cap is not
+    repeated and the log says so. The raise wins over the tuning entry that otherwise wins
+    over every request, because the entry is what completed runs used and the job has just
+    died above it. Every request cancelled behind the dead job is written again waiting on
+    the repeat, one link of the chain a pass. A job that merely failed is left alone,
+    because its script is wrong rather than its allocation, and so is an unattended session
+    that ran out of its hours, which is work half done for the follow-up session to pick
+    up. CPUs are not raised at all: Slurm never kills a job for having too few, so a death
+    says nothing about them. `retry_starved: false` in the policy turns the whole of it off
+    without a release.
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    The user asked for it in the same breath as widening the agents' own permission: "or
+    even have the borker resubmit automatically with more ram, cpu or time if needed." Two
+    mechanisms would otherwise ask for the same work twice, because an agent that waits on
+    a job sees the death and may raise it itself (`GEN-Q10`): `jobs.py wait` now follows the
+    repeat, `jobs.py status` names it in the row, and the general rules say the repeat is
+    the raise (`GEN-Q12`). Nothing in the spools is resurrected by the change, because a
+    request is only repeated when the job it waited on carries a field no older status has.
+  consequences: >-
+    It reaches nothing until the job system is released, since the host runs the released
+    copy; the source folder's VERSION is raised to 0.2.98 and the release is the user's or
+    the primary's to cut. Thirty checks pin it in the job system's own suite, which passes
+    whole, along with every other suite in that repository.

@@ -54,6 +54,11 @@ caps:
   time: "24:00:00"
   concurrent_per_spool: 20    # jobs of one agent in PENDING or RUNNING at once
 
+# A job whose allocation ended OUT_OF_MEMORY or TIMEOUT is written again once, with
+# twice the memory or twice the time and never above the caps above. false leaves every
+# such death where it is, for an agent to ask again with more itself.
+retry_starved: true
+
 # An agent_session request starts the agent itself as a job (tools/session.py),
 # named after the agent; it is held while a Slurm job of that name is queued or
 # running, or while the agent's session file was written in the last

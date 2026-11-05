@@ -26,6 +26,7 @@ The first of every agent's three rule tiers, in every domain: these rules govern
 * GEN-Q09: An answer that changes how work is done from now on belongs in the records that hold decisions, not in your ask folder, which Git does not keep.
 * GEN-Q10: Raise a job's memory, to at most 32 GB, or double its time, and submit the job again yourself, where it ended OUT_OF_MEMORY or TIMEOUT, the script is unchanged, and the request names what the job measured. Pass it as `--mem` or `--time` on the submit: the job system takes a request above a kind's default up to its caps, and this is not the compute spend `GEN-Q04` leaves to the user.
 * GEN-Q11: Raise it once. Where the same job dies again, where it needs more than 32 GB, or where the job system's tuning holds an entry for that job or for a script its command names, which wins over anything a request asks for, write in your outbox what the job asked for and what it used, and leave that entry to the agent that measures them (`GEN-C02`).
+* GEN-Q12: Where the job's `status.yaml` names a repeat the job system wrote for it (`retried_as`, or `requeued_as` for a job cancelled behind one), that repeat is the raise: wait for it, which `jobs.py wait` does of itself, rather than asking for the same work a second time.
 
 An ask is the mirror of a note: a note is the user's, left for an agent to deal with when it is free, and an ask is an agent's, left for the user to answer when they are free. `asks.py --help` holds the format, the states and the commands.
 
