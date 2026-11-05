@@ -18,6 +18,7 @@ so they cannot drift from the agent they belong to:
 import argparse
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -64,6 +65,21 @@ container actually allows rather than what anyone believed it would allow.
 """
 
 
+def at_the_mount(text: str, mount: str) -> str:
+    """The agent's own imports, rewritten to the mount a reader has for them.
+
+    An agent's rule file imports its tiers with lines like `@rules/AGENT_TYPE_RULES.md`
+    and `@THIS_AGENTS_RULES.md`, resolved against the folder of the file that holds
+    them. A reader's copy sits in the reader's own workspace, where none of those
+    paths exists, so a relative import left as it is reaches nothing and the session
+    starts without its agent's own rules. Each one is rewritten to the read-only mount
+    of the agent's folder, which holds the same files. An absolute import is left
+    alone: it already names a path a reader mounts.
+    """
+    return re.sub(r"(?m)^@(?!/)(\S+)",
+                  lambda m: "@/%s/%s" % (mount.strip("/"), m.group(1)), text)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("setup", type=pathlib.Path)
@@ -100,7 +116,8 @@ def main(argv=None) -> int:
         rules += ("\n---\n\n# The agent's own rules, as the primary follows them\n\n"
                   "Copied from this agent's `CLAUDE.md` when this session started.\n"
                   "Everything below holds here too, except that this session writes\n"
-                  "only what the rules above allow.\n\n" + own.read_text())
+                  "only what the rules above allow.\n\n"
+                  + at_the_mount(own.read_text(), a.mount))
     else:
         rules += ("\n> This agent's own `CLAUDE.md` was not readable when this\n"
                   "> session started, so the rules above are all you have. Say so\n"
