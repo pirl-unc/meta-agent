@@ -27,6 +27,8 @@ import sys
 import time
 from pathlib import Path
 
+import yaml
+
 # Kept for the readers that import it. The commit uses `other_subtrees`, because a fixed
 # pair cannot know about an agent that writes here and was added later (D-202).
 EVALUATOR_SUBTREES = ("workspace/audit", "workspace/scientific_context")
@@ -163,6 +165,20 @@ def untrack_ignored(project, rel, log=print):
     return paths
 
 
+def held_paths(project, rel):
+    """What the sessions of the agent whose folder is `rel` have checked out, as paths in
+    the project. Each session writes one file in the folder's `comms/checkouts/`, and a
+    path in one is in another session's hands, so it waits for a later pass."""
+    out = []
+    for f in sorted((Path(project) / rel / "comms" / "checkouts").glob("*.yaml")):
+        try:
+            doc = yaml.safe_load(f.read_text()) or {}
+        except (OSError, ValueError, yaml.YAMLError):
+            continue
+        out += [f"{rel}/{h['path']}" for h in doc.get("holds") or [] if h.get("path")]
+    return out
+
+
 def commit_row(reg, binds, agent, declared, subtree, message=None, dry_run=False, log=print):
     """Commit one agent's own path in its project; True when a commit was made.
 
@@ -175,6 +191,7 @@ def commit_row(reg, binds, agent, declared, subtree, message=None, dry_run=False
     rel = (subtree[len(OWN_FOLDER):] if subtree.startswith(OWN_FOLDER)
            else "workspace" if subtree == "workspace" else f"workspace/{subtree}")
     excludes = [f":(exclude){e}" for e in other_subtrees(binds, declared, subtree)]
+    excludes += [f":(exclude){e}" for e in held_paths(project, rel)]
     st = git(project, "status", "--porcelain", "--", rel, *excludes)
     if st.returncode != 0:
         log(f"audits: {agent}: git status failed in {project}: {st.stderr.strip()[:200]}")
