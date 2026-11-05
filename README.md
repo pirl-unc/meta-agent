@@ -20,8 +20,10 @@ machine is `analysis_agent_def/`.
 meta/
 ├── CLAUDE.md                 # Meta-Agent specification (loaded every session)
 ├── README.md                 # this file: generic paths, tracked
-├── DSB_README.md             # exact host paths, gitignored
 ├── QUESTIONS.yaml            # the open architecture questions of this tree, and what was decided
+├── WORKLIST.md               # the work this agent has still to do, in the order it goes,
+│                             #   each item with whose it is and what it waits on
+├── ASKS.md                   # every agent's open asks, rewritten by asks.py; not tracked
 ├── agent_registry.yaml       # the agents that belong to no project: Loki, Heimdall,
 │                             #   the Resource Audit and this agent, each with its binds
 ├── docs/
@@ -64,7 +66,10 @@ meta/
 │   ├── heimdall/             #
 │   └── resource_audit/       #   a specialist defined and working here: its definition is
 │                             #     tracked and its running files are not
-└── staging/                  # agents set up here until moved to their own mount
+├── scratch/                  # temporary material: a handoff between sessions, a running
+│                             #   note, a draft, a superseded proposal; not tracked
+└── staged/                   # host scripts waiting for the user to run them, with the
+                              #   log of each run beside it; the logs are not tracked
 ```
 
 The analysis domain's repository beside this one holds the nine analysis agent types,
@@ -110,17 +115,26 @@ Three channels, and they are not interchangeable.
 
 `python3 tools/note.py --list` names every agent and how many notes are open for it.
 
-## Two READMEs
+## Where this machine's paths are written
 
-Every agent setup in this system keeps two README files. `README.md` is tracked and
-uses generic paths, so the repository is portable. `DSB_README.md` is gitignored and
-holds the exact host paths and a complete run command, so the user can paste it and
-start. The two run blocks have the same shape and differ only in values.
+`README.md` is tracked and uses generic paths, so the repository is portable, and this
+repository keeps no second copy of the host's paths. For an agent of the one-folder-per-agent
+tree they are declared rather than written out: `system/config.yaml` holds the root, the
+domain, what lies outside the root, each project's data and how jobs run on this machine;
+the binds are the rows of `agent_registry.yaml` here and of each project's own registry;
+and `tools/start_agent.sh` builds the run command from both, which is why a session is
+started by naming the agent and never by pasting a bind list. `docs/meta_agent_build.md`
+is how this agent's image is built and this agent started.
+
+An agent that has not moved into the tree keeps the older pair instead, a tracked
+`README.md` beside a gitignored `DSB_README.md` holding its host paths and a complete run
+command, because such a setup has a run script of its own and no registry row. The RAFT
+assistant's `DSB_README.md` is the one example left on this machine.
 
 ## The image
 
 The Meta-Agent runs in the shared `agent_base` image (no R), built from
-`agent_resources/images/repo/agent_base.def` as that directory's README
+`agent_def/shared_resources/images/repo/agent_base.def` as that directory's README
 describes. This repository keeps no image definition. The Meta-Agent is the only
 agent that binds `images/`, so it can maintain the definitions and pin
 builds into project locks.

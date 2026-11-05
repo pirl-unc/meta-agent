@@ -65,6 +65,11 @@ def layout_agents(doc: dict) -> dict[str, pathlib.Path]:
     return out
 
 
+def tree_roots(doc: dict) -> list:
+    """The tops of the one-folder-per-agent trees, as `layout_roots` names them."""
+    return [pathlib.Path(r) for r in (doc.get("layout_roots") or [])]
+
+
 def agents() -> dict[str, pathlib.Path]:
     """Every agent whose setup this session can see, by the name it is known by.
 
@@ -81,7 +86,21 @@ def agents() -> dict[str, pathlib.Path]:
         if not isinstance(row, dict):
             continue
         name, setup = row.get("name"), row.get("setup")
-        if not name or not setup:
+        if not name:
+            continue
+        if not setup:
+            # An agent that belongs to no project keeps its channels in its own folder
+            # of the tree and has no setup of the older layout: the Meta-Agent, Loki,
+            # Heimdall and the Resource Audit. Without this its inbox was unreachable
+            # by name and its asks never reached the user's page, because every other
+            # row here is resolved from `setup` and the project agents come from
+            # `layout_agents` above (2026-11-05). A type folder that holds no channels
+            # resolves to nothing and adds no entry.
+            for root in tree_roots(doc):
+                here = comms_root(root / row["tree"]) if row.get("tree") else None
+                if here is not None:
+                    out[name] = here
+                    break
             continue
         roots = [pathlib.Path(setup)] if str(setup).startswith("/") \
             else [pathlib.Path("/managed") / setup, pathlib.Path("/") / setup]

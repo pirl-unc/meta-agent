@@ -8,10 +8,11 @@
 # own repository, so its HEAD is the commit a result written in the tree records. It is
 # what the state reads for a component that has one.
 #
-# `setup` is the folder the component had before it moved, under /managed unless
-# absolute. It is frozen, not gone: its open channels and uncommitted work are reported
-# beside the component until the three-way merge brings its own changes over (MQ26).
-# `projects` and `project_managers` there name the older shape's one setup per project.
+# `setup` is the folder of a component that has not moved into the tree, under /managed
+# unless absolute, and it is what the state reads for such a component. The folders of
+# the older layout are gone, deleted with the move (the record is at the end of
+# docs/projects.yaml), so a component that has moved carries no `setup` and the tools
+# that read one find nothing where it used to be.
 #
 # `agent` is the name the component's folder takes inside a project that holds one
 # folder per agent, which is also the name its project's registry gives it. A component
@@ -24,13 +25,11 @@
 components:
   - name: Project Analysis Agent
     kind: analysis
-    setup: projects            # one setup per entry in projects.yaml, in the older shape
     agent: analysis
     tree: analysis_agent_def/analysis
 
   - name: Rationale Audit
     kind: audit
-    setup: auditing_agents/rationale
     agent: rationale
     tree: analysis_agent_def/rationale
     subtree: audit/rationale
@@ -38,7 +37,6 @@ components:
 
   - name: Reproducibility Audit
     kind: audit
-    setup: auditing_agents/reproducibility
     agent: reproducibility
     tree: analysis_agent_def/reproducibility
     subtree: audit/reproducibility
@@ -46,7 +44,6 @@ components:
 
   - name: Transformation Fidelity Audit
     kind: audit
-    setup: auditing_agents/transformation_fidelity
     agent: transformation_fidelity
     tree: analysis_agent_def/transformation_fidelity
     subtree: audit/transforms
@@ -54,7 +51,6 @@ components:
 
   - name: Statistical Validation Audit
     kind: audit
-    setup: auditing_agents/statistics
     agent: statistics
     tree: analysis_agent_def/statistics
     subtree: audit/statistics
@@ -62,7 +58,6 @@ components:
 
   - name: Figure Fidelity Audit
     kind: audit
-    setup: auditing_agents/figure_fidelity
     agent: figure_fidelity
     tree: analysis_agent_def/figure_fidelity
     subtree: audit/figures
@@ -70,21 +65,18 @@ components:
 
   - name: Scientific Context Review
     kind: review
-    setup: auditing_agents/scientific_context
     agent: science_context
     tree: analysis_agent_def/science_context
     subtree: scientific_context
 
   - name: Project Manager Agent
     kind: management
-    setup: project_managers     # one setup per project that has a manager, in the older shape
     agent: project_manager
     tree: meta/agent_def/project_manager
     subtree: schedule           # the folder it writes, as the contract names it
 
   - name: Scientific Presenter Agent
     kind: presentation
-    setup: /presenter_agent
     agent: presenter
     tree: analysis_agent_def/presenter
     subtree: presentations
@@ -104,17 +96,14 @@ components:
 
   - name: Loki
     kind: adversarial
-    setup: auditing_agents/loki
     tree: meta/agent_def/loki
 
   - name: Heimdall
     kind: evaluation
-    setup: auditing_agents/heimdall
     tree: meta/agent_def/heimdall
 
   - name: Resource Audit
     kind: resources
-    setup: auditing_agents/resources
     tree: meta/agent_def/resource_audit   # a specialist defined and working inside that repository
 
   - name: Communicator
@@ -124,7 +113,6 @@ components:
 
   - name: Project Meta-Agent
     kind: architecture
-    setup: /meta_agent         # the folder it had before it moved, bound read-only
     tree: meta                 # its own folder, which also holds the general agent definitions
     type_files: [README.md, CLAUDE.md, agent_registry.yaml, QUESTIONS.yaml]
     no_inbox: true          # its channel to other agents is their inbox; theirs back is outbox

@@ -31,8 +31,6 @@ image/
 claude_home/
 COMMIT_MSG.txt
 DSB_README.md
-# Agents set up here for the user to move into their own mounts; each is its own repository.
-staging/
 # Per-run job scripts and logs written by the retired meta_job.sh.
 .job_sessions/
 # Files retired by the deny hook; the user empties it.
