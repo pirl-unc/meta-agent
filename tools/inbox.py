@@ -285,6 +285,12 @@ if [ -s "$C/NOTES.md" ]; then
     cat "$C/NOTES.md"
     echo
 fi
+# 2a. The decisions this agent put to the user: the ones they have answered, which this
+#     session acts on and closes, and the ones still open, which it does not ask again.
+#     The tool prints nothing where the agent has no asks folder.
+if [ -f "$AGENT/.claude/hooks/asks.py" ]; then
+    python3 "$AGENT/.claude/hooks/asks.py" --mine || true
+fi
 # 3a. The roll-up: the one page this agent keeps over every digest of every session
 #     of it, rewritten at each sleep. It is printed in full rather than pointed at,
 #     because the whole of it is about two thousand tokens and it is what a session
@@ -1142,6 +1148,11 @@ def install(ws: pathlib.Path, outbox: bool = True) -> None:
     checkout_tool = ws / ".claude" / "hooks" / "checkouts.py"
     checkout_hook.write_text((pathlib.Path(__file__).resolve().parent / "session_checkout.py").read_text())
     checkout_tool.write_text((pathlib.Path(__file__).resolve().parent / "checkouts.py").read_text())
+    # The ask tool goes the same way, for the same reason: an agent of a project binds
+    # none of this folder, and `--ask` and `--mine` are all it needs of the tool, each
+    # reading only that agent's own folder.
+    asks_tool = ws / ".claude" / "hooks" / "asks.py"
+    asks_tool.write_text((pathlib.Path(__file__).resolve().parent / "asks.py").read_text())
     data = json.loads(settings.read_text()) if settings.exists() else {}
     hooks = data.setdefault("hooks", {})
     entries = hooks.setdefault("SessionStart", [])
@@ -1204,7 +1215,8 @@ def install(ws: pathlib.Path, outbox: bool = True) -> None:
     print("  " + commit_installed(
         # Not the comms folders: they are runtime state and the repository ignores
         # them. What is committed is the code and the links this tool wrote.
-        ws, [hook, stop_hook, style_hook, prompt_hook, checkout_hook, checkout_tool, settings, *linked],
+        ws, [hook, stop_hook, style_hook, prompt_hook, checkout_hook, checkout_tool,
+             asks_tool, settings, *linked],
         "The inbox folders, the session hooks and the shared skills, installed by the Meta-Agent"))
 
 

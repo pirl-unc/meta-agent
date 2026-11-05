@@ -2441,3 +2441,63 @@ questions:
     another had staged; a commit naming its paths did not; two sessions committing in a
     tight loop failed 31 of 40 times on index.lock with no retry, and none failed with the
     tool's retry.
+
+- id: MQ108
+  question: Does an agent stop to ask the user, or queue the decision and carry on?
+  state: decided
+  decision: >-
+    It queues the decision and carries on. An agent that needs the user finishes every
+    part of the work that does not depend on the answer, writes the decision as one ask
+    in its own folder, and goes on. Every agent's open asks are gathered into one page
+    the user answers when they are free, and each answer is carried back into the asking
+    agent's folder, where its session-start hook finds it. An interactive session names
+    the open asks in one numbered list and takes them one at a time rather than
+    interrupting the work as it meets each one.
+  decided_by: the user
+  date: 2026-11-05
+  note: >-
+    The user's instruction: before any agent interrupts its own work to ask something, it
+    first does everything else it can do without that input, and the questions are saved
+    for one exchange. The shape of an ask is the user's too: the context, the decision
+    needed, each option with what it costs, and the recommendation with its reason.
+
+- id: MQ109
+  question: When may an agent take its own recommendation instead of asking the user?
+  state: decided
+  decision: >-
+    An agent takes its own recommendation where any of three holds: the choice is how the
+    field commonly does it, it is what this project has already done, or the alternative
+    gains nothing it can measure. It never takes one alone, whatever its recommendation,
+    where the decision changes what a claim says or what counts as evidence for it, drops
+    or filters data, spends compute beyond what the session was already allowed, writes
+    outside the agent's own folder, changes a permission, a lock, a release or an
+    interface another agent reads, reruns production, or cannot be undone. The ask is
+    recorded either way, so a decision taken for the user is one the user can see and
+    reverse.
+  decided_by: the user
+  date: 2026-11-05
+  note: >-
+    Asked as the first ask of this channel, and answered on it. The three criteria are the
+    user's own, from the instruction that opened the channel; the list of what is never
+    taken alone was drafted beside them, because the criteria that keep the queue short
+    would otherwise let a session move what a result says. Every item on that list is
+    already the user's elsewhere: the Meta-Agent's approval list, the audit rules, and the
+    lock and release rules.
+
+- id: MQ110
+  question: Does a project agent's ask reach the user directly, or its manager first?
+  state: decided
+  decision: >-
+    Directly. Every agent's ask appears on the user's page as soon as it is written,
+    whichever project it belongs to, and a project's manager may answer the ones that are
+    its own to decide, which clears them from the page. One page gathers every open ask
+    across every project, with an index of them at its top and the asks grouped by
+    project beneath it.
+  decided_by: the user
+  date: 2026-11-05
+  note: >-
+    The channel crosses the rule that a project's manager is the only writer of its
+    agents' inboxes and the only reader of their outboxes (MQ2): the user chose to be
+    reached directly, because the alternative puts a manager session between a blocked
+    agent and its answer. The user asked for the aggregation in the same breath, so the
+    page's index and grouping are part of this decision rather than a later refinement.

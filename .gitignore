@@ -47,6 +47,9 @@ comms/clones/
 # One file per session, saying which paths that session is changing: runtime traffic,
 # written and removed as sessions take and release (session-checkouts skill).
 comms/checkouts/
+# The one page that gathers every agent's open asks: generated traffic, rewritten by
+# tools/asks.py from the asks themselves (GEN-Q09).
+ASKS.md
 # The marker the image's guard looks for in a directory an agent may write, written into
 # every inbox a reader session binds.
 comms/*/.allow_agent_work

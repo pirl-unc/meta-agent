@@ -545,6 +545,12 @@ flowchart LR
 * ARC-CM25: A check-out ends when it is released, when it is committed, or when the Slurm job holding it has left the queue. How long a session has been quiet never ends one.
 * ARC-CM26: A commit of a folder takes only paths no session holds. A commit a session makes takes only the paths that session holds.
 * ARC-CM27: A job, a release and a project's lock belong to the primary. A job holds the paths it reads and writes for as long as it runs.
+* ARC-CM28: The channel from an agent to the user is `comms/asks/` in that agent's own folder: one file per decision the agent cannot settle, written while the work goes on. It mirrors the note channel, which runs the other way.
+* ARC-CM29: Nothing waits on the user. An agent that writes an ask finishes every part of the work that does not depend on the answer, and an unattended session writes the ask and carries on rather than stopping.
+* ARC-CM30: Every agent's open asks are gathered into one page for the user, `ASKS.md` at the top of the Meta-Agent's folder. The user answers by typing under an ask, or with one command, and the host's own pass carries each answer into the asking agent's file, where its session-start hook finds it. No agent writes another agent's ask folder.
+* ARC-CM31: An agent takes a decision itself where the general agent rules allow it and records the ask as decided on its recommendation, so the user sees what was taken for them and can reverse it by answering the same ask.
+* ARC-CM32: A project's manager may answer an ask from one of its own agents, which is a decision inside what the manager already decides. The ask stays on the user's page until someone answers it.
+* ARC-CM33: An ask is runtime state and Git keeps none of it. An answer that changes how work is done is written where that kind of decision is kept (`ARC-CM16`).
 
 The Meta-Agent has no outbox because an outbox is read by the agent above and
 nothing is above it. No agent keeps a report file because a file that repeats
@@ -674,6 +680,7 @@ A request says what to run; the job system decides how it may run (D-103). If an
 * ARC-US06: A session request may declare that it waits for requests already made, its own agent's or another agent's, and the batch system starts it when they have ended; a chain of agents is sequenced by the queue and not by someone watching for each one to finish (D-223).
 * ARC-US07: Work that must outlive the session that starts it is a job. A session does not hold work it started in the background past its own end: the container ends with the session and the work is killed, while the job system still records the session as having completed (D-235).
 * ARC-US08: A session is stopped from ending while work it started is still running, and is told what that work is and where it belongs; the guard blocks an unattended session once, so no session can be trapped by it, and records the abandoned work for the Meta-Agent if the session ends anyway (D-235).
+* ARC-US09: A decision the unattended session meets that no one foresaw goes to its ask page and the session goes on with the rest of the item, rather than stopping or deciding what `GEN-Q04` reserves for the user.
 
 Naming the project and the Claude home by key is how an auditor is run against
 a Loki copy with a fresh memory and no window. Waiting for another agent's

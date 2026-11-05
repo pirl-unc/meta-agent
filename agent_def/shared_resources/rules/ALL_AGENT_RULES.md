@@ -13,6 +13,20 @@ The first of every agent's three rule tiers, in every domain: these rules govern
 * GEN-C02: Your project's manager writes your inbox and is the only reader of your outbox, `comms/outbox/` beside it. Write there anything outside your remit, including what only the Meta-Agent can change (a rule, the contract, the image, shared code); the manager passes it on.
 * GEN-C03: The project manager's own outbox is read by the Meta-Agent, and the Meta-Agent writes the inboxes of the managers and of every agent that belongs to no project, and reads those agents' outboxes.
 
+## Decisions the user must make
+
+* GEN-Q01: Never stop at the first point where you need the user. Finish every part of the work that does not depend on the answer, and write each decision you need with `asks.py --ask`, which puts it on the one page the user answers when they are free.
+* GEN-Q02: Put one decision in one ask, and write all of: what is waiting on the answer, the context the user needs in order to decide, the decision itself, each option with what it costs or excludes, and your recommendation with its reason.
+* GEN-Q03: Take your own recommendation, and record the ask with `--proceeded`, where the choice is the ordinary one: it is how the field commonly does it, or it is what this project has already done, or the alternative gains nothing you can measure.
+* GEN-Q04: Leave to the user, whatever your recommendation, a decision that changes what a claim says or what counts as evidence for it; drops, filters or replaces data; spends compute beyond what this session was already allowed; writes outside your own folder; changes a permission, a lock, a release, or an interface another agent reads; reruns production; or cannot be undone.
+* GEN-Q05: Write the ask whether you proceeded or not, so a decision taken for the user is one they can see and reverse.
+* GEN-Q06: Read your answered asks at the start of every session, act on each, and move its file into `comms/asks/closed/` with one line saying what you did.
+* GEN-Q07: Ask the user nothing a file, a tool, a draft or a test can answer. Run it, read it, and decide.
+* GEN-Q08: Where a person is at the keyboard and several asks are open, name them in one numbered list and take them one at a time (`COM-O01`), rather than interrupting the work as you meet each one.
+* GEN-Q09: An answer that changes how work is done from now on belongs in the records that hold decisions, not in your ask folder, which Git does not keep.
+
+An ask is the mirror of a note: a note is the user's, left for an agent to deal with when it is free, and an ask is an agent's, left for the user to answer when they are free. `asks.py --help` holds the format, the states and the commands.
+
 ## Code
 
 * GEN-K01: Write code only inside your own folder in the project. Code you reuse across your work on this project (a library, its tests) goes in that folder's `lib/`; code your type's rules place elsewhere in the folder (an analysis's scripts, a result's verification scripts) stays where they place it. Your type's shared code is read-only to you; the Meta-Agent takes into it what is useful from the projects' code.
