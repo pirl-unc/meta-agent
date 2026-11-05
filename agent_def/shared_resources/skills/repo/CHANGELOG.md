@@ -5,6 +5,8 @@ collection is no longer released; later entries are headed by their date.
 
 ## 2026-11-05
 
+- `session-checkouts`: release before the end of a turn rather than leaving a command to release later (`CKO-R05`). A session left two paths held across several turns because the command that would have committed and released them was waiting on a slow pass, which is the shape `CKO-H03` already forbids; the requirement names it, and the tool now ends a hold that records no job on its age, so a session that is not running keeps no path from one that is (the user, 2026-11-05).
+
 - `session-checkouts`: a session says in its reply which paths it took and released, why it took them, and what an open hold waits on (`CKO-S01` to `CKO-S03`). The holds are a file another session reads, and without the reply naming them the user reads work that is invisible and another session reads a list of paths with no account of what they are for. The paths are named rather than counted (the user, 2026-11-05).
 
 - `reader-clone`: its opening names both kinds of later session, because a later session of the Meta-Agent, a project manager or an analysis agent now writes that agent's folder by check-out and is not a reader (`MQ107`). Every `RDR-` requirement is preserved: each already holds for any session that is not the primary, and the one about a write outside its binds holds for both (this agent, 2026-11-05).

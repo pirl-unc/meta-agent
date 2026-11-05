@@ -134,6 +134,27 @@ def test_departed_holders():
     ok(co.take([str(root / "a.txt")], "mine", root=root, queue_file=q)[0] == 0, "a session whose job left the queue loses its hold")
 
 
+def test_hold_with_no_job():
+    """A session that recorded no job must not keep a path for ever: nothing can show it
+    has left, so its hold ends on its age alone (the user, 2026-11-05)."""
+    root = fresh()
+    as_session("Bill", "")          # no job: a session started outside the launcher
+    co.take([str(root / "a.txt")], "edit a", root=root)
+    doc = co.load_all(root)["Bill"]
+    ok(not doc.get("job_id"), "the hold records no job")
+    time.sleep(1.1)
+    as_session("Will", "101")
+    q = queue(root, [("101", "meta-3")])
+    ok(co.take([str(root / "a.txt")], "mine", root=root, queue_file=q)[0] == 3,
+       "a fresh hold with no job is still honoured")
+    # the same hold, older than the cap
+    doc = co.load_all(root)["Bill"]
+    doc["holds"][0]["at"] = time.time() - co.NO_JOB_STALE - 60
+    co.save("Bill", doc, root)
+    ok(co.take([str(root / "a.txt")], "mine", root=root, queue_file=q)[0] == 0,
+       "and one older than the cap no longer blocks another session")
+
+
 def test_job_hold():
     root = fresh()
     as_session("primary", "100")

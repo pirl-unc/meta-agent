@@ -45,6 +45,7 @@ MAX_HELD = 40         # the most files one session may hold at once
 MUTEX_STALE = 30      # seconds after which a left-behind mutex is taken over
 SNAPSHOT_FRESH = 300  # seconds the job system's queue snapshot is trusted for
 RECENT_SECONDS = 3600  # how long a released path still counts as this session's work
+NO_JOB_STALE = 7200   # a hold that records no job ends after this; see `gone`
 GIT_TRIES = 30
 
 # Paths this mechanism leaves alone: runtime channels, scratch, and the session's own
@@ -181,7 +182,14 @@ def snapshot(queue_file=None):
 
 def gone(name: str, doc: dict, root, snap) -> bool:
     """Whether this holder has left. Only a snapshot taken after the hold can say so: a
-    job submitted a moment ago is not in the one written before it."""
+    job submitted a moment ago is not in the one written before it.
+
+    A hold that records no job is the one case with no evidence either way: every session
+    the launcher starts runs under a Slurm job and records it, so a hold without one came
+    from a session started another way. Such a hold ends after `NO_JOB_STALE`, because a
+    session that is not running must not keep a path from one that is, and the age is the
+    only thing left to read.
+    """
     if snap is None or not doc.get("holds"):
         return False
     jobs, taken = snap
@@ -191,7 +199,8 @@ def gone(name: str, doc: dict, root, snap) -> bool:
         return name[4:] not in jobs and name[4:] not in jobs.values()
     held_by = str(doc.get("job_id") or "")
     if not held_by:
-        return False
+        return all(time.time() - float(h.get("at") or 0) > NO_JOB_STALE
+                   for h in doc["holds"])
     return held_by not in jobs
 
 

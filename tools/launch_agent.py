@@ -602,12 +602,18 @@ def command(s, session_tmp, threads, args):
     if s.get("project_files_commit"):
         cmd += ["--env", f"AGENT_PROJECT_FILES_COMMIT={s['project_files_commit']}"]
     # Who this session is to the check-outs, and the folder they cover (ARC-CM23). A
-    # primary has no slot name set, and the tool reads that as the primary.
+    # primary has no slot name set, and the tool reads that as the primary. Every session
+    # gets the job it runs under, a primary's included: a hold is ended by its holder's
+    # job leaving the queue (ARC-CM25), and a hold recorded with no job could be ended by
+    # nothing, so one session's death would keep a path from every other.
     shared = s["agent"].get("shared_tree") or (workdir if clone_writes(s) else None)
+    job = os.environ.get("SLURM_JOB_ID", "")
     if shared:
         cmd += ["--env", f"AGENT_SHARED_TREE={shared}",
                 "--env", f"AGENT_SLOT={s.get('slot_name') or 'primary'}",
-                "--env", f"AGENT_SLOT_JOB={os.environ.get('SLURM_JOB_ID', '')}"]
+                "--env", f"AGENT_SLOT_JOB={job}"]
+    elif job:
+        cmd += ["--env", f"AGENT_SLOT_JOB={job}"]
     # Where the tree is, for a tool that loads this launcher inside the container:
     # tools/check_restart.py, which the session-stop hook runs. The launcher works the
     # tree out from its own location, and inside the container that location is

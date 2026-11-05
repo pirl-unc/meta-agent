@@ -46,6 +46,7 @@ python3 .claude/hooks/checkouts.py commit -m "The message" --state
 * CKO-R02: Where a commit changes what the generated state reads, pass `--state`. No session takes the generated state files by hand.
 * CKO-R03: In an agent of a project, the host commits the folder, so finish a change with `release`. The host's commit leaves out what is held and takes it on a later pass.
 * CKO-R04: When a hook says a shell command changed a file no session holds, stop and look. Take the file if the change was meant, and put it back if it overwrote another session's work.
+* CKO-R05: Release before the end of a turn and before any question to the user, as `CKO-H03` requires, rather than leaving a command running that releases later. A hold is ended for you only when your job leaves the queue, or, where no job is recorded, on its age; neither is a substitute for releasing what you have finished.
 
 ## What stays with the primary
 
