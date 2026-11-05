@@ -155,9 +155,23 @@ jobs: {slurm: {interactive_partition: debugq, batch_partition: bigq}}
 projects:
   Fix_Project_2026: {data: $T/data}
 YAML
+# The release the lock names, with the two recipes and the built images beside them,
+# and the copy of each recipe the project keeps under meta_data/image/ (MQ95): a start
+# refuses a copy that does not match the release, so every case below needs one.
+touch "$T/agent_r.sif" "$T/agent_base.sif"
+printf '%%files\n    VERSION /opt/agent/VERSION\n' > "$T/agent_r.def"
+cp "$T/agent_r.def" "$T/agent_base.def"
+printf 'v0.1.16\n' > "$T/VERSION"
+for i in agent_r agent_base; do
+    mkdir -p "$FP/meta_data/image/$i"
+    cp "$T/$i.def" "$T/VERSION" "$FP/meta_data/image/$i/"
+done
 cat > "$FP/contract.lock.yaml" <<YAML
 contract: {path: $T/contract}
-image: {version: v0.1.16, path: $T/agent_r.sif}
+image:
+  version: v0.1.16
+  path: $T/agent_r.sif
+  sha256: $(sha256sum "$T/agent_r.sif" | cut -d" " -f1)
 YAML
 cat > "$FP/agent_registry.yaml" <<'YAML'
 project: Fix_Project_2026
@@ -181,7 +195,6 @@ cat > "$T/bin/apptainer" <<'SH'
 printf '%s\n' "$@" > "$FAKE_APPTAINER_LOG"
 SH
 chmod +x "$T/bin/apptainer"
-touch "$T/agent_r.sif" "$T/agent_base.sif"
 fx() { AGENT_WORK_TREE="$F" PATH="$T/bin:$PATH" python3 "$TOOL" Fix_Project_2026 worker "$@" 2>&1; }
 
 out="$(SLURM_JOB_ID= fx)"; st=$?
@@ -291,6 +304,27 @@ mv "$T/agent_base.sif" "$T/agent_base.sif.away"
 out="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$L" fx)"; st=$?
 [ $st -eq 66 ] && ok "an image missing from the pinned version is refused" || fail "a missing image exits $st" "$out"
 mv "$T/agent_base.sif.away" "$T/agent_base.sif"
+
+# The recipe copy and the release it was taken from (MQ95). A copy that has drifted
+# describes an image nobody ran, so the start stops and names the file.
+printf 'edited here\n' >> "$FP/meta_data/image/agent_r/agent_r.def"
+out="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$L" fx)"; st=$?
+[ $st -eq 66 ] && ok "a recipe copy that differs from the release is refused" || fail "a drifted recipe exits $st" "$out"
+has "and the refusal names the file and how to take the copy again" "$out" "agent_r.def differs from release"
+cp "$T/agent_r.def" "$FP/meta_data/image/agent_r/agent_r.def"
+out="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$L" fx)"; st=$?
+[ $st -eq 0 ] && ok "and the copy taken again starts" || fail "a restored recipe exits $st" "$out"
+
+# Nothing pins the contract (MQ95): with no contract block in the lock, {contract} is
+# the newest release in the domain's shared resources, read by version number and not
+# by the name's alphabetical order.
+sed '/^contract: /d' "$FP/contract.lock.yaml" > "$T/nocontract.yaml"
+cp "$T/nocontract.yaml" "$FP/contract.lock.yaml"
+CV="$F/analysis_agent_def/shared_resources/contracts/versions"
+mkdir -p "$CV/v0.1.9" "$CV/v0.1.67"
+printf 'domain: analysis\n' >> "$FP/agent_registry.yaml"
+out="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$L" fx --dry-run)"; st=$?
+has "with no contract pinned, the newest release is the one bound" "$out" "contracts/versions/v0.1.67"
 
 # The project's own files in meta_data/ (MQ52): read from there once they have moved, committed
 # before a start when left uncommitted, and the commit passed to the agent.

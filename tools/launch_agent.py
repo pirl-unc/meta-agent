@@ -35,14 +35,19 @@ launchers are separate and this never reads or writes them.
 A start does what shared_resources/analysis/run.sh does for the analysis agent, for any
 agent: it refuses an image whose guard predates the per-agent working tree (images
 0.1.16), refuses a start while another Slurm job of the same name is running, refuses to run outside a
-Slurm allocation, makes the writable folders and the sentinel the image's guard needs in
-each, copies the lock so a repin mid-session changes nothing, and runs the image under
-Apptainer with exactly the registry's binds. Docker, which the user's Mac will use
+Slurm allocation, refuses a project whose kept image recipe does not match the release
+its lock names (check_image_recipe.py), makes the writable folders and the sentinel the
+image's guard needs in each, copies the lock so a repin mid-session changes nothing, and
+runs the image under Apptainer with exactly the registry's binds. Docker, which the user's Mac will use
 (MQ8), is not built.
 
+Nothing pins the contract (MQ95), so {contract} is filled with the newest release in
+the domain's shared resources rather than with the version a lock names.
+
 Exit codes: 0 printed or started; 2 not inside an allocation; 64 usage; 66 a file or
-entry is missing; 69 the image cannot run this layout; 70 a session of this agent is
-already running (a running job of the allocation's name).
+entry is missing, or a project's image recipe and its locked image disagree; 69 the
+image cannot run this layout; 70 a session of this agent is already running (a running
+job of the allocation's name).
 """
 import os
 import pathlib
@@ -55,8 +60,10 @@ import tempfile
 import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import check_image_recipe  # noqa: E402
 import clone_setup  # noqa: E402
 import clones  # noqa: E402
+import locks  # noqa: E402
 from project_files import project_file, project_files_version, _git  # noqa: E402
 
 # agent_work/, from meta/tools/. AGENT_WORK_TREE points the test at a fixture.
@@ -105,13 +112,30 @@ def names_for(config, project_key, lock, lock_copy, run=None, domain=None):
         "homes": f"{runs}/{run}/homes" if run else f"{root}/system/homes",
         # The job system's request folders, where its broker reads them.
         "spool": dotted(config, "jobs.spool") or f"{root}/system/jobs/spool",
-        "contract": dotted(lock, "contract.path"),
+        # Nothing pins the contract (MQ95): a project reads the newest release, resolved
+        # here so that every agent of every project binds the same one. A lock that still
+        # names a contract path keeps it, which is what a copy Loki made of a project has:
+        # that lock is the record of what an adversarial run was audited against.
+        "contract": dotted(lock, "contract.path") or newest_contract(root, domain),
         "lock_copy": lock_copy or (str(project_file(project, "contract.lock.yaml")) if project else None),
         "data": dotted(config, f"projects.{project_key}.data") if project_key else None,
         "references": dotted(config, "outside.references"),
         # A folder kept empty, laid read-only over a path an agent must not see.
         "empty": f"{root}/system/scratch/empty",
     }
+
+
+def newest_contract(root, domain):
+    """The newest contract release in the domain's shared resources, as a host path.
+
+    A whole-system agent has no domain and so no contract: nothing it writes is a
+    result, and its registry entry names no bind that needs one.
+    """
+    if not domain:
+        return None
+    release = locks.newest_release(
+        f"{root}/{domain}_agent_def/shared_resources/contracts/versions")
+    return str(release) if release else None
 
 
 def fill(text, names, where):
@@ -666,6 +690,22 @@ def main(argv):
         fail(2, "no SLURM_JOB_ID, so this is not inside an allocation. Start one first:\n"
                 f"  srun --pty -p {s['interact']} -t 8:00:00 --job-name={project_key or 'system'}_{agent_name} \\\n"
                 f"      --cpus-per-task={cpus} --mem=16g bash")
+
+    # The recipe copy beside the project's lock has to be the one the locked image was
+    # built from (MQ95). The copy is what says, in the project's own history, what
+    # computed its results, so one that has drifted from the release describes an image
+    # nobody ran. A copy Loki made is left alone: its lock names the release that run
+    # used, which may since have been removed.
+    if project_key and not run:
+        stamp = (pathlib.Path(s["names"]["root"]) / "system" / "scratch"
+                 / "image_hashes" / f"{project_key}.json")
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        found = check_image_recipe.faults(TREE / "analyses" / project_key, stamp)
+        if found:
+            fail(66, f"{project_key}'s image recipe and the image its lock names disagree:\n  "
+                     + "\n  ".join(found)
+                     + f"\n  Take the copy again with: python3 {TREE}/meta/tools/image_recipe.py "
+                       f"{TREE}/analyses/{project_key}")
 
     # Which session this is, decided before the container starts, because write access
     # is a bind (ARC-CM18). The first session open takes the first slot and writes as the

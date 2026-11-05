@@ -37,6 +37,10 @@ def fixture(root, built):
     for v in ("v0.1.5", "v0.1.8"):
         (versions / v).mkdir(parents=True)
         (versions / v / "VERSION").write_text(v.lstrip("v") + "\n")
+        # Each release holds the recipes a project keeps a copy of (MQ95).
+        for name in ("agent_base", "agent_r"):
+            (versions / v / f"{name}.def").write_text(
+                f"Bootstrap: docker\n\n%files\n    VERSION /opt/agent/VERSION\n\n%post\n    : {v}\n")
     for name in (("agent_base", "agent_r") if built is True else
                  ("agent_base",) if built == "base" else ()):
         (versions / "v0.1.8" / f"{name}.sif").write_bytes(b"not really an image")
@@ -52,6 +56,13 @@ def fixture(root, built):
                   "sha256": "0" * 64, "path": f"{HOST}/v0.1.5/agent_r.sif",
                   "software_sha256": "1" * 64},
     }, sort_keys=False))
+
+    # The copy of the recipe this project keeps, taken from the release its lock names,
+    # which the repin has to move with the lock (MQ95).
+    recipe = project / "meta_data" / "image" / "agent_r"
+    recipe.mkdir(parents=True)
+    for name in ("agent_r.def", "VERSION"):
+        (recipe / name).write_text((versions / "v0.1.5" / name).read_text())
 
     projects_yaml = root / "projects.yaml"
     projects_yaml.write_text(yaml.safe_dump({"projects": [
@@ -130,7 +141,8 @@ def fixture(root, built):
         "  resources:\n    role: resources\n    setup: /s/resources\n    image_version: v0.1.5\n"
         "    lists:\n      watched: [Fixture_Project]\n")
 
-    return dict(resources=resources, projects=projects_yaml, components=components,
+    return dict(resources=resources, versions=versions, projects=projects_yaml,
+                components=components,
                 meta=meta, project=project, heimdall=heimdall, raft=raft,
                 mirror=resources / "jobs" / "proposed" / "mirror.yaml",
                 site=resources / "jobs" / "proposed" / "site.yaml", managed=root / "managed")
@@ -183,6 +195,17 @@ def main():
               lock["image"]["sha256"] != "0" * 64 and len(lock["image"]["sha256"]) == 64, lock)
         check("the lock keeps what it pins besides the image",
               lock["contract"]["version"] == "v0.1.42", lock)
+        recipe = f["project"] / "meta_data" / "image" / "agent_r"
+        check("the recipe copy moves with the lock, in the same run",
+              (recipe / "agent_r.def").read_text()
+              == (f["versions"] / "v0.1.8" / "agent_r.def").read_text(),
+              (recipe / "agent_r.def").read_text())
+        check("and the file the recipe installs moves with it",
+              (recipe / "VERSION").read_text().strip() == "0.1.8",
+              (recipe / "VERSION").read_text())
+        check("and the link beside it names the new release on the host",
+              str((recipe / "agent_r.sif").readlink()) == f"{HOST}/v0.1.8/agent_r.sif",
+              str((recipe / "agent_r.sif").readlink()))
         check("Heimdall's run command moves",
               "IMAGE_VERSION=v0.1.8" in (f["heimdall"] / "DSB_README.md").read_text())
         check("the rest of that run command is untouched",

@@ -13,7 +13,8 @@ them has to know which shape a project has:
     claims = where["workspace"] / "claims" / "claims.yaml"
 
 `contract_dir` is the contract worktree a lock resolves to (stale_audits.contract_dir
-does that resolution). With None, or with a contract too old to carry `tools/paths.py`
+does that resolution). A lock that pins no contract, which every project's now does
+(MQ95), resolves to the newest release. With None, or with a contract too old to carry `tools/paths.py`
 (before v0.1.60), the shape is read here instead: a project holding `analysis/output`
 has one folder per agent, and anything else is read as one workspace, which is what
 every tool did before the second shape existed. That fallback keeps a project whose
@@ -29,6 +30,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import locks  # noqa: E402
 from project_files import project_file  # noqa: E402
 
 PER_AGENT = "one-folder-per-agent"
@@ -62,6 +64,11 @@ def contract_dir(lock, resources=RESOURCES):
     """
     contract = (lock or {}).get("contract") or {}
     version = str(contract.get("version") or "")
+    if not version:
+        # Nothing pins the contract (MQ95), so a lock that names none is read by the
+        # newest release, which is what its project's agents bind.
+        newest = locks.newest_release(Path(resources) / "contracts" / "versions")
+        return newest if newest and (newest / "tools" / "audit_view.py").exists() else None
     for base in (Path(resources) / "contracts" / "versions" / version,
                  Path(str(contract.get("path") or "")),
                  Path(resources) / "contracts" / "repo"):

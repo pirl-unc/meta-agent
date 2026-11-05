@@ -37,7 +37,7 @@ The system is designed to hold these properties:
      Implement the architecture.
 
   5. **Project resource lock**  
-     Pins the Analysis Contract, the agent image, and the shared software used to generate a project's analysis; records which shared skills the analysis agent has installed.
+     Pins the agent image, and the shared software and tools used to generate a project's analysis; records which shared skills the analysis agent has installed. It does not pin the Analysis Contract (ARC-LK32).
 
 * ARC-A02: If implementation or contract behavior diverges from this specification, the architecture should be deliberately reviewed and either this specification should be revised or the lower-level components should be brought back into alignment.
 
@@ -259,7 +259,7 @@ Rules common to the five audit agents:
 * ARC-C04: An audit's status never depends on another audit's verdict. One that reads another's result records it under `upstream` and still answers its own question.
 * ARC-C05: An auditor's verification code reruns on the host from the project alone, under the same rule as the analysis scripts (ARC-CS03).
 * ARC-C15: An audit agent is one per failure class, not one per project: the same auditor, at one commit, serves every project the system holds.
-* ARC-C16: An auditor runs against the project its session request names by key, and everything about that run follows the named project: its lock, and with it the contract version and the image; its source data and its further read-only inputs; and the audit subtree created inside it (ARC-US05).
+* ARC-C16: An auditor runs against the project its session request names by key, and everything about that run follows the named project: its lock, and with it the image; the contract release every project reads (ARC-LK32); its source data and its further read-only inputs; and the audit subtree created inside it (ARC-US05).
 
 ARC-C15 is why a failure class has one owner across the whole system. ARC-H16
 is why that ownership carries no trust with it: the faults Loki can plant depend
@@ -818,7 +818,7 @@ function in these repositories performs an operation without an agent.
 
 **The lock.**
 
-* ARC-SW16: A project that calls shared software pins each repository's release in `contract.lock.yaml` under `software.<repository>` (version, commit, path), for the same reason it pins the contract and the image: a change in it changes what the scripts produce.
+* ARC-SW16: A project that calls shared software pins each repository's release in `contract.lock.yaml` under `software.<repository>` (version, commit, path), for the same reason it pins the image: a change in it changes what the scripts produce.
 * ARC-SW17: An artifact or figure records the implementation that helped produce it in its manifest's `software` block (name, version, `source_commit`, the functions called), and the Reproducibility Audit compares those entries with the lock.
 * ARC-SW18: The contract's `shared_software.md` owns these interfaces.
 
@@ -854,9 +854,6 @@ contract already forbids a `same_implementation` check from passing alone.
 * ARC-LK01: Projects should have a single resource lock that pins **only the shared resources used by the analysis agent that can change generated analysis outputs**:
 
 ```yaml
-contract:
-  version: <release>
-  commit: <exact commit>
 skills:
   selected:                    # the collection is not versioned; only the selection is recorded
     - <skill name>
@@ -875,6 +872,12 @@ software:                      # only the repositories the analysis calls (ARC-S
 The image is pinned because its software layer is what reproduces an R-derived
 result: the R version, the Bioconductor release, and every package come from
 it.
+
+* ARC-LK32: The Analysis Contract is not pinned. Every project reads the newest release, and each manifest records the version it was written under as what was current.
+* ARC-LK33: Every project keeps a copy of each image recipe its agents run, taken from the release its lock names: the definition file and every file that definition installs. The copy is tracked in the project, and it is kept where the project's own agents cannot write it.
+* ARC-LK34: Beside each kept recipe is a link to the built image in that release, for a person running the image by hand. It names a host path, so it is not tracked.
+* ARC-LK35: Moving a project to another image version writes the lock and the recipe copies in one run.
+* ARC-LK36: A start refuses a project whose kept recipe differs from the release its lock names, or whose built image does not match the checksum the lock records.
 
 * ARC-LK02: An image has two layers: the software layer, every interpreter and every package installed for it, which the image records at build in a file with no time stamp; and the harness layer, the agent runtime, the guard, its hooks and settings, which the scripts never read.
 * ARC-LK03: Only the software layer is the reproducibility identity.
@@ -913,7 +916,7 @@ agent_resources/
 * ARC-LK10: The R image is built from the Vincent lab's R image, not from `agent_base`, because R and the Vincent lab packages come from there; the two share the layer script rather than a parent.
 * ARC-LK11: No agent repository keeps an `image/` directory.
 * ARC-LK12: Only the Meta-Agent mounts `images/`; other agents are launched from a built `.sif` by its host path.
-* ARC-LK13: An image records its own name and version; the guard compares the contract and image versions with the lock when one is bound.
+* ARC-LK13: An image records its own name and version; the guard compares its own name and version with the lock when one is bound, and compares no contract version, because no lock pins one.
 * ARC-LK14: The guard refuses to start for one reason only, a writable bind without `.allow_agent_work`; every other check is a warning the agent can read at startup, because an agent that refuses to start cannot help fix its own setup.
 * ARC-LK15: The guard has no notion of roles, so a new agent needs no rebuild; a new package does.
 

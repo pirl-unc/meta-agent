@@ -7,6 +7,10 @@ them. A version is reported removable only when every listed project's lock
 was readable in this session and none pins it. If any project is not mounted,
 nothing is removable: an unmounted project is not an unused one.
 
+The contract is pinned by no lock (MQ95): every project reads the newest release, which
+is therefore counted as pinned by all of them, and an older one is removable unless a
+Loki copy's lock names it.
+
 Images are also pinned outside the locks: an agent that reads no project lock
 names its version in its run command, in a setup's DSB_README.md or in a run
 script beside it. image_names.py finds every such mention, in either form, and
@@ -52,7 +56,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_names  # noqa: E402
 from project_files import project_file  # noqa: E402
-from locks import LOKI_COPIES, loki_copy_locks  # noqa: E402
+from locks import LOKI_COPIES, loki_copy_locks, newest_release  # noqa: E402
 
 RESOURCES = {
     "contract": "contracts",
@@ -144,6 +148,14 @@ def main():
             version = lock_entry(lock, key).get("version")
             if version:
                 pins[key].setdefault(str(version), []).append(name)
+
+    # Nothing pins the contract (MQ95): every project reads the newest release, so that
+    # one release is pinned by all of them at once and the rest are held only by a Loki
+    # copy's lock, which records what an adversarial run was audited against.
+    newest = newest_release(Path(args.resources) / "contracts" / "versions")
+    if newest is not None:
+        pins["contract"].setdefault(newest.name, []).append(
+            "every project (the newest release, which no lock names)")
 
     # Run commands that name an image version: every setup's, every project's, in
     # either form and in a run script as well as a DSB_README.md (image_names.py).

@@ -19,7 +19,8 @@ is pinned, an image is built, or an auditor runs:
   <setup>/claude_home/                       live sessions, guard warnings
 
 Where the workspace, each audit's results and the decks are is resolved from the project
-itself, through the contract it pins, so a project that keeps one folder per agent and a
+itself, through the contract it reads, which is the newest release (MQ95), so a project
+that keeps one folder per agent and a
 project that keeps one workspace are both read without naming either shape here
 (tools/project_paths.py). A project of the first kind is a folder of agent setups: each
 agent's folder is read as a setup of its own, and the project is read for what a project
@@ -58,7 +59,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comms import inbox_dir, outbox_dir  # noqa: E402
-from locks import LOKI_COPIES, loki_copy_locks  # noqa: E402
+from locks import LOKI_COPIES, VERSION_NUMBERS, loki_copy_locks  # noqa: E402
 from project_files import project_file  # noqa: E402
 import agent_registry  # noqa: E402
 import project_paths  # noqa: E402
@@ -721,6 +722,16 @@ def loki_copy_state(name, lock_path, resources):
     return {"name": name, "lock": str(lock_path), "pins": pins}
 
 
+def newest_version(versions):
+    """The highest-numbered version among a resource's worktrees, or None.
+
+    Nothing pins the contract (MQ95), so what a project is read by is whichever release
+    is newest. Ordered by the numbers in each name, as tools/locks.py orders them.
+    """
+    named = [v for v in versions if v.startswith("v")]
+    return max(named, key=lambda v: [int(n) for n in VERSION_NUMBERS.findall(v)], default=None)
+
+
 def check_pin(key, pin, resources, do_checksums):
     """Compare one lock entry with the worktree (and .sif) it names."""
     if not pin:
@@ -777,6 +788,11 @@ def project_state(project, components, resources, skills_repo, do_checksums, min
     p["lock"] = {key: check_pin(key, lock_entry(lock, key), resources, do_checksums)
                  for key in RESOURCES if key not in UNVERSIONED}
     p["lock"]["skills"] = {"selected": (lock.get("skills") or {}).get("selected", [])}
+    # Nothing pins the contract (MQ95): the project reads whichever release is newest, so
+    # the state records which one that is and that no lock holds the project to it.
+    if not p["lock"]["contract"].get("pinned"):
+        p["lock"]["contract"] = {"pinned": False, "reads_newest_release": True,
+                                 "version": newest_version(resources["contract"]["versions"])}
     # Where this project keeps each thing, read from the project through the contract it
     # pins: a project with one folder per agent and one with a single workspace are both
     # resolved here, and nothing below names a path of either shape (tools/project_paths.py).
@@ -1058,7 +1074,10 @@ def findings(state, archived_layout=None):
             if key in UNVERSIONED:
                 continue
             if not pin.get("pinned"):
-                if not key.startswith("software/"):   # a project pins only the shared software it calls
+                # A project pins only the shared software it calls, and no project pins a
+                # contract: every one reads the newest release (MQ95), which is reported
+                # beside the project rather than as something missing.
+                if not key.startswith("software/") and not pin.get("reads_newest_release"):
                     f.append(f"project {p['name']}: lock pins no {key}")
             elif not pin.get("worktree_present"):
                 f.append(f"project {p['name']}: pins {key} {pin['version']} but no such worktree")
@@ -1080,10 +1099,11 @@ def findings(state, archived_layout=None):
                 f.append(f"project {p['name']}: {n} {kind} manifest(s) record image '{label}', lock pins '{want}'")
         for name, a in p["audits"].items():
             if a.get("present") and a["subjects"]:
-                pinned = p["lock"]["contract"].get("version")
-                stale = [v for v in a["contract_versions"] if v != pinned]
-                if stale:
-                    f.append(f"project {p['name']}: {name} results evaluated at contract {', '.join(stale)}; lock pins {pinned}")
+                # A result evaluated at an older contract version is not reported here.
+                # Nothing pins a contract (MQ95), and such a result is by itself no reason
+                # to rerun the audit (META-V09): a rerun needs a change in the analysis, or
+                # a contract change that alters whether a claim is right, which the audit
+                # view decides. Each audit's own versions stay in the table below.
                 if a["wrong_audit_type"]:
                     f.append(f"project {p['name']}: {name} results with the wrong audit_type: {', '.join(a['wrong_audit_type'])}")
                 # The review's assessments, which no audit column holds and stale_audits.py
@@ -1244,7 +1264,10 @@ def render_md(state):
             w("")
             continue
         lk = p["lock"]
-        w(f"- Lock: contract {lk['contract'].get('version')}, skills "
+        contract = (f"contract {lk['contract'].get('version')}"
+                    + (" (the newest release; no lock pins one)"
+                       if lk["contract"].get("reads_newest_release") else ""))
+        w(f"- Lock: {contract}, skills "
           f"({', '.join(lk['skills']['selected'])}), image {lk['image'].get('name')} {lk['image'].get('version')}"
           f"{' built' if lk['image'].get('built') else ' NOT built'}"
           + (", checksum matches" if lk['image'].get('sha256_matches_built') else "") + ".")
@@ -1394,6 +1417,12 @@ def build(args):
         s = session_state(setup, args.minutes)
         if s:
             sessions.append({"setup": str(setup), **s})
+    # The newest contract release is what every project reads, so it is never removable
+    # even though no lock names it (MQ95, META-V01).
+    newest_contract = newest_version(resources["contract"]["versions"])
+    if newest_contract and any(p.get("mounted") for p in projects):
+        resources["contract"]["versions"][newest_contract]["pinned_by"].append(
+            "every project (the newest release, which no lock pins)")
     state = {
         "generated_at": iso(time.time()),
         "checksums": args.checksums,

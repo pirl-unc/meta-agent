@@ -2253,3 +2253,25 @@ questions:
     under `archive/pre_tree_layout`, which no longer exists, so each pass skips them and
     writes fifty-six lines about it; their mirrors are already in `system/mirrors`, so
     dropping the entries loses nothing and is a job system release.
+
+- id: MQ101
+  question: Which contract does a held-out adversarial run read, now that no lock pins one?
+  state: decided
+  decision: >-
+    The release the run's own copy of the project names, and the newest release where the
+    copy names none. A copy carries its own lock, which is the record of what the run was
+    audited against, so a copy made while a lock still pinned a contract keeps being read
+    by that release for as long as it exists; every copy made from now on names none and is
+    read by the newest, as its project is. The launcher resolves it in that order, so Loki,
+    Heimdall and every auditor started against a run bind the same folder.
+  decided_by: the Meta-Agent
+  date: '2026-11-04'
+  note: >-
+    What prompted it: dropping the contract pin (`MQ95`) left open which contract a copy is
+    read by, which is this agent's own call because the adversarial loop is this agent's
+    throughout (`META-M18d`). No copy on disk carries a lock today: the runs under
+    `adversarial_runs/` hold no `contract.lock.yaml`, so every held-out run of the next round
+    is read by the newest release, and nothing is lost by keeping the older path for a copy
+    that has one. Consequence: a round whose copy names an old release keeps a claim on that
+    release, so `tools/pins.py` reports it as pinned and it is not removable while the copy
+    is kept.

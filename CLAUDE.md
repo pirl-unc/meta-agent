@@ -41,8 +41,10 @@ challenges, and reviews bioinformatic analyses**.
 3. **Agent specifications, skills, workflow configuration, shared tools,
    implementation**: they operationalize the two above.
 4. **Project resource lock**: pins only what can alter generated analysis outputs:
-   the contract, the agent image, and the shared software the analysis calls; it
-   records which shared skills the analysis agent has installed.
+   the agent image, and the shared software, tools and workflow releases the
+   analysis calls; it records which shared skills the analysis agent has
+   installed, and it pins no contract, every project reading the newest release
+   (`ARC-LK32`).
 
 * META-A01: When these disagree, treat the architecture specification as
   authoritative and bring the contract and the implementation back into

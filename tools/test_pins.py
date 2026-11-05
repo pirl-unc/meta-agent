@@ -116,6 +116,18 @@ def main():
     expect("REMOVABLE" not in out,
            "and nothing is removable once every version is named", out)
 
+    print("\nwhen no lock pins a contract (MQ95)")
+    root, res = tree()
+    for v in ("v0.1.9", "v0.1.12"):
+        (res / "contracts" / "versions" / v).mkdir()
+    for lock in root.rglob("contract.lock.yaml"):
+        lock.write_text("image:\n  name: agent_r\n  version: v0.1.1\n")
+    out = run(root, res).stdout
+    expect("v0.1.12: pinned by every project (the newest release, which no lock names)" in out,
+           "the newest contract release is pinned by every project, read by version number", out)
+    expect("v0.1.9: REMOVABLE" in out,
+           "and a release no project reads and no Loki copy names is removable", out)
+
     print("\nwhen an agent names its image in the tree's registry")
     root, res = tree()
     meta = with_tree_registry(root, "v0.1.3")

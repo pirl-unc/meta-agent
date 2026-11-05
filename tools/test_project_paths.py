@@ -19,6 +19,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import locks  # noqa: E402
 import project_paths as pp  # noqa: E402
 
 CONTRACTS = pathlib.Path("/managed/agent_resources/contracts/versions")
@@ -55,11 +56,15 @@ def one_workspace_project(root):
 
 
 def newest_contract():
-    """The newest contract worktree that carries tools/paths.py, or None."""
-    if not CONTRACTS.is_dir():
+    """The newest contract worktree that carries tools/paths.py, or None.
+
+    Ordered by locks.newest_release, which reads the version numbers, so this and the
+    tool under test pick the same release.
+    """
+    newest = locks.newest_release(CONTRACTS)
+    if newest is None or not (newest / "tools" / "paths.py").exists():
         return None
-    found = sorted(d for d in CONTRACTS.iterdir() if (d / "tools" / "paths.py").exists())
-    return found[-1] if found else None
+    return newest
 
 
 def main():
@@ -90,6 +95,15 @@ def main():
            "the review writes under workspace/", w["review"])
     expect(w["owned"]["schedule"] == one / "workspace" / "schedule",
            "the schedule is under workspace/", w["owned"]["schedule"])
+
+    print("\nthe contract a lock no longer pins (MQ95)")
+    newest = newest_contract()
+    expect(pp.contract_dir({}) == newest,
+           "a lock that pins no contract resolves to the newest release",
+           pp.contract_dir({}))
+    expect(pp.contract_dir({"contract": {"version": "v9.9.9"}}) == CONTRACTS.parent / "repo",
+           "a lock pinning a release this host does not hold falls back to the working folder",
+           pp.contract_dir({"contract": {"version": "v9.9.9"}}))
 
     print("\nthe contract's own module, where it can be read")
     contract = newest_contract()

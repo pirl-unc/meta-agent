@@ -1,4 +1,4 @@
-generated_at: 2026-11-05T00:07:32+0000
+generated_at: 2026-11-05T00:57:57+0000
 checksums: false
 resources:
   contract:
@@ -10,7 +10,7 @@ resources:
       describe: v0.1.67-8-g7042219
       committed_at: '2026-11-03T10:02:05-05:00'
       subject: 'Held for the next release: a disposition''s digest, and a claim''s figure column'
-      uncommitted_changes: 0
+      uncommitted_changes: 1
       VERSION: 0.1.67
     versions:
       v0.1.28:
@@ -158,10 +158,7 @@ resources:
         uncommitted_changes: 0
         VERSION: 0.1.67
         pinned_by:
-        - Brudno_InVivoCART_2026
-        - Binder_Selection_Model
-        - Hess_DH82_Neoantigen_2026
-        - Dotti_B7H3CART_2026
+        - every project (the newest release, which no lock pins)
     unreleased:
     - A disposition accepts a later, different shortfall under the same check
     - A claim's figure column takes checks on panels the claim does not cite
@@ -181,6 +178,7 @@ resources:
     - A declared input produced by a workflow this project commissioned carries no
     - A figure's README states why its question was asked
     - Each slide field a deck cannot reflow carries a character limit
+    - A project's lock pins no contract
   skills:
     path: /managed/agent_resources/skills
     mounted: true
@@ -203,8 +201,8 @@ resources:
       describe: v0.1.20
       committed_at: '2026-10-31T17:32:04-04:00'
       subject: A skill loaded twice in one session is refused (0.1.20)
-      uncommitted_changes: 0
-      VERSION: 0.1.20
+      uncommitted_changes: 3
+      VERSION: 0.1.21
     versions:
       v0.1.1:
         repository: true
@@ -417,11 +415,9 @@ projects:
   audits_held: false
   lock:
     contract:
-      pinned: true
+      pinned: false
+      reads_newest_release: true
       version: v0.1.67
-      commit: 44e727d096b2cde39251a896e8c9886116ac169d
-      worktree_present: true
-      commit_matches_worktree: true
     image:
       pinned: true
       version: v0.1.16
@@ -459,7 +455,7 @@ projects:
       describe: d4031d6
       committed_at: '2026-11-04T17:57:42-05:00'
       subject: Track the code agents wrote for this project
-      uncommitted_changes: 0
+      uncommitted_changes: 3
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
     files:
       .allow_agent_work: true
@@ -492,7 +488,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 5
+      heartbeat_age_s: 38
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -601,7 +597,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
         registered: true
-        heartbeat_age_s: 8
+        heartbeat_age_s: 40
         by_state:
           COMPLETED: 42
           FAILED: 7
@@ -664,7 +660,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
         registered: true
-        heartbeat_age_s: 8
+        heartbeat_age_s: 41
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -735,7 +731,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state:
           COMPLETED: 2
         failed_last_day: []
@@ -880,7 +876,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -948,6 +944,7 @@ projects:
       inbox_open:
       - 2026-11-03_the_rationale_legend_spec_now_records_each_entry_s_text_so_t.md
       - 2026-11-03_the_shared_library_reads_each_audit_where_its_own_agent_keep.md
+      - 2026-11-04_a_manifest_s_contract_version_comes_from_the_bound_release_n.md
       outbox_open:
       - 2026-10-30_forwarded_audit_view_stops_on_a_transformation_result_being_written.md
       - 2026-10-30_forwarded_batch_job_command_form_in_the_type_rules.md
@@ -965,7 +962,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -1039,7 +1036,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state:
           COMPLETED: 5
         failed_last_day: []
@@ -1111,7 +1108,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1189,7 +1186,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -1260,7 +1257,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 41
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1336,7 +1333,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
         registered: true
-        heartbeat_age_s: 10
+        heartbeat_age_s: 42
         by_state:
           COMPLETED: 89
           FAILED: 4
@@ -5392,11 +5389,9 @@ projects:
   audits_held: false
   lock:
     contract:
-      pinned: true
+      pinned: false
+      reads_newest_release: true
       version: v0.1.67
-      commit: 44e727d096b2cde39251a896e8c9886116ac169d
-      worktree_present: true
-      commit_matches_worktree: true
     image:
       pinned: true
       version: v0.1.17
@@ -5434,7 +5429,7 @@ projects:
       describe: 2e791f2
       committed_at: '2026-11-04T17:57:58-05:00'
       subject: Track the code agents wrote for this project
-      uncommitted_changes: 0
+      uncommitted_changes: 3
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
     files:
       .allow_agent_work: true
@@ -5467,7 +5462,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 62
+      heartbeat_age_s: 29
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5571,7 +5566,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 29
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5631,7 +5626,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 29
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5701,6 +5696,7 @@ projects:
       - 2026-10-30_the_transformation_audit_accepts_a_prose_declaration_the_aud.md
       - 2026-10-30_your_project_s_delivered_data_is_bound_to_you_read_only_from.md
       - 2026-11-02_your_project_has_its_own_communicator_which_writes_up_your_a.md
+      - 2026-11-04_a_manifest_s_contract_version_comes_from_the_bound_release_n.md
       outbox_open: []
       inbox_present: true
       outbox_present: true
@@ -5711,7 +5707,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 29
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5782,7 +5778,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 29
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5853,7 +5849,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 30
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5924,7 +5920,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 30
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5995,7 +5991,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 30
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6256,11 +6252,9 @@ projects:
   audits_held: true
   lock:
     contract:
-      pinned: true
+      pinned: false
+      reads_newest_release: true
       version: v0.1.67
-      commit: 44e727d096b2cde39251a896e8c9886116ac169d
-      worktree_present: true
-      commit_matches_worktree: true
     image:
       pinned: true
       version: v0.1.17
@@ -6296,7 +6290,7 @@ projects:
       describe: 8a7cd4f
       committed_at: '2026-11-04T17:57:55-05:00'
       subject: Track the code agents wrote for this project
-      uncommitted_changes: 0
+      uncommitted_changes: 3
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     files:
       .allow_agent_work: true
@@ -6329,7 +6323,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 65
+      heartbeat_age_s: 32
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6430,7 +6424,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6490,7 +6484,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6561,7 +6555,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6647,7 +6641,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6736,7 +6730,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6825,7 +6819,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6896,7 +6890,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 33
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6967,7 +6961,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
         registered: true
-        heartbeat_age_s: 67
+        heartbeat_age_s: 34
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7038,7 +7032,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
         registered: true
-        heartbeat_age_s: 67
+        heartbeat_age_s: 34
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7109,7 +7103,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
         registered: true
-        heartbeat_age_s: 67
+        heartbeat_age_s: 34
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -9944,11 +9938,9 @@ projects:
   audits_held: false
   lock:
     contract:
-      pinned: true
+      pinned: false
+      reads_newest_release: true
       version: v0.1.67
-      commit: 44e727d096b2cde39251a896e8c9886116ac169d
-      worktree_present: true
-      commit_matches_worktree: true
     image:
       pinned: true
       version: v0.1.17
@@ -9987,7 +9979,7 @@ projects:
       describe: d8cdd86
       committed_at: '2026-11-04T18:03:36-05:00'
       subject: 'dotti-pm: 1 file(s) under project_manager'
-      uncommitted_changes: 0
+      uncommitted_changes: 3
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     files:
       .allow_agent_work: true
@@ -10020,7 +10012,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 5
+      heartbeat_age_s: 64
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10118,7 +10110,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 64
         by_state:
           FAILED: 19
           COMPLETED: 72
@@ -10183,7 +10175,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 0
         by_state:
           COMPLETED: 6
           CANCELLED: 1
@@ -10262,7 +10254,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 0
         by_state:
           CANCELLED: 2
           COMPLETED: 9
@@ -10356,7 +10348,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 0
         by_state:
           COMPLETED: 5
           CANCELLED: 1
@@ -10423,6 +10415,7 @@ projects:
         reads_inbox: true
         lists_outboxes: false
       inbox_open:
+      - 2026-11-04_a_manifest_s_contract_version_comes_from_the_bound_release_n.md
       - 2026-11-04_your_twelve_outbox_items_are_answered.md
       outbox_open:
       - 2026-11-04_drop_the_audit_statement_slide_from_the_collaborators_deck.md
@@ -10446,7 +10439,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 0
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10534,7 +10527,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 0
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10608,7 +10601,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 0
         by_state:
           COMPLETED: 9
           CANCELLED: 1
@@ -10685,7 +10678,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 1
         by_state:
           COMPLETED: 16
           FAILED: 2
@@ -10764,7 +10757,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 1
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -10836,7 +10829,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 1
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -10912,7 +10905,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 1
         by_state:
           COMPLETED: 82
           FAILED: 9
@@ -12408,7 +12401,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 17
+      heartbeat_age_s: 12
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -12503,7 +12496,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 18
+      heartbeat_age_s: 12
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -12601,7 +12594,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 19
+      heartbeat_age_s: 13
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -12699,7 +12692,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 24
+      heartbeat_age_s: 17
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -12796,7 +12789,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 26
+      heartbeat_age_s: 19
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -13039,7 +13032,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 26
+      heartbeat_age_s: 19
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -13224,7 +13217,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 11847.7
+    minutes_ago: 11898.1
     live: false
     status: busy
     session: 6e55f2ab
@@ -13311,7 +13304,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 26
+      heartbeat_age_s: 19
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -13383,7 +13376,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 26
+      heartbeat_age_s: 19
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -13522,11 +13515,11 @@ components:
     empty: false
     git:
       repository: true
-      commit: 1c13900bb3b494da59d05a4e40a02aeb63250b3a
-      describe: 1c13900
-      committed_at: '2026-11-04T13:03:03-05:00'
-      subject: The state as of 6:02 pm UTC, and why its own check reads stale
-      uncommitted_changes: 7
+      commit: 4f51289c6f75da8f1730699825a06b562118dc4d
+      describe: 4f51289
+      committed_at: '2026-11-04T19:08:00-05:00'
+      subject: The released copies the host runs stop being writable here
+      uncommitted_changes: 22
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
@@ -13591,7 +13584,7 @@ components:
 sessions:
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 11847.7
+  minutes_ago: 11898.1
   live: false
   status: busy
   session: 6e55f2ab
@@ -13668,7 +13661,7 @@ jobs_broker:
   - statistics
   - transformation_fidelity
 findings:
-- 'contract: 18 item(s) held for the next release, in repo/CHANGELOG.md under Unreleased: A disposition accepts a later, different
+- 'contract: 19 item(s) held for the next release, in repo/CHANGELOG.md under Unreleased: A disposition accepts a later, different
   shortfall under the same check; A claim''s figure column takes checks on panels the claim does not cite; A tool that validates
   every manifest of a project against its schema; A project''s lock and registry live in its `meta_data/` folder; No project
   keeps a `CURRENT.md`; Temporary material goes in the writing agent''s `scratch/`, not in a documents folder; A project''s
@@ -13678,20 +13671,15 @@ findings:
   checksums every declared input, so it takes longer than the; `step_current.py` does not apply the upstream-manifest currency
   rule 0.1.51 ships; The audit catalogs are not machine-readable, so every auditor''s library keeps its own; An audit''s identity
   does not cover the declarations it reads.; A declared input produced by a workflow this project commissioned carries no;
-  A figure''s README states why its question was asked; Each slide field a deck cannot reflow carries a character limit'
+  A figure''s README states why its question was asked; Each slide field a deck cannot reflow carries a character limit; A
+  project''s lock pins no contract'
 - 'contract: repo/ is 8 commit(s) past release v0.1.67; no worktree serves them'
 - 'software/agent_analysis_r: 1 item(s) held for the next release, in repo/CHANGELOG.md under Unreleased: Every number this
   library writes to YAML carries its digits.'
 - 'project Brudno_InVivoCART_2026: skills linked not selected: analysis-methods, reader-clone, session-digest'
-- 'project Brudno_InVivoCART_2026: Rationale Audit results evaluated at contract v0.1.66; lock pins v0.1.67'
-- 'project Brudno_InVivoCART_2026: Reproducibility Audit results evaluated at contract v0.1.66; lock pins v0.1.67'
-- 'project Brudno_InVivoCART_2026: Transformation Fidelity Audit results evaluated at contract v0.1.66; lock pins v0.1.67'
-- 'project Brudno_InVivoCART_2026: Statistical Validation Audit results evaluated at contract v0.1.38, v0.1.48, v0.1.55, v0.1.66;
-  lock pins v0.1.67'
-- 'project Brudno_InVivoCART_2026: Figure Fidelity Audit results evaluated at contract v0.1.66; lock pins v0.1.67'
-- 'project Brudno_InVivoCART_2026: Scientific Context Review results evaluated at contract v0.1.55; lock pins v0.1.67'
 - 'project Brudno_InVivoCART_2026: deck car_figures, built 2026-10-30T22:21:00Z, no longer says what the result says: C023
   read STALE on the slide and reads PASS now'
+- 'project Brudno_InVivoCART_2026: 3 uncommitted change(s)'
 - 'project Brudno_InVivoCART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its analysis agent: 4 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
@@ -13703,7 +13691,7 @@ findings:
 - 'project Brudno_InVivoCART_2026, its presenter agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its presenter agent: 2 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project Brudno_InVivoCART_2026, its project_manager agent: 2 open inbox item(s)'
+- 'project Brudno_InVivoCART_2026, its project_manager agent: 3 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 7 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its rationale agent: 2 open outbox item(s)'
@@ -13715,31 +13703,22 @@ findings:
 - 'project Brudno_InVivoCART_2026, its transformation_fidelity agent: 3 open outbox item(s)'
 - 'project Binder_Selection_Model: skills linked not selected: analysis-methods, reader-clone, session-digest'
 - 'project Binder_Selection_Model: 3 artifacts manifest(s) record image ''agent_r 0.1.10'', lock pins ''agent_r 0.1.17'''
-- 'project Binder_Selection_Model: Rationale Audit results evaluated at contract v0.1.56; lock pins v0.1.67'
-- 'project Binder_Selection_Model: Reproducibility Audit results evaluated at contract v0.1.56; lock pins v0.1.67'
-- 'project Binder_Selection_Model: Transformation Fidelity Audit results evaluated at contract v0.1.56; lock pins v0.1.67'
-- 'project Binder_Selection_Model: Statistical Validation Audit results evaluated at contract v0.1.56; lock pins v0.1.67'
 - 'project Binder_Selection_Model: 6 audit result(s) STALE, subject regenerated after the audit: A02 (rationale), A02 (reproducibility),
   A02 (transformation), A11 (rationale), A11 (reproducibility), A11 (transformation)'
+- 'project Binder_Selection_Model: 3 uncommitted change(s)'
 - 'project Binder_Selection_Model, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its analysis agent: 2 open inbox item(s)'
 - 'project Binder_Selection_Model, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project Binder_Selection_Model, its project_manager agent: 5 open inbox item(s)'
+- 'project Binder_Selection_Model, its project_manager agent: 6 open inbox item(s)'
 - 'project Binder_Selection_Model, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its reproducibility agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its statistics agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026: skills linked not selected: analysis-methods, reader-clone, session-digest'
-- 'project Hess_DH82_Neoantigen_2026: Rationale Audit results evaluated at contract v0.1.58; lock pins v0.1.67'
-- 'project Hess_DH82_Neoantigen_2026: Reproducibility Audit results evaluated at contract v0.1.58; lock pins v0.1.67'
-- 'project Hess_DH82_Neoantigen_2026: Transformation Fidelity Audit results evaluated at contract v0.1.56, v0.1.58; lock pins
-  v0.1.67'
-- 'project Hess_DH82_Neoantigen_2026: Statistical Validation Audit results evaluated at contract v0.1.56, v0.1.58; lock pins
-  v0.1.67'
-- 'project Hess_DH82_Neoantigen_2026: Figure Fidelity Audit results evaluated at contract v0.1.58; lock pins v0.1.67'
 - 'project Hess_DH82_Neoantigen_2026: 78 audit result(s) would be STALE; the audit round is held until the analysis is final,
   by the user''s decision of 2026-10-17 (D-275), so none of it is work owed now'
+- 'project Hess_DH82_Neoantigen_2026: 3 uncommitted change(s)'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: 1 open inbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: 5 open outbox item(s)'
@@ -13756,16 +13735,13 @@ findings:
 - 'project Hess_DH82_Neoantigen_2026, its statistics agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026: 7 figures manifest(s) record image ''? ?'', lock pins ''agent_r 0.1.17'''
-- 'project Dotti_B7H3CART_2026: Rationale Audit results evaluated at contract v0.1.66; lock pins v0.1.67'
-- 'project Dotti_B7H3CART_2026: Reproducibility Audit results evaluated at contract v0.1.61; lock pins v0.1.67'
-- 'project Dotti_B7H3CART_2026: Transformation Fidelity Audit results evaluated at contract v0.1.61; lock pins v0.1.67'
-- 'project Dotti_B7H3CART_2026: Scientific Context Review results evaluated at contract v0.1.61; lock pins v0.1.67'
 - 'project Dotti_B7H3CART_2026: Scientific Context Review assessed 7 claim(s) whose statement has changed since: C002, C003,
   C005, C006, C007, C008, C009'
 - 'project Dotti_B7H3CART_2026: deck dotti_collaborators, built 2026-11-03T19:31:07Z, no longer says what the result says:
   C011''s rationale status read WARN on the slide and reads PASS now'
 - 'project Dotti_B7H3CART_2026: deck dotti_full, built 2026-11-03T17:52:29Z, no longer says what the result says: C011''s
   rationale status read WARN on the slide and reads PASS now'
+- 'project Dotti_B7H3CART_2026: 3 uncommitted change(s)'
 - 'project Dotti_B7H3CART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its analysis agent: 4 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
@@ -13776,7 +13752,7 @@ findings:
 - 'project Dotti_B7H3CART_2026, its presenter agent: 3 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its presenter agent: 3 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project Dotti_B7H3CART_2026, its project_manager agent: 1 open inbox item(s)'
+- 'project Dotti_B7H3CART_2026, its project_manager agent: 2 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: 12 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
@@ -13795,6 +13771,6 @@ findings:
 - 'RAFT Assistant Agent: 6 open inbox item(s)'
 - 'Resource Audit: 1 open inbox item(s)'
 - 'Resource Audit: 1 open outbox item(s)'
-- 'Project Meta-Agent: 7 uncommitted change(s)'
+- 'Project Meta-Agent: 22 uncommitted change(s)'
 - 'Project Meta-Agent: 3 open inbox item(s)'
 ready: []

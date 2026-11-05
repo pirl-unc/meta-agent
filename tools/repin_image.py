@@ -5,7 +5,9 @@ An image version is named in more places than a project's lock, and a release
 that reaches only some of them leaves agents split across two images:
 
   * each mounted project's contract.lock.yaml (`image:`), which is also what the
-    auditors, Loki, the review and the presenter read to choose their image;
+    auditors, Loki, the review and the presenter read to choose their image, and the
+    copy of each image recipe the project keeps beside that lock, which a start refuses
+    when the two disagree (MQ95, image_recipe.py);
   * the run command of each agent that reads no lock, and of each project's own
     setup: IMAGE_VERSION in a DSB_README.md or in a run script beside it, or the
     version written into the path of the .sif it runs (image_names.py finds every
@@ -49,6 +51,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_names  # noqa: E402
+import image_recipe  # noqa: E402
 from project_files import project_file  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -90,7 +93,8 @@ def plan(version, projects_yaml, resources, components, meta_root=ROOT,
             continue
         changes.append(("project", project["name"], lock_path, image.get("version"),
                         image.get("file", "agent_r.sif"),
-                        _lock_writer(lock_path, image, version, resources)))
+                        _lock_writer(Path(project["mount"]), lock_path, image, version,
+                                     resources)))
 
     setups = setups_naming_a_version(meta_root, components, managed_root)
     for project in yaml.safe_load(projects_yaml.read_text())["projects"]:
@@ -126,13 +130,25 @@ def plan(version, projects_yaml, resources, components, meta_root=ROOT,
     return changes, skipped
 
 
-def _lock_writer(lock_path, image, version, resources):
+def _lock_writer(project, lock_path, image, version, resources):
+    """The project's lock, and the recipe copy beside it in the same run.
+
+    A start refuses a project whose kept recipe does not match the release its lock
+    names (MQ95), so the two move together here rather than in a second command someone
+    has to remember. The files are read from the release this process can see, and the
+    link beside them names that release on the host, which is where a person's apptainer
+    command runs.
+    """
     def write():
         sif = resources / "images" / "versions" / version / image["file"]
         host_path = replace_version(image["path"], version)
         subprocess.run([sys.executable,
                         str(resources / "images" / "repo" / "tools" / "pin_image.py"),
                         str(sif), str(lock_path), "--path", host_path], check=True)
+        for line in image_recipe.install(project,
+                                         release=resources / "images" / "versions" / version,
+                                         link_to=Path(host_path).parent):
+            print(line)
     return write
 
 

@@ -22,7 +22,7 @@ Your binds are in `agent_work/meta/agent_registry.yaml`, beside the projects rat
 than inside your session, which does not mount it: `/project` is the clean project,
 read-only; `/runs` is every run, one folder each, and the only place you write
 besides your channel; `/loki` is your folder, with these rules, `lib/`, `tools/`
-and `schemas/`, read-only; `/contract` is the version the project pins; `/skills`
+and `schemas/`, read-only; `/contract` is the newest contract release; `/skills`
 the shared collection. You run in the project's pinned `agent_r` image, so you can
 open and rewrite the R objects the artifacts hold.
 
