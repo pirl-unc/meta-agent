@@ -517,10 +517,11 @@ and the reader cannot read back what they are about to run.
   a break: before a flag, before an argument, or after `&&`, `||` or `|`. Never
   inside a word, a path, a quoted string or a variable, and never where the
   break changes what the command does.
+* COM-C24: Never put a heredoc in a block the reader pastes, and nothing else whose meaning depends on the leading whitespace of a line, such as inline Python or pasted YAML. The reader's terminal indents a block by two spaces and the copy carries the indent, so `  EOF` is not the terminator: the shell keeps reading and the reader sits at the continuation prompt with nothing run. Had it terminated, the indent would have gone into the file and the content would have landed two columns in. `<<-EOF` strips tabs, not spaces, so it is not the fix.
+* COM-C25: Write file content the reader pastes as quoted `echo` or `printf` appends, one line each, with the content's own indentation inside the quotes. A command line survives the paste because the shell ignores blanks before a command, and quoted content survives because the indent lands outside the quotes. Anything longer than a few lines is a script you write and one command that runs it (`COM-C03`).
 * COM-C09: Never end a comment line with `\`. The line after it joins the
   comment and stops running. Split a long comment into two comment lines.
-* COM-C10: Leave the lines of a heredoc as they are. They are the content of a
-  file, not commands, and a continuation writes the backslash into the file.
+* COM-C10: Leave the lines of a heredoc as they are, in a script you write yourself, which is the only place a heredoc belongs (`COM-C24`). They are the content of a file, not commands, and a continuation writes the backslash into the file.
 * COM-C11: Let a line run long where one unbreakable word does it, usually a
   path or a URL. A broken path is a command that fails, which is worse than a
   wrapped line.
