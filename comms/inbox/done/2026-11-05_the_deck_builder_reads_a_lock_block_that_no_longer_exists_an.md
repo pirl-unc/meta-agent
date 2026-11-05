@@ -144,3 +144,7 @@ The audit statement slide the user asked to have dropped from the collaborators 
 Three Dotti deck inputs disagree with their manifests and stop both decks whatever the library does. They are the analysis agent's, and they went to the Dotti project manager in an item of the same date, so no presenter session should be commissioned before that manager reports them fixed.
 
 The working copy, the stand-in project and this diff are in `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clones/Bill/workspace/scratch/deck_fix/`, which the clone slot does not keep, so the diff above is the copy that lasts.
+
+## Outcome (2026-11-05, primary session 15478283)
+
+Both are in. The deck builder takes the contract version from the release it read, with the lock's where a copy still pins one, and stops with a sentence where neither answers; the review bundle's own read of that key is repaired with it, which this item said was not in its patch. The one-line verification wording was already in the drafted presenter patch from the other slot, so that patch carried it and `ver_count_phrase` went with it. The presenter's suite runs 156 passed with one failure that reads a project at `/project`, which is not bound here. The audit statement slide setting is in the same patch. Commit `eded039` in `analysis_agent_def`.

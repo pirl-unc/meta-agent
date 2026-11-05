@@ -2358,3 +2358,53 @@ questions:
     auditors still write a commit into their baseline entries, so the comparison Loki makes
     on a control is still commit-based, which the open question on reusable baselines
     (`MQ38`) is where to settle.
+
+- id: MQ105
+  question: What does the Reproducibility Audit's clone hold, and what does its `clean` entry answer for?
+  state: decided
+  decision: >-
+    The clone holds what the repository tracks, which is what a rerun cannot reproduce: the
+    lock, the analysis agent's scripts, its documents and its claims. Every manifest, README,
+    characterization table and data object is an output of the clone's own rerun, is
+    gitignored, and none of them comes from production. The `clean` entry asks that every
+    tracked file of the project matches HEAD and says that it covers nothing else; whether a
+    manifest or an output is stale is what the comparison with the rerun answers. The wording
+    is in the contract's `reproducibility.md` ("The clone") and `audit_contract.md` ("The
+    audit's own setup"), committed on 2026-11-05 and shipping at the next contract release,
+    which `VERSION` now names 0.1.68.
+  decided_by: the Meta-Agent
+  date: '2026-11-05'
+  note: >-
+    What prompted it: the Dotti reproducibility auditor reported, through its project manager
+    on 2026-11-04, that the repository no longer tracks what the contract says the clone
+    holds, and asked for this agent's decision rather than acting. The clone's run command
+    resets tracked files to production's HEAD and removes untracked files, so the contract was
+    telling the audit to carry files the clone cannot have, and `clean` was answering a
+    staleness question the rerun comparison already answers. What it costs: nothing to rerun,
+    because no `reproduced` check changes; the audit's own setup block reads differently from
+    the next release.
+  consequences: >-
+    A project whose agents' code is untracked is a separate matter: the clone will not carry
+    that code, which is the tracking question `MQ106` holds.
+
+- id: MQ106
+  question: Does a project's repository track the code its agents write, where that code sits?
+  state: open
+  decision: ''
+  decided_by: ''
+  date: '2026-11-05'
+  note: >-
+    What prompted it: four of the Dotti manager's outbox items are one question. The rationale
+    auditor's and the figure auditor's own libraries are on disk and in no Git history, the
+    statistics auditor's code is left out by the project's root ignore file, and `MQ89` says
+    each project's restarted repository tracks agents' code where it sits, which is true today
+    only of the communicator's `lib/` in Dotti. An agent's `lib/` and the verification scripts
+    later audit rounds rerun are not reproduced by a rerun, so the project's own tracking rule
+    would take them in. What would make it decidable: the user's answer, since the root
+    `.gitignore` and `README.md` of a project are read-only to every session of this agent. A
+    script that adds the lines, tracks the code and commits in all four projects is written
+    and unrun, at
+    `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clones/Will/workspace/dotti_outbox_drafts/host/apply_root_files.sh`.
+  consequences: >-
+    Until it is answered, three of that manager's items stay open, the Reproducibility Audit's
+    clone carries none of that code (`MQ105`), and a lost disk loses it.

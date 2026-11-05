@@ -44,3 +44,7 @@ Everything is under `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clo
 
 * The root `.gitignore` and `README.md` of a project are read-only to every session of this agent, so the user runs `host/apply_root_files.sh`.
 * `loop.py` needs more than the counter: 18 of its lines assume `workspace/`, including its commits, so the unattended analysis loop cannot run on any project in the current layout. I changed nothing there. Whether it stays is a design question, not a fix.
+
+## Outcome (2026-11-05, primary session 15478283)
+
+All eight patches are installed. The round counter and the loop metrics went into the job system's source folder, which the fold renamed from `proposed/` to `repo/`, with VERSION raised to 0.2.93; the release is the user's to run. The four analysis patches are committed as `eded039` in `analysis_agent_def`, with the deck builder's contract read repaired on top of them from slot Bill's measurement. The project manager type rule is `5189eeb` here and Dotti's three run rules are in that project's own `PROJECT_RULES.md`. The contract change is committed as `809498d` and ships at the next contract release, with the decision recorded as `MQ105`; the contract is under no freeze, so it is committed rather than held. The Dotti manager has the item saying what is in. The state is regenerated and the worklist carries the tracking question as `MQ106`, which is open and waiting on the user.

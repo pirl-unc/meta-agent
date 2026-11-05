@@ -2,6 +2,34 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## Before anything else: job system 0.2.93, which no session can be submitted without
+
+This agent's work is done and the release is the user's to run, as a batch job from the jobs folder, `/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs`, with `bash release`: it needs a container runtime, which a login node has none of.
+
+Requiring `contract.version` in a project's lock refused every session of all four projects from the evening of 2026-11-04, when the pinning change (`MQ95`) took that block out of the locks; 42 agents read as unplannable, every manager among them. The registry now takes the newest contract release where a lock pins none, the round counter resolves a project's audit folders and reads them from the host, and `VERSION` names 0.2.93. Until the release is installed, the only project that can start a session is Dotti, through the stopgap the user is running, which appends a `contract: version: v0.1.67` block to that project's tracked lock.
+
+* **Take the stopgap off Dotti's lock after the release.** It is an edit to a tracked file, so it shows in the project's repository; the release makes it unnecessary and the lock should name no contract again, as the other three do.
+
+## The one pass over the rule files, approved and not started
+
+This agent's, and the user approved it on 2026-11-05. One pass over every rule file that rewraps each requirement to one line (`IFM-D06`), promotes a rule that sits below the tier it holds for, and demotes a rule too specific for the tier it sits in. The specification is the survey a reader session wrote and reviewed with the user, `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clones/Bill/workspace/rule_tier_survey.md`: nine rule families two projects wrote separately that belong to the type, 26 families several types wrote separately that belong to the general tier or a shared skill with 191 duplicate lines, five disagreements between a higher rule and a lower one, and eight rules too specific for their tier. Each file takes two commits, the rewrap first and then the promotions, so that the second diff reads as one line per requirement. The item is `comms/inbox/2026-11-05_run_the_one_pass_over_the_rule_files_rewrap_promote_demote_w.md`.
+
+One part of it is done already: nine type-rule files stopped saying the contract is pinned per project (`fa5c328` in `analysis_agent_def`).
+
+## Two questions about this agent's own rules and its readers
+
+Both come from a reader session's survey after the fold, in `comms/inbox/2026-11-05_the_reader_session_rules_after_the_fold_three_fixes_drafted_.md`, and one answer settles both.
+
+* **Which copy of this agent's rules governs.** `CLAUDE.md` is 461 lines and `agent_def/meta/rules/AGENT_TYPE_RULES.md` is 417, and the longer one has eleven requirements the shorter lacks, with wording drift in others. The recommendation is that the type-rules file governs, with the eleven merged into it and `CLAUDE.md` reduced to the import lines every other agent's rule file has. It needs a `/general_rules` bind in this agent's entry and the reader setup inlining that tier, which is why it is not drafted.
+* **This agent reads no `ALL_AGENT_RULES.md`**, so the one tier that governs every other agent governs this one through nothing. The ask channel's own requirements would bind every agent except the one that wrote them.
+* **Two bind rows wait on the user**, because a bind is a boundary change: Loki's and Heimdall's inboxes, which the fold put inside this agent's own folder, so a reader can write no inbox for either. The rows are drafted in that reader's `drafts/agent_registry.meta_session_rows.md`, with the stale note in the entry that says a reader cannot start from the tree.
+
+## The ask channel, drafted and waiting on two answers
+
+This agent's, and it cannot be installed yet. A reader session drafted the whole of it on 2026-11-04 and 2026-11-05: `asks.py` with nineteen checks, the nine rules for `ALL_AGENT_RULES.md`, seven architecture requirements, three question records and an example page, all in `/proj/bgvincentlab/users/dbortone/agent_work/meta/comms/clones/Will/workspace/drafts/`, with the install steps in `comms/inbox/2026-11-05_install_the_ask_channel_the_queue_of_decisions_the_user_answ.md`.
+
+Two of the nine rules depend on answers the user has not given: the criteria that let an agent take its own recommendation without asking, and whether a project agent's ask reaches the user directly or its manager first. Installing before those answers would put rules in every agent's context that the user has not agreed to, so nothing is installed.
+
 ## 0. The approved move: what is left of it
 
 This agent's, as the primary session. The eleven decisions are the records from the one about what a repository is for (`MQ75`) to the one about agent code in project folders (`MQ85`); the write window is `MQ86`. The plan is `scratch/move_2026-11/move_plan.md`, the target layout is page 1 of `scratch/move_2026-11/folder_plan/folder_structure_plan.pdf`, and what the user runs is `scratch/move_2026-11/handover.md`. Every bundle is in `/proj/bgvincentlab/users/dbortone/agent_work/system/archive/git_bundles/2026-11-03/`, the skills collection's and the RAFT assistant's included.
@@ -46,7 +74,7 @@ Three faults that round's measurements run into, each this agent's, all three re
 
 ## 0b. What the Dotti manager's outbox left waiting
 
-This agent's, and one piece.
+Fifteen items were open and twelve are answered: installed on 2026-11-05 in the analysis domain's definitions (`eded039`), the shared skills (`7171d61`), the project manager type rules (`5189eeb`), the job system (`5553859`, `406d5ab`), the contract (`809498d`, shipping at the next release) and Dotti's own `PROJECT_RULES.md`. The three that stay open are one question, which is whether a project tracks the code its agents write (`MQ106`), and they wait on the user.
 
 * **Two R test files are written and unrun**: the display-only case in the transformation
   helpers' `tools/test_audit_helpers.R` and the table-source cases in the figure library's
