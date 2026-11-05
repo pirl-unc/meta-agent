@@ -49,8 +49,23 @@ def find_homes(root, components=COMPONENTS, projects=PROJECTS):
         for home in sorted(x for x in d.iterdir() if x.is_dir()):
             out.append((home, home))
     for home in sorted(slot_homes(doc)):
-        out.append((home, home))
+        out.append((home.parent, home))
     return out
+
+
+def label(setup):
+    """What to call an agent whose home this is, for a row or a listing.
+
+    A reader session's folder is `<agent folder>/comms/clones/<slot>`, so its last part
+    is the slot's name and the same slot name is used under every agent: taking the last
+    part alone filed every reader's rows under one name, and taking the home's folder
+    filed them under `claude_home`. A reader is named for its agent and its slot, and
+    every other setup for its own folder."""
+    setup = Path(setup)
+    parts = setup.parts
+    if len(parts) > 3 and parts[-2] == "clones" and parts[-3] == "comms":
+        return f"{parts[-4]} ({setup.name})"
+    return setup.name
 
 
 def slot_homes(projects_doc):

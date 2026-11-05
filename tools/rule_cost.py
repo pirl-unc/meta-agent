@@ -36,7 +36,7 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from live_sessions import find_homes  # noqa: E402
+from live_sessions import find_homes, label  # noqa: E402
 
 # The agent trees: /managed in a Meta-Agent session, the directory those binds come
 # from on the host (`--root`).
@@ -133,7 +133,7 @@ def main():
     per_rule, per_kind, per_agent, per_session, rows = {}, {}, {}, [], []
     files = 0
     for setup, home in find_homes(pathlib.Path(a.root)):
-        name = setup.name
+        name = label(setup)
         if a.agent and a.agent not in str(setup):
             continue
         for path in sorted((home / ".claude" / "projects").glob("*/*.jsonl")):

@@ -15,7 +15,8 @@ by no agent it measures.
 ## Question
 
 Are the agents asking for what they use, is work that could run in batch or in
-parallel doing so, and is the system doing work twice?
+parallel doing so, is the system doing work twice, and is it asking the user to do
+more than it needs to?
 
 * RES-Q01: Tune how fast the system runs.
 * RES-Q02: Never touch what it computes: not a script, not an artifact, not a
@@ -138,6 +139,14 @@ below.
   report that claims either states more than its rows support. Report the loads and what
   they cost, and send a recommendation about a skill loaded twice, or loaded by every
   session, to the Meta-Agent (RES-C11, RES-C12).
+
+## What the system asks of the user
+
+* RES-R10: Take the calls on the user from `/measured/attention_calls.jsonl`, one row per occasion an agent handed the user a command, sent a push to the phone, or took a turn from them, which the Meta-Agent writes from the agents' transcripts; you read the rows, not the conversations, as `RES-R02` requires of the refused replies. `/measured/README.md` gives every field. Say in the report when the file was last written: a row is not evidence about a day after it.
+* RES-R11: Report the calls by agent and by kind, with the calls a day over the window, and beside them the turns the user took, so what was asked of the user is read against the attention there was to ask for.
+* RES-R12: Rank the agents by the calls each made, and for the ones at the top say what the calls were for, from each row's kind and place. Two are what this is looking for: a command handed over for work the job system could have submitted, and a push for something the user was already reading. Both are the Meta-Agent's to change, so they go to the outbox (`RES-C11`, `RES-C12`).
+* RES-R13: Plot the calls over time, as `RES-R04` asks of the redone work, and write the chart as SVG beside the report.
+* RES-R14: Say in the report that the count is a lower bound, because a question put to the user in prose carries no marker the rows can hold. Never present it as every occasion.
 
 ## What the system is using against its caps
 

@@ -87,9 +87,17 @@ with tempfile.TemporaryDirectory() as tmp:
                                         "layout_homes": [str(homes)]}))
     pairs = live_sessions.find_homes(root, components, projects)
     bad += check("a reader session's own Claude home is found under the agent's folder",
-                 (slot, slot) in pairs)
+                 (slot.parent, slot) in pairs)
     bad += check("and so is one of an agent that belongs to no project, beside the projects",
-                 (beside, beside) in pairs)
+                 (beside.parent, beside) in pairs)
+    # What the measured rows file a session under. The slot folder's own name is the
+    # slot, which every agent reuses, and the home's folder is `claude_home` for all of
+    # them, so a reader is named for its agent and its slot.
+    bad += check("and a reader is labelled for its agent and its slot",
+                 sorted(live_sessions.label(s) for s, h in pairs if "clones" in str(h))
+                 == ["meta (Will)", "project_manager (Bill)"])
+    bad += check("while any other setup is labelled by its own folder",
+                 live_sessions.label(root / "agent_x") == "agent_x")
 
 print("all cases pass" if not bad else f"{bad} case(s) failed")
 sys.exit(1 if bad else 0)

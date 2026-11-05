@@ -39,7 +39,7 @@ import time
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from live_sessions import COMPONENTS, PROJECTS, find_homes  # noqa: E402
+from live_sessions import COMPONENTS, PROJECTS, find_homes, label  # noqa: E402
 
 # In a Meta-Agent session the agent trees are bound at /managed; on the host they are
 # the directory those binds come from, which `--root` names.
@@ -124,7 +124,7 @@ def collect(root, days=0, agent="", components=COMPONENTS, projects=PROJECTS):
     sizes = skill_sizes(pathlib.Path(root) / SKILLS_UNDER)
     rows = []
     for setup, home in find_homes(pathlib.Path(root), components, projects):
-        name = setup.name
+        name = label(setup)
         if agent and name != agent:
             continue
         for path in (home / ".claude" / "projects").glob("*/*.jsonl"):
