@@ -23,3 +23,13 @@ From the reader session Will, 2026-11-05, after the user asked whether this agen
 
 * The patch edits the generator, so the requirement-level report that an instruction-file change owes the user does not apply here: no rule text changes, and `ARC-CM12` to `ARC-CM14` already say the note is read when the session would otherwise finish, which is what the change makes true of every note rather than the first.
 * Once the ask channel is installed, an answer the user types reaches an agent at its next start. The same guard shape would hand over an answer that arrived while the session was working, which is the case the user's question is really about. Not drafted: it depends on the channel being installed first.
+
+## Outcome (2026-11-05, primary session 15478283)
+
+Installed as `b3f8f63`. The apply script ran against `/workspace/tools` and both guards now block through `block_new_message`, keyed by a digest of what each read, with the cap of eight on the notes guard. The script and its test are in `tools/` beside each other.
+
+Two things about the test, which now reports every check as passing. The three checks that fail before the change are the gap itself, and they ran that way in this session before the script was applied: a note written later in the session was not handed over, nor was an item written after the first stop. Once the change is installed the test's copy of the live tools carries it, so those two scenarios would invert; they are reported as not applicable instead, which is a change to the test made here and not in the draft.
+
+Nothing of the requirement-level report applies, as the item says: no rule text changed.
+
+The case this leaves is the one the item names last: an answer the user types into the ask channel reaching a session that is already working. It waits on that channel being installed, which waits on the user's two answers.
