@@ -147,20 +147,25 @@ def top_series(totals, n):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--replies", default="/workspace/redone_work/replies.jsonl")
+    ap.add_argument("--replies", default="/resource_audit/redone_work/replies.jsonl")
     ap.add_argument("--jobs", default="/jobs")
     ap.add_argument("--skill-loads", default="/measured/skill_loads.jsonl")
     ap.add_argument("--skills-since", default=None, help="first day of the skill loads counted (default: --since)")
     ap.add_argument("--since", required=True)
     ap.add_argument("--until", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--after", default=None, help="UTC time, ISO form: drop what is earlier, for a window that starts inside --since's day")
+    ap.add_argument("--before", default=None, help="UTC time, ISO form: drop what is this late or later")
     a = ap.parse_args()
     since, until = dt.date.fromisoformat(a.since), dt.date.fromisoformat(a.until)
+    after = dt.datetime.fromisoformat(a.after) if a.after else dt.datetime.min
+    before = dt.datetime.fromisoformat(a.before) if a.before else dt.datetime.max
+    inside = lambda t: after <= t.replace(tzinfo=None) < before
     days = [since + dt.timedelta(n) for n in range((until - since).days + 1)]
     s_since = dt.date.fromisoformat(a.skills_since) if a.skills_since else since
     s_days = [s_since + dt.timedelta(n) for n in range((until - s_since).days + 1)]
 
-    replies = [r for r in load_replies(a.replies) if since <= r["day"] <= until]
+    replies = [r for r in load_replies(a.replies) if since <= r["day"] <= until and inside(parse_at(r["at"]))]
     print(f"## Replies: {len(replies)} refused, {sum(r['characters'] for r in replies):,} characters, "
           f"{len({r['agent'] for r in replies})} agents, {len({r['session'] for r in replies})} sessions")
     for field in ("cause", "cause_full", "agent"):
@@ -173,6 +178,8 @@ def main():
             print(f"| {k} | {n[k]} | {v:,} |")
 
     pairs, alone = redone_jobs(load_jobs(a.jobs), since, until)
+    pairs = [(r, later) for r, later in pairs if inside(r["t"])]
+    alone = [(r, later) for r, later in alone if inside(r["t"])]
     rows = []
     for r, later in pairs:
         h, ch = held(r)
@@ -200,7 +207,7 @@ def main():
               f"{(r.get('requested') or {}).get('cpus', '')} | {l['job']} | {l.get('state')} |")
 
     raw, loads = load_skill_loads(a.skill_loads)
-    loads = [r for r in loads if s_since <= r["day"] <= until]
+    loads = [r for r in loads if s_since <= r["day"] <= until and inside(parse_at(r["at"]))]
     again = [r for r in loads if r["nth_in_session"] >= 2]
     print(f"\n## Skill loads: {len(raw)} rows, {len(loads)} distinct loads from {s_since} in "
           f"{len({r['session'] for r in loads})} sessions; {len(again)} loaded a skill the session already held, "

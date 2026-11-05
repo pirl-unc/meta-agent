@@ -75,7 +75,7 @@ def main():
             record(spool, f"2026-09-2{i}_r", "39_below.R", "COMPLETED", mem="6G", rss="6186598K")
         for i in range(3):
             record(spool, f"2026-09-2{i}_h", "session", "COMPLETED", elapsed="00:20:00", cpu_time="01:00.000", kind="agent_session")
-        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs)], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning")], capture_output=True, text=True)
         out = r.stdout
         expect(r.returncode == 0, "tune.py runs")
         expect("brudno/08_structure.R: propose cpus 4, mem 33G, time 01:30:00" in out, "three runs (max RSS 22G, longest 42 min) propose 33G and 1h30")
@@ -105,27 +105,28 @@ def main():
                "RES-C18: one completed run whose max RSS equals its 6G request doubles the memory, as a kill would")
         expect("brudno/39_below.R: propose cpus 4, mem 9G" in out and "memory ceiling" not in out.split("brudno/39_below.R")[1].split("\n")[0],
                "runs at 98% of the request are not at the ceiling and get 50% headroom")
-        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--skip-kind", ""], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--skip-kind", ""], capture_output=True, text=True)
         expect("brudno/session: propose cpus 1, mem 2G, time 01:30:00" in r.stdout, "--skip-kind '' tunes sessions too")
         expect(not (settings / "brudno.yaml").exists(), "nothing is written without --write")
-        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--write"], capture_output=True, text=True)
+        expect(not (HERE / "output" / "tuning" / "settings" / "brudno.yaml").exists(), "no fixture reaches the real settings folder")
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--write"], capture_output=True, text=True)
         doc = yaml.safe_load((settings / "brudno.yaml").read_text())
         expect(doc["jobs"]["08_structure.R"]["mem"] == "33G" and doc["jobs"]["08_structure.R"]["basis"].startswith("max RSS 22.0G") and "updated" in doc["jobs"]["08_structure.R"], "--write records the entry with its basis and date")
         expect(doc["jobs"]["16_tcell.R"]["cpus"] == 2 and "CPU use" in doc["jobs"]["16_tcell.R"]["basis"], "--write records the CPUs with their basis")
         expect("15 entr" in r.stdout and "session" not in doc["jobs"], "fifteen entries written, none for the session")
         expect("time" not in doc["jobs"]["30_ratchet.R"] and "mem" not in doc["jobs"]["31_a25.R"],
                "a resource with no proposal is left out of the entry, so the kind's default applies")
-        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--write"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--write"], capture_output=True, text=True)
         expect("keep cpus 4, mem 33G" in r.stdout and "keep cpus 2," in r.stdout and "0 entr" in r.stdout, "a second pass keeps the entries and writes nothing")
         record(spool, "2026-09-26_i", "30_ratchet.R", "COMPLETED", mem="32G", rss="20000000K")
-        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--write"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--write"], capture_output=True, text=True)
         expect("brudno/30_ratchet.R: keep cpus 4, mem 32G" in r.stdout and "0 entr" in r.stdout,
                "another run at the doubled memory does not double it again")
     with tempfile.TemporaryDirectory() as tmp:
         jobs = Path(tmp); (jobs / "tuning" / "settings").mkdir(parents=True)
         record(jobs / "spool" / "live", "2026-09-22_s", "40_new.R", "COMPLETED", cpu_time="10:00.000")
         record(jobs / "spool" / "frozen", "2026-09-22_s", "40_old.R", "COMPLETED", cpu_time="10:00.000")
-        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--agent", "live", "--write"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--agent", "live", "--write"], capture_output=True, text=True)
         expect("live/40_new.R: propose" in r.stdout and "frozen/" not in r.stdout and not (jobs / "tuning" / "settings" / "frozen.yaml").exists(),
                "--agent tunes and writes only the spools it names")
     test_sessions()

@@ -1,11 +1,11 @@
 jobs:
   A02:
-    mem: 2G
+    mem: 6G
     time: 00:15:00
     cpus: 1
-    basis: max RSS 0.9G over 3 run(s); +50%; longest 1 min over 3 run(s); x2; CPU
-      use up to 0.77 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: 2 run(s) out of memory at 2G; doubled; max RSS 3.5G over 4 run(s); +50%;
+      longest 1 min over 4 run(s); x2; CPU use up to 0.77 core(s) over 4 run(s); +25%
+    updated: '2026-11-05'
   A10:
     cpus: 1
     basis: CPU use up to 0.78 core(s) over 1 run(s); +25%

@@ -1,0 +1,27 @@
+jobs:
+  A011_first:
+    cpus: 1
+    basis: CPU use up to 0.72 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A013_first:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-11-05'
+  A016_first:
+    cpus: 1
+    basis: CPU use up to 0.31 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A028_first:
+    cpus: 1
+    basis: CPU use up to 0.64 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A042_first:
+    cpus: 1
+    basis: CPU use up to 0.51 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  a001_input_inventory:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-11-05'

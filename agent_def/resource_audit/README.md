@@ -54,6 +54,11 @@ agent list sets what those sessions run with.
   (memory by job name with the runs at their ceiling marked, CPU and elapsed by kind,
   and the context each skill cost over every row of `/measured/skill_loads.jsonl`), and
   the four charts of it.
+- `tools/attention.py` and `tools/attention_charts.R`: what the agents asked of the user
+  (commands handed over, pushes, and beside them the turns the user took) from
+  `/measured/attention_calls.jsonl`, and the chart of it.
+- `tools/redone.py`, `tools/caps.py` and `tools/attention.py` take `--after`, a UTC time, for
+  a window that starts inside a day; `tools/redone.py` also takes `--before`.
 - `tools/test_tune.py`: self-test, which must end with `0 expectation(s) failed`.
 
 ## Outputs

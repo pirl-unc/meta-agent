@@ -1,10 +1,84 @@
 jobs:
   02_library_read_qc.R:
     mem: 12G
-    basis: 'memory 12G (RES-C18, RES-C04): the one run, 20261102_155752_02_library_read_qc.R
-      on 2026-11-02, was killed OUT_OF_MEMORY after 00:02:01 at max RSS 6291532K of the
-      6G it asked for (the r_step default), with 9 oom_kill events; the run was at its
-      ceiling, so its RSS is a floor, and the memory is doubled from the 6G that run
-      asked for. Above the 8G floor the user approved on 2026-11-03. CPUs and time stay
-      at the kind''s 2 and 00:30:00: no run has completed.'
-    updated: '2026-11-03'
+    basis: 'memory 12G (RES-C18, RES-C04): run 20261102_155752_02_library_read_qc.R
+      was killed OUT_OF_MEMORY at 6291532K of 6G, doubled; above the 8G floor the
+      user approved on 2026-11-03. It completed at 8.5G of 12G on 2026-11-03 (20261103_155705,
+      21 min). CPU use up to 1.83 core(s) over 1 run(s); +25%. The step logs 2 workers
+      at 2 and at 3 CPUs, so 3 CPUs does not raise its memory.'
+    updated: '2026-11-05'
+    cpus: 3
+  01_input_inventory.R:
+    mem: 8G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 4.7G over 3 run(s); +50%; longest 2 min over 3 run(s); x2; CPU
+      use up to 0.58 core(s) over 3 run(s); +25%
+    updated: '2026-11-05'
+  04_clonotype_tables.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
+      use up to 0.50 core(s) over 3 run(s); +25%
+    updated: '2026-11-05'
+  07_fig_trb_morisita_horn.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
+      use up to 0.62 core(s) over 3 run(s); +25%
+    updated: '2026-11-05'
+  09_fig_trb_diversity_comparison.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU
+      use up to 0.74 core(s) over 4 run(s); +25%
+    updated: '2026-11-05'
+  11_fig_mixcr_read_qc.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 5 run(s); +50%; longest 0 min over 5 run(s); x2; CPU
+      use up to 0.71 core(s) over 5 run(s); +25%
+    updated: '2026-11-05'
+  12_fig_trb_reads_vs_molecules.R:
+    cpus: 1
+    basis: CPU use up to 0.76 core(s) over 2 run(s); +25%
+    updated: '2026-11-05'
+  15_fig_trb_preparation_comparison.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.4G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
+      use up to 0.81 core(s) over 3 run(s); +25%
+    updated: '2026-11-05'
+  17_fig_trb_diversity_over_time.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU
+      use up to 0.68 core(s) over 4 run(s); +25%
+    updated: '2026-11-05'
+  19_fig_trb_vj_gene_usage.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 1
+    basis: max RSS 0.3G over 6 run(s); +50%; longest 0 min over 6 run(s); x2; CPU
+      use up to 0.74 core(s) over 6 run(s); +25%
+    updated: '2026-11-05'
+  21_trb_post_cart_dominant_clonotypes.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.4G over 3 run(s); +50%; longest 1 min over 3 run(s); x2; CPU
+      use up to 0.86 core(s) over 3 run(s); +25%
+    updated: '2026-11-05'
+  22_fig_trb_dominant_clonotypes.R:
+    mem: 2G
+    time: 00:15:00
+    cpus: 2
+    basis: max RSS 0.4G over 18 run(s); +50%; longest 0 min over 18 run(s); x2; CPU
+      use up to 0.84 core(s) over 18 run(s); +25%
+    updated: '2026-11-05'

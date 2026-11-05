@@ -39,11 +39,13 @@ def main():
     ap.add_argument("--until", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--skip", nargs="*", default=[])
+    ap.add_argument("--after", default=None, help="UTC time, ISO form: drop runs requested earlier, for a window that starts inside --since's day")
     a = ap.parse_args()
     since, until = dt.date.fromisoformat(a.since), dt.date.fromisoformat(a.until)
+    after = dt.datetime.fromisoformat(a.after) if a.after else dt.datetime.min
     span = f"{since} to {until}"
 
-    recs = [r for r in load_jobs(a.jobs) if r["agent"] not in a.skip and since <= r["t"].date() <= until
+    recs = [r for r in load_jobs(a.jobs) if r["agent"] not in a.skip and since <= r["t"].date() <= until and r["t"] >= after
             and r.get("elapsed") and r.get("state") in ("COMPLETED", "FAILED", "TIMEOUT", "OUT_OF_MEMORY", "CANCELLED")]
     rows = []
     for r in recs:
