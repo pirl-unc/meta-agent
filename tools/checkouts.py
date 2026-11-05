@@ -31,6 +31,7 @@ The holder is `AGENT_SLOT`, which the launcher sets. A session the broker starte
 none and is the primary, which holds the agent's first slot.
 """
 import argparse
+import datetime as dt
 import fnmatch
 import os
 import pathlib
@@ -171,7 +172,11 @@ def snapshot(queue_file=None):
     for name in names:
         try:
             doc = yaml.safe_load(pathlib.Path(name).read_text()) or {}
-            taken = time.mktime(time.strptime(doc["taken_at"], "%Y-%m-%dT%H:%M:%S%z")) - time.timezone
+            # The stamp carries its own offset, and the host writes UTC. Reading it as
+            # local time and correcting by this machine's zone is right only for a UTC
+            # stamp: any other offset came out wrong by the zone, which made a fresh
+            # snapshot read as hours old and left every hold in place.
+            taken = dt.datetime.strptime(doc["taken_at"], "%Y-%m-%dT%H:%M:%S%z").timestamp()
         except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError):
             continue
         if time.time() - taken > SNAPSHOT_FRESH:
@@ -496,7 +501,16 @@ def main(argv=None):
     c.add_argument("-m", "--message", required=True)
     c.add_argument("--state", action="store_true")
     sub.add_parser("gate")
+    # For the host, which has no session of its own: the holds of a holder that has gone
+    # are dropped and what was dropped is named. Every command prunes, so this is the one
+    # that does nothing else, and the broker runs it over each agent's folder before its
+    # own commit reads the holds (ARC-CM25, ARC-CM26).
+    pr = sub.add_parser("prune")
+    pr.add_argument("--root", help="the agent's folder, for a run from outside it")
+    pr.add_argument("--queue", help="the queue snapshot to read, for a check")
     a = ap.parse_args(argv)
+    if getattr(a, "root", None):
+        os.environ["AGENT_SHARED_TREE"] = a.root
 
     if not enabled():
         if a.cmd == "gate":
@@ -513,6 +527,19 @@ def main(argv=None):
         code, text = 0, describe()
     elif a.cmd == "commit":
         code, text = commit(a.paths, a.message, a.state)
+    elif a.cmd == "prune":
+        with Mutex(None):
+            before = {n: [h["path"] for h in d.get("holds") or []]
+                      for n, d in load_all().items()}
+            after = {n: [h["path"] for h in d.get("holds") or []]
+                     for n, d in prune(queue_file=a.queue).items()}
+        dropped = {n: sorted(set(before.get(n, [])) - set(after.get(n, [])))
+                   for n in before}
+        dropped = {n: v for n, v in dropped.items() if v}
+        code = 0
+        text = ("\n".join(f"{n} has gone; released: {', '.join(v)}"
+                           for n, v in sorted(dropped.items()))
+                or "every hold is a holder that is still here")
     else:
         code, text = gate()
     if text:

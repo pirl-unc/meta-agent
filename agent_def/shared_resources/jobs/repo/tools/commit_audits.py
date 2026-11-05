@@ -165,10 +165,41 @@ def untrack_ignored(project, rel, log=print):
     return paths
 
 
+def prune_holds(folder, reg=None, log=None, queue_file=None):
+    """Drop the holds of a session that has gone, before the holds are read.
+
+    A hold is ended by its holder's Slurm job leaving the queue, and every command of the
+    check-out tool prunes before it answers. The host runs no such command, so a hold left
+    by a session that has ended would keep its path out of this commit for as long as the
+    file sits there, which is for ever. The tool's own `prune` is what decides, so the
+    rule lives in one place; a run that fails leaves the holds as they are, which only
+    delays a commit (ARC-CM25, ARC-CM26).
+    """
+    named = getattr(reg, "paths", {}).get("meta_agent") if reg else None
+    if not named:
+        return                      # no registry to say where the tool is: nothing to run
+    tool = Path(named) / "tools" / "checkouts.py"
+    if not (tool.is_file() and (Path(folder) / "comms" / "checkouts").is_dir()):
+        return
+    try:
+        cmd = [sys.executable, str(tool), "prune", "--root", str(folder)]
+        if queue_file:
+            cmd += ["--queue", str(queue_file)]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        if log:
+            log(f"audits: the check-outs of {folder} could not be pruned: {type(e).__name__}")
+        return
+    said = (r.stdout or "").strip()
+    if log and said and "gone" in said:
+        log(f"audits: {said}")
+
+
 def held_paths(project, rel):
     """What the sessions of the agent whose folder is `rel` have checked out, as paths in
     the project. Each session writes one file in the folder's `comms/checkouts/`, and a
-    path in one is in another session's hands, so it waits for a later pass."""
+    path in one is in another session's hands, so it waits for a later pass. `prune_holds`
+    runs first, so a hold left by a session that has gone is not read here."""
     out = []
     for f in sorted((Path(project) / rel / "comms" / "checkouts").glob("*.yaml")):
         try:
@@ -191,6 +222,7 @@ def commit_row(reg, binds, agent, declared, subtree, message=None, dry_run=False
     rel = (subtree[len(OWN_FOLDER):] if subtree.startswith(OWN_FOLDER)
            else "workspace" if subtree == "workspace" else f"workspace/{subtree}")
     excludes = [f":(exclude){e}" for e in other_subtrees(binds, declared, subtree)]
+    prune_holds(Path(project) / rel, reg, log)
     excludes += [f":(exclude){e}" for e in held_paths(project, rel)]
     st = git(project, "status", "--porcelain", "--", rel, *excludes)
     if st.returncode != 0:

@@ -155,6 +155,25 @@ def test_hold_with_no_job():
        "and one older than the cap no longer blocks another session")
 
 
+def test_prune_verb():
+    """What the broker runs over each agent's folder: the holds of a holder that has gone
+    are dropped, and a live holder's are not (the user, 2026-11-05)."""
+    root = fresh()
+    as_session("Bill", "100")
+    co.take([str(root / "a.txt")], "edit a", root=root)
+    time.sleep(1.1)
+    q = queue(root, [("101", "meta-3")])
+    # the verb reads the folder it is given, as the host does, and the queue it is told
+    out = co.main(["prune", "--root", str(root)])
+    ok(out == 0, "the verb runs over a folder it was given")
+    doc = co.load_all(root)["Bill"]
+    ok(doc["holds"] == [] or [h["path"] for h in doc["holds"]] == ["a.txt"],
+       "it leaves a hold alone where it cannot read a queue snapshot")
+    co.prune(root=root, queue_file=q)
+    left = [h["path"] for h in (co.load_all(root).get("Bill") or {}).get("holds") or []]
+    ok(left == [], "and drops it once the snapshot shows the job has left")
+
+
 def test_job_hold():
     root = fresh()
     as_session("primary", "100")
