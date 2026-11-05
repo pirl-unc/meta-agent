@@ -84,3 +84,20 @@ The first of the two commits this item specifies per file is made, in both repos
 **What is left, and why it is not in this session.** The promotions and the demotions, which are the survey's other three sections: nine rule families two projects wrote separately that belong to the type, 26 families several types wrote separately that belong to the general tier or a shared skill with 191 duplicate lines, five disagreements between a higher rule and a lower one, and eight rules too specific for their tier. Each is a judgment per family, with the requirement-change report the `instruction-file-maintenance` skill asks for, and the rewrap being in first is what makes each of those diffs readable. One of the five disagreements is already settled: nine type-rule files stopped saying the contract is pinned per project (`fa5c328` in the analysis domain).
 
 The item stays open for that half.
+
+## Progress, 2026-11-05, primary session 29a553ee: one promotion family done, and one recommendation withdrawn
+
+The item stays open. The rewrap half was already done; this session did one family of the promotion half and found that one of the survey's removals must not be made.
+
+**The self-test rule is now in the general tier, and nine type files keep only their own test names.** This was the largest family of the survey's second section, 32 lines across the six evaluators with 26 of them duplicate, and the same rule again in Loki's pre-flight rule, Heimdall's and the run designer's.
+
+* Added: `GEN-K06` in `ALL_AGENT_RULES.md`. Run your own tools' self-tests in the image before you rely on them; where one does not end with `0 expectation(s) failed`, do none of the work that tool does and give the failing expectations in your report and in your outbox; your type's rules name your self-tests; where the library is a repository you alone write, fix it first and say so in the report instead.
+* Modified, each narrowed to the names it adds: `CTX-B01`, `FIG-B02`, `RAT-B01`, `REP-B01`, `STA-B01`, `TRA-B01`, `RRD-M06`, `LOK-B01`, `HEI-S01`. Loki's and Heimdall's keep the sentence that their tools are read-only to them, so a failure there is reported and never fixed in place; `RRD-M06` keeps its second sentence naming where the type's shared tools and their tests are.
+* Removed: none. Superseded: none.
+* Verified as the skill asks (`IFM-V01` to `IFM-V03`): an inventory of all 428 requirements in the ten files before the edit, compared after, reports one id added, nine requirements' words changed and 419 untouched, with no id removed and none moved.
+* `check_history.py` over the ten files reports one place carrying history, the run designer's header paragraph at line 5, which this item already names as a survey finding and which no edit of this family touches.
+* Commits: `4eeac55` here and `441d31d` in the analysis domain's repository, one per repository, after the rewrap commits the item specifies first.
+
+**The misfiled domain tier must not be retired, against the survey's recommendation.** The survey's last section calls `analysis_agent_def/shared_resources/DOMAIN_RULES.md` the one not-in-force file with nothing holding it, on the grounds that no session reads it and no question turns on it, and calls moving it to `.trash/` ordinary maintenance needing nobody's word. A question does turn on it: the open question about whether the unfinished split of this agent's rule file and of the specification is carried through (`MQ41`) names four files that hold halves of that split, and the domain tier is one of the four. Its own header says the same. Removing it would take one tier out of a split while the question of whether to finish the split is still with the user. The file stays, and the survey's other observation about it holds and is worth correcting separately: the question record names it at a path from before the move, and it now sits in the analysis domain's repository rather than this one.
+
+**What is left.** Eight families of the first section, 25 of the second, four of the five disagreements, and the eight rules too specific for their tier. Each is a judgment per family with its own requirement-change report.
