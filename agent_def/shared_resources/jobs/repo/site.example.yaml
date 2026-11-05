@@ -41,6 +41,10 @@ paths:
   # assistant so it inspects the install it answers for (D-123). Not created yet; the
   # bind is optional, so a session starts and says the programs are out of reach.
   workflows: /proj/bgvincentlab/users/dbortone/agent_resources/workflows
+  # The contract releases, for the passes that run on the host: no lock pins a contract,
+  # so a tool that needs the contract's tools/paths.py there reads the newest release in
+  # this folder. Nothing is bound at /contract on the host (2026-11-05).
+  contracts: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/contracts/versions
   # The development clone of the lab's canine LENS, where the RAFT assistant authors the
   # canine changes (RAF-U11). Not the release: that is read-only above.
   workflows_dev: /proj/bgvincentlab/users/dbortone/workflows_dev

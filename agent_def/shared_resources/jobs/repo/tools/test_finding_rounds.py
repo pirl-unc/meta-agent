@@ -12,6 +12,7 @@ subject, which is how a finding reaches its third round in a later loop (D-298).
 The results are written under a temporary directory that the standard library
 hands back when the run ends; nothing here deletes a file.
 """
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -21,6 +22,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import finding_rounds as fr
 
+PATHS = Path(os.environ.get("CONTRACT_PATHS", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/contracts/repo/tools/paths.py"))
 FAILED = []
 TOTAL = 0
 
@@ -95,9 +97,91 @@ def cases(ws):
     check("a cap of five escalates nothing", len(fr.summary(ws, cap=5)["escalate"]), 0)
 
 
+def per_agent_project(root, name, contract):
+    """A project of that shape with its lock in meta_data/, and the empty file a launch
+    leaves at the root."""
+    project = Path(root) / name
+    (project / "meta_data").mkdir(parents=True)
+    (project / "meta_data" / "contract.lock.yaml").write_text(
+        yaml.safe_dump({"contract": {"path": str(contract)}}))
+    (project / "contract.lock.yaml").write_text("")
+    (project / "analysis" / "output").mkdir(parents=True)
+    (project / "statistics" / "output").mkdir(parents=True)
+    return project
+
+
+def per_agent(root):
+    """A project with one folder per agent reads as the older shape does, the contract's
+    subtree names included, and a path with no results says so rather than printing 0."""
+    root = Path(root)
+    contract = root / "contract"
+    (contract / "tools").mkdir(parents=True)
+    (contract / "tools" / "paths.py").write_text(PATHS.read_text())
+    project = per_agent_project(root, "audited", contract)
+    out = project / "transformation_fidelity" / "output" / "A03"
+    (out / "superseded").mkdir(parents=True)
+    open_check = {"check_id": "T-A03-count", "status": "WARN"}
+    taken = {"check_id": "T-A03-taken", "status": "WARN"}
+    (out / "superseded" / "1.yaml").write_text(yaml.safe_dump(
+        result("2026-10-01T10:00:00+0000", [open_check, taken])))
+    (out / "audit.yaml").write_text(yaml.safe_dump(
+        result("2026-10-02T10:00:00+0000", [open_check, taken])))
+    (project / "analysis" / "output" / "dispositions.yaml").write_text(yaml.safe_dump({"dispositions": [
+        {"audit": "transforms", "subject": "A03", "check_id": "T-A03-taken",
+         "decided_by": "Dante S Bortone", "decided_at": "2026-10-01"}]}))
+
+    s = fr.summary(project)
+    check("a result in an auditor's own output is read", len(s["open"]), 1)
+    check("the rounds cross superseded and current", s["open"][0]["rounds"], 2)
+    check("the audit is the contract's subtree name", s["open"][0]["audit"], "transforms")
+    check("a disposition is matched by that name", [r["check_id"] for r in s["open"]], ["T-A03-count"])
+    check("the fingerprint counts both results and the dispositions",
+          fr.fingerprint(project)["files"], 3)
+    check("the command reads the project", fr.main([str(project)]), 0)
+    empty = per_agent_project(root, "unaudited", contract)
+    check("a project with no result does not print zeros", fr.main([str(empty)]), 1)
+    check("a path no contract answers for does not print zeros", fr.main([str(root / "nothing")]), 1)
+
+
+def newest_release(root):
+    """On the host nothing is bound at /contract and no lock names one, so the counter
+    reads the newest release in the folder site.yaml names (2026-11-05)."""
+    root = Path(root)
+    versions = root / "contracts" / "versions"
+    for v in ("v0.1.9", "v0.1.10"):
+        (versions / v / "tools").mkdir(parents=True)
+        (versions / v / "tools" / "paths.py").write_text(PATHS.read_text())
+    # the release the counter must not take: the one that sorts first as text
+    (versions / "v0.1.9" / "tools" / "paths.py").write_text("raise SystemExit('the older release was read')")
+    site = root / "site.yaml"
+    site.write_text(yaml.safe_dump({"paths": {"contracts": str(versions)}}))
+    project = Path(root) / "hostside"
+    (project / "meta_data").mkdir(parents=True)
+    (project / "meta_data" / "contract.lock.yaml").write_text(yaml.safe_dump({"skills": {"selected": []}}))
+    (project / "analysis" / "output").mkdir(parents=True)
+    out = project / "transformation_fidelity" / "output" / "A04"
+    out.mkdir(parents=True)
+    (out / "audit.yaml").write_text(yaml.safe_dump(
+        result("2026-10-02T10:00:00+0000", [{"check_id": "T-A04-count", "status": "WARN"}])))
+    saved = fr.__file__
+    try:
+        fr.__file__ = str(root / "tools" / "finding_rounds.py")
+        check("a lock that pins no contract is read through the newest release",
+              len(fr.summary(project)["open"]), 1)
+        site.write_text(yaml.safe_dump({"paths": {}}))
+        check("a site that names no contracts folder does not print zeros",
+              fr.main([str(project)]), 1)
+    finally:
+        fr.__file__ = saved
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="finding_rounds_") as ws:
         cases(ws)
+    with tempfile.TemporaryDirectory(prefix="finding_rounds_") as root:
+        per_agent(root)
+    with tempfile.TemporaryDirectory(prefix="finding_rounds_") as root:
+        newest_release(root)
     for f in FAILED:
         print("FAIL:", f)
     print(f"{len(FAILED)} of {TOTAL} checks failed" if FAILED else f"ok: {TOTAL} checks passed")

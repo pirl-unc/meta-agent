@@ -154,14 +154,14 @@ def collect_convergence(cap=None):
         return out
     for name in sorted(reg.projects or {}):
         try:
-            ws = local((reg.projects[name] or {}).get("path", "")) / "workspace"
+            project = local((reg.projects[name] or {}).get("path", ""))
         except Exception:
             continue
-        if not (ws / "audit").is_dir():
-            continue
         try:
+            if not finding_rounds.result_files(finding_rounds.audit_folders(project)[1]):
+                continue
             out.append({"project": name,
-                        **finding_rounds.summary_cached(ws, ROOT / "state" / "finding_rounds.yaml", cap)})
+                        **finding_rounds.summary_cached(project, ROOT / "state" / "finding_rounds.yaml", cap)})
         except Exception:
             continue
     return out

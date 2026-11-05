@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """How many audit rounds each finding has survived, read from the audit results themselves.
 
-    python3 tools/finding_rounds.py <project workspace> [--cap 3] [--json]
+    python3 tools/finding_rounds.py <project or workspace> [--cap 3] [--json]
+
+The audit folders are the contract's answer (`tools/paths.py`), so a project with one
+workspace and a project with one folder per agent read the same way: `workspace/audit/
+<subtree>/` in the first, `<agent>/output/` in the second. The subtree names are the
+contract's, so `transforms` and `figures` match what `dispositions.yaml` writes. A path
+where no result is found exits 1 and says so: 0 open findings is an answer only when
+results were read.
 
 A finding is one check id on one subject. A round is one evaluation of that
-subject by that audit: every file in `audit/<type>/<subject>/superseded/` and the
-current `audit.yaml`, in the order they were evaluated. A finding that is still
+subject by that audit: every file in `<subject>/superseded/` under its audit folder and
+the current `audit.yaml`, in the order they were evaluated. A finding that is still
 open in the latest evaluation has survived every consecutive evaluation it has
 been open in, and one that closed took that many rounds to close.
 
@@ -26,7 +33,9 @@ rather than commissioning a fourth fix. Nothing here changes whether a finding i
 true or what a FAIL blocks.
 """
 import argparse
+import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -40,6 +49,65 @@ def read(p):
         return yaml.safe_load(Path(p).read_text()) or {}
     except (OSError, yaml.YAMLError):
         return {}
+
+
+def newest_contract():
+    """The newest contract release under the folder `site.yaml` names, or None.
+
+    No lock pins a contract: every project reads the newest release (`ARC-LK32`), so on
+    the host, where nothing is bound at /contract, the release itself is the only route
+    left. The broker runs this counter for the loop dashboard from the host, and when
+    the pinning change took the contract block out of every lock the counter stopped
+    resolving a single audit folder there (2026-11-05).
+    """
+    site = read(Path(__file__).resolve().parent.parent / "site.yaml")
+    named = ((site.get("paths") or {}).get("contracts") or "").strip()
+    if not named:
+        return None
+    rel = [d for d in sorted(Path(named).glob("v*")) if (d / "tools" / "paths.py").is_file()]
+    key = lambda d: [int(x) for x in re.findall(r"\d+", d.name)]
+    return max(rel, key=key) if rel else None
+
+
+def contract_paths(path):
+    """The contract's `tools/paths.py` as a module, or None where no contract answers.
+
+    /contract in a session; a path a lock still names, as a copy made for an adversarial
+    run can; then the newest release, which is what every project reads. The empty file a
+    launch leaves at a project's root reads as no lock."""
+    path = Path(path)
+    tools = [Path("/contract/tools/paths.py")]
+    for top in (path, path.parent.parent):
+        for lock in (top / "meta_data" / "contract.lock.yaml", top / "contract.lock.yaml"):
+            held = (read(lock).get("contract") or {}).get("path")
+            if held:
+                tools.append(Path(held) / "tools" / "paths.py")
+    newest = newest_contract()
+    if newest:
+        tools.append(newest / "tools" / "paths.py")
+    tool = next((t for t in tools if t.is_file()), None)
+    if tool is None:
+        return None
+    spec = importlib.util.spec_from_file_location("contract_paths", tool)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def audit_folders(path):
+    """(the analysis workspace, [(subtree, folder)]) for a project or a workspace.
+
+    A folder that holds `audit/` directly, or under `workspace/`, is the older shape and
+    needs no contract; anything else is asked of the contract. No answer is an empty
+    list, which `main` reports."""
+    path = Path(path)
+    for ws in (path, path / "workspace"):
+        if (ws / "audit").is_dir():
+            return ws, [(d.name, d) for d in sorted((ws / "audit").glob("*")) if d.is_dir()]
+    contract = contract_paths(path)
+    if contract is None:
+        return path, []
+    return contract.workspace(path), [(s, d) for s, d in contract.audit_record_dirs(path) if d.is_dir()]
 
 
 def accepted_on(workspace):
@@ -90,13 +158,14 @@ def scan(workspace, cap=CAP):
 
     One walk, because reading a project's whole audit history is minutes of file
     reads over the shared filesystem and the dashboard does this every pass."""
-    workspace = Path(workspace)
-    accepted = accepted_on(workspace)
+    ws, folders = audit_folders(workspace)
+    accepted = accepted_on(ws)
     rows, subject_runs = [], []
-    for subject_dir in sorted((workspace / "audit").glob("*/*")):
+    subjects = [(audit, d) for audit, folder in folders for d in sorted(folder.glob("*"))]
+    for audit, subject_dir in subjects:
         if not subject_dir.is_dir():
             continue
-        audit, subject = subject_dir.parts[-2], subject_dir.parts[-1]
+        subject = subject_dir.name
         docs = evaluations(subject_dir)
         if not docs:
             continue
@@ -170,15 +239,20 @@ def fingerprint(workspace):
 
     A stat of the tree costs a second; parsing it costs a minute, and the dashboard
     asks every pass."""
-    workspace = Path(workspace)
+    ws, folders = audit_folders(workspace)
     n, newest = 0, 0.0
-    for pat in ("audit/*/*/audit.yaml", "audit/*/*/superseded/*.yaml", "dispositions.yaml"):
-        for f in workspace.glob(pat):
-            try:
-                n, newest = n + 1, max(newest, f.stat().st_mtime)
-            except OSError:
-                pass
+    for f in [*result_files(folders), ws / "dispositions.yaml"]:
+        try:
+            n, newest = n + 1, max(newest, f.stat().st_mtime)
+        except OSError:
+            pass
     return {"files": n, "newest": round(newest, 3)}
+
+
+def result_files(folders):
+    """Every current and superseded result under the audit folders."""
+    return [f for _, folder in folders
+            for pat in ("*/audit.yaml", "*/superseded/*.yaml") for f in folder.glob(pat)]
 
 
 def summary_cached(workspace, cache, cap=CAP):
@@ -204,10 +278,16 @@ def summary_cached(workspace, cache, cap=CAP):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("workspace", help="the project workspace that holds audit/ and dispositions.yaml")
+    ap.add_argument("workspace", help="the project, or the workspace that holds dispositions.yaml")
     ap.add_argument("--cap", type=int, default=CAP, help=f"rounds a finding may survive (default {CAP})")
     ap.add_argument("--json", action="store_true", help="print the summary as JSON")
     a = ap.parse_args(argv)
+    _, folders = audit_folders(a.workspace)
+    if not result_files(folders):
+        where = ", ".join(str(d) for _, d in folders) or "no audit folder resolved"
+        print(f"finding_rounds: no audit result found for {a.workspace} ({where}), "
+              "so no count of findings can be given", file=sys.stderr)
+        return 1
     s = summary(a.workspace, a.cap)
     if a.json:
         print(json.dumps(s, indent=2, default=str))
