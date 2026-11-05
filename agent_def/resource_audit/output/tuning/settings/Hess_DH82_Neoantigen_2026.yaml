@@ -2,7 +2,6 @@ jobs:
   01_inventory_inputs.R:
     cpus: 2
     mem: 12G
-    time: 00:30:00
     basis: 'MEASURED, 4 completed runs 2026-10-02 to 2026-10-12 (under three names):
       max RSS 6,291,296-6,292,296K, i.e. 6.0 GiB = 100.0% of the 6G limit on every
       run, so the true need is unknown and 6.0G is a lower bound; 2x that ceiling
@@ -13,7 +12,6 @@ jobs:
   step01_inventory:
     cpus: 2
     mem: 12G
-    time: 00:30:00
     basis: 'MEASURED, same runs and rule as 01_inventory_inputs.R (the name the 2026-10-07
       and 2026-10-12 runs used): max RSS 6.0 GiB = 100.0% of the 6G limit on all 4
       runs; 2x the ceiling; longest 8 min 41 s, x2; CPU 0.90 core(s)'
@@ -43,13 +41,11 @@ jobs:
   23_wes_candidate_read_evidence.R:
     cpus: 2
     mem: 16G
-    time: 01:00:00
     basis: 1 completed run(s) at their memory ceiling at 8G; doubled
     updated: '2026-10-31'
   24_second_variant_read_phase.R:
     cpus: 2
     mem: 16G
-    time: 01:00:00
     basis: 2 completed run(s) at their memory ceiling at 8G; doubled
     updated: '2026-10-31'
   session:
@@ -89,7 +85,6 @@ jobs:
     updated: '2026-10-31'
   11_reference_manifest:
     mem: 2G
-    time: 00:15:00
     cpus: 1
     basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
       use up to 0.68 core(s) over 3 run(s); +25%
@@ -166,7 +161,6 @@ jobs:
     updated: '2026-10-31'
   Hess_DH82_Neoantigen_2026:
     mem: 2G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 0.6G over 5 run(s); +50%; longest 5 min over 5 run(s); x2; CPU
       use up to 0.98 core(s) over 5 run(s); +25%
@@ -249,7 +243,6 @@ jobs:
     basis: CPU use up to 0.51 core(s) over 1 run(s); +25%
     updated: '2026-10-31'
   step09_known_variation:
-    time: 01:00:00
     cpus: 2
     basis: 1 run(s) timed out at 00:30:00; doubled
     updated: '2026-10-31'
@@ -328,7 +321,6 @@ jobs:
     updated: '2026-10-31'
   step_current_all:
     mem: 12G
-    time: 00:15:00
     cpus: 1
     basis: 3 completed run(s) at their memory ceiling at 6G; doubled; longest 2 min
       over 3 run(s); x2; CPU use up to 0.63 core(s) over 3 run(s); +25%

@@ -6,105 +6,90 @@ jobs:
     updated: '2026-09-24'
   A02_samples:
     mem: 3G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 1.5G over 5 run(s); +50%; longest 0 min over 5 run(s); x2; CPU use up to
       0.76 core(s) over 5 run(s); +50%
     updated: '2026-09-24'
   A07:
     mem: 6G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 3.9G over 6 run(s); +50%; longest 0 min over 6 run(s); x2; CPU use up to
       0.92 core(s) over 6 run(s); +50%
     updated: '2026-09-24'
   A07_all:
     mem: 3G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 1.4G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU use up to
       0.89 core(s) over 4 run(s); +50%
     updated: '2026-09-24'
   A08:
     mem: 7G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 4.7G over 15 run(s); +50%; longest 0 min over 15 run(s); x2; CPU use up
       to 0.94 core(s) over 15 run(s); +50%
     updated: '2026-09-24'
   A08_all:
     mem: 4G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 2.2G over 6 run(s); +50%; longest 1 min over 6 run(s); x2; CPU use up to
       0.94 core(s) over 6 run(s); +50%
     updated: '2026-09-24'
   A08_pca:
     mem: 4G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 2.2G over 4 run(s); +50%; longest 1 min over 4 run(s); x2; CPU use up to
       0.98 core(s) over 4 run(s); +50%
     updated: '2026-09-24'
   A10:
     mem: 7G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 4.6G over 7 run(s); +50%; longest 1 min over 7 run(s); x2; CPU use up to
       0.92 core(s) over 7 run(s); +50%
     updated: '2026-09-24'
   A10_all:
     mem: 4G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 2.2G over 4 run(s); +50%; longest 1 min over 4 run(s); x2; CPU use up to
       0.90 core(s) over 4 run(s); +50%
     updated: '2026-09-24'
   A16:
     mem: 7G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 4.2G over 7 run(s); +50%; longest 1 min over 7 run(s); x2; CPU use up to
       0.92 core(s) over 7 run(s); +50%
     updated: '2026-09-24'
   A16_all:
     mem: 3G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 2.0G over 4 run(s); +50%; longest 1 min over 4 run(s); x2; CPU use up to
       0.89 core(s) over 4 run(s); +50%
     updated: '2026-09-24'
   A17:
     mem: 7G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 4.2G over 7 run(s); +50%; longest 1 min over 7 run(s); x2; CPU use up to
       0.95 core(s) over 7 run(s); +50%
     updated: '2026-09-24'
   A17_all:
     mem: 4G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 2.0G over 4 run(s); +50%; longest 1 min over 4 run(s); x2; CPU use up to
       0.89 core(s) over 4 run(s); +50%
     updated: '2026-09-24'
   A17b:
     mem: 5G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 2.8G over 7 run(s); +50%; longest 0 min over 7 run(s); x2; CPU use up to
       0.93 core(s) over 7 run(s); +50%
     updated: '2026-09-24'
   A17b_all:
     mem: 3G
-    time: 00:15:00
     cpus: 2
     basis: max RSS 1.4G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU use up to
       0.90 core(s) over 4 run(s); +50%
     updated: '2026-09-24'
   chain:
     mem: 9G
-    time: 00:45:00
     cpus: 3
     basis: max RSS 5.8G over 20 run(s); +50%; longest 20 min over 20 run(s); x2; CPU use up
       to 1.34 core(s) over 20 run(s); +50%

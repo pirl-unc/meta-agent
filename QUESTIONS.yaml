@@ -2663,3 +2663,31 @@ questions:
     its three commissioned findings are checked against; they were restored from that
     snapshot and compared file by file against it, and the tool now refuses that run by
     name.
+
+- id: MQ116
+  question: Is a job's time limit tuned down from what its runs used, as memory and CPUs are?
+  state: decided
+  decision: >-
+    No. A time limit the job does not use costs nothing, and one that is too short kills
+    the job and everything waiting on it, so time is never lowered. No per-job entry in
+    `settings/<agent>.yaml` carries a time below its kind's default in `policy.yaml`, and
+    an entry exists only where a job needs more than its kind gives it, at four times its
+    longest completed run (`RES-C19`). The kinds' own defaults carry the same headroom:
+    four hours for a job of no stated kind and for an analysis step, two for an auditor's
+    recompute of one subject, twenty-four for a whole chain in a clone. `RES-C03` is
+    narrowed to memory, which is still tuned from the records, and a job killed for time
+    still has its limit doubled at once (`RES-C04`).
+  decided_by: the user
+  date: '2026-11-05'
+  note: >-
+    The tuning pass of this day lowered time for 21 job names, twenty of them from thirty
+    minutes to fifteen and a chain driver from twelve hours to one on a longest run of 26
+    minutes, and 90 of the 103 entries that carried a time sat at fifteen minutes. The
+    user's words were that a big time allocation costs very little and that work erroring
+    out for want of it is really annoying. What the decision trades away is backfill: a
+    job asking four hours waits for a four-hour window where one asking fifteen minutes
+    could slip into a gap, so queue time rises on a busy cluster. The 99 entries at or
+    below their kind's default were dropped rather than rewritten, so the kind default is
+    the one place a time is set and a later pass has nothing to lower; the four that
+    remain are raises above their kind. Their `basis` lines still describe the time
+    reasoning that produced them, and the next pass rewrites those.

@@ -59,7 +59,8 @@ below.
 
 * RES-C01: `output/tuning/settings/<agent>.yaml` holds an entry per job name. `python3 /resource_audit/tools/tune.py` proposes entries from the records and `--write` writes them.
 * RES-C02: Read what `tune.py` proposes before writing.
-* RES-C03: A proposal for memory or time rests on at least three completed runs, gives memory 50% headroom over the largest maximum RSS and time twice the longest run, and never goes below what a run used.
+* RES-C03: A proposal for memory rests on at least three completed runs, gives 50% headroom over the largest maximum RSS, and never goes below what a run used.
+* RES-C19: Never write a time limit below the kind's default in `policy.yaml`. A limit the job does not use costs nothing, and one that is too short kills the job and everything waiting on it, so a per-job time entry exists only where a job needs more than its kind gives it: four times the longest completed run, rounded up. Leave a job that fits inside its kind with no `time` of its own, and set the kinds' defaults in `policy.yaml` with the same headroom.
 * RES-C14: Set CPUs from one completed run or more. Too few CPUs makes a job slower; too little memory or time kills it, so CPUs need less evidence than RES-C03 requires for the other two.
 * RES-C15: Take the largest `cpu_time / elapsed` over the completed runs, add 25%, round up to a whole CPU, and never go below 1.
 * RES-C16: Do not lower a CPU request that a job already uses more than 80% of. A program that sizes its threads to its allocation uses whatever it is given, so its measured use is a lower bound, not its appetite.

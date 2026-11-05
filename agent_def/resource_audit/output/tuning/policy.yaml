@@ -17,9 +17,17 @@ partition: general            # the batch partition; `sinfo -s` lists them
 account: null                 # set when the cluster requires one
 heartbeat_stale_seconds: 120  # jobs.py warns when the broker's heartbeat is older
 
+# Time headroom, 2026-11-05 (the user's decision): a time limit the job does not
+# use costs the user nothing, and one that is too short kills the job and
+# everything waiting on it, which is the expensive outcome. So no kind's time is
+# tuned down from what a run used, and no per-job entry carries a time below its
+# kind (RES-C19). What this trades away is backfill: a job asking four hours waits
+# for a four-hour window where one asking fifteen minutes could slip into a gap.
+# Defaults before this: default 01:00:00, r_step 00:30:00, audit_subject 00:30:00,
+# rerun 12:00:00.
 # Defaults per job kind; a request may lower or raise them up to the caps.
 kinds:
-  default:       {cpus: 2, mem: 8G,   time: "01:00:00"}
+  default:       {cpus: 2, mem: 8G,   time: "04:00:00"}
   # r_step 2026-09-24 (Resource Audit reports/2026-09-24.md): 354 completed Brudno
   # runs over all 21 chain scripts, with cpu_time now recorded on every one. Max
   # RSS 4.6G and longest 6 min, both 16_tcell_compartment.R; no script has ever
@@ -35,13 +43,13 @@ kinds:
   # completed runs (rerun today in 6:55 and 6:39); step 28 in 1:37-1:49 on its
   # 4 other runs. 00:30:00 is 2x the request that timed out (RES-C04) and 3.5x
   # the longest completed step-25 run. CPUs and memory unchanged.
-  r_step:        {cpus: 2, mem: 6G,   time: "00:30:00"}   # one canonical analysis script
+  r_step:        {cpus: 2, mem: 6G,   time: "04:00:00"}   # one canonical analysis script
   # audit_subject 2026-09-18: 36 completed transformation_fidelity runs over
   # all 27 subjects, max RSS 7.9G (A08), longest 1 min 40 s (F06), CPU use at
   # most 1.09 cores of the 2 requested; was 16G and 02:00:00. 1.5x the memory,
   # 18x the time seen.
-  audit_subject: {cpus: 2, mem: 12G,  time: "00:30:00"}   # one auditor recompute of one subject
-  rerun:         {cpus: 8, mem: 64G,  time: "12:00:00"}   # a whole chain in a clone
+  audit_subject: {cpus: 2, mem: 12G,  time: "02:00:00"}   # one auditor recompute of one subject
+  rerun:         {cpus: 8, mem: 64G,  time: "24:00:00"}   # a whole chain in a clone
   agent_session: {cpus: 2, mem: 8G,   time: "08:00:00"}   # an unattended Claude Code session doing its inbox
   # analysis_loop 2026-09-24: 4 Brudno runs, max RSS 1.5G of the 2G requested
   # (75%) and longest 569 min; the entry carried no basis before. 2x the memory

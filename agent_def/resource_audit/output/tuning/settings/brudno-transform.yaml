@@ -1,7 +1,6 @@
 jobs:
   A02:
     mem: 6G
-    time: 00:15:00
     cpus: 1
     basis: 2 run(s) out of memory at 2G; doubled; max RSS 3.5G over 4 run(s); +50%;
       longest 1 min over 4 run(s); x2; CPU use up to 0.77 core(s) over 4 run(s); +25%
