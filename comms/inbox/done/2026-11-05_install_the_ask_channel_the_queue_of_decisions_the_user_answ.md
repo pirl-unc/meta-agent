@@ -58,3 +58,15 @@ A reader session's own asks are gathered by nothing. `asks.py` finds the agents 
 ## What this session could not settle
 
 Nothing but the two asks. The tool, the rules, the architecture requirements and the question records are drafts only because a reader session cannot write `/workspace`.
+
+## Outcome (2026-11-05, primary session 15478283)
+
+Installed as `8fefe97`, the condition this item set being met: the user answered both asks in the session that drafted them, and both answers are in the records.
+
+* **The tool** is `tools/asks.py` with `tools/test_asks.py` beside it, 27 checks passing, two of them new for the gap this item's own note named: a clone's asks are gathered from each slot's workspace and labelled with the agent and the slot, since a slot is no component and such an ask reached no page at all.
+* **The rules** are `GEN-Q01` to `GEN-Q09` in the general rules, inserted after the inbox section, with the two that were open worded from the user's answers: the three criteria for proceeding with the list of what no agent takes alone, and project agents asking the user directly.
+* **The architecture** gained `ARC-CM28` to `ARC-CM33` and `ARC-US09` in both copies, under those ids rather than the drafted `ARC-CM23` to `ARC-CM28`, because the check-out install of this afternoon took `ARC-CM23` to `ARC-CM27` (`IFM-I06`). The records are `MQ108` to `MQ110` for the same reason: `MQ107` is the check-out decision.
+* **The installer** places `asks.py` beside every agent's hooks, as it does the check-out tool, and the session-start hook prints that agent's answered and open asks beside the user's notes.
+* **The page** is written and ignored by Git: `python3 tools/asks.py` rewrote it, syncing first, and it reports nothing waiting.
+
+Two steps are not this session's, and both are in the worklist. The hook reinstall is what puts the tool in front of each agent, and a project's agent folder is read-only here. The broker's ten-minute pass that carries a typed answer back is refused by this session's permission layer, which does not let a session add a recurring pass; until it is declared, any session of this agent syncs by running the tool, which every rewrite of the page does.
