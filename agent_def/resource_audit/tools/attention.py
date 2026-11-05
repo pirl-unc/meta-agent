@@ -6,7 +6,8 @@ command, sent a push to the phone, or took a turn from them. A call is a command
 push; a turn the user took is the attention there was to ask for, counted beside the
 calls and never among them. The rows hold no question put in prose, so every count of
 calls is a lower bound (RES-R14). Writes <out>/<until>_attention_over_time.svg, drawn in
-R with ggplot2 by tools/attention_charts.R, and prints the tables the report quotes.
+R with ggplot2 by tools/attention_charts.R, with a PNG of the same name beside it
+(RES-R13), and prints the tables the report quotes.
 
   python3 tools/attention.py --since 2026-11-03 --until 2026-11-05 --after 2026-11-03T14:51:46 --out /resource_audit/output/tuning/reports
 """
@@ -20,6 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 from redone import parse_at
+
+from chart_pictures import write_pictures
 
 CMD, PUSH, TURN = "a command to run", "a push to the phone", "a turn the user took"
 
@@ -83,7 +86,8 @@ def main():
                     w.writerow([d.isoformat(), k, daily[(d, k)]])
         subprocess.run(["Rscript", str(Path(__file__).with_name("attention_charts.R")), str(f1), str(svg),
                         f"{since} to {until}"], check=True)
-    print(f"\nwrote {svg}")
+    png, = write_pictures([svg])
+    print(f"\nwrote {svg}\nwrote {png}")
 
 
 if __name__ == "__main__":

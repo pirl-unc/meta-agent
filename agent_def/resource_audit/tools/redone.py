@@ -19,8 +19,9 @@ say why", never classified by guess. Names are matched with a trailing ".R"
 dropped, because agents submit one script under both forms.
 
 Writes <out>/<date>_redone_over_time.svg and <out>/<date>_redone_causes.svg, drawn
-in R with ggplot2 by tools/redone_charts.R from two tables this script writes
-(RES-R04), and prints the tables the report quotes.
+in R with ggplot2 by tools/redone_charts.R from two tables this script writes, each
+with a PNG of the same name beside it (RES-R04), and prints the tables the report
+quotes.
 
   python3 tools/redone.py --since 2026-10-16 --until 2026-10-29 [--skills-since 2026-09-22] --out /resource_audit/output/tuning/reports
 """
@@ -37,6 +38,8 @@ from pathlib import Path
 import yaml
 
 from tune import time_s
+
+from chart_pictures import write_pictures
 
 DONE = {"COMPLETED"}
 LIVE = {"RUNNING", "PENDING", None}
@@ -286,7 +289,8 @@ def main():
                 w.writerow(["skills", f"loaded {k} again", sk_tot[k], n_sk[k]])
         subprocess.run(["Rscript", str(Path(__file__).with_name("redone_charts.R")),
                         str(f1), str(f2), str(t1), str(t2), span, f"{s_since:%Y-%m-%d} to {until:%Y-%m-%d}"], check=True)
-    print(f"\nwrote {t1}\nwrote {t2}")
+    for s, p in zip((t1, t2), write_pictures((t1, t2))):
+        print(f"wrote {s}\nwrote {p}")
 
 
 if __name__ == "__main__":

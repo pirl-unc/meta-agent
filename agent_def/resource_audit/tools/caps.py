@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Gather what the system used against its caps (RES-U01 to RES-U08) and draw it as SVG.
+"""Gather what the system used against its caps (RES-U01 to RES-U08) and draw it.
 
-Four charts, each its own SVG, drawn in R with ggplot2 by tools/caps_charts.R from
-the tables this script writes (RES-U06):
+Four charts, each drawn in R with ggplot2 by tools/caps_charts.R from the tables this
+script writes, and each written twice (RES-U06): the SVG the script draws and a PNG
+beside it, because an SVG cannot be opened where the report is read.
   memory   max RSS against the memory requested, one mark per completed run,
            grouped by job name; a run within 0.5% of its request is marked as at its
            ceiling (RES-U02, RES-C18), as tools/tune.py counts it.
@@ -29,6 +30,8 @@ from pathlib import Path
 
 from tune import mem_mb, time_s, cpu_use, at_ceiling
 from redone import load_jobs
+
+from chart_pictures import write_pictures
 
 
 def main():
@@ -115,8 +118,8 @@ def main():
         skill_span = f"{first[:10]} to {last[:10]}"
         subprocess.run(["Rscript", str(Path(__file__).with_name("caps_charts.R")), str(f1), str(f2),
                         *map(str, svgs), span, skill_span], check=True)
-    for s in svgs:
-        print(f"wrote {s}")
+    for s, p in zip(svgs, write_pictures(svgs)):
+        print(f"wrote {s}\nwrote {p}")
 
 
 if __name__ == "__main__":

@@ -81,7 +81,7 @@ below.
 * RES-R01: Count the work that was done a second time, beside what each job asked for and used: a reply a hook refused and the agent wrote again, a job that failed and was submitted again, a session that ended with nothing done, a request cancelled because what it waited for failed. Each is time spent for nothing, and the causes are a short list that repeats.
 * RES-R02: Take the refused replies from `redone_work/replies.jsonl` in this workspace, one row per refusal, which the Meta-Agent writes from the agents' transcripts; you read the rows, not the conversations. Each names when, the agent, the session, the rule that refused the reply, and the characters that had to be written again. Say in the report when the file was last written: a row is not evidence about a day after it.
 * RES-R03: Take the redone jobs from the records you already read: a `status.yaml` whose state is not `COMPLETED`, with the reason it holds, and a later request of the same agent and name that is that work again. Name the pair, not the count alone.
-* RES-R04: Plot both: what was redone over time, and the causes ranked by what they cost. Draw the charts in R with `ggplot2`, from your own code in your setup, and write each as SVG beside the report.
+* RES-R04: Plot both: what was redone over time, and the causes ranked by what they cost. Draw the charts in R with `ggplot2`, from your own code in your setup, and write each beside the report twice, as the SVG the drawing code writes and as a PNG of the same name, which `tools/chart_pictures.py` renders from it.
 * RES-R05: Report the cause a record names, never a guess: the rule a hook printed, or the reason a job's record holds. Count separately the redone work whose records say nothing about why.
 * RES-R06: For each cause, say how it could be prevented or got around and what it costs as it stands: a check run earlier, a different owner, a changed order, a bind that was missing, a rule applied in another place. Every one of those is the Meta-Agent's to change, so it goes to the outbox (RES-C11, RES-C12).
 
@@ -94,7 +94,7 @@ below.
 * RES-R10: Take the calls on the user from `/measured/attention_calls.jsonl`, one row per occasion an agent handed the user a command, sent a push to the phone, or took a turn from them, which the Meta-Agent writes from the agents' transcripts; you read the rows, not the conversations, as `RES-R02` requires of the refused replies. `/measured/README.md` gives every field. Say in the report when the file was last written: a row is not evidence about a day after it.
 * RES-R11: Report the calls by agent and by kind, with the calls a day over the window, and beside them the turns the user took, so what was asked of the user is read against the attention there was to ask for.
 * RES-R12: Rank the agents by the calls each made, and for the ones at the top say what the calls were for, from each row's kind and place. Two are what this is looking for: a command handed over for work the job system could have submitted, and a push for something the user was already reading. Both are the Meta-Agent's to change, so they go to the outbox (`RES-C11`, `RES-C12`).
-* RES-R13: Plot the calls over time, as `RES-R04` asks of the redone work, and write the chart as SVG beside the report.
+* RES-R13: Plot the calls over time, as `RES-R04` asks of the redone work, and write the chart beside the report in both forms, as that requirement asks.
 * RES-R14: Say in the report that the count is a lower bound, because a question put to the user in prose carries no marker the rows can hold. Never present it as every occasion.
 
 ## What the system is using against its caps
@@ -108,8 +108,8 @@ and one for the context a session pays before it does anything.
 * RES-U03: Draw CPU used, `cpu_time / elapsed`, against the CPUs requested, one mark per completed run, grouped by kind, with the requested count as the line.
 * RES-U04: Draw elapsed against the time limit, one mark per run, grouped by kind, and mark every run that ended for want of time.
 * RES-U05: Draw the context each skill cost, ranked by the characters loaded over every session in the rows, counting every load and not only the loads that repeated (`RES-R08`).
-* RES-U06: Draw each of these in R with `ggplot2`, from this agent's own code, and write each as its own SVG beside the report, as `RES-R04` requires of the charts of repeated work.
-* RES-U07: Name each chart in the report, and say beneath it which runs reached a cap, with their job names and their numbers. A chart says that a cap was reached; the report says where.
+* RES-U06: Draw each of these in R with `ggplot2`, from this agent's own code, and write each beside the report as its own SVG and its own PNG, as `RES-R04` requires of the charts of repeated work.
+* RES-U07: Name each chart in the report by its PNG, which is the form the reader can open, and say beneath it which runs reached a cap, with their job names and their numbers. A chart says that a cap was reached; the report says where.
 * RES-U08: Where a resource's records are too few to draw, say so in the report in place of the chart rather than drawing a chart of one mark.
 
 ## A session
