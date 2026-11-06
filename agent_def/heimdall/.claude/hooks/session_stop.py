@@ -131,7 +131,8 @@ if _fresh:
                "AN INBOX ITEM ARRIVED WHILE YOU WERE WORKING, AND YOU HAVE NOT READ IT.\n\n"
                + "\n".join(_titles)
                + "\n\nNothing else will tell you: the session-start hook ran before it was "
-                 "written, and nothing can prompt a session from outside. Read each one in "
+                 "written, and a message sent into a running session is recorded nowhere "
+                 "and lost if the session ends first. Read each one in "
                  "full now and do what it asks, before this session ends. When one is done, "
                  "append an \"## Outcome\" section and move the file to inbox/done/. If it "
                  "asks for work this session cannot finish, say so in your reply and leave "
