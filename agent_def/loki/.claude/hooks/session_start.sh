@@ -164,11 +164,46 @@ if [ -s "$C/NOTES.md" ]; then
     cat "$C/NOTES.md"
     echo
 fi
+# 2a. The decisions this agent put to the user: the ones they have answered, which this
+#     session acts on and closes, and the ones still open, which it does not ask again.
+#     The tool prints nothing where the agent has no asks folder.
+if [ -f "$AGENT/.claude/hooks/asks.py" ]; then
+    python3 "$AGENT/.claude/hooks/asks.py" --mine || true
+fi
+# 3. Where this agent's reading of its own past sessions is kept: the digests and the
+#    roll-up in the agent's folder, which its repository tracks, and the conversation
+#    copies and the transcripts in its Claude home, which no repository holds
+#    (session-digest SDG-W13). The agent's folder is looked in first, so an agent
+#    whose digests have not moved out of its Claude home still finds them.
+DIGESTS=""
+WORDS=""
+# Claude Code names a home's project folder after the directory the session started
+# in, with every slash a dash, so that name is tried before any glob: a home can hold
+# the folders of several directories, and the first glob match is not always this one.
+SLUG="${AGENT//\//-}"
+for d in "$AGENT"/digests \
+         "$AGENT"/claude_home/.claude/projects/"$SLUG"/digests \
+         /claude_home/.claude/projects/"$SLUG"/digests \
+         "$AGENT"/claude_home/.claude/projects/*/digests \
+         /claude_home/.claude/projects/*/digests; do
+    if ls "$d"/*.md >/dev/null 2>&1; then DIGESTS="$d"; break; fi
+done
+for w in "$AGENT"/claude_home/.claude/projects/"$SLUG"/words \
+         /claude_home/.claude/projects/"$SLUG"/words \
+         "$AGENT"/claude_home/.claude/projects/*/words \
+         /claude_home/.claude/projects/*/words; do
+    if [ -d "$w" ]; then WORDS="$w"; break; fi
+done
+[ -n "$WORDS" ] || WORDS="$(dirname "${DIGESTS:-$AGENT/digests}")/words"
 # 3a. The roll-up: the one page this agent keeps over every digest of every session
 #     of it, rewritten at each sleep. It is printed in full rather than pointed at,
 #     because the whole of it is about two thousand tokens and it is what a session
 #     would otherwise learn by reading pages of its own past (D-319).
-for r in "$AGENT"/claude_home/.claude/projects/*/rollup.md /claude_home/.claude/projects/*/rollup.md; do
+for r in "$AGENT"/rollup.md \
+         "$AGENT"/claude_home/.claude/projects/"$SLUG"/rollup.md \
+         /claude_home/.claude/projects/"$SLUG"/rollup.md \
+         "$AGENT"/claude_home/.claude/projects/*/rollup.md \
+         /claude_home/.claude/projects/*/rollup.md; do
     [ -s "$r" ] || continue
     echo "WHAT YOUR PAST SESSIONS HAVE SETTLED, AND WHAT KEEPS CATCHING THEM"
     echo "One page over every digest of every session of this agent, kept at $r."
@@ -189,31 +224,27 @@ done
 #        been told it is its. The line is printed where every session looks, rather
 #        than written into seventeen rule files, and it stops being printed the moment
 #        the page exists (D-321).
-for d in "$AGENT"/claude_home/.claude/projects/*/digests /claude_home/.claude/projects/*/digests; do
-    ls "$d"/*.md >/dev/null 2>&1 || continue
-    [ -s "$(dirname "$d")/rollup.md" ] && break
-    echo "YOU KEEP NO ROLL-UP YET, AND YOU HAVE $(ls "$d"/*.md | wc -l) DIGEST(S) TO MAKE ONE FROM."
+if [ -n "$DIGESTS" ] && [ ! -s "$(dirname "$DIGESTS")/rollup.md" ]; then
+    echo "YOU KEEP NO ROLL-UP YET, AND YOU HAVE $(ls "$DIGESTS"/*.md | wc -l) DIGEST(S) TO MAKE ONE FROM."
     echo "A roll-up is the one page your next session reads instead of your digests: what"
     echo "your work has settled, what keeps catching you, and what is open, each point"
     echo "labelled with the digest and turn it came from. The session-digest skill says how"
-    echo "to write it and what to leave out of it; write it at $(dirname "$d")/rollup.md"
+    echo "to write it and what to leave out of it; write it at $(dirname "$DIGESTS")/rollup.md"
     echo "when the user tells you to go to sleep, or when the digest pass asks you to."
     echo
-    break
-done
+fi
 # 3b. Where a past session of this agent is read. Nothing loads a conversation
 #     into a session (D-274), so the one thing printed here is the order to look
 #     in, and only once there is something to find.
-for d in "$AGENT"/claude_home/.claude/projects/*/digests /claude_home/.claude/projects/*/digests; do
-    ls "$d"/*.md >/dev/null 2>&1 || continue
-    echo "TO CATCH UP ON A PAST SESSION OF YOURS, READ THE DIGESTS FIRST: $d"
+if [ -n "$DIGESTS" ]; then
+    echo "TO CATCH UP ON A PAST SESSION OF YOURS, READ THE DIGESTS FIRST: $DIGESTS"
     echo "holds one page per session, named <date>_<session>.md. The conversation it"
-    echo "was written from is in ../words/ under the same name, and the full transcript"
-    echo "is the .jsonl beside it. Read in that order and stop at the first that"
-    echo "answers you; the transcript is the record, not the thing to read."
+    echo "was written from is in $WORDS"
+    echo "under the same name, and the full transcript is the .jsonl beside it. Read in"
+    echo "that order and stop at the first that answers you; the transcript is the"
+    echo "record, not the thing to read."
     echo
-    break
-done
+fi
 # 3c. The agent's own ordered work, where it keeps one. A session asked what comes
 #     next answers from this page rather than working the answer out again from the
 #     repositories, which takes minutes and comes out slightly different each time.

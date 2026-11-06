@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installed by the Meta-Agent's tools/inbox.py --install; edit there, not here.
 # An item that lands while a session is already running is read by nobody: the
-# session-start hook has run, nothing can prompt a session from outside, and there is no
+# session-start hook has run, a message sent into a running session is recorded nowhere, and there is no
 # timer in a session. So the two moments a session can be told are the next prompt and
 # the moment it would stop. This is the first.
 AGENT="${CLAUDE_PROJECT_DIR:-}"
