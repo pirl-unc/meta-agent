@@ -2717,3 +2717,31 @@ questions:
     still argues against a longer limit is a hung job holding its node until it, which is
     why an unattended session stays at eight hours: a session is the kind that hangs, and
     one sat on a trust prompt nobody could answer on this day.
+
+- id: MQ118
+  question: Which of the channels and the session history does a repository keep?
+  state: decided
+  decision: >-
+    The notes the user leaves, the asks an agent leaves for the user and the outbox
+    carry traffic rather than content and are left out of every repository, which the
+    projects already did and which this repository now does for its own folder; the
+    inbox stays tracked, because it is where the user and an agent's earlier sessions
+    commission one-time work and nothing else records that. The digests and the roll-up
+    move out of each agent's Claude home into the root of the agent's own folder, where
+    that agent's repository tracks them, and the conversation copies and the transcripts
+    stay in the Claude home.
+  decided_by: the user
+  date: '2026-11-06'
+  note: >-
+    The user asked whether notes, outbox items, asks and digests need to be in the
+    repositories and whether the roll-up does. Of the channels, only this repository
+    tracked any: every project's ignore list already excluded each agent's whole
+    channels folder, and so did every other agent's folder here. The digests and the
+    roll-up were in no repository at all, in any agent: they sit under
+    `system/homes/<agent>/.claude/projects/*/`, which is in no Git working tree, so a
+    deletion there was recoverable from an Isilon snapshot and from nothing else. What
+    settled it for them is that nothing regenerates either one: a roll-up is rewritten
+    at every sleep and drops its oldest settled points to stay under two pages, and a
+    digest is a session's own reading of a conversation. The transcripts stay out
+    because they are the raw record, 511 MB in this agent's home against 5.3 MB of
+    digests, and a transcript is consulted rather than read a second time.

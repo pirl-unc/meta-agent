@@ -1571,9 +1571,11 @@ DIGEST_PROMPT = (
     "`python3 .claude/skills/session-digest/write_words.py --days 3`, which "
     "copies each session's conversation out of its transcript and writes nothing "
     "else; then read each conversation in claude_home/.claude/projects/*/words/, "
-    "write digests/<the same name>.md beside it citing the turns it came from, "
-    "and run the skill's check on what you wrote. Do as many as your context "
-    "allows, say in your report how many are left, and stop: the next pass takes "
+    "write the digest of the same name under digests/ in your own folder, which your "
+    "repository tracks and which is not the folder the conversation is in, citing the "
+    "turns it came from, and run the skill's check on what you wrote. Do as many as "
+    "your context allows, say in your report how many are left, and stop: the next "
+    "pass takes "
     "the rest. Then, if none are left and you wrote at least one, or if there is "
     "no rollup.md beside digests/ yet, rewrite that one roll-up from the digests "
     "and the roll-up that is there, by the skill's roll-up rules: one page, every "
@@ -1589,15 +1591,23 @@ DIGEST_PROMPT = (
 def digests_due(setup, days):
     """Sessions of this agent older than `days` with no digest written yet.
 
-    A digest is named for its session, `<date>_<id head>.md`, beside the words
-    it is written from, so what is missing is a set difference on the names.
+    A digest carries the name of the words copy it was written from, `<date>_<id
+    head>.md`, so what is missing is a set difference on the names. The digests sit in
+    `digests/` in the agent's own folder, which its repository tracks (session-digest
+    SDG-W13); an agent that has not moved them out of its Claude home yet still keeps
+    them beside the words copy, so both places are counted.
     """
+    setup = Path(setup)
     out = []
-    for home in sorted(Path(setup).glob("**/claude_home/.claude/projects/*")):
-        words, digests = home / "words", home / "digests"
+    for home in sorted(setup.glob("**/claude_home/.claude/projects/*")):
+        words = home / "words"
         if not words.is_dir():
             continue
-        have = {p.stem for p in digests.glob("*.md")} if digests.is_dir() else set()
+        have = set()
+        for digests in (setup / "digests", setup / "workspace" / "digests",
+                        home / "digests"):
+            if digests.is_dir():
+                have |= {p.stem for p in digests.glob("*.md")}
         for w in words.glob("*.md"):
             if w.stem in have:
                 continue

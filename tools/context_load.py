@@ -212,12 +212,18 @@ def workspace_of(setup: pathlib.Path) -> pathlib.Path:
 
 
 def rollup_bytes(ws: pathlib.Path, own: bool = False) -> int:
-    """The roll-up a session-start hook prints, from the agent's Claude home.
+    """The roll-up a session-start hook prints, from the agent's own folder.
 
-    A session reads its own home at the container path it is bound at, and finds another
-    agent's inside that agent's folder. The bound path is read only for the session's own
-    agent, or every agent would be reported the roll-up of whoever is asking.
+    It is `rollup.md` in the agent's folder, which the agent's repository tracks
+    (session-digest SDG-W13), and the agent's Claude home is read after it for an agent
+    whose roll-up has not moved out of it. A session reads its own home at the container
+    path it is bound at, and finds another agent's inside that agent's folder. The bound
+    path is read only for the session's own agent, or every agent would be reported the
+    roll-up of whoever is asking.
     """
+    own_page = ws / "rollup.md"
+    if own_page.is_file():
+        return own_page.stat().st_size
     bases = [ws / "claude_home" / ".claude" / "projects"]
     if own:
         bases.append(pathlib.Path("/claude_home/.claude/projects"))

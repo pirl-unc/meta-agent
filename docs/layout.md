@@ -67,7 +67,7 @@ agent_work/
 
 * **`meta/` is general.** Every machine clones it, whatever that machine's domain. Nothing in it names an analysis, a project or this cluster.
 * **A domain has one repository of its own.** It holds that domain's agent types whole, and for a type `meta/agent_def/` already defines, a folder of the same name holding only what the domain adds. On this machine that repository is `analysis_agent_def/`; a machine that writes stories has `story_agent_def/` beside the same `meta/`.
-* **A project is its own repository** and tracks only what a rerun cannot reproduce: its `README.md` and `PROJECT_RULES.md`, its `meta_data/` (its agent registry, its lock and a copy of each image recipe it runs), each agent's `THIS_AGENTS_RULES.md`, the analysis agent's scripts, documents, claims, sources and dispositions, and the manager's `SCHEDULE.yaml`. Its own `.gitignore` names them. Everything else stays on disk and out of the history: artifacts, figures, decks, audit records, written text, every agent's `CLAUDE.md`, `.claude/` and `comms/`, the generated chart, and the scratch folders.
+* **A project is its own repository** and tracks only what a rerun cannot reproduce: its `README.md` and `PROJECT_RULES.md`, its `meta_data/` (its agent registry, its lock and a copy of each image recipe it runs), each agent's `THIS_AGENTS_RULES.md`, each agent's `digests/` and `rollup.md`, the analysis agent's scripts, documents, claims, sources and dispositions, and the manager's `SCHEDULE.yaml`. Its own `.gitignore` names them. Everything else stays on disk and out of the history: artifacts, figures, decks, audit records, written text, every agent's `CLAUDE.md`, `.claude/` and `comms/`, the generated chart, and the scratch folders.
 * **A shared resource is a source folder of the definition repository that holds it,** tracked there, with its released copies beside that folder and ignored: the job system, the skills and the image definitions under `meta/agent_def/shared_resources/`, the contract, the shared R package and the RAFT workflow releases under `analysis_agent_def/shared_resources/`. The contract, the job system and the images keep a version number and a release step, which exports the one folder from the commit and tags the resource and the version together; the skills collection and the R package cut no versions, the package reaching an analysis through the `agent_r` image. The workflow releases have no source folder here: that folder holds `versions/<version>/` and nothing else, because the pipeline is developed outside this tree and only its releases are kept, and a project pins the one its analysis calls in its lock.
 * **`system/` and `adversarial_runs/` belong to the machine** and are in no repository.
 
@@ -87,6 +87,9 @@ analyses/<project>/                one Git repository
 │   │                                                   every canonical script takes the folder
 │   │                                                   above scripts/ as its workspace
 │   ├── comms/{inbox,outbox,clones}/   its channels
+│   ├── digests/  rollup.md            what its past sessions read of themselves, written
+│   │                                  at a sleep; the conversations and the transcripts
+│   │                                  they point at stay in the agent's Claude home
 │   └── scratch/                       deletable
 ├── project_manager/               THIS_AGENTS_RULES.md, output/SCHEDULE.yaml and its chart
 ├── rationale/ reproducibility/ transformation_fidelity/ statistics/ figure_fidelity/

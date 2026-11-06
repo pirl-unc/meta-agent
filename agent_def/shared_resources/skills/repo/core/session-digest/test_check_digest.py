@@ -165,6 +165,45 @@ def main() -> int:
     expect(rc.returncode == 1 and "roll-up" in rc.stdout,
            "and the command says it is a roll-up it refused", rc.stdout + rc.stderr)
 
+    # The digests and the roll-up sit in the agent's own folder, where the
+    # repository keeps them, and the conversation copies stay in the agent's
+    # Claude home (SDG-W13). The check finds them there without being told.
+    agent = tmp / "agent"
+    (agent / "digests").mkdir(parents=True)
+    (agent / "digests" / "2026-10-19_01f4a5b9.md").write_text("# A session\n")
+    kept = agent / "claude_home" / ".claude" / "projects" / "-workspace" / "words"
+    kept.mkdir(parents=True)
+    (kept / "2026-10-19_01f4a5b9.md").write_text("## user [t008]\n\nsomething\n")
+    split = agent / "rollup.md"
+    split.write_text(
+        "# What the sessions have settled\n\n"
+        "- The reader signs with its slot name. [2026-10-19_01f4a5b9 t008]\n")
+    expect(cd.check_rollup(split, [repo], [decisions], tmp) == [],
+           "a roll-up finds the conversations in the agent's Claude home")
+
+    elsewhere = tmp / "moved_words"
+    elsewhere.mkdir()
+    (elsewhere / "2026-10-19_01f4a5b9.md").write_text("## user [t008]\n\nsomething\n")
+    bare = tmp / "bare"
+    (bare / "digests").mkdir(parents=True)
+    (bare / "digests" / "2026-10-19_01f4a5b9.md").write_text("# A session\n")
+    lonely = bare / "rollup.md"
+    lonely.write_text(
+        "# What the sessions have settled\n\n"
+        "- A point. [2026-10-19_01f4a5b9 t008]\n")
+    expect(cd.check_rollup(lonely, [repo], [decisions], tmp, elsewhere) == [],
+           "and --words names the folder where neither place holds them")
+    faults = cd.check_rollup(lonely, [repo], [decisions], tmp, tmp / "nothing")
+    expect(any("--words" in f for f in faults),
+           f"a --words that is not a folder is reported, not guessed past: {faults}")
+
+    # A digest of its own, with its conversation kept in the Claude home.
+    moved = agent / "digests" / "2026-10-19_01f4a5b9.md"
+    moved.write_text("# A session\n\n## What was asked\n\nto move them [t008]\n"
+                     "\n## What was decided\n\nthat they move\n")
+    expect(cd.check(moved, [repo], [decisions], tmp) == [],
+           "a digest finds its own conversation in the Claude home beside the agent")
+
     print()
     if FAILED:
         print(f"{len(FAILED)} check(s) failed")

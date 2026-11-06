@@ -9,6 +9,7 @@ that is not.
 
     check_digest.py DIGEST.md [--repo DIR]... [--decisions FILE]... [--root DIR]
     check_digest.py --dir digests/ --repo /workspace
+    check_digest.py rollup.md --rollup --words /claude_home/.../words
 
 Exit status 1 when anything in it cannot be resolved, with one line each.
 """
@@ -57,15 +58,45 @@ TURN = re.compile(r"\[(t\d{3,4})\]")
 LABEL = re.compile(r"\[(\d{4}-\d{2}-\d{2}_[0-9a-f]{6,8})\s+(t\d{3,4})\]")
 
 
-def words_file(digest: pathlib.Path) -> pathlib.Path | None:
+def words_dir(near: pathlib.Path, given: pathlib.Path | None) -> pathlib.Path | None:
+    """The folder holding the conversation copies: what `--words` names, a
+    `words/` beside the digests, or the one in the agent's Claude home, which
+    keeps the conversations and the transcripts while the digests sit in the
+    agent's own folder (SDG-W13)."""
+    if given:
+        return given if given.is_dir() else None
+    here = near / "words"
+    if here.is_dir():
+        return here
+    # Claude Code names a home's project folder after the directory the session ran
+    # in, with every slash a dash, so that name is tried before any glob: a home can
+    # hold the folders of several directories, and the first match is not always the
+    # one whose digests these are.
+    slug = str(near.resolve()).replace("/", "-")
+    for base in (near, pathlib.Path("/")):
+        named = base / "claude_home" / ".claude" / "projects" / slug / "words"
+        if named.is_dir():
+            return named
+    for base in (near, pathlib.Path("/")):
+        for found in sorted(base.glob("claude_home/.claude/projects/*/words")):
+            if found.is_dir():
+                return found
+    return None
+
+
+def words_file(digest: pathlib.Path, folder: pathlib.Path | None) -> pathlib.Path | None:
     """The conversation a digest was written from: the `words:` line of its own
-    front matter, or the file of the same name in a sibling `words/`."""
+    front matter, or the file of the same name in the conversations folder."""
     m = re.search(r"^words:\s*(\S+)\s*$", digest.read_text(), re.M)
     if m:
         p = (digest.parent / m.group(1)).resolve()
         if p.exists():
             return p
-    p = digest.parent.parent / "words" / digest.name
+    if folder is None:
+        folder = words_dir(digest.parent.parent, None)
+    if folder is None:
+        return None
+    p = folder / digest.name
     return p if p.exists() else None
 
 
@@ -78,7 +109,8 @@ def words_session(words: pathlib.Path) -> str | None:
     return None
 
 
-def check(path: pathlib.Path, repos, decisions, root: pathlib.Path) -> list:
+def check(path: pathlib.Path, repos, decisions, root: pathlib.Path,
+          folder: pathlib.Path | None = None) -> list:
     text = path.read_text()
     faults = []
     # The front matter is copied from the conversation, never recalled: a digest
@@ -86,7 +118,7 @@ def check(path: pathlib.Path, repos, decisions, root: pathlib.Path) -> list:
     # whole point of the id is that it finds the transcript (2026-10-17).
     m = re.search(r"^session:\s*(\S+)\s*$", text, re.M)
     if m:
-        words = words_file(path)
+        words = words_file(path, folder)
         said = words_session(words) if words else None
         if said and not said.startswith(m.group(1)):
             faults.append(f"session id is not the one {words.name} names: "
@@ -96,7 +128,7 @@ def check(path: pathlib.Path, repos, decisions, root: pathlib.Path) -> list:
     # conversation sends them nowhere.
     cited = sorted(set(TURN.findall(text)))
     if cited:
-        words = words_file(path)
+        words = words_file(path, folder)
         if not words:
             faults.append("cites turns but names no conversation to find them in: "
                           + ", ".join(cited))
@@ -123,7 +155,8 @@ def check(path: pathlib.Path, repos, decisions, root: pathlib.Path) -> list:
     return faults
 
 
-def check_rollup(path: pathlib.Path, repos, decisions, root: pathlib.Path) -> list:
+def check_rollup(path: pathlib.Path, repos, decisions, root: pathlib.Path,
+                 folder: pathlib.Path | None = None) -> list:
     """The same, for the one roll-up: every label has to find its digest and its turn.
 
     A roll-up is written from many sessions, so it has no one conversation of its
@@ -134,18 +167,22 @@ def check_rollup(path: pathlib.Path, repos, decisions, root: pathlib.Path) -> li
     text = path.read_text()
     faults = []
     digests = path.parent / "digests"
-    words_dir = path.parent / "words"
+    conversations = words_dir(path.parent, folder)
     for stem, turn in sorted(set(LABEL.findall(text))):
         digest = digests / f"{stem}.md"
         if not digest.exists():
             faults.append(f"no such digest: digests/{stem}.md")
             continue
-        words = words_dir / f"{stem}.md"
-        if not words.exists():
-            faults.append(f"no conversation to find {turn} in: words/{stem}.md")
+        if conversations is None:
+            faults.append(f"no folder of conversation copies to find {turn} in: "
+                          f"name it with --words")
             continue
-        if turn not in set(TURN.findall(words.read_text())):
-            faults.append(f"no such turn in words/{stem}.md: {turn}")
+        copy = conversations / f"{stem}.md"
+        if not copy.exists():
+            faults.append(f"no conversation to find {turn} in: {copy}")
+            continue
+        if turn not in set(TURN.findall(copy.read_text())):
+            faults.append(f"no such turn in {copy}: {turn}")
     for sha in sorted(set(COMMIT.findall(text))):
         if not resolves(repos, sha):
             faults.append(f"no such commit in {', '.join(str(r) for r in repos)}: {sha}")
@@ -170,6 +207,10 @@ def main(argv=None) -> int:
                     help="a decisions file ids may live in (repeatable)")
     ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path("/"),
                     help="what a relative path in the digest is relative to")
+    ap.add_argument("--words", type=pathlib.Path,
+                    help="the folder holding the conversation copies, where it "
+                         "is neither beside the digests nor in the agent's "
+                         "Claude home")
     ap.add_argument("--rollup", action="store_true",
                     help="check the one roll-up instead of a digest: every label "
                          "has to find its digest and the turn it cites")
@@ -185,7 +226,8 @@ def main(argv=None) -> int:
 
     bad = 0
     for f in files:
-        faults = (check_rollup if a.rollup else check)(f, repos, decisions, a.root)
+        faults = (check_rollup if a.rollup else check)(f, repos, decisions,
+                                                       a.root, a.words)
         if faults:
             bad += 1
             print(f"{f}: {len(faults)} place(s) a reader cannot follow")

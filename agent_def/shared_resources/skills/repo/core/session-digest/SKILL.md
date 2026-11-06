@@ -61,10 +61,16 @@ conversation rather than from the machinery.
   exist; the check beside this file refuses one that does not.
 * SDG-W05: Keep it under two pages. A digest that grows to the length of the
   conversation has replaced nothing.
-* SDG-W06: Write one digest per session, beside the words it was written from,
-  and give both the same name: the session's date, then the head of its id,
-  `2026-10-13_989a1b8e.md`. A digest and its conversation that sort together in
-  one listing are a pair; two different names are a lookup.
+* SDG-W06: Write one digest per session, and give it the name of the words copy
+  it was written from: the session's date, then the head of its id,
+  `2026-10-13_989a1b8e.md`. The shared name is what pairs a digest with its
+  conversation across the two folders they sit in; two different names are a
+  lookup.
+* SDG-W13: Keep the digests in `digests/` in the agent's own folder, which the
+  agent's repository tracks, and leave the words copies and the transcripts in
+  the agent's Claude home, which no repository holds. A digest and the roll-up
+  are a session's own reading and nothing regenerates them; a transcript is the
+  raw record and is consulted rather than read a second time.
 * SDG-W07: Say when a session's work was superseded by a later one, if that is
   already known. A digest is not rewritten afterwards: a later digest says so.
 * SDG-W08: Mark what you could not establish from the words alone rather than
@@ -104,7 +110,7 @@ A roll-up is the one page a session reads to learn what the work has settled and
 * SDG-R07: Never let the roll-up carry a decision. It says that a decision was taken and names its record (`SDG-P03`).
 * SDG-R08: Keep every digest. The roll-up replaces nothing, as a digest replaces no transcript (`SDG-P02`).
 * SDG-R09: Keep it short enough to read at the start of a session, under two pages, and drop the oldest settled points first when it grows past that.
-* SDG-R10: Store it as `rollup.md` beside `digests/`, one line per paragraph and bullet (`SDG-W09`).
+* SDG-R10: Store it as `rollup.md` beside `digests/` in the agent's own folder (`SDG-W13`), one line per paragraph and bullet (`SDG-W09`).
 
 ## The check
 
@@ -120,8 +126,11 @@ python3 /skills/core/session-digest/test_check_digest.py    # its own checks
 ```
 
 With `--rollup` it checks the one roll-up instead: every label has to find its
-digest under `digests/` and the turn it cites in that session's words copy, so
-the way back from a point to the exchange it came from is never broken.
+digest under `digests/` beside it and the turn it cites in that session's words
+copy, so the way back from a point to the exchange it came from is never broken.
+It looks for the words copies beside the digests and then in the agent's Claude
+home, so neither command above names them; `--words` is for copies kept
+anywhere else.
 
 * SDG-C01: Run the check on every digest before it is kept.
 * SDG-C02: Fix the digest, never the check, when it refuses: an id that does

@@ -110,6 +110,15 @@ def test_limits():
     many = [str(extra / f"g{i}") for i in range(co.MAX_HELD - co.MAX_FILES + 1)]
     ok(co.take(many, "one too many", root=root)[0] == 2, "a session over the total limit is refused")
     ok(co.take([str(root / "comms/x")], "free", root=root)[0] == 2, "a path that needs no check-out is refused")
+    # A digest is named for the one session it was written from, and the folder passes
+    # the per-path limit as an agent accumulates sessions, so it is left alone too.
+    digests = root / "digests"
+    digests.mkdir()
+    for i in range(co.MAX_FILES + 5):
+        (digests / f"2026-10-{i:02d}_aaaaaaaa.md").write_text("# a digest\n")
+    code, text = co.take([str(digests)], "a sleep", root=root)
+    ok(code == 2 and "needs no check-out" in text,
+       f"the digests folder needs no check-out, however many it holds: {text}")
     ok(co.take(["/elsewhere/x"], "outside", root=root)[0] == 2, "a path outside the folder is refused")
     (root / "project").mkdir()
     ok(co.take([str(root / "project/contract.lock.yaml")], "pin", root=root)[0] == 2, "a clone cannot take a lock")

@@ -69,6 +69,16 @@ def main() -> int:
     expect(names == ["2026-10-01_aaaaaaaa", "2026-10-14_bbbbbbbb"],
            f"a session over three days old with no digest is due, and only that: {names}")
 
+    # A digest the agent keeps in its own folder, where its repository tracks it
+    # (session-digest SDG-W13), is a digest written: that session is not due again.
+    moved_setup = agent_setup(tmp, "a_moved_agent",
+                              [("2026-10-01_aaaaaaaa", 16), ("2026-10-14_bbbbbbbb", 3.5)])
+    (moved_setup / "digests").mkdir()
+    (moved_setup / "digests" / "2026-10-01_aaaaaaaa.md").write_text("# a digest\n")
+    moved = sorted(p.stem for p in broker.digests_due(moved_setup, 3))
+    expect(moved == ["2026-10-14_bbbbbbbb"],
+           f"a digest in the agent's own folder counts as written: {moved}")
+
     broker.setup_of = lambda agent: str(setup)
     broker.agent_running = lambda policy, spool, queue: False
     broker.REG["reg"] = object()

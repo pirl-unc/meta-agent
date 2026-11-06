@@ -3,6 +3,10 @@
 Entries before 2026-09-18 are headed by the release they belonged to. The
 collection is no longer released; later entries are headed by their date.
 
+## 2026-11-06
+
+- `session-digest`: the digests live in `digests/` in the agent's own folder and the roll-up as `rollup.md` beside it, where that agent's repository tracks both, and the conversation copies and the transcripts stay in the agent's Claude home (`SDG-W13`, with `SDG-W06` and `SDG-R10` following it). Nothing regenerates a digest or a roll-up: a roll-up is rewritten at every sleep and drops its oldest settled points to stay under two pages, and both sat only in a Claude home, which is in no Git working tree, so a deletion was recoverable from an Isilon snapshot and from nothing else. `check_digest.py` finds the conversation copies beside the digests, then in the agent's Claude home under the folder named after the directory the session ran in, and takes `--words` for a copy kept anywhere else; the session-start hook looks in the agent's folder before the Claude home, so an agent that has not moved its files yet still finds them (the user, 2026-11-06, recorded as `MQ118`).
+
 ## 2026-11-05
 
 - `evaluator-conventions`: where a check that needs a new library entry goes (`EVA-V09`). Six evaluators each carried the same rule in their own type file, identical but for their own folder name in the path, and every copy already cited the two library rules beside it. `CTX-B05`, `FIG-B04`, `RAT-B04`, `REP-B08`, `STA-B04` and `TRA-B04` are removed and this one requirement carries all of what they said: the entry goes in `lib/` in the agent's own folder with its test, never in the shared library, and `install_lib.py` copies it into the results beside the shared code (this agent, 2026-11-05).
