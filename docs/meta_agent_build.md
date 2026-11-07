@@ -8,13 +8,14 @@ Meta-Agent specification.
 
 ## The image
 
-The Meta-Agent runs in the shared `agent_base` image, defined in
-`agent_resources/images/repo/agent_base.def` and built as that directory's README
-describes. It includes Git, Claude Code, Graphviz, PowerPoint and slide tooling,
-LibreOffice rendering, and supporting Python and Node utilities, and no R. This
-repository keeps no image definition. `images/` is bound into the Meta-Agent
-at `/managed/agent_resources/images` so it can maintain the definitions and
-pin builds into project locks; no other agent mounts it.
+The Meta-Agent runs in the shared `agent_base` image: Git, Claude Code, Graphviz, PowerPoint and slide tooling, LibreOffice rendering, supporting Python and Node utilities, and no R. Two recipes build it from one software layer, in `agent_def/shared_resources/images/`:
+
+- `agent_base.def`, for Apptainer, which is what the cluster runs and what every project's lock pins.
+- `Dockerfile`, for Docker, for a machine with no Apptainer, which a Mac is.
+
+Both copy the same files and run the same `agent_layer.sh`, so the software a session gets is installed by one script; the container format, the test step and the way a run binds folders are what differ. The folder's own README owns the recipe's details and its release; this page owns building and running the agent.
+
+`images/` is bound into the Meta-Agent at `/managed/agent_resources/images` so it can maintain the definitions and pin builds into project locks; no other agent mounts it.
 
 ## Required persistent mounts
 
@@ -92,69 +93,62 @@ skills/
 Because linked Git worktrees may be mounted at a different path inside the container, add every worktree with relative links:
 
 ```bash
-git -C /managed/agent_resources/contracts/repo \
-    worktree add --relative-paths --detach ../versions/vX.Y.Z vX.Y.Z
+cd /managed/agent_resources/contracts/repo
+git worktree add --relative-paths --detach ../versions/vX.Y.Z vX.Y.Z
 ```
 
 The same applies to the skills and images repositories.
 
 `--relative-paths` sets `extensions.relativeWorktrees` in the repository. Git first understood that extension in 2.48; the cluster's own Git is older and refuses every command in these repositories with `fatal: unknown repository extension found: relativeworktrees`. Run Git for the three shared repositories from the Meta-Agent container, which ships Git 2.53. Apptainer builds need no Git and run on the host.
 
-## Run
+## Run on the cluster, with Apptainer
 
-**In an interactive session:** run this from the Meta-Agent repository root, inside the `tmux` and `srun --pty` lines the README's run block opens with. It mounts the repository itself as `/workspace` and leaves you at the agent's prompt:
+Do not write the command by hand. The agent's row in `agent_registry.yaml` is the authority on what is bound and in which mode, and `tools/start_agent.sh` builds the command from that row and from `system/config.yaml`.
 
-```bash
-apptainer run \
-    --containall \
-    --cleanenv \
-    --no-mount home,cwd,hostfs,bind-paths \
-    --pwd /workspace \
-    --bind "$PWD:/workspace:rw" \
-    --bind "/host/path/meta_claude_home:/claude_home:rw" \
-    /host/path/agent_resources/images/versions/<version>/agent_base.sif
-```
-
-Example with one analysis project plus shared contract and skills:
+**On a login node:** from the Meta-Agent repository root. It opens a `tmux` session holding an interactive allocation holding the container, so a dropped connection leaves the session running; `tmux attach -t meta-1` returns to it. Run it again while that session is open and the next one is a reader, which reads everything and writes only its own workspace.
 
 ```bash
-apptainer run \
-    --containall \
-    --cleanenv \
-    --no-mount home,cwd,hostfs,bind-paths \
-    --pwd /workspace \
-    --bind "$PWD:/workspace:rw" \
-    --bind "/host/path/meta_claude_home:/claude_home:rw" \
-    --bind "/host/path/project_a:/managed/projects/project_a:rw" \
-    --bind "/host/path/agent_resources/contracts:/managed/agent_resources/contracts:rw" \
-    --bind "/host/path/agent_resources/skills:/managed/agent_resources/skills:rw" \
-    --bind "/host/path/agent_resources/images:/managed/agent_resources/images:rw" \
-    /host/path/agent_resources/images/versions/<version>/agent_base.sif
+cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+bash tools/start_agent.sh meta
 ```
 
-Additional projects can be mounted simultaneously:
-
-```text
-/managed/projects/project_a
-/managed/projects/project_b
-/managed/projects/project_c
-```
-
-Add auditing agents, Loki, Heimdall, or scientific-context resources only when they exist and are needed:
+**On a login node:** to read the command before running it, or to copy it to a machine with no launcher. It prints every bind with its mode, the image version and the working tree, and starts nothing.
 
 ```bash
---bind "/host/path/auditing_agents:/managed/auditing_agents:rw" \
---bind "/host/path/loki:/managed/loki:rw" \
---bind "/host/path/heimdall:/managed/heimdall:rw" \
---bind "/host/path/scientific_context:/managed/scientific_context:rw"
+cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+python3 tools/launch_agent.py meta --dry-run
 ```
 
-## The writing-style skill
+To build a release of the image, see "Release and build" in `agent_def/shared_resources/images/README.md`: the build is a batch job and the release is the user's to run.
 
-`/workspace/.claude/skills/writing-style` links to
-`/managed/agent_resources/skills/repo/core/writing-style`, and `CLAUDE.md` imports
-its `SKILL.md`, so the skills resource must be mounted at the path above for the
-prose rules to load.
+## Build and run on a Mac, with Docker
+
+For a machine that holds a clone of this repository and no cluster: reading and editing the design, and running a session against this repository and a domain of its own. There is no Slurm on a Mac, so there is no job broker and no unattended session; a session there is one you drive.
+
+**On your Mac:** from the image definitions folder of the clone. The build runs the same software layer as the cluster's recipe and then the same whole-image checks, and it ends with the image's own identity and the first lines of its software record. It needs the network, and it has not been timed on a Mac; the same software layer under Apptainer, on the cluster, takes twenty to forty minutes.
+
+```bash
+cd ~/agent_work/meta/agent_def/shared_resources/images
+docker build -t "agent_base:$(tr -d '[:space:]' < VERSION)" .
+```
+
+**On your Mac:** from the clone, to start a session. `tools/run_meta_docker.sh` is the counterpart of `tools/start_agent.sh`: it binds this repository at `/workspace`, a Claude home beside the clone, and the skills collection where every agent's skill links point, and it writes the `.allow_agent_work` the guard requires of a writable bind. The first run signs Claude Code in and leaves the login in that home, so later runs come straight up. `--print` shows the command without running it, and `--check` runs the guard's checks and starts nothing.
+
+```bash
+cd ~/agent_work/meta
+bash tools/run_meta_docker.sh
+```
+
+Four differences from the cluster, and what each means for you:
+
+- **The image runs on your Mac's own architecture.** On Apple silicon that is arm64, and the cluster's images are amd64, so the two are not byte-identical and nothing should pin a Docker build. If a package refuses to install, `--platform linux/amd64` builds the cluster's architecture under emulation, several times slower.
+- **Nothing checks the image version against a lock.** The guard compares what it finds with a project's lock only where a lock is bound, and on a Mac there is none, so it starts and says what it could not check.
+- **No job system.** The broker calls `sbatch`, `squeue`, `sacct` and `scancel` and refuses to start without them, so a Mac session submits nothing and asks for no unattended session. Everything an agent would queue, it does itself or hands to you.
+- **The container runs as root, which is Docker's default.** Under Docker Desktop the files it writes beneath your home still appear as yours, because the file sharing maps ownership; on a Linux host they would be root's. `bash tools/run_meta_docker.sh --print` gives you the command to copy if you want to add `--user` yourself.
+
+## The shared skills
+
+`/workspace/.claude/skills/` holds one link per installed skill, each pointing at `/managed/agent_resources/skills/repo/core/<name>`, and `CLAUDE.md` imports `communication-style/SKILL.md`, so the skills collection must be mounted at that path or no session loads the prose rules. `python3 tools/inbox.py <workspace> --install` writes the links.
 
 ## Self-maintenance
 
@@ -163,7 +157,7 @@ The Meta-Agent may directly edit its own Git-tracked files under `/workspace`, i
 - `CLAUDE.md`;
 - `docs/agent_architecture_spec.md`;
 - `docs/meta_agent_build.md`;
-- `agent_resources/images/repo/` (the definitions and the shared layer), through the `images` bind;
+- `agent_def/shared_resources/images/` (the two recipes and the shared layer), through the `images` bind;
 - diagrams, tests, and helper scripts.
 
 The Meta-Agent is not a pinned dependency and does not need versioned worktrees. Ordinary Git history provides review and rollback.

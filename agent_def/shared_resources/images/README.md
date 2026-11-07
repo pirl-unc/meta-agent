@@ -288,6 +288,30 @@ apptainer exec  agent_r.sif cat /etc/agent_software.yaml > agent_r.software.yaml
 The last line of each pair copies the image's software record (above) beside the
 `.sif`, where `pin_image.py` reads it without apptainer.
 
+## Build under Docker, for a machine with no Apptainer
+
+`Dockerfile` builds the same base image on a machine that cannot run Apptainer, which a Mac cannot: the same `agent_layer.sh`, the same files `agent_base.def` lists in `%files`, its `%environment` lines as `ENV` and its `%runscript` as `ENTRYPOINT`. Apptainer runs `%test` as the last step of a build and refuses the image when a check fails; Docker has no such step, so the whole-image checks sit in `tests/image_test.sh` and the Docker build runs them as a layer, which fails the build the same way.
+
+Nothing about this is released, pinned or built by the job system. A release exports this folder, tags it and submits the Apptainer builds; a Docker build is the user's own, on their own machine, from a clone of the Meta-Agent repository, and no project's lock may pin its image.
+
+**On your Mac:** from this folder in the clone, with Docker Desktop running. It ends with `image checks passed`, the image's identity from `/etc/agent_image.yaml`, the first lines of its software record, and the name Docker gave the image.
+
+```bash
+cd ~/agent_work/meta/agent_def/shared_resources/images
+docker build -t "agent_base:$(tr -d '[:space:]' < VERSION)" .
+```
+
+`.dockerignore` keeps the rest of this folder out of the build context, `versions/` above all, which is tens of gigabytes of built images where a build has been run.
+
+**On a login node:** after changing either recipe, from the Meta-Agent repository. It reads both and names what the Docker one is missing, and ends with `0 expectation(s) failed`.
+
+```bash
+cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+python3 agent_def/shared_resources/images/tests/test_dockerfile_matches_agent_base.py
+```
+
+Starting a session from the image is in `docs/meta_agent_build.md` of the Meta-Agent repository, under "Build and run on a Mac, with Docker": the run command, what it binds, and the four ways a session there differs from one on the cluster. Besides the clone, a Mac needs only a Claude home, which that run command creates beside the clone; the rest of a machine's `system/` folder belongs to the job system and the projects, and a Mac session uses none of it.
+
 ## Pin an image in a project
 
 ```bash
@@ -304,7 +328,7 @@ version at startup.
 
   `Dockerfile` builds the same image from the same `agent_layer.sh` and the same files `agent_base.def` lists, with its %environment lines as ENV and its %runscript as ENTRYPOINT. Apptainer runs %test as the last step of a build and Docker has no such step, so the whole-image checks moved into `tests/image_test.sh`, which the Dockerfile runs as a build layer; `agent_base.def` still carries its own copy of them in %test, and a release that makes it call the script instead would stop the two drifting. Nothing about the Apptainer build or any released version changes. Files changed: `Dockerfile`, `tests/image_test.sh`, this note.
 
-  `tests/test_dockerfile_matches_agent_base.py` reads both recipes and names what the Docker one is missing: the base image, every file %files ships and where it lands, every variable %environment exports, every command %post runs, the program %runscript starts, and, for the checks, the commands and packaged self-tests %test names against the ones `tests/image_test.sh` names. It also checks that `.dockerignore` lets every file the Dockerfile COPYs into the build context. Eleven expectations, each confirmed to fail on a recipe mutated to drift that way. `.dockerignore` excludes the folder and names those files back in, so a build sends about a hundred kilobytes instead of every built version under `versions/`. Files changed: `tests/test_dockerfile_matches_agent_base.py`, `.dockerignore`, `Dockerfile` (its header, naming the check and what Docker cannot give: a read-only image filesystem, and the cluster's architecture), this note.
+  `tests/test_dockerfile_matches_agent_base.py` reads both recipes and names what the Docker one is missing: the base image, every file %files ships and where it lands, every variable %environment exports, every command %post runs, the program %runscript starts, and, for the checks, the commands and packaged self-tests %test names against the ones `tests/image_test.sh` names. It also checks that `.dockerignore` lets every file the Dockerfile COPYs into the build context. Eleven expectations, each confirmed to fail on a recipe mutated to drift that way. `.dockerignore` excludes the folder and names those files back in, so a build sends about a hundred kilobytes instead of every built version under `versions/`. Files changed: `tests/test_dockerfile_matches_agent_base.py`, `.dockerignore`, `Dockerfile` (its header, naming the check and what Docker cannot give: a read-only image filesystem, and the cluster's architecture), the "Build under Docker" section above, this note.
 
 - **v0.1.21** (proposed 2026-11-02). A session comes up doing its inbox again, and the
   guard stops comparing the contract version with the lock.
