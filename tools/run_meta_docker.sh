@@ -6,6 +6,12 @@
 #     bash tools/run_meta_docker.sh                 # start a session
 #     bash tools/run_meta_docker.sh --check         # run the guard's checks, start nothing
 #     bash tools/run_meta_docker.sh --print         # print the docker command, run nothing
+#     bash tools/run_meta_docker.sh --exec bash     # a shell in the image, after the checks
+#     bash tools/run_meta_docker.sh --continue      # and any other Claude Code argument
+#
+# An alias makes it one word. In ~/.zshrc, with this clone's own path:
+#
+#     alias meta='bash ~/agent_work/meta/tools/run_meta_docker.sh'
 #
 # It is the counterpart of tools/start_agent.sh, which is the cluster's route and builds
 # its command from the agent's registry row. This builds the smallest command that gives
@@ -34,6 +40,24 @@ case "${1:-}" in
     --check) mode=check; shift ;;
 esac
 
+args=(
+    --rm -it
+    -v "$here:/workspace:rw"
+    -v "$home_dir:/claude_home:rw"
+    -v "$skills:/managed/agent_resources/skills:ro"
+    -w /workspace
+    "$image"
+)
+
+# --print comes before anything that needs Docker or writes a file, so the command can
+# be read, copied or put in an alias from any machine, this cluster included.
+if [ "$mode" = print ]; then
+    printf 'docker run'
+    printf ' %q' "${args[@]}" "$@"
+    printf '\n'
+    exit 0
+fi
+
 command -v docker >/dev/null \
     || { echo "docker is not on PATH: install Docker Desktop, or start it" >&2; exit 1; }
 
@@ -49,21 +73,6 @@ fi
 [ -f "$here/.allow_agent_work" ] || touch "$here/.allow_agent_work"
 mkdir -p "$home_dir"
 
-args=(
-    --rm -it
-    -v "$here:/workspace:rw"
-    -v "$home_dir:/claude_home:rw"
-    -v "$skills:/managed/agent_resources/skills:ro"
-    -w /workspace
-    "$image"
-)
-
-if [ "$mode" = print ]; then
-    printf 'docker run'
-    printf ' %q' "${args[@]}" "$@"
-    printf '\n'
-    exit 0
-fi
 if [ "$mode" = check ]; then
     # The guard's own check: it reports what it would refuse and what it cannot verify,
     # and exits 0 when the agent would start, 64 when it would not. It takes no other
