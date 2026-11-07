@@ -132,7 +132,7 @@ cd ~/agent_work/meta/agent_def/shared_resources/images
 docker build -t "agent_base:$(tr -d '[:space:]' < VERSION)" .
 ```
 
-**On your Mac:** from the clone, to start a session. `tools/run_meta_docker.sh` is the counterpart of `tools/start_agent.sh`: it binds this repository at `/workspace`, a Claude home beside the clone, and the skills collection where every agent's skill links point, and it writes the `.allow_agent_work` the guard requires of a writable bind. The first run signs Claude Code in and leaves the login in that home, so later runs come straight up. `--print` shows the command without running it, and `--check` runs the guard's checks and starts nothing.
+**On your Mac:** from the clone, to start a session with Remote Control on, so it can be driven from claude.ai/code or the Claude app while this terminal stays open. `--continue` or `--resume ID` picks up an earlier session. `tools/run_meta_docker.sh` is the counterpart of `tools/start_agent.sh`: it binds this repository at `/workspace`, a Claude home beside the clone, and the skills collection where every agent's skill links point, and it writes the `.allow_agent_work` the guard requires of a writable bind. The first run signs Claude Code in and leaves the login in that home, so later runs come straight up. `--print` shows the command without running it, and `--check` runs the guard's checks and starts nothing.
 
 ```bash
 cd ~/agent_work/meta

@@ -2,6 +2,10 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## The story writing domain: planned, and waiting on the user's go-ahead
+
+This agent's. The user asked for a new domain in `story_writing_agent_def` and said to plan only until they give the go-ahead, so nothing of it is built. Two questions are with the user. The plan, what is settled and what is open are in `scratch/story_domain_plan.md`, written so the conversation can be picked up after a restart.
+
 ## Check-outs: installed here, and two steps that are not this session's
 
 The user's decision is `MQ107`: a later session of this agent, of a project manager or of an analysis agent writes the agent's own folder and the sessions keep apart by check-out. The tools, the hooks, the skill, the launcher's clone binds and every requirement are committed, and the job system's release that keeps the host's commit off a held file is installed as 0.2.95. Drafted in the session Mario, whose item is in `comms/inbox/done/`.

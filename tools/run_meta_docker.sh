@@ -3,9 +3,15 @@
 #
 # **On your Mac:** on the host, from the clone of this repository.
 #
-#     bash tools/run_meta_docker.sh                 # start a session
+#     bash tools/run_meta_docker.sh                 # start a session under Remote Control
+#     bash tools/run_meta_docker.sh --continue      # pick up the newest session, the same way
+#     bash tools/run_meta_docker.sh --resume ID     # pick up one session, the same way
 #     bash tools/run_meta_docker.sh --check         # run the guard's checks, start nothing
 #     bash tools/run_meta_docker.sh --print         # print the docker command, run nothing
+#
+# Every session starts with Remote Control on, so it can be driven from claude.ai/code or
+# the Claude app as well as from this terminal, which has to stay open. Anything after the
+# script's own flag goes to claude. REMOTE_NAME sets the name the session shows there.
 #
 # It is the counterpart of tools/start_agent.sh, which is the cluster's route and builds
 # its command from the agent's registry row. This builds the smallest command that gives
@@ -27,6 +33,7 @@ skills="$here/agent_def/shared_resources/skills"
 version="$(tr -d '[:space:]' < "$images/VERSION")"
 image="${AGENT_IMAGE:-agent_base:$version}"
 home_dir="${AGENT_HOME:-$(cd "$here/.." && pwd)/system/homes/meta}"
+remote=(--remote-control "${REMOTE_NAME:-Meta}")
 
 mode=""
 case "${1:-}" in
@@ -60,7 +67,7 @@ args=(
 
 if [ "$mode" = print ]; then
     printf 'docker run'
-    printf ' %q' "${args[@]}" "$@"
+    printf ' %q' "${args[@]}" "${remote[@]}" "$@"
     printf '\n'
     exit 0
 fi
@@ -70,4 +77,4 @@ if [ "$mode" = check ]; then
     # argument, so anything else passed with --check is dropped here deliberately.
     exec docker run "${args[@]}" --check
 fi
-exec docker run "${args[@]}" "$@"
+exec docker run "${args[@]}" "${remote[@]}" "$@"

@@ -169,7 +169,7 @@ cd ../../..
 bash tools/run_meta_docker.sh
 ```
 
-`tools/run_meta_docker.sh` binds this repository at `/workspace`, a Claude home beside the clone, and the shared skills, and nothing else: a Mac has no project, no contract and no job system. `--print` shows the command it would run and `--check` runs the guard's checks without starting a session. `agent_def/shared_resources/images/Dockerfile` says what the two recipes share and what Docker cannot give.
+`tools/run_meta_docker.sh` starts the session with Remote Control on, and `--continue` or `--resume ID` picks up an earlier one. It binds this repository at `/workspace`, a Claude home beside the clone, and the shared skills, and nothing else: a Mac has no project, no contract and no job system. `--print` shows the command it would run and `--check` runs the guard's checks without starting a session. `agent_def/shared_resources/images/Dockerfile` says what the two recipes share and what Docker cannot give.
 
 The entry named `meta` in `agent_registry.yaml` is the one place this agent's image, its
 working tree and every one of its binds are written out, so a change in what a session
