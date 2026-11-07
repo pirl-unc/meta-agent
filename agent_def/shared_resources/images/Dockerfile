@@ -47,8 +47,6 @@ LABEL base="ubuntu:26.04"
 COPY agent_layer.sh agent_guard.sh agent_deny_hook.sh agent_skill_guard.py \
      agent_software_record.py managed-settings.json managed-claude.md VERSION \
      /opt/agent/
-COPY tests/test_deny_hook.sh tests/test_skill_guard.sh tests/test_guard_workdir.sh \
-     tests/test_nested_session.sh tests/image_test.sh /opt/agent/
 COPY pins/node_package.json /opt/agent/node_package.json
 COPY pins/agent_base.requirements.txt /opt/agent/requirements.txt
 
@@ -60,8 +58,15 @@ RUN set -eu; \
         || { echo "tzdata is missing: TZ cannot resolve" >&2; exit 1; }; \
     python3 /opt/agent/agent_software_record.py agent_base
 
+# The checks and what they run, copied after the layer above rather than with the rest,
+# so that editing one of them re-runs the checks and not the whole install. Docker
+# invalidates every layer below a changed COPY, and the install takes minutes.
+COPY tests/test_deny_hook.sh tests/test_skill_guard.sh tests/test_guard_workdir.sh \
+     tests/test_nested_session.sh tests/test_relative_worktrees.sh \
+     tests/image_test.sh /opt/agent/
+
 # Apptainer runs %test as the last step of its build and refuses the image when a check
-# fails. Docker has no such step, so the same checks run as a build layer here and this
+# fails. Docker has no such step, so the same script runs as a build layer here and this
 # build fails the same way.
 RUN bash /opt/agent/image_test.sh
 

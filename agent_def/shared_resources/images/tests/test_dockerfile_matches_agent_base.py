@@ -19,10 +19,10 @@ What it compares:
   * every variable %environment exports, with the same value, PATH expanded,
   * every command %post runs,
   * the program %runscript starts,
-  * and the whole-image checks: Apptainer runs them from %test as the last step of a
-    build, Docker has no such step, so `tests/image_test.sh` holds them and the
-    Dockerfile runs it as a build layer. The commands and the packaged self-tests
-    %test names must be the ones that script names.
+  * and the whole-image checks: `tests/image_test.sh` holds them, %test runs it as the
+    last step of an Apptainer build with `set -eu` so that a failing check refuses the
+    image, the Dockerfile runs it as a build layer, and every packaged self-test it
+    calls is shipped by both recipes.
 
 What it does not compare: how a run binds folders, which is the launcher's
 (tools/start_agent.sh on the cluster, tools/run_meta_docker.sh on a Mac), and the
@@ -45,9 +45,9 @@ IMAGE_TEST = HERE / "tests" / "image_test.sh"
 # the Docker recipe writes the whole value out and this is what makes the two equal.
 BASE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-# The Docker recipe ships this besides what %files lists, because the checks Apptainer
-# runs from %test have to reach the image to run as a build layer.
-DOCKER_ONLY_FILES = {"/opt/agent/image_test.sh"}
+# Both recipes now ship the same files, %files and COPY alike, so nothing is allowed
+# here. A file one recipe needs and the other does not would be named in this set.
+DOCKER_ONLY_FILES = set()
 
 failures = []
 
@@ -178,7 +178,7 @@ def main():
     if extra:
         fail("Dockerfile ships what %files does not: " + ", ".join(sorted(extra)))
     else:
-        ok("Dockerfile ships nothing beyond %files but the whole-image checks")
+        ok("Dockerfile ships nothing %files does not")
 
     # A file the build context leaves out is a build that stops at its COPY.
     ignore = HERE / ".dockerignore"
@@ -238,42 +238,31 @@ def main():
     else:
         fail(f"%runscript starts {started}, ENTRYPOINT starts {entry_program}")
 
-    # The whole-image checks: the Dockerfile runs the script that holds them.
+    # The whole-image checks: one script, which both recipes have to run, and which has
+    # to refuse the image rather than print and carry on.
+    test_text = "\n".join(sections.get("test", []))
     if "/opt/agent/image_test.sh" in run_text:
-        ok("a RUN layer runs the whole-image checks, which Apptainer runs from %test")
+        ok("a RUN layer runs the whole-image checks")
     else:
         fail("no RUN layer runs tests/image_test.sh, so a Docker build checks nothing")
-
-    test_text = "\n".join(sections.get("test", []))
-    wanted = re.search(r"for cmd in (.+?);\s*do", test_text)
-    carried = re.search(r"for cmd in (.+?);\s*do", image_test)
-    if wanted and carried and wanted.group(1).split() == carried.group(1).split():
-        ok(f"both check the same {len(wanted.group(1).split())} command(s) are installed")
-    elif wanted and carried:
-        only_def = sorted(set(wanted.group(1).split()) - set(carried.group(1).split()))
-        only_script = sorted(set(carried.group(1).split()) - set(wanted.group(1).split()))
-        fail("the command lists differ: %test alone has "
-             f"{only_def or 'none'}, image_test.sh alone has {only_script or 'none'}")
+    if "/opt/agent/image_test.sh" in test_text:
+        ok("%test runs the same script, so there is one copy of the checks")
     else:
-        fail("one of %test and image_test.sh has no list of commands to check")
+        fail("%test does not run tests/image_test.sh, so each recipe checks its own list")
+    if re.search(r"^\s*set -[a-z]*e", test_text, re.M):
+        ok("%test stops at the first failing check")
+    else:
+        fail("%test has no `set -e`: a failing check prints and the build passes anyway")
 
+    # A self-test the script runs and the recipes do not ship is a check that cannot run.
     packaged = re.compile(r"/opt/agent/(test_[a-z0-9_]+\.sh)")
-    in_def = set(packaged.findall(test_text))
-    in_script = set(packaged.findall(image_test))
-    if in_def == in_script:
-        ok(f"both run the same {len(in_def)} packaged self-test(s)")
+    run_by_checks = set(packaged.findall(image_test))
+    shipped_names = {Path(dst).name for dst in shipped}
+    unshipped = sorted(name for name in run_by_checks if name not in shipped_names)
+    if unshipped:
+        fail("the checks run self-tests that neither recipe ships: " + ", ".join(unshipped))
     else:
-        fail("the packaged self-tests differ: %test alone runs "
-             f"{sorted(in_def - in_script) or 'none'}, image_test.sh alone runs "
-             f"{sorted(in_script - in_def) or 'none'}")
-
-    required = set(re.findall(r"test -s (\S+)", test_text))
-    absent = sorted(path for path in required if f"test -s {path}" not in image_test)
-    if absent:
-        fail("image_test.sh does not require these files %test requires: "
-             + ", ".join(absent))
-    else:
-        ok(f"both require the same {len(required)} file(s) to be in the image")
+        ok(f"all {len(run_by_checks)} packaged self-test(s) the checks run are shipped")
 
     print(f"{len(failures)} expectation(s) failed")
     return len(failures)

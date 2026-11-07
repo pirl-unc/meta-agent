@@ -54,7 +54,13 @@ for cmd in claude python3 node npm git rg dot libreoffice pdftoppm mountpoint fi
     command -v "$cmd" >/dev/null || { echo "missing $cmd" >&2; exit 1; }
 done
 claude --version
-git worktree -h 2>&1 | grep -q -- '--relative-paths'
+# Relative worktree links, which every versioned shared resource depends on. Its own
+# packaged script, because the capability has to be exercised rather than looked for in
+# a usage message: the line that grepped `git worktree -h` for the flag never found it,
+# and said nothing about the image for as long as it existed.
+bash /opt/agent/test_relative_worktrees.sh > /tmp/wttest.out 2>&1 \
+    || { echo "the image's git does not keep worktree links relative:" >&2; cat /tmp/wttest.out >&2; exit 1; }
+tail -1 /tmp/wttest.out
 node -e "require('pptxgenjs'); require('sharp'); require('image-size');"
 /opt/agent/venv/bin/python -c "import pptx, PIL, cairosvg, lxml, yaml, jsonschema, pytest"
 cat /etc/agent_image.yaml
@@ -63,6 +69,6 @@ head -n 3 /etc/agent_software.yaml
 # Nothing of the test is left in the image: a Docker build keeps every byte a layer
 # wrote, and Apptainer's %test runs after the filesystem is sealed, so only one of the
 # two would otherwise carry these.
-find /tmp/denytest /tmp/skilltest -type f -delete
+find /tmp/denytest /tmp/skilltest /tmp/wttest.out -type f -delete
 rmdir /tmp/denytest/tests /tmp/denytest /tmp/skilltest/tests /tmp/skilltest
 echo "image checks passed"

@@ -97,6 +97,9 @@ From: /proj/bgvincentlab/imgs/benjaminvincentlab-rserver-binfotron-4.4.1.05.img
     exec /usr/local/bin/agent-guard "$@"
 
 %test
+    # Without this a failing check prints and the section carries on to the next,
+    # so the build makes an image whose checks did not hold.
+    set -eu
     test -s /etc/claude-code/managed-settings.json || { echo "missing managed settings" >&2; exit 1; }
     test -s /etc/claude-code/CLAUDE.md || { echo "missing managed instructions" >&2; exit 1; }
     test -s /etc/agent_software.yaml || { echo "missing software record" >&2; exit 1; }

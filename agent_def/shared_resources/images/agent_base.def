@@ -24,6 +24,8 @@ From: ubuntu:26.04
     tests/test_skill_guard.sh /opt/agent/test_skill_guard.sh
     tests/test_guard_workdir.sh /opt/agent/test_guard_workdir.sh
     tests/test_nested_session.sh /opt/agent/test_nested_session.sh
+    tests/image_test.sh /opt/agent/image_test.sh
+    tests/test_relative_worktrees.sh /opt/agent/test_relative_worktrees.sh
     managed-settings.json /opt/agent/managed-settings.json
     managed-claude.md /opt/agent/managed-claude.md
     agent_software_record.py /opt/agent/agent_software_record.py
@@ -64,32 +66,9 @@ From: ubuntu:26.04
     exec /usr/local/bin/agent-guard "$@"
 
 %test
-    test -s /etc/claude-code/managed-settings.json || { echo "missing managed settings" >&2; exit 1; }
-    test -s /etc/claude-code/CLAUDE.md || { echo "missing managed instructions" >&2; exit 1; }
-    test -s /etc/agent_software.yaml || { echo "missing software record" >&2; exit 1; }
-    if printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /workspace"}}' | agent-deny-hook 2>/dev/null; then echo "deny hook let rm -rf through" >&2; exit 1; fi
-    # The whole .trash/ boundary, not just one case (D-86). The packaged test
-    # runs from a directory holding the hook and the settings it checks.
-    mkdir -p /tmp/denytest && cp /usr/local/bin/agent-deny-hook /tmp/denytest/agent_deny_hook.sh \
-        && cp /opt/agent/managed-settings.json /tmp/denytest/ \
-        && mkdir -p /tmp/denytest/tests && cp /opt/agent/test_deny_hook.sh /tmp/denytest/tests/ \
-        && bash /tmp/denytest/tests/test_deny_hook.sh > /tmp/denytest/out 2>&1 \
-        || { echo "deny hook self-test failed:" >&2; cat /tmp/denytest/out >&2; exit 1; }
-    tail -1 /tmp/denytest/out
-    # The skill guard, the same way: the installed guard, the settings it checks, and
-    # its own cases, run from a directory holding all three.
-    mkdir -p /tmp/skilltest/tests && cp /usr/local/bin/agent-skill-guard /tmp/skilltest/agent_skill_guard.py \
-        && cp /opt/agent/managed-settings.json /tmp/skilltest/ \
-        && cp /opt/agent/test_skill_guard.sh /tmp/skilltest/tests/ \
-        && bash /tmp/skilltest/tests/test_skill_guard.sh > /tmp/skilltest/out 2>&1 \
-        || { echo "skill guard self-test failed:" >&2; cat /tmp/skilltest/out >&2; exit 1; }
-    tail -1 /tmp/skilltest/out
-    for cmd in claude python3 node npm git rg dot libreoffice pdftoppm mountpoint findmnt sha256sum; do
-        command -v "$cmd" >/dev/null || { echo "missing $cmd" >&2; exit 1; }
-    done
-    claude --version
-    git worktree -h 2>&1 | grep -q -- '--relative-paths'
-    node -e "require('pptxgenjs'); require('sharp'); require('image-size');"
-    /opt/agent/venv/bin/python -c "import pptx, PIL, cairosvg, lxml, yaml, jsonschema, pytest"
-    cat /etc/agent_image.yaml
-    head -n 3 /etc/agent_software.yaml
+    # The whole-image checks, in one script that the Docker recipe runs as a build layer
+    # and this section runs as the last step of an Apptainer build: tests/image_test.sh,
+    # shipped above. `set -eu` is what makes a failing check refuse the image; without
+    # it a failing line prints and this section carries on to the next one.
+    set -eu
+    bash /opt/agent/image_test.sh
