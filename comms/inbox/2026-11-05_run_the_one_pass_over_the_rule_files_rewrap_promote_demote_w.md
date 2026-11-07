@@ -113,3 +113,11 @@ The item stays open. The rewrap half was already done; this session did one fami
 * Commits: `630f8b4` here and `fe78130` in the analysis domain's repository.
 
 **What is left.** Eight families of the survey's first section, 24 of the second, four disagreements and the eight rules too specific for their tier.
+
+## Progress, 2026-11-07, primary session e0326160: nothing done, because this session cannot reach the specification
+
+This session ran in the Docker recipe on the user's Mac (`tools/run_meta_docker.sh`), which binds this repository, a Claude home and the skills collection and nothing else. The survey, the before-pass inventory, `analysis_agent_def/` and the four project repositories are absent, and the survey was never committed, so no copy of it exists in this repository.
+
+No family was attempted. Only 10 rule files and the skills are reachable; the survey is what names each family's requirement ids, and the user reviewed it. Rebuilding families from a partial view would leave the copies in the analysis domain standing and would put a guess in place of the approved specification.
+
+The item stays open with the count unchanged: eight families of the first section, 24 of the second, four disagreements and the eight rules too specific for their tier. It needs a session on the cluster, which binds all of these.

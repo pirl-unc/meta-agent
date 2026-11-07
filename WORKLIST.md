@@ -35,6 +35,16 @@ Three parts are done. Nine type-rule files stopped saying the contract is pinned
 
 What is left is eight families of the first section, 24 of the second, four disagreements and the eight rules too specific for their tier, each a judgment per family with its own requirement-change report. One recommendation of the survey is withdrawn and must not be carried out: retiring the domain tier at `analysis_agent_def/shared_resources/DOMAIN_RULES.md`, because the open question about finishing the rule split (`MQ41`) names that file as one of the four halves it is about.
 
+The Docker recipe on a Mac cannot run this pass: it binds neither the survey, which was never committed, nor `analysis_agent_def/`, nor the projects. It waits on a session on the cluster.
+
+## The machine-folder rows of the filesystem map's out-of-date list
+
+This agent's, and it waits on a session on the cluster for the same reason: `system/` and `analysis_agent_def/` are bound nowhere else. The item is `comms/inbox/2026-11-05_clear_the_machine_folder_rows_of_the_filesystem_map_s_out_of.md`. Its measurements date from 2026-11-05, so each row is read again before it moves.
+
+## The image release that drops five unbound mount points
+
+Committed in the source of `agent_layer.sh` with its entry under Unreleased in the images README, and not released. The user runs the release on the cluster, and a rebuild is what takes it into a running container (META-S01). Run the filesystem map's measuring check first, because the analysis domain's registry could not be read when the line was changed.
+
 ## Two questions about this agent's own rules and its readers
 
 Both come from a reader session's survey after the fold, in `comms/inbox/2026-11-05_the_reader_session_rules_after_the_fold_three_fixes_drafted_.md`, and one answer settles both.

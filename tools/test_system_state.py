@@ -622,6 +622,23 @@ def own_commit_cases():
     foreign_later["components"][0]["setup"]["path"] = str(here / "tools")
     bad += check("while another component's commit moving does not compare the same",
                  system_state.stable(foreign) != system_state.stable(foreign_later))
+    project = {"generated_at": "2026-11-05T20:05:00+0000", "components": [], "findings": [],
+               "projects": [{"name": "Hess", "lock": {"image": {"version": "v0.1.16"}},
+                             "setup": {"git": {"commit": "aaa", "describe": "aaa",
+                                               "committed_at": "one", "subject": "one"}},
+                             "agents": [{"jobs": {"present": True, "by_state": {"PENDING": 1},
+                                                  "failed_last_day": []}}]}]}
+    project_later = copy.deepcopy(project)
+    project_later["projects"][0]["setup"]["git"] = {
+        "commit": "bbb", "describe": "bbb", "committed_at": "two", "subject": "two"}
+    project_later["projects"][0]["agents"][0]["jobs"]["by_state"] = {"RUNNING": 1}
+    project_later["findings"] = ["project Hess: 1 job(s) waiting and broker.py last looked 6 min ago"]
+    bad += check("a project's own commit and a job moving through the queue compare the same",
+                 system_state.stable(project) == system_state.stable(project_later))
+    relocked = copy.deepcopy(project_later)
+    relocked["projects"][0]["lock"]["image"]["version"] = "v0.1.21"
+    bad += check("and a project's lock naming a new image does not",
+                 system_state.stable(project) != system_state.stable(relocked))
     return bad
 
 

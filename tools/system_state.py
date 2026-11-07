@@ -1560,9 +1560,24 @@ def folder_key(path):
     return (s.st_dev, s.st_ino)
 
 
+PROJECT_COMMIT_FIELDS = ("commit", "describe", "committed_at", "subject")
+
+
+def without_job_states(value):
+    """A copy of the state with every job count taken out, at whatever depth a request
+    folder's row sits: `by_state` and the failures counted over the last day."""
+    if isinstance(value, dict):
+        return {k: without_job_states(v) for k, v in value.items()
+                if k not in ("by_state", "failed_last_day", "failed_by_cause")}
+    if isinstance(value, list):
+        return [without_job_states(v) for v in value]
+    return value
+
+
 def stable(state):
     """The state without what changes on its own while agents work: the timestamp,
-    session activity, uncommitted-change counts, and the findings derived from them."""
+    session activity, uncommitted-change counts, a project's own commit, job counts,
+    and the findings derived from them."""
     st = dict(state)
     st.pop("generated_at", None)
     st.pop("sessions", None)
@@ -1579,8 +1594,19 @@ def stable(state):
         if own and folder_key(c.get("setup", {}).get("path")) == own:
             c["setup"] = {k: v for k, v in c["setup"].items() if k != "git"}
     st["findings"] = [f for f in st.get("findings", [])
-                      if not f.startswith("LIVE session") and "uncommitted change" not in f]
-    text = yaml.safe_dump(st, sort_keys=True)
+                      if not f.startswith("LIVE session") and "uncommitted change" not in f
+                      and "job(s) waiting" not in f and "job(s) failed" not in f]
+    # A project's own commit moves whenever one of its agents is at work, and what a
+    # commit there can change that this state reads (its lock, its agents, its claims)
+    # is compared in its own field, so the commit itself made --check report the state
+    # out of date within minutes of writing it. A job's state changes with the queue in
+    # the same way. A component's commit stays compared: it is a change to a definition.
+    for p in st["projects"]:
+        git_row = (p.get("setup") or {}).get("git")
+        if git_row:
+            p["setup"] = {**p["setup"], "git": {k: v for k, v in git_row.items()
+                                                if k not in PROJECT_COMMIT_FIELDS}}
+    text = yaml.safe_dump(without_job_states(st), sort_keys=True)
     # An agent at work changes its own uncommitted count with every edit, and a
     # live session's age changes with the clock: `minutes_ago` made --check
     # report the committed state stale every time any session was live, which is

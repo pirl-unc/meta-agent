@@ -198,8 +198,7 @@ CHECK_NODE_PINS
 # Mount points, intentionally empty in the image. Which of them a run binds
 # depends on the agent's role; the guard checks whichever are present.
 mkdir -p /workspace /claude_home /project /data /contract /skills \
-    /managed/projects /managed/agent_resources /managed/auditing_agents \
-    /managed/loki /managed/heimdall /managed/scientific_context
+    /managed/agent_resources
 
 # Identity, read by the guard and recorded in artifact provenance.
 # The harness layer's identity. This file already carries a build time, so it is

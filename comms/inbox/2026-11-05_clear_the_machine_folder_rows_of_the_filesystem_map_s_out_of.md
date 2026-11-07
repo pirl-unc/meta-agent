@@ -45,3 +45,9 @@ What the user has already been told, so that it is not asked again: the three bu
 ## When it is done
 
 Regenerate the state (`tools/system_state.py`) and redraw the map (`diagrams/filesystem_map/draw_filesystem_map.py`), which is measured from the filesystem and will then show the rows as cleared.
+
+## Progress, 2026-11-07, primary session e0326160: nothing done, because this session cannot reach the rows
+
+This session ran in the Docker recipe on the user's Mac, and `system/`, `analysis_agent_def/` and `/workspace/.trash/` are absent here. The two `release-*.log` files are not in this copy of the repository either: Git ignores them, so they stayed on the cluster. No row has been moved, measured again or confirmed still present.
+
+The item stays open as written. It needs a session on the cluster, and the measurements in it date from 2026-11-05, so read each row again before moving it, `system/scratch/reruns/Brudno_InVivoCART_2026/` and `system/scratch/agent_tmp/` above all.
