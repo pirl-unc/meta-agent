@@ -54,19 +54,23 @@ comms/checkouts/
 # The one page that gathers every agent's open asks: generated traffic, rewritten by
 # tools/asks.py from the asks themselves (GEN-Q09).
 ASKS.md
-# The three channels that carry traffic rather than content: the user's notes to this
+# The four channels that carry traffic rather than content: the user's notes to this
 # agent (tools/note.py), the asks this agent leaves for the user, which the general
-# rules already say Git does not keep (GEN-Q09), and the outbox. What came of each is
-# in a commit, a decision record or the generated state, and every project already
-# tracks none of them. The inbox stays tracked: it is where the user and this agent's
-# earlier sessions commission one-time work, and nothing else records that.
+# rules already say Git does not keep (GEN-Q09), the outbox, and the inbox. An item
+# commissions one-time work on one machine, so a clone of this repository has no use
+# for it, and what came of each is in a commit, a decision record or the generated
+# state. Every project's ignore list and every other agent's folder here exclude the
+# whole channels folder already, and tools/inbox.py says so where it installs one
+# (MQ119).
 comms/NOTES.md
 comms/NOTES.done.md
 comms/asks/
 comms/outbox/**
+comms/inbox/**
 # The empty-folder markers stay, so a fresh clone still has the folders the
 # session-start hook lists.
 !comms/outbox/**/.gitkeep
+!comms/inbox/**/.gitkeep
 # The marker the image's guard looks for in a directory an agent may write, written into
 # every inbox a reader session binds.
 comms/*/.allow_agent_work

@@ -2745,3 +2745,29 @@ questions:
     digest is a session's own reading of a conversation. The transcripts stay out
     because they are the raw record, 511 MB in this agent's home against 5.3 MB of
     digests, and a transcript is consulted rather than read a second time.
+
+- id: MQ119
+  question: Does a repository keep the inbox items an agent has been given?
+  state: decided
+  decision: >-
+    No. The inbox leaves every repository's history, as the notes, the asks and the
+    outbox already have: an item commissions one-time work on one machine, and a clone
+    has no use for it. Only the empty-folder markers stay tracked, so a fresh clone
+    still has `comms/inbox/` and `comms/inbox/done/` for the session-start hook to
+    list. This supersedes the part of `MQ118` that kept the inbox tracked; the rest of
+    that record stands, the digests and the roll-up included, which a repository does
+    keep.
+  decided_by: the user
+  date: '2026-11-07'
+  note: >-
+    The user asked for the inbox and the outbox items to leave the repositories because
+    they are usually not relevant to a new clone, which a Mac clone of this repository
+    had just shown: it arrived carrying three open items addressed to a session on the
+    cluster. The outbox had already gone with `MQ118`, so what changes is the inbox, and
+    only in this repository, since every project's ignore list and every other agent's
+    folder here already excluded the whole channels folder; `tools/inbox.py` states it
+    where it installs one, committing the hooks and the skill links and not the folders.
+    What it costs: the archive of what was commissioned, `comms/inbox/done/`, now lives
+    on this machine's disk, in the Git mirror and in the commits already made, rather
+    than in what a clone carries. What each item produced is in its own commits, in the
+    decision records and in the digests, which is where a later session looks for it.
