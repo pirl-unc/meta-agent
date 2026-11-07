@@ -34,6 +34,7 @@ images/
 ├── .allow_agent_work
 ├── release                       # link to the job system's released images_release_host.sh; the user runs it
 ├── Dockerfile                    # the same image as a container recipe, for a machine with no Apptainer
+├── .dockerignore                 # the files that recipe COPYs; the rest of the folder stays out of the build context
 ├── VERSION                       # the version the next release stamps
 ├── agent_layer.sh                # the shared install, run from %post
 ├── agent_guard.sh                # the startup guard, installed as /usr/local/bin/agent-guard
@@ -43,7 +44,10 @@ images/
 ├── tests/                        # test_deny_hook.sh (what the hook refuses), test_guard_workdir.sh
 │                              #   (the working tree the guard checks and starts in), test_software_record.sh
 │                              #   (the record parses and repeats), test_definition_files.sh (every
-│                              #   %files source exists; runs outside an image)
+│                              #   %files source exists; runs outside an image), image_test.sh (the
+│                              #   whole-image checks, run from %test and as a Docker build layer),
+│                              #   test_dockerfile_matches_agent_base.py (what the Docker recipe is
+│                              #   missing of the Apptainer one; runs outside an image)
 ├── agent_base.def
 ├── agent_r.def
 ├── agent_raft.def                # the RAFT/LENS toolchain image; never built
@@ -299,6 +303,8 @@ version at startup.
 - **Unreleased.** A Docker recipe beside the Apptainer one, for a machine with no Apptainer.
 
   `Dockerfile` builds the same image from the same `agent_layer.sh` and the same files `agent_base.def` lists, with its %environment lines as ENV and its %runscript as ENTRYPOINT. Apptainer runs %test as the last step of a build and Docker has no such step, so the whole-image checks moved into `tests/image_test.sh`, which the Dockerfile runs as a build layer; `agent_base.def` still carries its own copy of them in %test, and a release that makes it call the script instead would stop the two drifting. Nothing about the Apptainer build or any released version changes. Files changed: `Dockerfile`, `tests/image_test.sh`, this note.
+
+  `tests/test_dockerfile_matches_agent_base.py` reads both recipes and names what the Docker one is missing: the base image, every file %files ships and where it lands, every variable %environment exports, every command %post runs, the program %runscript starts, and, for the checks, the commands and packaged self-tests %test names against the ones `tests/image_test.sh` names. It also checks that `.dockerignore` lets every file the Dockerfile COPYs into the build context. Eleven expectations, each confirmed to fail on a recipe mutated to drift that way. `.dockerignore` excludes the folder and names those files back in, so a build sends about a hundred kilobytes instead of every built version under `versions/`. Files changed: `tests/test_dockerfile_matches_agent_base.py`, `.dockerignore`, `Dockerfile` (its header, naming the check and what Docker cannot give: a read-only image filesystem, and the cluster's architecture), this note.
 
 - **v0.1.21** (proposed 2026-11-02). A session comes up doing its inbox again, and the
   guard stops comparing the contract version with the lock.

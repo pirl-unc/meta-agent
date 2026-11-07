@@ -1,0 +1,20 @@
+# What `docker build .` in this folder sends to the Docker daemon: the files the
+# recipe installs, and nothing else. Everything is excluded first, then each file
+# `Dockerfile` COPYs is named back in, which is what
+# tests/test_dockerfile_matches_agent_base.py checks against its COPY lines.
+#
+# Without this, a build sends the whole folder, and on the cluster that is every built
+# version under versions/, tens of gigabytes of .sif files, plus the build logs. A
+# pattern here matches one path segment, so naming a folder back in carries its files
+# with it; pins/ and tests/ are a few dozen kilobytes together.
+*
+!agent_layer.sh
+!agent_guard.sh
+!agent_deny_hook.sh
+!agent_skill_guard.py
+!agent_software_record.py
+!managed-settings.json
+!managed-claude.md
+!VERSION
+!pins
+!tests

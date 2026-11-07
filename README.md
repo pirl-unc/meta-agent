@@ -47,7 +47,8 @@ meta/
 │                             #   two charts of the architecture are in the analysis
 │                             #   domain's repository, under shared_resources/diagrams/
 ├── tools/                    # launch_agent.py and start_agent.sh (what starts every
-│                             #   agent of the tree), inbox.py, note.py, outbox.py,
+│                             #   agent of the tree), run_meta_docker.sh (this agent
+│                             #   under Docker, on a Mac), inbox.py, note.py, outbox.py,
 │                             #   pins.py, repin_image.py, image_names.py,
 │                             #   live_sessions.py, system_state.py, project_paths.py,
 │                             #   skill_use.py (which skill each session loaded, and
@@ -158,6 +159,17 @@ bash meta/tools/start_agent.sh meta          # tmux, an interactive allocation, 
 python3 meta/tools/launch_agent.py meta      # inside an allocation already
 python3 meta/tools/launch_agent.py meta --print-binds   # what it would bind, and from where
 ```
+
+On a machine with no Apptainer and no Slurm, which a Mac is, the counterpart is a Docker build of the same base image and a run command built by hand rather than from the registry:
+
+```bash
+cd meta/agent_def/shared_resources/images
+docker build -t agent_base:$(tr -d '[:space:]' < VERSION) .
+cd ../../..
+bash tools/run_meta_docker.sh
+```
+
+`tools/run_meta_docker.sh` binds this repository at `/workspace`, a Claude home beside the clone, and the shared skills, and nothing else: a Mac has no project, no contract and no job system. `--print` shows the command it would run and `--check` runs the guard's checks without starting a session. `agent_def/shared_resources/images/Dockerfile` says what the two recipes share and what Docker cannot give.
 
 The entry named `meta` in `agent_registry.yaml` is the one place this agent's image, its
 working tree and every one of its binds are written out, so a change in what a session
