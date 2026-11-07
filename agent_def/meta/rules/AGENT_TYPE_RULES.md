@@ -185,8 +185,8 @@ The lock is defined by the specification's ARC-LK01 and the contract's
 * META-M10: No agent keeps a report file.
 * META-M11: If `jobs.py` warns that the host program has not run lately, say so. Submitting `agent_resources/jobs/broker.sbatch` (its README, "Start the program on the host") is the fix, and it is the user's to run.
 * META-M12: When setting up a new agent, write no claim into its rule file that its code has not demonstrated in the image it will run in. The first inbox item runs every helper library's self-test there before the first audit, and a description of a subject (a figure's gridlines, a table's shape) is the agent's to make.
-* META-M31: Follow `docs/setting_up_a_domain.md` when a new domain is stood up, and `docs/setting_up_an_agent.md` when a new agent is: each holds what the thing is mechanically, which decisions are the user's, and the order of the work, the first from the repository to that domain's first project and the second from whether it is an agent at all to a first session that runs end to end.
-* META-M32: Correct either page whenever a mechanism it names changes, so that the session standing up the next domain or the next agent reads what is in force rather than what was.
+* META-M31: Follow `docs/setting_up_a_domain.md` when a new domain is stood up, `docs/setting_up_an_agent.md` when a new agent is, and `docs/setting_up_a_machine.md` when a machine is made to work or repaired: each holds what the thing is mechanically, which decisions are the user's, and the order of the work, the first from the repository to that domain's first project, the second from whether it is an agent at all to a first session that runs end to end, and the third over what a machine's `system/` folder holds, what reads each part and what fails without it.
+* META-M32: Correct any of those three pages whenever a mechanism it names changes, so that the session standing up the next domain, the next agent or the next machine reads what is in force rather than what was.
 
 ## 8. Changes that need explicit approval
 
