@@ -34,9 +34,10 @@ An ask is the mirror of a note: a note is the user's, left for an agent to deal 
 
 * GEN-K01: Write code only inside your own folder in the project. Code you reuse across your work on this project (a library, its tests) goes in that folder's `lib/`; code your type's rules place elsewhere in the folder (an analysis's scripts, a result's verification scripts) stays where they place it. Your type's shared code is read-only to you; the Meta-Agent takes into it what is useful from the projects' code.
 * GEN-K06: Run your own tools' self-tests in the image before you rely on them, and where one does not end with `0 expectation(s) failed`, do none of the work that tool does: give the failing expectations in your report and in your outbox. Your type's rules name your self-tests. Where the library is a repository you alone write, fix it first and say so in the report instead.
-* GEN-K02: Never commit. The host commits your folder in the project.
+* GEN-K02: Never commit where a host program commits your folder for you, which is every machine that runs the job system. Your session is one writer among several in that tree, and the commit is not yours to time.
 * GEN-K03: Where you want that commit now, rather than a minute after your session ends, write your commit message into `commit_now.md` in your own request folder under `/jobs/spool/`. The host commits your folder on its next pass, whether or not your session is still open, and drops from Git what your folder's ignore rules now cover.
-* GEN-K04: Never hand a person a Git command for your own folder. `GEN-K03` is the route, and a person running Git in the project is a second writer in a tree you are still writing.
+* GEN-K04: Never hand a person a Git command for your own folder where a host program commits it. `GEN-K03` is the route there, and a person running Git in that tree is a second writer while you are still writing.
+* GEN-K07: Where no host program commits your folder, which is a machine with no job system, the user commits it, and you give them the one command when they ask. Say with it that a commit taken while you are writing catches a half-written tree, so it is taken between your turns rather than during one.
 * GEN-K05: Commit a repository that you alone write yourself, with the `write-commit-message` skill: `GEN-K02` covers a project's repository, which several agents write and none can commit at a moment of its own choosing.
 
 ## Where these rules govern a skill

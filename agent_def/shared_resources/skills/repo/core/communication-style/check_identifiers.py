@@ -299,6 +299,126 @@ def _width_findings(lines, first_line, message=True):
     return out
 
 
+# A top-level bullet's title, and what makes one say nothing. The rules are COM-K12 to
+# COM-K16: a title carries the finding, says what is true of its subject, and is one
+# line. A label names the subject and stops there, which leaves the reader to read the
+# nested bullets to find out whether the point matters, which is the work the title was
+# supposed to save them.
+TITLE = re.compile(r"^[*-]?\s*\*\*(.+?)\*\*", re.M)
+# The five words COM-C14 fixes for where a block runs. They are bold and they lead a
+# line, and they are not bullet titles: the line they open is the one COM-C04 asks for.
+PLACE_LABEL = re.compile(r"^(on\s+a\s+login\s+node|in\s+an\s+interactive\s+session"
+                         r"|as\s+a\s+batch\s+job|in\s+an\s+agent\s+session"
+                         r"|on\s+your\s+mac)\s*:?\s*$", re.I)
+# Only the openers that announce a subject instead of stating something about it. A
+# title may begin with any of these words and still carry its finding, so the test is
+# the whole opening and not the first word: "The fix I would make is a check" says
+# something, "The fix." does not, and what separates them is the finite verb the next
+# test looks for.
+LABEL_OPENER = re.compile(r"""^(
+      why\b
+    | what\s+(i|we)\s+(did|found|changed|wrote|ran)\b
+    | next\s+steps?\b | in\s+short\b | to\s+recap\b
+    | summary\b | background\b | context\b | update\b
+    | results?\b | findings?\b | first\b | finally\b | lastly\b
+  )""", re.X | re.I)
+# A word that does something. Not a parser: a title with none of these, and none of the
+# shapes a verb takes, is a noun phrase, which is what a label is.
+VERBS = {
+    "is", "are", "was", "were", "be", "been", "has", "have", "had", "does", "do", "did",
+    "can", "cannot", "will", "would", "should", "must", "may", "might", "goes", "go",
+    "went", "stays", "stay", "holds", "hold", "reads", "read", "writes", "write", "runs",
+    "run", "ran", "fails", "fail", "passes", "pass", "refuses", "refuse", "catches",
+    "catch", "names", "name", "says", "say", "shows", "show", "means", "mean", "needs",
+    "need", "takes", "take", "took", "gives", "give", "gave", "comes", "come", "leaves",
+    "leave", "left", "makes", "make", "made", "moves", "move", "starts", "start", "stops",
+    "stop", "loses", "lose", "lost", "keeps", "keep", "kept", "adds", "add", "drops",
+    "drop", "replaces", "replace", "covers", "cover", "breaks", "break", "broke", "works",
+    "work", "costs", "cost", "sits", "sit", "carries", "carry", "gets", "get", "got",
+    "sends", "send", "sent", "finds", "find", "found", "knows", "know", "wants", "want",
+    "puts", "put", "sets", "set", "lets", "let", "owns", "own", "waits", "wait", "ends",
+    "end", "begins", "begin", "turns", "turn", "counts", "count", "reaches", "reach",
+    "answers", "answer", "asks", "ask", "stands", "stand", "falls", "fall", "rules",
+    "rule", "marks", "mark", "parses", "parse", "binds", "bind", "commits", "commit",
+    "prints", "print", "opens", "open", "closes", "close", "returns", "return", "saves",
+    "save", "builds", "build", "loads", "load", "installs", "install", "calls", "call",
+    "copies", "copy", "deletes", "delete", "removes", "remove", "creates", "create",
+    "checks", "check", "tests", "test", "merges", "merge", "collects", "collect",
+    "orders", "order", "sorts", "sort", "lists", "list", "reports", "report", "flags",
+    "flag", "warns", "warn", "allows", "allow", "denies", "deny", "mounts", "mount",
+    "points", "point", "uses", "use", "happens", "happen", "appears", "appear",
+    "becomes", "become", "remains", "remain", "exists", "exist", "lives", "live",
+    "belongs", "belong", "matters", "matter", "helps", "help", "serves", "serve",
+    "handles", "handle", "picks", "pick", "chooses", "choose", "decides", "decide",
+    "states", "state", "tells", "tell", "explains", "explain", "describes", "describe",
+    "stops", "refuses", "survives", "survive", "carries", "writes", "reads",
+    "earns", "earn", "draws", "draw", "grows", "grow", "sees", "see", "leads", "lead",
+    "follows", "follow", "wins", "win", "learns", "learn", "offers", "offer", "proves",
+    "prove", "fits", "fit", "feels", "feel", "looks", "look", "sounds", "sound", "seems",
+    "seem", "lacks", "lack", "risks", "risk", "spends", "spend", "pays", "pay", "buys",
+    "buy", "sells", "sell", "beats", "beat", "meets", "meet", "hides", "hide", "shares",
+    "share", "splits", "split", "joins", "join", "skips", "skip", "repeats", "repeat",
+    # The imperatives a next step is written in: "Next: sign the editor in".
+    "sign", "bring", "paste", "type", "try", "watch", "fix", "push", "pull", "clone",
+    "approve", "confirm", "rerun", "redraw", "install", "delete", "rename", "tell",
+    # Irregular pasts, which no suffix catches: "Style wrote 41 of the 51".
+    "wrote", "spoke", "chose", "drove", "rose", "fell", "held", "told", "sold", "built",
+    "spent", "meant", "felt", "knew", "grew", "threw", "drew", "flew", "saw", "sat",
+    "stood", "understood", "won", "began", "swam", "sang", "rang", "brought", "bought",
+    "caught", "taught", "thought", "fought", "sought", "led", "fed", "said", "paid",
+    "laid", "ran", "gave", "took", "made", "kept", "lost", "broke", "came", "did",
+}
+
+
+def _looks_like_a_verb(word):
+    """A finite verb, as far as a list and a suffix can tell. An "-ing" word is left
+    out on purpose: "a side effect worth having" and "the thing stopping the round"
+    are noun phrases, which is what a label is, and counting "having" as a verb let
+    both through."""
+    low = word.strip(".,:;!?'\"()").lower()
+    return low in VERBS or (len(low) > 4 and low.endswith("ed"))
+
+
+def weak_titles(text):
+    """Every top-level bullet title that names a subject without saying anything about
+    it (COM-K12, COM-K13, COM-K16).
+
+    The check exists because nothing else catches it: a label reads as English, breaks
+    no rule about ids or blocks, and is only visible when the reader reads the titles
+    alone and finds the message is not there. "A side effect worth having" and "What I
+    did" pass every other check in this file.
+    """
+    findings = []
+    fenced = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```") or line.lstrip().startswith("~~~"):
+            fenced = not fenced
+            continue
+        if fenced or (line[:1] not in "*-" and not line.startswith("**")):
+            continue
+        m = TITLE.match(line)
+        if not m:
+            continue
+        title = m.group(1).strip()
+        if PLACE_LABEL.match(title):
+            continue
+        words = [w for w in re.split(r"\s+", title) if w]
+        plain = title.rstrip(".:!?")
+        if LABEL_OPENER.match(plain):
+            findings.append((n, "a title that names a subject and says nothing about it",
+                             title[:60], line.strip()[:90]))
+        elif len(words) <= 3:
+            findings.append((n, "a title too short to carry a finding",
+                             title[:60], line.strip()[:90]))
+        elif not any(_looks_like_a_verb(w) for w in words):
+            findings.append((n, "a title with no verb, so it is a label",
+                             title[:60], line.strip()[:90]))
+        elif len(words) > 20:
+            findings.append((n, "a title a paragraph long: keep it to one line",
+                             f"{len(words)} words", line.strip()[:90]))
+    return findings
+
+
 def check(text, message=True, names=None, repairs=None):
     """Return a list of (line number, kind, text found, the whole line).
 
@@ -423,7 +543,12 @@ def check(text, message=True, names=None, repairs=None):
                 findings.append((n, "something to run, with no block to paste",
                                  line.strip()[:80], line.strip()))
                 break
-    return findings
+
+    # The titles, read alone, which is the pass COM-K14 asks for and the one a session
+    # skips when it is tired.
+    if message:
+        findings.extend(weak_titles(text))
+    return sorted(findings, key=lambda f: f[0])
 
 
 # Words that name a kind of thing rather than a thing. Almost everything in this

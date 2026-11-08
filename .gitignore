@@ -87,3 +87,6 @@ diagrams/**/*.svg
 agent_def/*/test-*.log
 # This agent's temporary material (META-D14): handoffs, notes, drafts, superseded pages.
 scratch/
+
+# The Finder writes these on a Mac, in any folder it opens.
+.DS_Store

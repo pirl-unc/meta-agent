@@ -474,15 +474,35 @@ class Registry:
                             "project": pname, "registry": e, "unattached": unattached,
                             "domain": domain}
 
+    def _general_folder(self, root):
+        """The folder holding the general definitions every domain reads. The repository
+        is `meta-agent` on GitHub, so a clone keeps that name unless it is renamed, and a
+        machine that calls the folder something else names it as paths.general_def."""
+        named = self.paths.get("general_def")
+        if named:
+            return str(named).rstrip("/")
+        for folder in (f"{root}/meta/agent_def", f"{root}/meta-agent/agent_def"):
+            if self.local(folder).exists():
+                return folder
+        return f"{root}/meta/agent_def"
+
+    def _domain_folder(self, root, domain):
+        """A domain's definition repository, whichever separator its folder is written
+        with: `analysis_agent_def` and `story-writer-agent-def` are both found."""
+        for folder in (f"{root}/{domain}_agent_def", f"{root}/{domain}-agent-def"):
+            if self.local(folder).exists():
+                return folder
+        return f"{root}/{domain}_agent_def"
+
     def _type_folder(self, root, domain, kind):
         """The folder an agent type is defined in. A domain repository holds the types it
         defines alone and a folder of the same name for each type meta defines and it
-        refines; meta/agent_def holds the rest."""
+        refines; the general definitions hold the rest."""
         if domain:
-            own = f"{root}/{domain}_agent_def/{kind}"
+            own = f"{self._domain_folder(root, domain)}/{kind}"
             if self.local(own).exists():
                 return own
-        return f"{root}/meta/agent_def/{kind}"
+        return f"{self._general_folder(root)}/{kind}"
 
     def _load_unattached(self, pname, short, root, aliases, domain=None):
         """Loki and Heimdall for one project whose auditors are tested: `brudno-loki`,
@@ -511,7 +531,7 @@ class Registry:
                         _fail(f"{what}: bind {b} names {sorted(unknown)}, which no machine fills")
             kinds = list(e.get("kinds") or ["agent_session"])
             self._add_registry_agent(key, e, pname,
-                                     f"{root}/meta/agent_def/{e.get('type') or e['name']}",
+                                     f"{self._general_folder(root)}/{e.get('type') or e['name']}",
                                      kinds, ats, root, unattached=True, domain=domain)
 
     def _run_dir(self, run):
@@ -599,8 +619,8 @@ class Registry:
         cv, _ = self.lock(self._registry_lock_project(name, run))
         runs = f"{root}/adversarial_runs"
         names = {"root": root, "project": self._registry_project(name, run),
-                 "general": f"{root}/meta/agent_def",
-                 "domain": f"{root}/{a['domain']}_agent_def" if a.get("domain") else None,
+                 "general": self._general_folder(root),
+                 "domain": self._domain_folder(root, a["domain"]) if a.get("domain") else None,
                  "homes": f"{runs}/{run}/homes" if run else (self.paths.get("layout_homes") or f"{root}/system/homes"),
                  "runs": runs, "run": f"{runs}/{run}" if run else None, "run_id": run,
                  "spool": f"{self.jobs_dir}/spool",

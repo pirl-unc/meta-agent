@@ -4,6 +4,8 @@ For the session that has to make a second machine work, or repair the first. It 
 
 `system/` is in no repository and is never copied (`layout.md`). A clone of the Meta-Agent repository therefore arrives on a new machine with nothing of it, and this page is the list of what has to exist beside the clone before a session, a job or a project works.
 
+**The clone may keep either name.** The repository is `meta-agent` on GitHub, so `git clone` makes a folder of that name, and the cluster's is `meta`. The job system's registry finds the general definitions under either, or wherever `site.yaml` names as `paths.general_def`, and finds a domain's folder written `analysis_agent_def` or `story-writer-agent-def` (`tests/test_definition_folder_names.py`). `tools/launch_agent.py` still resolves `{root}/meta/agent_def` in two places, so a machine that runs the cluster launcher needs the folder called `meta` until that is moved to the same helper.
+
 ## Where a machine's settings live, and where they do not
 
 * **A fact true of one machine is a setting, never a rule.** `system/config.yaml` holds it; a rule file holds what stays true after a copy to another machine (`layout.md`, "The rule layers").
@@ -71,6 +73,7 @@ A name a registry row uses and the machine cannot fill stops the start with a me
 * **No broker, so nothing unattended.** It calls `sbatch`, `squeue`, `sacct` and `scancel` and refuses to start without them, so there are no request folders, no unattended sessions, no mirror pass and no digest pass. Everything an agent would queue, it does in the session or hands to the user.
 * **No mirrors, so a clone and its GitHub remote are the only copies of a repository's history.**
 * **One agent, driven by a person.** A Mac session is started by `tools/run_meta_docker.sh`, which builds the command itself rather than from a registry row, and the four other differences are in `meta_agent_build.md`.
+* **An unattended session on such a machine is started by a domain's own launcher, and it must be given no terminal and no standard input.** Where the job system runs one, `sbatch` hands the job a closed standard input and the question never arises. A launcher that calls `docker run` from a person's shell inherits that shell's terminal, and `-i` passes it through as a pipe: Claude Code in print mode reads a pipe to its end before it starts work, the end never comes, and the session sits there until someone presses Ctrl-D. So `-i` and `-t` go only to a session a person types into, and the launcher starts an unattended one with its standard input closed.
 
 ## Checking a machine before trusting it
 

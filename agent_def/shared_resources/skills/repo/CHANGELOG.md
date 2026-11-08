@@ -3,6 +3,10 @@
 Entries before 2026-09-18 are headed by the release they belonged to. The
 collection is no longer released; later entries are headed by their date.
 
+## 2026-11-07
+
+- `communication-style`: a title that names a subject and says nothing about it is reported by the check, not left to the writer to notice (`COM-K17`). A top-level bullet reading "Why you are right" or "A side effect worth having" breaks no other rule in the file, reads as English and passes every other test, so the reader is the one who finds it, by reading the titles and discovering the message is not in them. `check_identifiers.py --message` now reports a title that opens with a label, one of three words or fewer, one with no verb in it and one a paragraph long, and lets through the bold words that say where a block runs. Thirteen checks in `test_check_identifiers.py` pin it, including the two titles the check refused on its first run and should not have: a title may open with the words of a label and still say something, so what separates them is the finite verb, and an "-ing" word is not one (the user, 2026-11-07).
+
 ## 2026-11-06
 
 - `session-digest`: the digests live in `digests/` in the agent's own folder and the roll-up as `rollup.md` beside it, where that agent's repository tracks both, and the conversation copies and the transcripts stay in the agent's Claude home (`SDG-W13`, with `SDG-W06` and `SDG-R10` following it). Nothing regenerates a digest or a roll-up: a roll-up is rewritten at every sleep and drops its oldest settled points to stay under two pages, and both sat only in a Claude home, which is in no Git working tree, so a deletion was recoverable from an Isilon snapshot and from nothing else. `check_digest.py` finds the conversation copies beside the digests, then in the agent's Claude home under the folder named after the directory the session ran in, and takes `--words` for a copy kept anywhere else; the session-start hook looks in the agent's folder before the Claude home, so an agent that has not moved its files yet still finds them (the user, 2026-11-06, recorded as `MQ118`).

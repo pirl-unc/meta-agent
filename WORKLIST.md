@@ -2,9 +2,14 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
-## The story writing domain: planned, and waiting on the user's go-ahead
+## The story writing domain: built on the Mac, and two sweeps it leaves for the cluster
 
-This agent's. The user asked for a new domain in `story_writing_agent_def` and said to plan only until they give the go-ahead, so nothing of it is built. Two questions are with the user. The plan, what is settled and what is open are in `scratch/story_domain_plan.md`, written so the conversation can be picked up after a restart.
+This agent's. The domain is built and running: `story-writer-agent-def` beside the clone, five auditors and an editor in `stories/known`, a round that starts containers, merges the audits and commits each agent's folder. Its decisions are in that repository's own `QUESTIONS.yaml`; the layout every domain takes is `docs/domain_layout.md` with `tools/domain_layout.py` checking it.
+
+Two faults found there are shapes the analysis domain can have, and neither has been looked for on the cluster:
+
+* **A rule that tells an agent to do something its binds forbid.** Three rules told a story agent to commit the document it keeps, and no container was bound the repository, so none of the six could obey any of them. Nothing reported it: the agent simply failed. The sweep is to read each analysis agent's rules for an action against the binds its registry row gives it, starting with the ones that name a path.
+* **An interface between agents defined in prose and read by position.** The merge read each audit's table by counting columns, and three of four auditors wrote a different column order, so rows came out one place out and two blocking findings read as ordinary. The analysis domain's equivalent is the contract's artifacts, which have validators, so the question is narrower: does any reader there parse by position where a validator does not check the shape first?
 
 ## Check-outs: installed here, and two steps that are not this session's
 

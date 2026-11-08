@@ -201,6 +201,44 @@ def main():
            "A version nothing pins is named at the end.\n",
            "a block shown as an illustration, with the document going on")
 
+    print("\na title that says nothing about its subject")
+    def title_caught(line, what):
+        found = [f for f in ci.check(line) if "title" in f[1]]
+        expect(bool(found), what)
+
+    def title_passed(line, what):
+        found = [f for f in ci.check(line) if "title" in f[1]]
+        expect(not found, what + (f"  [flagged {found[0][1]!r}]" if found else ""))
+
+    title_caught("* **Why you are right.** The table restated the layout.\n",
+                 "a title opening with why")
+    title_caught("* **What I did.** I moved the file.\n",
+                 "a title that announces that something was done")
+    title_caught("* **A side effect worth having.** Nothing parses YAML now.\n",
+                 "a title that calls its subject a side effect")
+    title_caught("* **Next steps.** Run the round again.\n",
+                 "a title that is a heading from a template")
+    title_caught("* **The audit sweep.** Two projects were never evaluated.\n",
+                 "a title of three words, which cannot carry a finding")
+    title_caught("* **The reader knowledge source document.** It is still blank.\n",
+                 "a longer title that is still only a noun phrase")
+    title_passed("* **Two projects have never been audited.** Neither has a manager.\n",
+                 "a title that states what is true of its subject")
+    title_passed("* **The registry is out, and the layout replaces it.** One sentence.\n",
+                 "a title with its finding and the reason")
+    title_passed("* **Nothing in a round parses YAML any more.** No package is needed.\n",
+                 "a title that starts with nothing and still says something")
+    title_passed("**On a login node:** to read the command before running it.\n",
+                 "the bold words that say where a block runs are not a title")
+    title_passed("## Where the five changes stand\n\nA heading is not a bullet.\n",
+                 "a heading is not checked as a title")
+    title_passed("* **The fix I would make is a check, not a promise.** It runs on the "
+                 "draft.\n",
+                 "a title opening with the words of a label and going on to say something")
+    title_passed("* **What I have already done is weaker, and I say so.** It is a memory "
+                 "file.\n",
+                 "a title that opens with what I and carries its finding")
+
     print("\nnames that cannot tell one thing from another")
     def names(rows):
         return ci.check_names(rows)

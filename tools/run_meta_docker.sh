@@ -25,6 +25,13 @@
 # AGENT_HOME is where Claude's login and this agent's transcripts are kept, outside the
 # repository so a clone carries no session state. The default sits beside the clone, in
 # the same place the cluster keeps every agent's home.
+#
+# Each `*_agent_def` folder beside this clone is a domain's definition repository, which
+# this agent writes, and it is bound at the same name under /managed. PROJECTS names the
+# sibling folder holding that domain's projects, one repository each: `analyses` on the
+# cluster, `stories` on a machine that writes stories. Nothing is bound for either where
+# the folder is absent, so a machine with only this clone starts with the three binds
+# above.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,6 +40,8 @@ skills="$here/agent_def/shared_resources/skills"
 version="$(tr -d '[:space:]' < "$images/VERSION")"
 image="${AGENT_IMAGE:-agent_base:$version}"
 home_dir="${AGENT_HOME:-$(cd "$here/.." && pwd)/system/homes/meta}"
+root="$(cd "$here/.." && pwd)"
+projects="${PROJECTS:-}"
 remote=(--remote-control "${REMOTE_NAME:-Meta}")
 
 mode=""
@@ -61,9 +70,26 @@ args=(
     -v "$here:/workspace:rw"
     -v "$home_dir:/claude_home:rw"
     -v "$skills:/managed/agent_resources/skills:ro"
-    -w /workspace
-    "$image"
 )
+
+# Whatever domains this machine carries, read-write because this agent writes a domain's
+# definitions. A writable bind under /managed carries the marker too, for the reason
+# given just above.
+for def in "$root"/*_agent_def "$root"/*-agent-def; do
+    [ -d "$def" ] || continue
+    [ -f "$def/.allow_agent_work" ] || touch "$def/.allow_agent_work"
+    args+=( -v "$def:/managed/$(basename "$def"):rw" )
+done
+
+# That domain's projects, each its own repository under the one folder, which is itself
+# no repository, so the marker goes on the folder.
+if [ -n "$projects" ] && [ -d "$root/$projects" ]; then
+    [ -f "$root/$projects/.allow_agent_work" ] \
+        || touch "$root/$projects/.allow_agent_work"
+    args+=( -v "$root/$projects:/managed/$projects:rw" )
+fi
+
+args+=( -w /workspace "$image" )
 
 if [ "$mode" = print ]; then
     printf 'docker run'

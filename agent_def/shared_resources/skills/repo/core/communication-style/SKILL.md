@@ -201,6 +201,7 @@ path between ideas explicit, not to make the subject elementary.
 * COM-K14: Before sending, read the top-level bullets alone, as though every nested
   bullet were deleted. If the reader would not have the message, the points are in
   the wrong place: move them up.
+* COM-K17: Run that reading as a check on the draft, which `check_identifiers.py` does with `--message`: it reports a title of three words or fewer, one with no finite verb in it, one that opens by announcing a subject rather than stating something about it, and one a paragraph long. A title may open with the words of a label and still carry its finding, so what it tests is the verb and not the first word. A label breaks no other rule in this file and reads as English, so nothing else catches it and the reader finds it by reading the titles and discovering the message is not there.
 * COM-K15: Put in a nested bullet only what the reader may skip: the evidence, the
   number, the path, the exception, the mechanism. A fact the reader must have to act
   belongs one level up.
@@ -313,7 +314,7 @@ When connected prose is appropriate:
   sentence instead, with `--rules`, and leaves the phrasing to the writer.
 
 `check_identifiers.py`, beside this file, finds the places `COM-L06` to
-`COM-L15`, `COM-C01`, `COM-C07`, `COM-C13` and `COM-C22` are broken in any text, along with the fixed
+`COM-L15`, `COM-C01`, `COM-C07`, `COM-C13`, `COM-C22` and, in a message, `COM-K12`, `COM-K13` and `COM-K16` are broken in any text, along with the fixed
 phrases `COM-F14`, `COM-F17` and `COM-F18` name, and every agent's `Stop` hook
 runs it on the message the session is about to send. `COM-C12`, where the block
 sits, is a rule about a message: the check reports it for the text on stdin and
