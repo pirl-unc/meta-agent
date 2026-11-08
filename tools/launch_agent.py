@@ -634,9 +634,20 @@ def command(s, session_tmp, threads, args):
         cmd += ["--bind", f"{host}:{container}:{mode}"]
     # A file bound read-write cannot carry the guard's sentinel, so the guard accepts it
     # only when named here (image 0.1.19 and later; an older guard refuses the start).
+    #
+    # Such a bind survives one kind of write and not the other, which is why the session
+    # is warned about each one. A shell redirect or append writes the file in place and
+    # reaches the host. Claude Code's editing tools write a new file and rename it over
+    # the old one, as `sed -i` does, and the bind is then a bind to an inode the host no
+    # longer has: the write succeeds inside the container, the session reports the file
+    # as changed, and nothing of it reaches the host. Measured on 2026-11-08: the Edit
+    # tool and the Write tool each replaced the inode, `>>` and `>` did not.
     files = [c for h, c, m in s["binds"] if m == "rw" and os.path.isfile(h)]
     if files:
         cmd += ["--env", "AGENT_WRITABLE_FILES=" + ":".join(files)]
+        print(f"warning: {len(files)} file(s) bound read-write, which an editing tool "
+              f"loses: write each with a shell redirect in place, never with an editor "
+              f"or sed -i.\n  " + "\n  ".join(files), file=sys.stderr)
     return cmd + [s["image"]] + list(args)
 
 
