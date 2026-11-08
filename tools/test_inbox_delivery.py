@@ -41,28 +41,35 @@ def agent_folder(tmp, name):
     return ws
 
 
-def item(ws, name, title, when=None):
+def item(ws, name, title, when=None, machine=None, body="the body"):
     path = ws / "comms" / "inbox" / name
-    path.write_text(f"---\ntitle: {title}\nfrom: meta-agent\n---\n\nthe body\n")
+    addressed = f"machine: {machine}\n" if machine else ""
+    path.write_text(f"---\ntitle: {title}\nfrom: meta-agent\n{addressed}---\n\n{body}\n")
     if when is not None:
         os.utime(path, (when, when))
     return path
 
 
-def run_prompt(ws, sid, comms=None):
+def run_prompt(ws, sid, comms=None, machine=None):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(ws))
     if comms:
         env["AGENT_COMMS"] = str(comms)
+    env.pop("AGENT_MACHINE", None)
+    if machine:
+        env["AGENT_MACHINE"] = machine
     return subprocess.run(["bash", str(ws / ".claude" / "hooks" / "session_prompt.sh")],
                           input=json.dumps({"session_id": sid}),
                           capture_output=True, text=True, env=env)
 
 
-def run_start(ws, sid, sessions_dir, marks, registry=None):
+def run_start(ws, sid, sessions_dir, marks, registry=None, machine=None):
     """The SessionStart hook, with the session files and the project markers where it
     looks for them. Returns its output."""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(ws),
                CLAUDE_SESSIONS_DIR=str(sessions_dir), AGENT_PROJECT_MARKS=str(marks))
+    env.pop("AGENT_MACHINE", None)
+    if machine:
+        env["AGENT_MACHINE"] = machine
     if registry:
         env["AGENT_PROJECT_REGISTRY"] = str(registry)
     else:
@@ -88,7 +95,7 @@ def registry_for(tmp, short):
     return f
 
 
-def run_stop(ws, sid, sessions_dir, started, marker_dir):
+def run_stop(ws, sid, sessions_dir, started, marker_dir, machine=None):
     """The Stop hook, with this session's start time where it looks for it."""
     (sessions_dir).mkdir(parents=True, exist_ok=True)
     (sessions_dir / "13.json").write_text(json.dumps(
@@ -97,6 +104,9 @@ def run_stop(ws, sid, sessions_dir, started, marker_dir):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(ws),
                CLAUDE_SESSIONS_DIR=str(sessions_dir), TMPDIR=str(marker_dir))
     env.pop("SLURM_JOB_ID", None)
+    env.pop("AGENT_MACHINE", None)
+    if machine:
+        env["AGENT_MACHINE"] = machine
     return subprocess.run([sys.executable, str(ws / ".claude" / "hooks" / "session_stop.py")],
                           input=json.dumps({"session_id": sid}),
                           capture_output=True, text=True, env=env)
@@ -195,6 +205,69 @@ def main():
         got = run_start(ws4, "sid-five", starts, marks, registry=None)
         expect("ANOTHER SESSION" in got,
                "and an agent with no project of its own reads every recent session", got)
+
+        # One inbox is shared between machines: this agent's own is tracked in a
+        # repository every machine clones, so an item names the machine that can do it,
+        # and an item for another machine is named and not printed in full.
+        print("\nan item addressed to one machine, in an inbox every machine reads")
+        ws5 = agent_folder(tmp, "machine_agent")
+        starts5 = tmp / "sessions_machine"
+        marks5 = tmp / "marks_machine"
+        item(ws5, "2026-11-08_the_story_commit_page.md", "Draw the story commit page",
+             machine="mac", body="work for the Mac")
+        item(ws5, "2026-11-08_the_filesystem_map_rows.md", "Clear the machine-folder rows",
+             machine="longleaf", body="work for the cluster")
+        item(ws5, "2026-11-08_the_machine_names_record.md", "Record the machine names",
+             body="work for either")
+        got = run_start(ws5, "sid-mac", starts5, marks5, machine="mac")
+        expect("work for the Mac" in got,
+               "an item for this machine is printed in full", got)
+        expect("work for either" in got,
+               "and so is one that names no machine", got)
+        expect("work for the cluster" not in got,
+               "while an item for another machine is not", got)
+        expect("ADDRESSED TO ANOTHER MACHINE" in got and "[for longleaf]" in got,
+               "which is named instead, with the machine it is for", got)
+        expect("2 item(s) pending for this machine" in got,
+               "and the count is of what this machine has to do", got)
+        got = run_start(ws5, "sid-longleaf", starts5, marks5, machine="longleaf")
+        expect("work for the cluster" in got and "work for the Mac" not in got,
+               "the other machine reads the other item", got)
+        got = run_start(ws5, "sid-nameless", starts5, marks5)
+        expect("work for the Mac" in got and "work for the cluster" in got,
+               "a machine with no name reads every item", got)
+        expect("THIS MACHINE HAS NO NAME" in got,
+               "and is told that its name did not reach it", got)
+
+        ws6 = agent_folder(tmp, "machine_prompt_agent")
+        item(ws6, "2026-11-08_a_cluster_only_pass.md", "Run the rule-file pass",
+             machine="longleaf")
+        got = run_prompt(ws6, "sid-p-mac", machine="mac")
+        expect("AN INBOX ITEM HAS ARRIVED" not in got.stdout,
+               "an item for another machine is not handed to the next prompt",
+               got.stdout + got.stderr)
+        expect("addressed to another machine" in got.stdout,
+               "and is named once so that it is not invisible",
+               got.stdout + got.stderr)
+
+        ws7 = agent_folder(tmp, "machine_stop_agent")
+        started7 = time.time() - 600
+        sessions7 = tmp / "sessions_machine_stop"
+        markers7 = tmp / "markers_machine_stop"
+        markers7.mkdir()
+        item(ws7, "2026-11-08_a_cluster_only_release.md", "Cut the job system release",
+             machine="longleaf", when=time.time())
+        got = run_stop(ws7, "sid-s-mac", sessions7, started7, markers7, machine="mac")
+        expect("AN INBOX ITEM ARRIVED" not in (got.stdout + got.stderr),
+               "an item for another machine does not hold this session open",
+               got.stdout + got.stderr)
+        markers8 = tmp / "markers_machine_stop_two"
+        markers8.mkdir()
+        got = run_stop(ws7, "sid-s-longleaf", sessions7, started7, markers8,
+                       machine="longleaf")
+        expect("AN INBOX ITEM ARRIVED" in (got.stdout + got.stderr) or got.returncode == 2,
+               "and does hold open the session on the machine it names",
+               got.stdout + got.stderr)
 
     print()
     if FAILED:

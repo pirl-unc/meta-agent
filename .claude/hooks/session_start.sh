@@ -258,13 +258,50 @@ if [ -s "$AGENT/WORKLIST.md" ]; then
 fi
 # 4. Pending inbox items: an index of every item first, so a display that cuts the
 #    output short still shows that each item exists and its priority; then each in full.
+#
+#    An item carrying a `machine:` line is for that machine alone. The Meta-Agent's
+#    inbox is tracked in a repository every machine clones, so one queue reaches every
+#    machine, and an item only one of them can do was printed in full to all of them:
+#    two items for the cluster printed into every Mac session, which could do neither.
+#    An item for another machine is listed with the machine it is for and not printed,
+#    which is also what makes a name no machine answers to visible. An item that names
+#    no machine is for any of them.
+#
+#    Where this machine has no name, which is AGENT_MACHINE unset, every item is printed
+#    and the missing name is reported: an unnamed machine must not silently hide work.
 d="$C/inbox"
 ls "$d"/*.md >/dev/null 2>&1 || exit 0
-n=$(ls "$d"/*.md | wc -l)
-echo "Meta-Agent inbox: $n item(s) pending, listed here and then printed in full. Do those marked before-other-work first. If the text below is cut short, read each file in $d yourself. When one is done, append a \"## Outcome\" section to its file and move the file to $d/done/."
+HERE="$(printf '%s' "${AGENT_MACHINE:-}" | tr '[:upper:]' '[:lower:]')"
+mine=()
+elsewhere=()
 for f in "$d"/*.md; do
+    m=$(sed -n 's/^machine: *//p' "$f" | head -1 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+    if [ -z "$m" ] || [ -z "$HERE" ] || [ "$m" = "$HERE" ]; then
+        mine+=("$f")
+    else
+        elsewhere+=("$f")
+    fi
+done
+if [ "${#elsewhere[@]}" -gt 0 ]; then
+    echo "${#elsewhere[@]} INBOX ITEM(S) ARE ADDRESSED TO ANOTHER MACHINE, and this machine is $HERE. They are named here so that none is invisible, and none is yours: leave each file where it is, do not take one, and do not append an outcome to one. Say so if one of them is work this machine could do after all."
+    for f in "${elsewhere[@]}"; do
+        m=$(sed -n 's/^machine: *//p' "$f" | head -1)
+        t=$(sed -n 's/^title: *//p' "$f" | head -1)
+        echo "  [for $m] $(basename "$f"): $t"
+    done
+    echo
+fi
+if [ -z "$HERE" ] && grep -q "^machine:" "$d"/*.md 2>/dev/null; then
+    echo "THIS MACHINE HAS NO NAME, so every item below is printed whether or not it is for this machine, and an item for another machine is one you cannot do. The name reaches a session as AGENT_MACHINE, which the launcher sets from the machine: line of system/config.yaml. Say in your first reply that it did not."
+    echo
+fi
+if [ "${#mine[@]}" -eq 0 ]; then
+    exit 0
+fi
+echo "Meta-Agent inbox: ${#mine[@]} item(s) pending for this machine, listed here and then printed in full. Do those marked before-other-work first. If the text below is cut short, read each file in $d yourself. When one is done, append a \"## Outcome\" section to its file and move the file to $d/done/."
+for f in "${mine[@]}"; do
     p=$(sed -n 's/^priority: *//p' "$f" | head -1)
     t=$(sed -n 's/^title: *//p' "$f" | head -1)
     echo "  [${p:-no priority}] $(basename "$f"): $t"
 done
-for f in "$d"/*.md; do echo; echo "--- $f"; cat "$f"; done
+for f in "${mine[@]}"; do echo; echo "--- $f"; cat "$f"; done

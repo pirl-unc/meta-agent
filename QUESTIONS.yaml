@@ -2932,3 +2932,32 @@ questions:
     the machine without one; the user takes the commit between turns, because one taken
     while a session is writing catches a half-written tree; a timer-started committer
     stays available if the manual commits prove tiresome.
+
+- id: MQ128
+  question: How does a message reach the Meta-Agent on another machine, and how does each
+    machine know which inbox items are its own?
+  state: decided
+  decision: >-
+    Through this agent's own inbox, which is the one tracked channel, and by a `machine:`
+    line in the item. The machines are named `mac`, `longleaf` and, when it is stood up,
+    `lineberger`. A machine's name is a setting of that machine, in its own
+    `system/config.yaml`, and the launcher passes it into a session as `AGENT_MACHINE`.
+    The session-start hook prints in full the items for this machine and the items that
+    name none, lists an item for another machine with the machine it is for, and prints
+    everything while a machine has no name. The prompt-time and stop hooks filter the
+    same way, so an item for another machine neither interrupts a session nor holds it
+    open.
+  decided_by: the user
+  date: '2026-11-08'
+  note: >-
+    What prompted it: the user asked whether a message could be passed to the Meta-Agent
+    on another machine through the repository, so that the domains stay laid out the same
+    way, and nothing had been built for it. The inbox was already travelling, because it
+    is the one channel the ignore list keeps, and two items for the cluster were printed
+    in full into every Mac session, which could do neither. Consequences: an item that
+    one machine alone can do is addressed to it (`META-M33`), no session touches another
+    machine's item (`META-M34`), a misspelled machine name is visible on every machine
+    rather than hiding the work from all of them, and the filter reaches an agent only
+    when its hooks are rewritten, which on the cluster waits on the script already
+    staged there. What this channel does not do is move anything by itself: each clone's
+    pull and push are still the user's, and nothing in the repository fetches.

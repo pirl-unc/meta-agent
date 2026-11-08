@@ -100,11 +100,34 @@ def _session_started():
     return 0
 
 
+# The machine this session is on. One inbox is shared between machines, the
+# Meta-Agent's own, because it is tracked in a repository every machine clones, and an
+# item for another machine must not hold this session open over work it cannot do.
+_HERE = (os.environ.get("AGENT_MACHINE") or "").strip().lower()
+
+
+def _machine_of(path):
+    """The machine an item names, lowercased; empty where it names none."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for _i, _line in enumerate(fh):
+                if _i > 12:
+                    break
+                if _line.startswith("machine:"):
+                    return _line.split(":", 1)[1].strip().lower()
+    except OSError:
+        pass
+    return ""
+
+
 _started = _session_started()
 _fresh = []
 if _started:
     import glob as _g
     for _item in sorted(_g.glob(INBOX + "/*.md")):
+        _named = _machine_of(_item)
+        if _HERE and _named and _named != _HERE:
+            continue
         try:
             if os.path.getmtime(_item) > _started:
                 _fresh.append(_item)

@@ -89,6 +89,23 @@ if [ -n "$projects" ] && [ -d "$root/$projects" ]; then
     args+=( -v "$root/$projects:/managed/$projects:rw" )
 fi
 
+# This machine's name, which the session-start hook reads to tell an item in this
+# agent's inbox that is for this machine from one that is for another: the inbox is
+# tracked in a repository every machine clones, so one queue reaches them all. A fact
+# true of one machine is a setting, so it comes from the machine's own settings file,
+# and an exported variable wins for a one-off.
+machine="${AGENT_MACHINE:-}"
+if [ -z "$machine" ] && [ -f "$root/system/config.yaml" ]; then
+    machine=$(sed -n 's/^machine: *//p' "$root/system/config.yaml" | head -1)
+fi
+if [ -n "$machine" ]; then
+    args+=( -e "AGENT_MACHINE=$machine" )
+else
+    echo "warning: this machine has no name, so the session reads every inbox item," >&2
+    echo "         including those only another machine can do. Give it one:" >&2
+    echo "         echo 'machine: mac' >> $root/system/config.yaml" >&2
+fi
+
 args+=( -w /workspace "$image" )
 
 if [ "$mode" = print ]; then

@@ -11,6 +11,14 @@ Two faults found there are shapes the analysis domain can have, and neither has 
 * **A rule that tells an agent to do something its binds forbid.** Three rules told a story agent to commit the document it keeps, and no container was bound the repository, so none of the six could obey any of them. Nothing reported it: the agent simply failed. The sweep is to read each analysis agent's rules for an action against the binds its registry row gives it, starting with the ones that name a path.
 * **An interface between agents defined in prose and read by position.** The merge read each audit's table by counting columns, and three of four auditors wrote a different column order, so rows came out one place out and two blocking findings read as ordinary. The analysis domain's equivalent is the contract's artifacts, which have validators, so the question is narrower: does any reader there parse by position where a validator does not check the shape first?
 
+## The channel between the machines: installed on the Mac, and three steps on Longleaf
+
+This agent's, and the user's decision is `MQ128`: a message to the Meta-Agent on another machine goes through this agent's own inbox, which is the one tracked channel, and an item names the machine that is to do it. The machines are `mac`, `longleaf` and, when it is stood up, `lineberger`. The code is committed: `tools/inbox.py` takes `--machine` and writes the filter into all three session hooks, `tools/launch_agent.py` and `tools/run_meta_docker.sh` pass the machine's name in as `AGENT_MACHINE`, and `tools/test_inbox_delivery.py` holds thirteen checks over it.
+
+* **Longleaf has no name yet, so its sessions still read every item.** The three steps are in the item addressed to it, `comms/inbox/2026-11-08_name_this_machine_longleaf_and_rewrite_the_hooks_so_the_inbo.md`: pull, add `machine: longleaf` to `{root}/system/config.yaml`, and run `tools/inbox.py /workspace --install` to rewrite this agent's hooks there.
+* **The Mac's name waits on one line the user adds**, `machine: mac` in `{root}/system/config.yaml`, which no agent can write: the Mac's launcher binds no `system/` folder, so the folder at `/managed/system` inside a session here is the image's own and empty.
+* **Nothing pulls or pushes by itself.** Each clone's pull is the user's, so an item written on one machine reaches the other at the next pull, and a channel with no pull is a channel that has not delivered.
+
 ## Check-outs: installed here, and two steps that are not this session's
 
 The user's decision is `MQ107`: a later session of this agent, of a project manager or of an analysis agent writes the agent's own folder and the sessions keep apart by check-out. The tools, the hooks, the skill, the launcher's clone binds and every requirement are committed, and the job system's release that keeps the host's commit off a held file is installed as 0.2.95. Drafted in the session Mario, whose item is in `comms/inbox/done/`.

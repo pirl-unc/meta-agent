@@ -598,6 +598,13 @@ def command(s, session_tmp, threads, args):
            "--env", f"OMP_NUM_THREADS={threads}",
            "--env", f"OPENBLAS_NUM_THREADS={threads}",
            "--env", f"MKL_NUM_THREADS={threads}"]
+    # This machine's name, where it has one. The Meta-Agent's inbox is tracked in a
+    # repository every machine clones, so an item in it may name the machine that can do
+    # it, and the session-start hook prints in full only the items for this machine
+    # (MQ128). Where the settings file names no machine, nothing is passed and the hook
+    # prints every item and says the name did not reach it.
+    if s["config"].get("machine"):
+        cmd += ["--env", f"AGENT_MACHINE={s['config']['machine']}"]
     if commit:
         # The library inside the container cannot reach Git, so it records these.
         cmd += ["--env", f"AGENT_COMMIT={commit}", "--env", f"AGENT_COMMIT_STATE={state}"]

@@ -43,17 +43,44 @@ try:
                 stamp.replace("Z", "+00:00")).timestamp()
 except Exception:
     started = 0.0
-fresh, older = [], []
+# The machine this session is on, and the machine an item is for. One inbox is shared
+# between machines, the Meta-Agent's own, because it is tracked in a repository every
+# machine clones; an item naming another machine is named once and is not this session's
+# to take. An item naming no machine is for any of them.
+HERE = (os.environ.get("AGENT_MACHINE") or "").strip().lower()
+
+
+def machine_of(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for i, line in enumerate(fh):
+                if i > 12:
+                    break
+                if line.startswith("machine:"):
+                    return line.split(":", 1)[1].strip().lower()
+    except OSError:
+        pass
+    return ""
+
+
+fresh, older, elsewhere = [], [], []
 for path in sorted(glob.glob(os.path.join(comms, "inbox", "*.md"))):
     key = hashlib.sha256(path.encode()).hexdigest()[:12]
     if key in seen:
         continue
     seen.add(key)
+    named = machine_of(path)
+    if HERE and named and named != HERE:
+        elsewhere.append(path)
+        continue
     try:
         when = os.path.getmtime(path)
     except OSError:
         when = 0.0
     (fresh if not started or when >= started else older).append(path)
+if elsewhere:
+    print(f"{len(elsewhere)} inbox item(s) here are addressed to another machine and are "
+          f"not yours to take: " + ", ".join(os.path.basename(p) for p in elsewhere))
 if older:
     print(f"{len(older)} inbox item(s) are still pending from before this session; the "
           "session-start hook printed them in full:")

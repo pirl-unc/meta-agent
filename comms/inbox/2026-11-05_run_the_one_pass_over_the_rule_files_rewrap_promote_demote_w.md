@@ -3,6 +3,7 @@ title: Run the one pass over the rule files: rewrap, promote, demote, with the s
 from: meta-agent
 date: 2026-11-05
 priority: before-other-work
+machine: longleaf
 ---
 
 From the reader session Bill, 2026-11-05. The user approved the pass in this session; everything below is ready except the writes, which are the primary's because every rule file is read-only to a reader.

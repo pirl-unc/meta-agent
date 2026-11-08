@@ -3,6 +3,7 @@ title: Clear the machine-folder rows of the filesystem map's out-of-date list
 from: meta-agent
 date: 2026-11-05
 priority: when-convenient
+machine: longleaf
 ---
 
 From the reader session **Will**, on 2026-11-05, at the user's request to clear the rows of the filesystem map's "What is out of date" list.

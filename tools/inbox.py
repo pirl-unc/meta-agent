@@ -17,8 +17,17 @@ The reverse direction is `comms/outbox/` in the same workspace: the agent writes
 issues for the Meta-Agent there, and the Meta-Agent reads them with outbox.py.
 `--install` creates both.
 
+One inbox is shared between machines: the Meta-Agent's own, which is tracked in a
+repository every machine clones, so an item committed on one machine reaches the
+others. `--machine NAME` addresses an item to one of them, and the three hooks print in
+full only the items for the machine the session is on, which it learns from
+`AGENT_MACHINE`. An item that names no machine is for any of them. An item that names
+another machine is listed on every machine, with the machine it is for, so a name no
+machine answers to is visible rather than hiding the work from everyone.
+
     inbox.py WORKSPACE --install                 # create comms/{inbox,outbox,clones}, the hook
     inbox.py WORKSPACE --add "Title" [--body-file F | < body] [--priority P]
+                                                 [--machine NAME]
     inbox.py WORKSPACE --list                    # pending and done
     inbox.py --all                               # every agent's pending items
 
@@ -379,16 +388,53 @@ if [ -s "$AGENT/WORKLIST.md" ]; then
 fi
 # 4. Pending inbox items: an index of every item first, so a display that cuts the
 #    output short still shows that each item exists and its priority; then each in full.
+#
+#    An item carrying a `machine:` line is for that machine alone. The Meta-Agent's
+#    inbox is tracked in a repository every machine clones, so one queue reaches every
+#    machine, and an item only one of them can do was printed in full to all of them:
+#    two items for the cluster printed into every Mac session, which could do neither.
+#    An item for another machine is listed with the machine it is for and not printed,
+#    which is also what makes a name no machine answers to visible. An item that names
+#    no machine is for any of them.
+#
+#    Where this machine has no name, which is AGENT_MACHINE unset, every item is printed
+#    and the missing name is reported: an unnamed machine must not silently hide work.
 d="$C/inbox"
 ls "$d"/*.md >/dev/null 2>&1 || exit 0
-n=$(ls "$d"/*.md | wc -l)
-echo "Meta-Agent inbox: $n item(s) pending, listed here and then printed in full. Do those marked before-other-work first. If the text below is cut short, read each file in $d yourself. When one is done, append a \"## Outcome\" section to its file and move the file to $d/done/."
+HERE="$(printf '%s' "${AGENT_MACHINE:-}" | tr '[:upper:]' '[:lower:]')"
+mine=()
+elsewhere=()
 for f in "$d"/*.md; do
+    m=$(sed -n 's/^machine: *//p' "$f" | head -1 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+    if [ -z "$m" ] || [ -z "$HERE" ] || [ "$m" = "$HERE" ]; then
+        mine+=("$f")
+    else
+        elsewhere+=("$f")
+    fi
+done
+if [ "${#elsewhere[@]}" -gt 0 ]; then
+    echo "${#elsewhere[@]} INBOX ITEM(S) ARE ADDRESSED TO ANOTHER MACHINE, and this machine is $HERE. They are named here so that none is invisible, and none is yours: leave each file where it is, do not take one, and do not append an outcome to one. Say so if one of them is work this machine could do after all."
+    for f in "${elsewhere[@]}"; do
+        m=$(sed -n 's/^machine: *//p' "$f" | head -1)
+        t=$(sed -n 's/^title: *//p' "$f" | head -1)
+        echo "  [for $m] $(basename "$f"): $t"
+    done
+    echo
+fi
+if [ -z "$HERE" ] && grep -q "^machine:" "$d"/*.md 2>/dev/null; then
+    echo "THIS MACHINE HAS NO NAME, so every item below is printed whether or not it is for this machine, and an item for another machine is one you cannot do. The name reaches a session as AGENT_MACHINE, which the launcher sets from the machine: line of system/config.yaml. Say in your first reply that it did not."
+    echo
+fi
+if [ "${#mine[@]}" -eq 0 ]; then
+    exit 0
+fi
+echo "Meta-Agent inbox: ${#mine[@]} item(s) pending for this machine, listed here and then printed in full. Do those marked before-other-work first. If the text below is cut short, read each file in $d yourself. When one is done, append a \"## Outcome\" section to its file and move the file to $d/done/."
+for f in "${mine[@]}"; do
     p=$(sed -n 's/^priority: *//p' "$f" | head -1)
     t=$(sed -n 's/^title: *//p' "$f" | head -1)
     echo "  [${p:-no priority}] $(basename "$f"): $t"
 done
-for f in "$d"/*.md; do echo; echo "--- $f"; cat "$f"; done
+for f in "${mine[@]}"; do echo; echo "--- $f"; cat "$f"; done
 """
 
 
@@ -444,17 +490,44 @@ try:
                 stamp.replace("Z", "+00:00")).timestamp()
 except Exception:
     started = 0.0
-fresh, older = [], []
+# The machine this session is on, and the machine an item is for. One inbox is shared
+# between machines, the Meta-Agent's own, because it is tracked in a repository every
+# machine clones; an item naming another machine is named once and is not this session's
+# to take. An item naming no machine is for any of them.
+HERE = (os.environ.get("AGENT_MACHINE") or "").strip().lower()
+
+
+def machine_of(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for i, line in enumerate(fh):
+                if i > 12:
+                    break
+                if line.startswith("machine:"):
+                    return line.split(":", 1)[1].strip().lower()
+    except OSError:
+        pass
+    return ""
+
+
+fresh, older, elsewhere = [], [], []
 for path in sorted(glob.glob(os.path.join(comms, "inbox", "*.md"))):
     key = hashlib.sha256(path.encode()).hexdigest()[:12]
     if key in seen:
         continue
     seen.add(key)
+    named = machine_of(path)
+    if HERE and named and named != HERE:
+        elsewhere.append(path)
+        continue
     try:
         when = os.path.getmtime(path)
     except OSError:
         when = 0.0
     (fresh if not started or when >= started else older).append(path)
+if elsewhere:
+    print(f"{len(elsewhere)} inbox item(s) here are addressed to another machine and are "
+          f"not yours to take: " + ", ".join(os.path.basename(p) for p in elsewhere))
 if older:
     print(f"{len(older)} inbox item(s) are still pending from before this session; the "
           "session-start hook printed them in full:")
@@ -598,11 +671,34 @@ def _session_started():
     return 0
 
 
+# The machine this session is on. One inbox is shared between machines, the
+# Meta-Agent's own, because it is tracked in a repository every machine clones, and an
+# item for another machine must not hold this session open over work it cannot do.
+_HERE = (os.environ.get("AGENT_MACHINE") or "").strip().lower()
+
+
+def _machine_of(path):
+    """The machine an item names, lowercased; empty where it names none."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for _i, _line in enumerate(fh):
+                if _i > 12:
+                    break
+                if _line.startswith("machine:"):
+                    return _line.split(":", 1)[1].strip().lower()
+    except OSError:
+        pass
+    return ""
+
+
 _started = _session_started()
 _fresh = []
 if _started:
     import glob as _g
     for _item in sorted(_g.glob(INBOX + "/*.md")):
+        _named = _machine_of(_item)
+        if _HERE and _named and _named != _HERE:
+            continue
         try:
             if os.path.getmtime(_item) > _started:
                 _fresh.append(_item)
@@ -1337,8 +1433,39 @@ def check_title(title: str) -> None:
                  "and the user can tell it from every other item (COM-L13)")
 
 
-def add(ws: pathlib.Path, title: str, body: str, priority: str) -> None:
+def check_machine(name: str) -> str:
+    """The machine an item is for, in the form the hooks compare.
+
+    A machine's name is one lowercase token, the value its own `system/config.yaml`
+    carries and its launcher passes in as `AGENT_MACHINE`. A name no machine answers to
+    would be an item no machine prints in full, so the spelling is checked where the
+    item is written. The hooks list an item for another machine on every machine for the
+    same reason."""
+    if not name:
+        return ""
+    low = name.strip().lower()
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", low):
+        sys.exit(f"the machine name {name!r} is not one lowercase token: it is the name "
+                 f"that machine's system/config.yaml carries, such as mac or longleaf")
+    return low
+
+
+def machine_of(path: pathlib.Path) -> str:
+    """The machine an item is addressed to; empty where it is addressed to none."""
+    try:
+        head = path.read_text(encoding="utf-8", errors="replace").split("\n", 40)
+    except OSError:
+        return ""
+    for line in head:
+        if line.startswith("machine:"):
+            return line.split(":", 1)[1].strip().strip('"\'')
+    return ""
+
+
+def add(ws: pathlib.Path, title: str, body: str, priority: str,
+        machine: str = "") -> None:
     check_title(title)
+    machine = check_machine(machine)
     today = dt.date.today().isoformat()
     slug = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:60]
     path = inbox_dir(ws) / f"{today}_{slug}.md"
@@ -1351,7 +1478,9 @@ def add(ws: pathlib.Path, title: str, body: str, priority: str) -> None:
     slot = os.environ.get("CLONE_NAME", "")
     who = "meta-agent" + (f" ({slot})" if slot and slot != "primary" else "")
     text = (f"---\ntitle: {title}\nfrom: {who}\ndate: {today}\n"
-            f"priority: {priority}\n---\n\n{body.rstrip()}\n")
+            f"priority: {priority}\n"
+            + (f"machine: {machine}\n" if machine else "")
+            + f"---\n\n{body.rstrip()}\n")
     path.write_text(text)
     print(f"added: {path}")
 
@@ -1388,7 +1517,9 @@ def listing_all() -> None:
         total += len(pending)
         print(f"{name:<{width}}  {len(pending) if pending else '-':>3} open   {ws}")
         for p in pending:
-            print(f"{'':<{width}}       {title_of(p)}")
+            where = machine_of(p)
+            print(f"{'':<{width}}       {title_of(p)}"
+                  + (f"   [for {where}]" if where else ""))
     print(f"\n{total} open inbox item(s) across {len(rows)} agent(s); "
           f"an item is read only when a session of that agent starts")
 
@@ -1399,7 +1530,8 @@ def listing(ws: pathlib.Path) -> None:
     done = sorted((inbox / "done").glob("*.md"))
     print(f"pending ({len(pending)}):")
     for p in pending:
-        print(f"  {p.name}")
+        where = machine_of(p)
+        print(f"  {p.name}" + (f"   [for {where}]" if where else ""))
     print(f"done ({len(done)}):")
     for p in done:
         print(f"  {p.name}")
@@ -1420,6 +1552,9 @@ def main() -> None:
                    help="move meta_comms/ to comms/ and rewrite the hooks; "
                         "one agent at a time, never while it has a live session")
     ap.add_argument("--body-file", type=pathlib.Path)
+    ap.add_argument("--machine", default="",
+                    help="the machine this item is for, such as mac or longleaf; "
+                         "any machine where it is left out")
     ap.add_argument("--priority", default="before-other-work",
                     choices=["before-other-work", "when-convenient"])
     a = ap.parse_args()
@@ -1438,7 +1573,7 @@ def main() -> None:
         body = a.body_file.read_text() if a.body_file else sys.stdin.read()
         if not body.strip():
             sys.exit("empty body: pass --body-file or pipe the text on stdin")
-        add(a.workspace, a.add, body, a.priority)
+        add(a.workspace, a.add, body, a.priority, a.machine)
     else:
         listing(a.workspace)
 
