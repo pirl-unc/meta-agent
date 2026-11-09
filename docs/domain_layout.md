@@ -18,9 +18,9 @@ This page says what shape they all take, so that a session that has read one dom
 * **A project's content**: the analysis, the claims, each agent's output, and whatever else a domain's work produces. A project is its own repository under a folder of projects beside the domain's, `analyses/` on the cluster and the same arrangement elsewhere.
 * **Anything general.** A rule, a skill, an image or a tool that holds whatever the domain is belongs in the Meta-Agent's repository, which every machine clones, and reaches the domain from there.
 
-## Where the two domains differ today
+## Where the domains differ today
 
-The analysis domain predates this page, so two of its parts sit elsewhere: its domain rules are at `shared_resources/DOMAIN_RULES.md` as above, and the open question about finishing the rule split (`MQ41`) names that file as one of the four halves it is about. The second domain was laid out to this page from the start and has no exception.
+The analysis domain predates this page, so two of its parts sit elsewhere: its domain rules are at `shared_resources/DOMAIN_RULES.md` as above, and the open question about finishing the rule split (`MQ41`) names that file as one of the four halves it is about. The two domains on the second machine were laid out to this page from the start and have neither an exception nor a missing part, which `tools/domain_layout.py` reports for each of them.
 
 ## Three kinds of folder the five parts do not describe
 

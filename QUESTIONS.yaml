@@ -2809,3 +2809,25 @@ questions:
     reaching an analysis from the image that installs it, each a mechanism rather than
     this domain's subject. `MQ132` is the same move for the other domain, and `MQ124`
     decided where a domain's decisions live.
+
+- id: MQ138
+  question: Does a third domain change anything the general repository holds?
+  state: decided
+  decision: >-
+    No, and that is the measurement worth keeping. A third domain was stood up on the
+    second machine from `docs/setting_up_a_domain.md` alone: no general rule changed, no
+    tool changed, no type folder was copied out of `meta/agent_def/`, and
+    `tools/domain_layout.py` reports all five parts present for it on its first run. The
+    page's section on where the domains differ now says the two domains on that machine
+    have neither an exception nor a missing part.
+  decided_by: the Meta-Agent
+  date: '2026-11-09'
+  note: >-
+    What prompted it: the user asked for a domain for a kind of work neither existing
+    domain covers, and the question underneath it was whether the shape holds or whether
+    each new domain costs a change in the shared machinery. Measured rather than assumed:
+    the domain's own repository carries its rules, its decisions, its type folders, its
+    run command with that command's own checks, and a place for its pictures, and the
+    only thing it needed from this repository was the four shared skills it reads
+    read-only. What this record does not hold, by `META-D15`: anything about what that
+    domain's work is, which is in its own repository.
