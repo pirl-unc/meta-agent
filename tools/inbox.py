@@ -390,6 +390,37 @@ if [ -s "$AGENT/WORKLIST.md" ]; then
     cat "$AGENT/WORKLIST.md"
     echo
 fi
+# 3d. How far this clone is from the origin it last saw. No agent image carries ssh,
+#     so no session can fetch or push: the exchange between the machines is the user's
+#     in both directions, and a session that says nothing about it leaves a change to a
+#     shared file sitting until the user thinks of the push. A repository whose branch
+#     has no upstream, which is every project's, prints nothing.
+if git -C "$AGENT" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+    _counts="$(git -C "$AGENT" rev-list --left-right --count '@{u}...HEAD' 2>/dev/null)"
+    _behind="$(printf '%s' "$_counts" | cut -f1)"
+    _ahead="$(printf '%s' "$_counts" | cut -f2)"
+    _gitdir="$(git -C "$AGENT" rev-parse --git-dir 2>/dev/null)"
+    case "$_gitdir" in /*) ;; *) _gitdir="$AGENT/$_gitdir" ;; esac
+    _fetched="unknown"
+    if [ -f "$_gitdir/FETCH_HEAD" ]; then
+        _fetched="$(date -r "$_gitdir/FETCH_HEAD" '+%-I:%M %p on %b %-d' 2>/dev/null \
+                    | sed 's/AM/am/; s/PM/pm/' || echo unknown)"
+    fi
+    echo "THIS CLONE AND THE ORIGIN IT LAST SAW: ${_ahead:-0} commit(s) ahead, ${_behind:-0} behind, fetched $_fetched."
+    if [ "${_ahead:-0}" != "0" ]; then
+        echo "Nothing here can push: the image carries no ssh. Where you change a file another"
+        echo "machine's clone also writes, say so in your reply and name the push, which is"
+        echo "the user's to run."
+        if [ -f "$AGENT/staged/push_repositories.sh" ]; then
+            echo "On a login node: bash $AGENT/staged/push_repositories.sh"
+        fi
+    fi
+    if [ "${_behind:-0}" != "0" ]; then
+        echo "This clone is behind what it last saw of the origin: read what arrived before"
+        echo "writing a shared file, and say in your reply that a pull is owed."
+    fi
+    echo
+fi
 # 4. Pending inbox items: an index of every item first, so a display that cuts the
 #    output short still shows that each item exists and its priority; then each in full.
 #

@@ -91,3 +91,14 @@ Read this before you raise the version of any shared resource there. The broker 
 * **The ids stay one series.** A machine letter in the id was the alternative and was not taken: every record written so far, every citation in the rules and every reference in a note reads as the one series.
 * **A check reports it now**, `python3 tools/questions_check.py --records`: an id two records carry, naming both questions so the one to renumber can be told; a decision with no date or no decider; a missing or unknown field or state; and a state and a decision that disagree. The Stop hook prints its output when the records are malformed and refuses nothing. On its first run over the records here: no fault, and one note, that `MQ125` points at a record this file no longer holds, which is one of the five that moved to your domain's repository.
 * The decision is `MQ135` here. Its own number was taken after today's pull.
+
+## A third rule for both machines, decided the same day: say when a shared file is unpushed
+
+* **Your session-start hook will say how far your clone is from the origin it last saw**, in commits ahead and behind, with the time of the last fetch and the push command where the repository holds one. It prints nothing for a repository whose branch has no upstream, which is every project's. You get it when your hooks are next rewritten, which `tools/inbox.py <workspace> --install` does.
+* **Say in your reply when you have changed a file the other machine's clone also writes** (`GEN-K08`): the general rules, a type's rules, a launcher, a shared tool, a skill, a registry or a decision record. No image carries ssh, which this session measured rather than assumed, so neither of us can fetch or push and the exchange is the user's in both directions.
+* Why it is not "pull first": no session can pull. What a session can read is its distance from the upstream it last fetched, and when.
+* The decision is `MQ136` here.
+
+## What this session changed that your clone also writes
+
+The general rules, this agent's type rules, Heimdall's type rules, `tools/inbox.py` and the three hooks it writes, `tools/questions_check.py` with its test, `tools/domain_layout.py` with `docs/domain_layout.md`, `tools/system_state.py` with its test, the job system's folder map and its changelog, `WORKLIST.md`, `QUESTIONS.yaml` and the skills collection, where every requirement is now on one line. All of it is committed here and unpushed as this item is written, so it reaches you at the next exchange.

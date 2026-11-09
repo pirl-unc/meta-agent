@@ -3060,3 +3060,29 @@ questions:
     fault, and one reference to a record this file no longer holds, which is a note
     rather than a fault because a record that moved to another repository leaves such a
     pointer behind. Thirteen cases cover the records.
+
+- id: MQ136
+  question: >-
+    How does a session know whether the two machines' clones are in step, when no
+    session can fetch or push?
+  state: decided
+  decision: >-
+    The session-start hook says it: how many commits this clone is ahead of and behind
+    the origin it last saw, when that was fetched, and the push where the repository
+    holds one, which no container can run because no agent image carries ssh. Where a
+    session has changed a file another machine's clone also writes, it says so in its
+    reply (`GEN-K08`). A repository whose branch has no upstream, which is every
+    project's, prints nothing. The exchange itself stays the user's in both directions.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: the Docker launcher was edited on both machines between two pulls
+    and cost a merge, and nothing in a session said whether an exchange was owed.
+    Measured in the container before deciding: `git ls-remote` fails with "cannot run
+    ssh: No such file or directory", so the rule could not be to pull first; what a
+    session can read is `rev-list --left-right --count` against the upstream it last
+    fetched, which said ten commits ahead and none behind, and the time of the last
+    fetch from the mtime of `FETCH_HEAD`, which was 10:15 am Eastern, just before the
+    session that took this decision. The alternative was to leave the exchange to the
+    user's habit, which has lost nothing so far; what it leaves is the silent case of
+    two machines writing one file between two exchanges.
