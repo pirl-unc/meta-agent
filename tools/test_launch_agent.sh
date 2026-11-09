@@ -218,6 +218,14 @@ has "with the user's own arguments passed on" "$log" "--model
 x"
 has "and a name for the phone that is the one the queue calls it, with its slot" "$log" "--remote-control
 fix-worker-Bob"
+# And where this machine has a name, that leads it: one agent runs on every machine, so
+# two of its sessions in one phone list are told apart by nothing else in the name.
+printf 'machine: longleaf\n' >> "$F/system/config.yaml"
+named="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$T/named.log" fx >/dev/null 2>&1; \
+         cat "$T/named.log" 2>/dev/null)"
+has "and a named machine leads that phone name" "$named" "--remote-control
+longleaf-fix-worker-Bob"
+sed -i '/^machine: longleaf$/d' "$F/system/config.yaml"
 copy="$(printf '%s\n' "$log" | sed -n 's/^\(.*\):\/project\/contract.lock.yaml:ro$/\1/p')"
 case "$copy" in "$F/system/scratch/agent_tmp/"*) ok "the lock is bound from a copy made for the session" ;; *) fail "the lock is bound from a copy" "$copy" ;; esac
 cmp -s "$copy" "$FP/contract.lock.yaml" && ok "and the copy matches the lock" || fail "the lock copy differs"
