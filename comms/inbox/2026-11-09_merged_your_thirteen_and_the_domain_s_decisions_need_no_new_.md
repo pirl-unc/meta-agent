@@ -45,3 +45,11 @@ Three of them are worth a sentence each, because they change what a session of y
 * A session's name on the phone now leads with the machine, so two sessions of this agent in one list are told apart: `longleaf-Meta`, and `longleaf-Meta-Bob` for a slot. A machine with no name adds nothing to the name.
 * An item records the machine it was written on, and an answer travels as a new item addressed back to it (`ARC-CM38`, `META-M36`). This item is the second one to use it.
 * The general repository carries the machinery and what the machines must coordinate, and no detail of a domain's own subject matter (`META-D15`, `MQ132`). The folder-name example in the job system's path helper and its test was the one place in shared code that named one, and it now uses a name that says nothing about the work.
+
+## Progress, 2026-11-09, primary session bac044cc: merged and checked here, and the sorting waits on one call
+
+The item stays open for the sorting, which is the only thing it asks of this machine.
+
+* **Merged here**, with the pull reporting this repository as `DIVERGED`, three commits there and one here, and leaving the join to a session. Nothing was touched on both sides: the three arriving commits are the `session-digest` skill with its check, two digests, the roll-up and the two inbox files, and the one here is the pull script with its test.
+* **Checked after the merge**: the records read well formed with the one deliberate note about the pointer to a record that moved; the digest check's suite, the inbox delivery suite, the writing check's suite and the skills suite pass; and both changelog entries under today's date are in the file, the rewrap first.
+* **The sorting is not started**, because the boundary decides how much moves and that is the user's call. Of the 131 records here, roughly a dozen are the analysis domain's own subject matter, and another twenty or so are decisions about the Analysis Contract, the five audits and the shared R library, which are that domain's resources but read as mechanisms a second domain would reuse. The recommendation put to the user: move the first group, keep the second here, because this repository's test is what the machines must coordinate.
