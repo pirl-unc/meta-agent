@@ -21,7 +21,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "repin_image.py"
-PIN_IMAGE = Path("/managed/agent_resources/images/repo/tools/pin_image.py")
+PIN_IMAGE = Path("/managed/agent_resources/images/tools/pin_image.py")
 
 HOST = "/host/agent_resources/images/versions"
 
