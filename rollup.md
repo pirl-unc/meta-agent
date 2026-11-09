@@ -38,6 +38,8 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - Pull before deciding anything the other machine may have decided already. [2026-11-07_c749e87b t207]
 - Grep for a file's name before deleting it: two hand-off files still named a plan that had just gone. [2026-11-07_c749e87b t201]
 - Check that every path in a command exists on the machine it runs on before handing it over. [2026-11-07_c749e87b t203]
+- Write to the other machine only where it has to do something or has to know something to avoid being wrong, and put a courtesy in the commit message, which travels for free: after one real answer, two more round trips carried a field name and a comment line and cost the user a push and a pull each. [2026-11-07_c749e87b t242]
+- Check a merge rather than trusting it, and say what was checked: the identifiers carried twice, the rules each side added, the records check and every suite over the merged tools. [2026-11-07_c749e87b t236]
 - Push back once with the cost and then do what was asked. [2026-10-30_16c32700 t077]
 
 ## Handing work on
@@ -69,9 +71,9 @@ One page for this agent's next session, rewritten at each sleep from the digests
 
 ## Open
 
-- This page is 12.7 KB, down from 21.4 KB at the sleep of 2026-11-05: nineteen settled points went and the rest were cut to the instruction, with the incident left in the digest. It is still over the two pages `SDG-R09` asks for, and what holds it there is the open list below, which no session on this machine can close. [2026-11-07_c749e87b t229]
-- The cluster has not answered: six items are addressed to it, and the newest asks for one item back, which is what proves the channel runs both ways. [2026-11-07_c749e87b t197]
-- Eleven pages drawn from data files wait on the next round writing the files; the rules now let an auditor keep them. [2026-11-07_c749e87b t225]
+- This page is 13.6 KB, down from 21.4 KB at the sleep of 2026-11-05 and up by four points at the second sleep of 2026-11-09: nineteen settled points went and the rest were cut to the instruction, with the incident left in the digest. It is still over the two pages `SDG-R09` asks for, and what holds it there is the open list below, which no session on this machine can close. [2026-11-07_c749e87b t229]
+- The boundary that keeps a domain's own subject matter out of the shared repository is a rule and nothing checks it; a tool that reads the repository for a domain's vocabulary is the cheapest of the three weaknesses to close. [2026-11-07_c749e87b t246]
+- Two plans in the other domain are still owed a passage from its outside writer, which is the user's hand-off to make. [2026-11-07_c749e87b t232]
 - The starting kit for a second story of that domain, held by the user until there is one. [2026-11-07_c749e87b t195]
 - The user chose to remove the `repo/` level rather than rename it, and twelve of the fourteen folders are flat; `skills/` waits on every live session ending and `jobs/` on five name collisions with its own live config. [2026-11-05_29a553ee t040]
 - The Resource Audit's tuning pass completed in 19 minutes and is committed; what it asked back for is in its inbox, and the one recommendation that is its own to make is the rule counting three runs by distinct input. [2026-11-05_29a553ee t036]
