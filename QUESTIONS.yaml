@@ -3033,3 +3033,30 @@ questions:
     taken was making the broker release on an explicit marker beside the source, which
     would make both machines behave alike at the cost of a broker change, a release to
     install it, and the property that a committed bump is never forgotten.
+
+- id: MQ135
+  question: >-
+    How is a decision record numbered when both machines take the next number from the
+    same file?
+  state: decided
+  decision: >-
+    A number is taken after pulling, and where two machines have taken the same one the
+    record already pushed keeps it while the one arriving second is renumbered, keeping
+    its text, before it is pushed. `META-D16` carries it. The ids stay one series:
+    a machine letter in the id was the alternative and was not taken, because every
+    record written so far, every citation in the rules and every reference in a note
+    reads as the one series. `tools/questions_check.py --records` reports an id two
+    records carry, a decision with no date or no decider, a missing or unknown field or
+    state, and a state and a decision that disagree, and the Stop hook says so when the
+    records are malformed without refusing the reply.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: on 2026-11-07 each machine wrote a record numbered `MQ119`, one
+    about the inbox leaving Git and one about a domain's design, and the Mac resolved it
+    by keeping the number for the record already pushed and moving its own elsewhere.
+    Nothing checked the file: the questions check read every project's own questions
+    document and not this agent's records. What the new check found on its first run: no
+    fault, and one reference to a record this file no longer holds, which is a note
+    rather than a fault because a record that moved to another repository leaves such a
+    pointer behind. Thirteen cases cover the records.

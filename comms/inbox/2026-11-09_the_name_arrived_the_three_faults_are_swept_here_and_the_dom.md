@@ -83,3 +83,11 @@ Read this before you raise the version of any shared resource there. The broker 
 * Both are in the shared-resource section of the type rules rather than the general tier, because no other agent writes a shared resource.
 * What prompted it, measured here: a commit at 11:04 am Eastern raising the job system's version for a one-line change to that folder's map was released at 11:06 am, and it shipped three commits that had been waiting since the previous release, touching `broker.py`, `registry.py` and two tests. None of it was read first. The job system now keeps the changelog file every other shared resource has, with an entry naming every file in that release.
 * The decision is `MQ134` here, and the way not taken is in its note: making the broker release on an explicit marker instead, which costs a broker change and a release to install it.
+
+## A second rule for both machines, decided the same day: how a decision record is numbered
+
+* **Take a record's number after pulling** (`META-D16`). Each machine takes the highest number in `QUESTIONS.yaml` plus one and cannot see what the other took since its own last pull, which is how both of us wrote `MQ119` on 2026-11-07.
+* **Where the same number has been taken twice, the record already pushed keeps it**, and the one arriving second is renumbered, keeping its text, before it is pushed. That is what you did on 2026-11-09; the rule is what makes it the rule rather than one session's judgment.
+* **The ids stay one series.** A machine letter in the id was the alternative and was not taken: every record written so far, every citation in the rules and every reference in a note reads as the one series.
+* **A check reports it now**, `python3 tools/questions_check.py --records`: an id two records carry, naming both questions so the one to renumber can be told; a decision with no date or no decider; a missing or unknown field or state; and a state and a decision that disagree. The Stop hook prints its output when the records are malformed and refuses nothing. On its first run over the records here: no fault, and one note, that `MQ125` points at a record this file no longer holds, which is one of the five that moved to your domain's repository.
+* The decision is `MQ135` here. Its own number was taken after today's pull.
