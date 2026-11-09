@@ -165,6 +165,28 @@ def main() -> int:
     expect(rc.returncode == 1 and "roll-up" in rc.stdout,
            "and the command says it is a roll-up it refused", rc.stdout + rc.stderr)
 
+    # A digest travels in the agent's repository and its conversation copy stays in the
+    # Claude home of the machine that wrote it, so a roll-up read on a second machine
+    # cites sessions whose words are not there. That is a turn this machine cannot
+    # verify, and refusing the roll-up for it would stop that machine sleeping at all.
+    (home / "digests" / "2026-10-20_bb11cc22.md").write_text("# Another session\n")
+    rollup.write_text(
+        "# What the sessions have settled\n\n"
+        "- A point whose session was written on another machine. [2026-10-20_bb11cc22 t004]\n"
+        "- A point whose conversation is here. [2026-10-19_01f4a5b9 t012]\n")
+    faults = cd.check_rollup(rollup, [repo], [decisions], tmp)
+    expect(not [f for f in faults if not f.startswith("note: ")],
+           f"a label whose conversation is on another machine refuses nothing: {faults}")
+    expect(any(f.startswith("note: ") and "2026-10-20_bb11cc22" in f for f in faults),
+           f"and the session it could not verify is named as a note: {faults}")
+    rc = subprocess.run([sys.executable, str(pathlib.Path(cd.__file__)),
+                         str(rollup), "--rollup", "--repo", str(repo),
+                         "--decisions", str(decisions), "--root", str(tmp)],
+                        capture_output=True, text=True)
+    expect(rc.returncode == 0 and "not verified" in rc.stdout,
+           "and the command passes, saying which it did not verify",
+           rc.stdout + rc.stderr)
+
     # The digests and the roll-up sit in the agent's own folder, where the
     # repository keeps them, and the conversation copies stay in the agent's
     # Claude home (SDG-W13). The check finds them there without being told.
