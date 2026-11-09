@@ -72,10 +72,15 @@ for def in "$root"/*_agent_def "$root"/*-agent-def; do
     writable+=( "$def" )
     args+=( -v "$def:/managed/$(basename "$def"):rw" )
 done
-if [ -n "$projects" ] && [ -d "$root/$projects" ]; then
-    writable+=( "$root/$projects" )
-    args+=( -v "$root/$projects:/managed/$projects:rw" )
-fi
+# PROJECTS may name more than one folder, separated by commas or spaces, because a
+# machine carries one folder of projects per domain and a session often works across
+# two: the stories and the apps. A name with no folder behind it is skipped rather than
+# refused, so a machine that has not made one yet still starts.
+for one in ${projects//,/ }; do
+    [ -d "$root/$one" ] || continue
+    writable+=( "$root/$one" )
+    args+=( -v "$root/$one:/managed/$one:rw" )
+done
 
 # This machine's name, which the session-start hook reads to tell an item in this
 # agent's inbox that is for this machine from one that is for another: the inbox is
