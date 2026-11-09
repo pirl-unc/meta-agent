@@ -78,6 +78,10 @@ every rule are in `repo/README.md`; this page is the map.
 - `loop_dashboard.html` — the status page for the adversarial runs and how each
   auditor is doing. Open it in a browser.
 
+### A release's own log
+
+`release-<job id>.log` is the Slurm output of one run of `release`, written here because that is where the user submitted it. The newest stays, as the record of the version now running; every older one goes into `.trash/`, because this folder is bound read-only into every agent's container and a finished release's log is work no agent can act on. Left alone they outnumber everything else in the folder, so a listing of it stops being readable.
+
 ### Small marker files
 
 - `.broker.lock` — held by the running broker, so a second one exits.
