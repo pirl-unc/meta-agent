@@ -95,6 +95,11 @@ python3 /skills/core/session-digest/test_check_digest.py    # its own checks
 With `--rollup` it checks the one roll-up instead: every label has to find its
 digest under `digests/` beside it and the turn it cites in that session's words
 copy, so the way back from a point to the exchange it came from is never broken.
+A digest travels in the agent's repository and a words copy stays in the Claude
+home of the machine that wrote it, so a roll-up read on a second machine cites
+sessions whose words are not there: those turns are named in a note as turns that
+machine could not verify, and they refuse nothing. A words copy that is there and
+lacks the turn is still a fault.
 It looks for the words copies beside the digests and then in the agent's Claude
 home, so neither command above names them; `--words` is for copies kept
 anywhere else.

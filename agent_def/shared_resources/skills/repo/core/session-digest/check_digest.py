@@ -165,7 +165,7 @@ def check_rollup(path: pathlib.Path, repos, decisions, root: pathlib.Path,
     transcripts the roll-up exists to replace (SDG-R03).
     """
     text = path.read_text()
-    faults = []
+    faults, absent = [], set()
     digests = path.parent / "digests"
     conversations = words_dir(path.parent, folder)
     for stem, turn in sorted(set(LABEL.findall(text))):
@@ -179,7 +179,13 @@ def check_rollup(path: pathlib.Path, repos, decisions, root: pathlib.Path,
             continue
         copy = conversations / f"{stem}.md"
         if not copy.exists():
-            faults.append(f"no conversation to find {turn} in: {copy}")
+            # The digests travel in the agent's repository and the conversation copies
+            # stay in the Claude home of the machine that wrote them (`SDG-W13`), so a
+            # roll-up read on a second machine cites sessions whose words are not here.
+            # That is a turn this machine cannot verify, not a label that resolves to
+            # nothing, and refusing the roll-up for it would stop that machine sleeping
+            # at all.
+            absent.add(stem)
             continue
         if turn not in set(TURN.findall(copy.read_text())):
             faults.append(f"no such turn in {copy}: {turn}")
@@ -194,6 +200,11 @@ def check_rollup(path: pathlib.Path, repos, decisions, root: pathlib.Path,
             continue
         if not any(c.exists() for c in (pathlib.Path(p), root / p.lstrip("./"))):
             faults.append(f"no such path: {p}")
+    if absent:
+        faults.append(f"note: {len(absent)} session(s) cited here have no conversation "
+                      f"copy on this machine, so their turns were not verified: "
+                      f"{', '.join(sorted(absent)[:4])}"
+                      + (" and more" if len(absent) > 4 else ""))
     return faults
 
 
@@ -228,6 +239,10 @@ def main(argv=None) -> int:
     for f in files:
         faults = (check_rollup if a.rollup else check)(f, repos, decisions,
                                                        a.root, a.words)
+        notes = [l for l in faults if l.startswith("note: ")]
+        faults = [l for l in faults if not l.startswith("note: ")]
+        for line in notes:
+            print(f"{f}: {line}")
         if faults:
             bad += 1
             print(f"{f}: {len(faults)} place(s) a reader cannot follow")
