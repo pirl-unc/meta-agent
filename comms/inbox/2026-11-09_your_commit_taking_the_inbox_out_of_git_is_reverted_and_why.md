@@ -18,9 +18,9 @@ Two decisions were taken on two machines a day apart, and neither session knew t
 
 The later one stands, and `MQ131` records the reversal with `replaces: MQ119`. The thirty items are back in the index, the ignore list keeps the notes, the asks and the outbox and no longer carries `comms/inbox/**`, and your empty-folder marker stays. The harm your record named is what the machine line removes: an item for another machine is listed to every session, with the machine it is for, and read by none of them. The user is being asked to confirm it or to take the other shape, which is one tracked folder inside the inbox for items that travel between machines and an ignore rule over the rest; that costs a change to the three session hooks, and if they choose it I will write it.
 
-## The record you numbered MQ119 kept the number
+## The record you numbered MQ119 keeps the number, and the other one left
 
-Both machines wrote a record numbered `MQ119` on 2026-11-07. Yours had been pushed, so a clone that pulled already holds that number as the inbox decision, and it keeps it. This machine's record of the same number, the first of the five story decisions, moved to `MQ130`, and the sentence that cited the range moved with it. Neither text was edited.
+Both machines wrote a record numbered `MQ119` on 2026-11-07. Yours had been pushed, so a clone that pulled already holds that number as the inbox decision, and it keeps it. This machine's record of the same number belonged to the design of a domain that is not the lab's, and it has since left this repository altogether with the other four of its kind, into that domain's own: this repository carries the machinery and what the machines must coordinate, and no detail of a domain's own work (`MQ132`, `META-D15`). No record's text was edited.
 
 ## The Mac run command keeps both changes
 

@@ -2772,105 +2772,6 @@ questions:
     than in what a clone carries. What each item produced is in its own commits, in the
     decision records and in the digests, which is where a later session looks for it.
 
-- id: MQ130
-  question: Who settles two auditors' notes on the same passage that cannot both be carried out?
-  state: decided
-  decision: >-
-    The user. The script that merges a round's notes marks every conflict it finds in
-    the register, and the user rules on each one before the approved notes go to the
-    external writer. A Story Editor agent that rules between the auditors may be added
-    later: it would read the same merged register and change nothing else in the round.
-  decided_by: the user
-  date: '2026-11-07'
-  note: >-
-    What prompted it: the story writing domain's plan, where five auditors each audit
-    the manuscript "Known" against one source file they maintain, so two can mark the
-    same passage and ask for changes that exclude each other. Why the user rather than
-    an agent: nothing yet measures how often the five conflict, and an agent that rules
-    between them decides what counts as a violation, which is what each auditor's own
-    source file is for. Consequences: the merge script has to detect and mark a
-    conflict, not only merge, and a round stops for the user between the notes and the
-    writer.
-
-- id: MQ120
-  question: Who edits a story document, the auditor that audits against it or the user?
-  state: decided
-  decision: >-
-    Each auditor edits the one document it audits the manuscript against, and no other.
-    The user neither maintains those files nor relays the edits.
-  decided_by: the user
-  date: '2026-11-07'
-  note: >-
-    What prompted it: the plan had the user editing the master files, with the style
-    auditor allowed to propose but not make a change to the general style file, and the
-    user settled the opposite. Consequences: every source file is the writing of the
-    agent that audits against it, so each one is Git-tracked in the story folder and
-    every edit is readable as a diff; the style auditor's first pass splits the story's
-    style file into the general part and the part particular to "Known" and keeps both
-    from then on. Open with it: whether an edit an auditor makes to its own source file
-    needs the user's approval before the next round audits against it, which is the one
-    way an auditor can retire a finding by changing the rule it found against.
-
-- id: MQ121
-  question: Where does the story writing domain's definition repository live on the Mac?
-  state: decided
-  decision: >-
-    Beside the Meta-Agent's clone, as its own Git repository named
-    `story_writing_agent_def`, which is where the analysis domain's definitions sit
-    beside the same `meta/` on the cluster. The Docker launcher binds it at
-    `/managed/story_writing_agent_def`, read-write, and only when the folder is there.
-  decided_by: the user
-  date: '2026-11-07'
-  note: >-
-    What prompted it: the plan had no place for the domain, and this container bound
-    nothing of one. Why beside the clone rather than inside it: the layout decision gives
-    each domain one repository of its own (`MQ75`), so a machine that writes no stories
-    clones none of the story machinery, and the name is the one the job system's registry
-    resolves, `<domain>_agent_def` for the domain `story_writing`. Consequences:
-    `tools/run_meta_docker.sh` carries the bind and writes the marker the guard wants on
-    a writable bind under `/managed`; `docs/layout.md` names the folder
-    `story_agent_def/` in its line about a machine that writes stories and is to be
-    aligned with the name in force.
-
-- id: MQ122
-  question: Where do a story's own documents live?
-  state: decided
-  decision: >-
-    In one Git repository for that story, under a `stories/` folder beside the
-    Meta-Agent's clone, which is what the layout gives a project. The manuscript, the
-    five auditors' source files, the note templates and the story's own rules are
-    tracked there. The launcher binds `stories/` at `/managed/stories`.
-  decided_by: the user
-  date: '2026-11-07'
-  note: >-
-    What prompted it: the story's files arrived in `known_files/` inside the Meta-Agent's
-    own clone, untracked, where no history of an auditor's edit could be kept and where
-    every machine cloning this repository would carry them. Consequences: the files move
-    out of the clone into `stories/known/`, and that repository's first commit is the
-    state they arrived in, so every later edit by an auditor reads as a diff against it;
-    the Word lock file `~$ory_sequence_v7.docx` and the `.DS_Store` files are left out of
-    it.
-
-- id: MQ123
-  question: Does an auditor's edit to the document it audits against need approval before the next round?
-  state: decided
-  decision: >-
-    No. The agent that maintains a document edits it and commits it in the story's
-    repository, and the user reads the change as a diff afterwards.
-  decided_by: the user
-  date: '2026-11-07'
-  note: >-
-    What prompted it: who edits the story documents (`MQ120`) leaves an auditor able to
-    retire its own finding by changing the rule it found against, which no other auditor
-    in the round would see, so the question was whether an edit waits for the user.
-    Consequences: each source file's history is the record, so a commit names the agent
-    and holds one document's change, and a commit that touches a document the committing
-    agent does not maintain is the fault to catch; the auditors of a round run in turn,
-    one container at a time, so two of them never hold the same index. What is not
-    settled here: whether a later round's notes are read against the version of a source
-    file the earlier notes were written against, which the round's own procedure has to
-    say.
-
 - id: MQ124
   question: Where do a domain's own design decisions get recorded?
   state: decided
@@ -2881,22 +2782,23 @@ questions:
   decided_by: the user
   date: '2026-11-07'
   note: >-
-    What prompted it: the user asked that setting up the story writing domain not
+    What prompted it: the user asked that setting up a second domain not
     degrade this agent for analysis work, and that what reaches this repository suit
-    every domain. The first five story decisions (`MQ130`, and `MQ120` to `MQ123`) were written here
-    before the domain had a repository and stay, because a decided record is never
-    rewritten (META-D04); the ones that follow go to the domain. Consequences: the Mac
+    every domain. The first five of that domain's decisions were written here before it had a
+    repository, and they have since moved into it, keeping their text and naming the
+    numbers they carried here (`MQ132`); every one that followed was written there. Consequences: the Mac
     launcher names no domain, binding every `*_agent_def` folder beside the clone and
     the projects folder `PROJECTS` names, which the simulated layout showed picking up
-    `analysis_agent_def` and `story_writing_agent_def` together; `docs/layout.md` and
+    `analysis_agent_def` and the second domain's folder together; `docs/layout.md` and
     `docs/meta_agent_build.md` state the mechanism rather than one domain's folders.
 
 - id: MQ125
   question: What are the two folders called, now that the clone keeps its GitHub name?
   state: decided
   decision: >-
-    The clone stays `meta-agent`, the name `git clone` gives it, and the story domain's
-    definitions are `story-writer-agent-def` beside it. No folder name is hard-coded in
+    The clone stays `meta-agent`, the name `git clone` gives it, and the second domain's
+    definitions are its own `<domain>-agent-def` folder beside it, named in that
+    domain's own repository. No folder name is hard-coded in
     shared code any more: the registry finds the general definitions under `meta` or
     `meta-agent`, or wherever `paths.general_def` names, and a domain's folder with
     either separator.
@@ -2916,8 +2818,8 @@ questions:
     names `meta`, which is right there and is to be moved to the same helper when the
     cluster is next worked on; the Docker launcher matches a domain folder written
     either way; `docs/setting_up_a_machine.md` no longer says the clone has to be
-    renamed. The folder already created as `story_writing_agent_def` is renamed on the
-    host, and the domain's name in the registry is `story-writer`.
+    renamed. The folder already created with underscores is renamed on the host to the
+    name that domain's own registry uses.
 
 - id: MQ126
   question: Where is the shape every domain repository takes written down?
@@ -3041,3 +2943,36 @@ questions:
     stay on one machine, is one tracked folder inside the inbox for the items addressed
     between machines and an ignore rule over the rest, which costs a change to the three
     session hooks.
+
+- id: MQ132
+  question: What may this repository hold about a domain whose work is not the lab's?
+  state: decided
+  replaces: MQ124 in the part that kept the first five of a domain's decisions here
+  decision: >-
+    The machinery and what the machines must coordinate, and no detail of that domain's
+    own work. A domain's design decisions, its plans, its worklist items and the
+    vocabulary of its subject matter go in its own repository; a fault found while
+    working in it travels between the machines as the fault, in general terms, rather
+    than as an account of the work it was found in. `META-D15` carries it. The five
+    decisions written here before that domain had a repository have moved into it, as
+    `SW14` to `SW18`, each keeping its text and naming the number it carried here.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: this repository is the lab's on GitHub, and the user works on the
+    cluster for the lab and on the Mac for their own projects. Their words: "i'm okay if
+    the repo has a record of the changes they need to coordinate. what i'm not okay with
+    is meta having details about the personal projects. not that there is anything
+    personal on it, i just don't want it to look like i'm playing". Measured before
+    acting: two passing mentions are already published, a line in a decision about one
+    agent's scope and a quote of the user's about one repository per domain, and
+    everything else was in eleven commits that had not been pushed, so the change costs
+    no rewrite of published history. Consequences: the five records moved; two items
+    addressed to the other machine were rewritten to carry the faults and none of the
+    work they were found in; two worklist sections were rewritten the same way; the
+    notes of three records that named that domain in passing were reworded, all three
+    unpushed; and the folder name a path helper and its test use as an example is left
+    alone, because a folder's spelling is machinery and changing the job system's source
+    for it would ship at that resource's next release for no gain. One mention stays
+    because it is already published, a line in the record of one agent's scope:
+    published history is not rewritten.
