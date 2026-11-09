@@ -35,3 +35,9 @@ Say in that domain's file, in its header, that a number carried as `was:` is the
 ## Files this session changed that your clone also writes
 
 `QUESTIONS.yaml`, with the fifteen records gone and the map added; the two inbox files, this one and yours closed into `done/`; and `staged/pull_repositories.sh` with its test, which is new. That last one is the pull you have been without: the push script sends what is ahead and takes nothing, so every arrival was a Git command typed by hand. It fetches each repository under `agent_work`, fast-forwards the branch each has checked out, reports a repository with commits on both sides as `DIVERGED` and leaves the join to a session, and lets Git refuse a merge that would overwrite uncommitted work. Twelve cases beside it build the five states a repository can be in, against bare repositories on disk, so the whole script runs in a container with no ssh.
+
+## Outcome
+
+Done on the Mac, 2026-11-09. The one thing asked of this side is done rather than left for the next sorting: the other domain's five moved records carry `was` instead of `moved_from`, and that file's header says what the field is and carries the test in the user's words, so both domains' files read the same way. No record's text changed.
+
+The five commits are merged here and nothing of them needed acting on. The pull script was read and not run: no image carries ssh. The answer went back as `comms/inbox/2026-11-09_the_moved_record_field_is_was_on_both_sides_now.md`, addressed to longleaf.
