@@ -3,8 +3,8 @@
 
 The repository is `meta-agent` on GitHub, so a clone keeps that name unless it is
 renamed, and the registry resolved the general definitions as `{root}/meta/agent_def`
-alone: on the user's Mac, where the clone is `meta-agent` and the story domain's folder
-is written with hyphens, every agent's rules and image resolved to a path that does not
+alone: on a second machine, where the clone was `meta-agent` and the domain's folder is
+written with hyphens, every agent's rules and image resolved to a path that does not
 exist. The registry now tries both separators for a domain and both folder names for the
 general definitions, and `paths.general_def` names the folder where it is neither.
 
@@ -33,7 +33,7 @@ def main():
 
         mac = Path(td) / "mac"
         (mac / "meta-agent" / "agent_def" / "project_manager").mkdir(parents=True)
-        (mac / "story-writer-agent-def" / "style").mkdir(parents=True)
+        (mac / "web-app-agent-def" / "style").mkdir(parents=True)
         cluster = Path(td) / "cluster"
         (cluster / "meta" / "agent_def" / "project_manager").mkdir(parents=True)
         (cluster / "analysis_agent_def" / "statistics").mkdir(parents=True)
@@ -45,8 +45,8 @@ def main():
         expect(reg._general_folder(str(Path(td) / "neither")) == f"{td}/neither/meta/agent_def",
                "with neither folder present the path is the one the cluster uses")
 
-        expect(reg._domain_folder(str(mac), "story-writer")
-               == f"{mac}/story-writer-agent-def",
+        expect(reg._domain_folder(str(mac), "web-app")
+               == f"{mac}/web-app-agent-def",
                "a domain folder written with hyphens is found")
         expect(reg._domain_folder(str(cluster), "analysis")
                == f"{cluster}/analysis_agent_def",
@@ -56,10 +56,10 @@ def main():
         expect(reg._general_folder(str(mac)) == f"{mac}/elsewhere/agent_def",
                "paths.general_def wins over both names, for a folder called neither")
 
-        expect(reg._type_folder(str(mac), "story-writer", "style")
-               == f"{mac}/story-writer-agent-def/style",
+        expect(reg._type_folder(str(mac), "web-app", "style")
+               == f"{mac}/web-app-agent-def/style",
                "a type the domain refines resolves inside the domain's folder")
-        expect(reg._type_folder(str(mac), "story-writer", "project_manager")
+        expect(reg._type_folder(str(mac), "web-app", "project_manager")
                == f"{mac}/elsewhere/agent_def/project_manager",
                "a type the domain does not refine resolves in the general definitions")
 

@@ -488,7 +488,7 @@ class Registry:
 
     def _domain_folder(self, root, domain):
         """A domain's definition repository, whichever separator its folder is written
-        with: `analysis_agent_def` and `story-writer-agent-def` are both found."""
+        with: `analysis_agent_def` and `web-app-agent-def` are both found."""
         for folder in (f"{root}/{domain}_agent_def", f"{root}/{domain}-agent-def"):
             if self.local(folder).exists():
                 return folder
