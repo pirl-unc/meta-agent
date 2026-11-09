@@ -23,6 +23,12 @@ PARTS = [
     ("a design picture", "shared_resources/diagrams", False),
 ]
 SEARCH = ("/managed", "/workspace/..")
+# A type folder that holds the whole type names its rules AGENT_TYPE_RULES.md; one that
+# holds only what this domain adds to a type the general definitions already carry names
+# them DOMAIN_TYPE_RULES.md. Both are agent types of the domain, and counting only the
+# first reported the analysis domain's communicator, project manager, Loki and Heimdall
+# as folders of no known kind.
+TYPE_RULES = ("AGENT_TYPE_RULES.md", "DOMAIN_TYPE_RULES.md")
 
 
 def domains(argv):
@@ -37,13 +43,23 @@ def domains(argv):
             name = child.name
             if child.is_dir() and (name.endswith("_agent_def") or name.endswith("-agent-def")):
                 found.append(child.resolve())
-    return found
+    # A domain bound at its own host path is under neither of those, which is how the
+    # cluster binds the analysis domain: every mount point the session has is read, so
+    # the folder is found wherever the launcher put it.
+    for line in pathlib.Path("/proc/mounts").read_text().splitlines():
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        at = pathlib.Path(parts[1].replace("\\040", " "))
+        if at.name.endswith("_agent_def") or at.name.endswith("-agent-def"):
+            found.append(at.resolve())
+    return sorted(set(found))
 
 
 def types(folder):
-    """A folder is an agent type when it holds rules/AGENT_TYPE_RULES.md."""
+    """A folder is an agent type when its rules/ holds either of TYPE_RULES."""
     return sorted(d.name for d in folder.iterdir()
-                  if d.is_dir() and (d / "rules" / "AGENT_TYPE_RULES.md").is_file())
+                  if d.is_dir() and any((d / "rules" / f).is_file() for f in TYPE_RULES))
 
 
 def report(folder):
@@ -58,7 +74,7 @@ def report(folder):
     if found:
         print(f"  yes  {len(found)} agent type(s): {', '.join(found)}")
     else:
-        print("  NO   no folder holds rules/AGENT_TYPE_RULES.md")
+        print("  NO   no folder holds rules/AGENT_TYPE_RULES.md or rules/DOMAIN_TYPE_RULES.md")
         missing.append("<type>/rules/AGENT_TYPE_RULES.md")
     stray = sorted(d.name for d in folder.iterdir()
                    if d.is_dir() and not d.name.startswith(".")
