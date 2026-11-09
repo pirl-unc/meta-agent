@@ -1,6 +1,6 @@
 # What every domain repository looks like
 
-A domain is a kind of work: data analysis, story writing, a web application. Each one has a definition repository beside the Meta-Agent's clone, `analysis_agent_def` on the cluster and `story-writer-agent-def` on the Mac, holding that domain's agent types whole and, for a type `meta-agent/agent_def/` already defines, a folder of the same name holding only what the domain adds (`MQ75`, `MQ76`, `MQ77`).
+A domain is a kind of work: data analysis, story writing, a web application. Each one has a definition repository beside the Meta-Agent's clone, `analysis_agent_def` on the cluster and `story-writer-agent-def` on the Mac, holding that domain's agent types whole and, for a type `meta/agent_def/` already defines, a folder of the same name holding only what the domain adds (`MQ75`, `MQ76`, `MQ77`).
 
 This page says what shape they all take, so that a session that has read one domain can read the next, and so that a new domain is laid out the way the others are rather than the way its first session happened to choose. `python3 tools/domain_layout.py` checks a domain folder against it and prints what is missing and what is extra; what is actually on a machine is reported there, never typed here (`META-D06`).
 

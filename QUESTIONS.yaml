@@ -2961,3 +2961,25 @@ questions:
     when its hooks are rewritten, which on the cluster waits on the script already
     staged there. What this channel does not do is move anything by itself: each clone's
     pull and push are still the user's, and nothing in the repository fetches.
+
+- id: MQ129
+  question: What is the Meta-Agent's clone folder called on a machine?
+  state: decided
+  decision: >-
+    `meta`, on every machine. The repository is `meta-agent` on GitHub, so a clone has to
+    be given the name: `git clone <url> meta`. `tools/launch_agent.py` writes that name in
+    eight places and keeps it; the job system's registry still finds the folder under
+    either name and `paths.general_def` overrides both, which stays as the insurance for a
+    machine set up before this.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: a block handed over for the cluster said `cd meta`, and the user
+    read it as something having renamed the folder. Nothing had: the first machine's clone
+    was called `meta` when it was set up, because the launcher needs that name, and the
+    machine page recorded it. Asked whether to make the launcher take either name instead,
+    the user settled the name itself: "i guess both longleaf and this mac use the name meta
+    so i should just stick with that". Consequences: the launcher is left as it is and its
+    eight sites are the convention rather than a defect; the machine page says the clone is
+    `meta` everywhere and how to clone it under that name; `docs/domain_layout.md` names
+    `meta/agent_def/`; and the user's own Mac page points at `agent_work/meta`.
