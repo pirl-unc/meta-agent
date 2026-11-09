@@ -86,8 +86,13 @@ dupes="$(printf '%s' "$dests" | sort | uniq -d | tr '\n' ' ')"
 check "no destination is bound twice" "$dupes" ""
 
 # The name a session answers to on the phone carries its slot, the primary included.
-check "a session's remote-control name carries its slot" "$(clone_rc Meta)" "Meta-$CLONE_NAME"
-case "$(clone_rc Meta)" in Meta-*) ok "and it begins with the agent's short name" ;;
+# Every case below that does not name a machine clears AGENT_MACHINE, so that what it
+# pins is the name itself rather than the name on the machine the test happens to run
+# on: with the variable inherited, five of these passed where the machine has no name
+# and failed where it has one.
+check "a session's remote-control name carries its slot" \
+    "$(AGENT_MACHINE= clone_rc Meta)" "Meta-$CLONE_NAME"
+case "$(AGENT_MACHINE= clone_rc Meta)" in Meta-*) ok "and it begins with the agent's short name" ;;
   *) fail "and it begins with the agent's short name" ;; esac
 # And where the machine has a name, that leads, because this agent runs on every
 # machine and two of its sessions in one phone list are told apart by nothing else.
@@ -98,7 +103,7 @@ check "and a machine with no name adds nothing to it" \
 
 # A session submitted as a job says so in its name, so the phone shows which is which.
 check "a job's name says how it was started" \
-      "$(CLONE_RC_SUFFIX=job clone_rc Meta)" "Meta-$CLONE_NAME-job"
+      "$(AGENT_MACHINE= CLONE_RC_SUFFIX=job clone_rc Meta)" "Meta-$CLONE_NAME-job"
 
 # One root named twice, which a project manager's own list does: the inbox is bound
 # once, because a second mount at one destination is refused (2026-10-17).
@@ -263,7 +268,7 @@ check "the first session is slot 1" "$CLONE_SLOT" "1"
 check "and its Slurm job is renamed after the agent and the slot" \
       "$(cat "$SCONTROL_SAW")" "update JobId=5618279 JobName=hess-pm-1"
 check "the name on the phone keeps the slot's own name, from the one short name given" \
-      "$(clone_rc)" "Hess-PM-Bob"
+      "$(AGENT_MACHINE= clone_rc)" "Hess-PM-Bob"
 : > "$SCONTROL_SAW"
 PATH="$stub:$PATH" SLURM_JOB_ID=5618280 CLONE_RC_SUFFIX=job \
     clone_claim "$named" "$named/claude_home" Hess-PM >/dev/null
@@ -271,7 +276,7 @@ check "a second session is slot 2" "$CLONE_SLOT" "2"
 check "and a session submitted as a job is named the same way, the partition being what says it is one" \
       "$(cat "$SCONTROL_SAW")" "update JobId=5618280 JobName=hess-pm-2"
 check "while the name on the phone, which has no partition to read, still says it" \
-      "$(CLONE_RC_SUFFIX=job clone_rc)" "Hess-PM-Bill-job"
+      "$(AGENT_MACHINE= CLONE_RC_SUFFIX=job clone_rc)" "Hess-PM-Bill-job"
 : > "$SCONTROL_SAW"
 quiet="$tmp/an_unnamed_agent"
 mkdir -p "$quiet/comms/inbox/done" "$quiet/claude_home"

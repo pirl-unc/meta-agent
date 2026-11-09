@@ -27,6 +27,8 @@ This agent's, and the user's decision is `MQ128`: a message to the Meta-Agent on
 
 ## Check-outs: installed here, and two steps that are not this session's
 
+* **Six cases of `tools/test_clone_launch.sh` fail on the cluster and predate today.** The same six fail at the commit the Mac pushed on 2026-11-09, in a clean worktree, so nothing in this machine's recent work caused them: a launch while a slot is held becoming the next slot, the workspace it gets, the read-only job spool, the writable inbox, the user's preferences bound read-only, and the slot given back when the session ends. Each prints no detail, so the first step is to make the suite say what it compared. The three other suites around it pass: `test_launch_agent.sh` with 153 cases, `test_clone_prelude.sh` and `test_clones.py`.
+
 The user's decision is `MQ107`: a later session of this agent, of a project manager or of an analysis agent writes the agent's own folder and the sessions keep apart by check-out. The tools, the hooks, the skill, the launcher's clone binds and every requirement are committed, and the job system's release that keeps the host's commit off a held file is installed as 0.2.95. Drafted in the session Mario, whose item is in `comms/inbox/done/`.
 
 * **Every agent's hooks and skill links have to be rewritten once**, which installs the check-out hook and the new skill for all of them, and now also the session-start hook that finds an agent's digests and roll-up in its own folder (`MQ118`). A project's agent folder is read-only to this agent, so the user runs `staged/reinstall_session_hooks.sh` on a login node. Until then only the folders this session could reach carry it, which is none of them: the install refused on every project agent and was left for that script.
