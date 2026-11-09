@@ -2747,6 +2747,32 @@ questions:
     digests, and a transcript is consulted rather than read a second time.
 
 - id: MQ119
+  question: Does a repository keep the inbox items an agent has been given?
+  state: decided
+  decision: >-
+    No. The inbox leaves every repository's history, as the notes, the asks and the
+    outbox already have: an item commissions one-time work on one machine, and a clone
+    has no use for it. Only the empty-folder markers stay tracked, so a fresh clone
+    still has `comms/inbox/` and `comms/inbox/done/` for the session-start hook to
+    list. This supersedes the part of `MQ118` that kept the inbox tracked; the rest of
+    that record stands, the digests and the roll-up included, which a repository does
+    keep.
+  decided_by: the user
+  date: '2026-11-07'
+  note: >-
+    The user asked for the inbox and the outbox items to leave the repositories because
+    they are usually not relevant to a new clone, which a Mac clone of this repository
+    had just shown: it arrived carrying three open items addressed to a session on the
+    cluster. The outbox had already gone with `MQ118`, so what changes is the inbox, and
+    only in this repository, since every project's ignore list and every other agent's
+    folder here already excluded the whole channels folder; `tools/inbox.py` states it
+    where it installs one, committing the hooks and the skill links and not the folders.
+    What it costs: the archive of what was commissioned, `comms/inbox/done/`, now lives
+    on this machine's disk, in the Git mirror and in the commits already made, rather
+    than in what a clone carries. What each item produced is in its own commits, in the
+    decision records and in the digests, which is where a later session looks for it.
+
+- id: MQ130
   question: Who settles two auditors' notes on the same passage that cannot both be carried out?
   state: decided
   decision: >-
@@ -2857,7 +2883,7 @@ questions:
   note: >-
     What prompted it: the user asked that setting up the story writing domain not
     degrade this agent for analysis work, and that what reaches this repository suit
-    every domain. The first five story decisions (`MQ119` to `MQ123`) were written here
+    every domain. The first five story decisions (`MQ130`, and `MQ120` to `MQ123`) were written here
     before the domain had a repository and stay, because a decided record is never
     rewritten (META-D04); the ones that follow go to the domain. Consequences: the Mac
     launcher names no domain, binding every `*_agent_def` folder beside the clone and
@@ -2983,3 +3009,35 @@ questions:
     eight sites are the convention rather than a defect; the machine page says the clone is
     `meta` everywhere and how to clone it under that name; `docs/domain_layout.md` names
     `meta/agent_def/`; and the user's own Mac page points at `agent_work/meta`.
+- id: MQ131
+  question: Does the inbox stay tracked, now that one machine has decided it leaves the
+    repository and the other that it is the channel between machines?
+  state: decided
+  replaces: MQ119
+  decision: >-
+    It stays tracked. `MQ119` was decided on the cluster on 2026-11-07 and took the
+    inbox out of the repository, because a Mac clone had arrived carrying three items
+    addressed to a session on the cluster. `MQ128` was decided on the Mac the next day,
+    with the channel between the machines as its subject, and it keeps the inbox tracked
+    and addresses each item to the machine that is to do it. The later decision stands,
+    and the harm `MQ119` named is the harm the machine line removes: an item for another
+    machine is listed and not read. So the thirty items are back in the index, the
+    ignore list carries the three remaining channels, and `comms/inbox/**` is not among
+    them.
+  decided_by: the Meta-Agent, under the user's decision of 2026-11-08 (`MQ128`), with
+    the question put to the user in the same reply
+  date: '2026-11-09'
+  note: >-
+    What prompted it: the Mac pulled for the first time since 2026-11-07 and the merge
+    conflicted. The two decisions had been taken on two machines a day apart, neither
+    session knowing the other's, which is the failure the channel exists to stop and the
+    first thing it has caught. Both records keep their text, as a decided record is never
+    edited, and the id went to the one that had been pushed: a clone that pulled already
+    holds `MQ119` as the inbox record, so the Mac's unpushed story record of the same
+    number moved to `MQ130`, and the citation of the five story decisions moved with it.
+    What the user is asked to confirm, or to overturn: keeping the whole inbox tracked
+    carries the archive in `comms/inbox/done/` to every clone for good, which is what
+    `MQ119` objected to beyond relevance. The alternative, if they want that archive to
+    stay on one machine, is one tracked folder inside the inbox for the items addressed
+    between machines and an ignore rule over the rest, which costs a change to the three
+    session hooks.

@@ -58,8 +58,10 @@ ASKS.md
 # agent (tools/note.py), the asks this agent leaves for the user, which the general
 # rules already say Git does not keep (GEN-Q09), and the outbox. What came of each is
 # in a commit, a decision record or the generated state, and every project already
-# tracks none of them. The inbox stays tracked: it is where the user and this agent's
-# earlier sessions commission one-time work, and nothing else records that.
+# tracks none of them. The inbox stays tracked, because it is the one channel between
+# the machines: an item carries the machine that is to do it and the machine it was
+# written on, and a session reads in full only the items for the machine it is on
+# (`MQ128`, which supersedes `MQ119`).
 comms/NOTES.md
 comms/NOTES.done.md
 comms/asks/
