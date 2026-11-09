@@ -18,11 +18,27 @@ The point of checking rather than instructing: a state nobody verifies decays in
 prose, and the failure this guards against (a question re-raised until the user
 answers it to stop the asking) is invisible in any one session.
 
-    python3 tools/questions_check.py              # every project in docs/projects.yaml
-    python3 tools/questions_check.py --projects docs/projects.yaml
-    python3 tools/questions_check.py --file PATH  # one file, for a test
+It also checks this agent's own decision records, `QUESTIONS.yaml`, which are a
+different shape: one mapping per record rather than a heading. What it reports there:
 
-Exit status 1 when any project fails, 2 when nothing could be read.
+  * an id two records carry, which is what two machines writing from the same file
+    produce, each taking the highest number plus one since its last pull;
+  * a record whose decision is filled in with no date or no decider;
+  * a record missing `id`, `question` or `state`, or carrying a state the file does
+    not use;
+  * a state and a decision that disagree: decided with nothing decided, or a decision
+    filled in under another state.
+
+A reference to a record this file does not hold is printed as a note rather than a
+fault: a record that moved to another repository leaves one behind, and the move is
+itself recorded.
+
+    python3 tools/questions_check.py              # the records, then every project
+    python3 tools/questions_check.py --records    # the records alone
+    python3 tools/questions_check.py --projects docs/projects.yaml
+    python3 tools/questions_check.py --file PATH  # one project file, for a test
+
+Exit status 1 when the records or any project fail, 2 when nothing could be read.
 """
 import argparse
 import pathlib
@@ -119,6 +135,83 @@ def questions_files(workspace):
             if p.exists()]
 
 
+STATES_YAML = ("decided", "open", "on_hold", "ask_after")
+ID = re.compile(r"\bMQ\d+\b")
+
+
+def records_problems(doc, where="QUESTIONS.yaml"):
+    """(faults, notes) over this agent's decision records.
+
+    `doc` is the parsed file: {"questions": [ {...}, ... ]}. The faults are the ones a
+    reader cannot work around, and the notes are pointers worth printing that nothing
+    is owed for.
+    """
+    faults, notes = [], []
+    records = (doc or {}).get("questions")
+    if not isinstance(records, list):
+        return [f"{where}: no `questions` list"], notes
+    seen = {}
+    for i, q in enumerate(records):
+        if not isinstance(q, dict):
+            faults.append(f"{where}: record {i + 1} is not a mapping")
+            continue
+        rid = str(q.get("id") or "").strip()
+        if not rid:
+            faults.append(f"{where}: a record with no id, whose question begins "
+                          f"{str(q.get('question') or '')[:60]!r}")
+            continue
+        if rid in seen:
+            # Two machines take the next number from this same file, each from its own
+            # last pull, so the same number can be written twice on one day. The record
+            # already pushed keeps it; the one arriving second is renumbered before it
+            # is pushed.
+            faults.append(f"{where}: {rid} is the id of two records, the ones whose "
+                          f"questions begin {str(seen[rid])[:40]!r} and "
+                          f"{str(q.get('question') or '')[:40]!r}")
+        seen[rid] = q.get("question")
+        for field in ("question", "state"):
+            if not str(q.get(field) or "").strip():
+                faults.append(f"{where}: {rid} has no {field}")
+        state = str(q.get("state") or "").strip()
+        if state and state not in STATES_YAML:
+            faults.append(f"{where}: {rid} is {state}, which is not one of "
+                          + ", ".join(STATES_YAML))
+        decision = str(q.get("decision") or "").strip()
+        if decision:
+            if not str(q.get("date") or "").strip():
+                faults.append(f"{where}: {rid} is decided and carries no date")
+            if not str(q.get("decided_by") or "").strip():
+                faults.append(f"{where}: {rid} is decided and does not say who decided it")
+            if state and state != "decided":
+                faults.append(f"{where}: {rid} is {state} and has a decision filled in")
+        elif state == "decided":
+            faults.append(f"{where}: {rid} is decided and its decision is empty")
+    held = set(seen)
+    for q in records:
+        if not isinstance(q, dict):
+            continue
+        rid = q.get("id")
+        for field in ("replaces", "supersedes"):
+            for named in ID.findall(str(q.get(field) or "")):
+                if named not in held:
+                    notes.append(f"{where}: {rid} {field} {named}, which this file does "
+                                 f"not hold; a record that moved to another repository "
+                                 f"leaves such a pointer behind")
+    return faults, notes
+
+
+def check_records(path):
+    """(faults, notes) for the records file, or a fault saying it could not be read."""
+    path = pathlib.Path(path)
+    if not path.is_file():
+        return [f"{path}: no such file"], []
+    try:
+        doc = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as e:
+        return [f"{path}: unreadable YAML: {e}"], []
+    return records_problems(doc, path.name)
+
+
 def check_project(name, mount):
     """(faults, checked) for one project. A project not mounted here is skipped.
 
@@ -149,7 +242,20 @@ def main():
     ap.add_argument("--projects", default=str(pathlib.Path(__file__).resolve().parent.parent
                                               / "docs" / "projects.yaml"))
     ap.add_argument("--file", help="check one QUESTIONS.md and stop")
+    ap.add_argument("--records", nargs="?", const=str(
+        pathlib.Path(__file__).resolve().parent.parent / "QUESTIONS.yaml"),
+        help="check this agent's own decision records and stop")
     args = ap.parse_args()
+
+    if args.records:
+        faults, notes = check_records(args.records)
+        for x in faults:
+            print(f"  - {x}")
+        for x in notes:
+            print(f"  note: {x}")
+        print(f"{len(faults)} problem(s) in {args.records}" if faults
+              else f"{args.records} is well formed")
+        return 1 if faults else 0
 
     if args.file:
         path = pathlib.Path(args.file)
@@ -159,8 +265,20 @@ def main():
         print(f"{len(faults)} problem(s) in {path}" if faults else f"{path} is well formed")
         return 1 if faults else 0
 
+    # This agent's own records first: they are the ones a session of it writes, and a
+    # duplicate id there is what two machines produce when neither has pulled.
+    records = pathlib.Path(__file__).resolve().parent.parent / "QUESTIONS.yaml"
+    own, notes = check_records(records) if records.is_file() else ([], [])
+    for x in own:
+        print(f"  - {x}")
+    for x in notes:
+        print(f"  note: {x}")
+    if records.is_file():
+        print(f"{records.name}: {len(own)} problem(s)" if own
+              else f"{records.name}: well formed")
+
     doc = yaml.safe_load(pathlib.Path(args.projects).read_text()) or {}
-    total, checked = 0, 0
+    total, checked = len(own), 0
     for project in doc.get("projects") or []:
         faults, did = check_project(project["name"], project["mount"])
         if not did:

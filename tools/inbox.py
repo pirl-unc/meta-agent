@@ -390,6 +390,37 @@ if [ -s "$AGENT/WORKLIST.md" ]; then
     cat "$AGENT/WORKLIST.md"
     echo
 fi
+# 3d. How far this clone is from the origin it last saw. No agent image carries ssh,
+#     so no session can fetch or push: the exchange between the machines is the user's
+#     in both directions, and a session that says nothing about it leaves a change to a
+#     shared file sitting until the user thinks of the push. A repository whose branch
+#     has no upstream, which is every project's, prints nothing.
+if git -C "$AGENT" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+    _counts="$(git -C "$AGENT" rev-list --left-right --count '@{u}...HEAD' 2>/dev/null)"
+    _behind="$(printf '%s' "$_counts" | cut -f1)"
+    _ahead="$(printf '%s' "$_counts" | cut -f2)"
+    _gitdir="$(git -C "$AGENT" rev-parse --git-dir 2>/dev/null)"
+    case "$_gitdir" in /*) ;; *) _gitdir="$AGENT/$_gitdir" ;; esac
+    _fetched="unknown"
+    if [ -f "$_gitdir/FETCH_HEAD" ]; then
+        _fetched="$(date -r "$_gitdir/FETCH_HEAD" '+%-I:%M %p on %b %-d' 2>/dev/null \
+                    | sed 's/AM/am/; s/PM/pm/' || echo unknown)"
+    fi
+    echo "THIS CLONE AND THE ORIGIN IT LAST SAW: ${_ahead:-0} commit(s) ahead, ${_behind:-0} behind, fetched $_fetched."
+    if [ "${_ahead:-0}" != "0" ]; then
+        echo "Nothing here can push: the image carries no ssh. Where you change a file another"
+        echo "machine's clone also writes, say so in your reply and name the push, which is"
+        echo "the user's to run."
+        if [ -f "$AGENT/staged/push_repositories.sh" ]; then
+            echo "On a login node: bash $AGENT/staged/push_repositories.sh"
+        fi
+    fi
+    if [ "${_behind:-0}" != "0" ]; then
+        echo "This clone is behind what it last saw of the origin: read what arrived before"
+        echo "writing a shared file, and say in your reply that a pull is owed."
+    fi
+    echo
+fi
 # 4. Pending inbox items: an index of every item first, so a display that cuts the
 #    output short still shows that each item exists and its priority; then each in full.
 #
@@ -954,6 +985,31 @@ if TRANSCRIPT and os.path.exists(CHECKER):
                 "opening line, after the agent's short name and before the "
                 "run of = characters that brings the line to 69, and keep "
                 "everything else it said.")
+
+# The decision records of the agent whose folder this is, where it keeps them as
+# one file of mappings. Two machines clone that file and each takes the highest
+# number in it plus one, so the same number can be written twice on one day and
+# neither session can see the other's (META-D16). Nothing else reads this file,
+# so a malformed record is found by whoever next needs it. Said, never refused:
+# the fault is in the repository rather than in the message, and a reply held
+# back over it would be the wrong thing handed to the reader.
+_records = os.path.join(AGENT, "QUESTIONS.yaml")
+_records_check = os.path.join(AGENT, "tools", "questions_check.py")
+if os.path.exists(_records) and os.path.exists(_records_check):
+    import subprocess
+    try:
+        _r = subprocess.run([sys.executable, _records_check, "--records", _records],
+                            capture_output=True, text=True, timeout=30)
+    except Exception:
+        _r = None
+    if _r is not None and _r.returncode == 1 and _r.stdout.strip():
+        print("THIS AGENT'S DECISION RECORDS HAVE A FAULT IN THEM:\n\n"
+              + _r.stdout.strip()
+              + "\n\nAn id two records carry is what two machines produce when "
+              "neither has pulled: the record already pushed keeps the number and "
+              "the one arriving second is renumbered, keeping its text, before it "
+              "is pushed (META-D16). Fix it in QUESTIONS.yaml and say in your "
+              "reply what you changed.", file=sys.stderr)
 
 # Every process this hook is part of: itself, its ancestors (Claude, the
 # session wrapper) and its own children. Anything else still writing into the

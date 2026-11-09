@@ -2,6 +2,7 @@
 """Start one agent of one project in agent_work, from that project's agent_registry.yaml.
 
     python3 launch_agent.py <project> <agent> --print-binds      # list the folders, start nothing
+    python3 launch_agent.py <project> <agent> --print-binds --primary   # the primary's, whatever slot is free
     python3 launch_agent.py <project> <agent> --dry-run          # print the full start command, start nothing
     python3 launch_agent.py <project> <agent> [claude arguments...]   # start the session
     python3 launch_agent.py <project> <agent> --run <run id> ...     # the same, against an adversarial run
@@ -688,6 +689,14 @@ def main(argv):
         run = rest[i + 1]
         del rest[i:i + 2]
     print_binds = rest[:1] == ["--print-binds"]
+    # The list a primary session gets, whatever slot the next session would actually
+    # take. Without it, --print-binds answers for the next free slot, so the same
+    # command prints a primary's binds on a machine where that slot is free and a
+    # reader's where it is not, and a comparison against a stored list reads as a
+    # change in the launcher.
+    primary_only = "--primary" in rest
+    if primary_only:
+        rest = [a for a in rest if a != "--primary"]
     dry = rest[:1] == ["--dry-run"]
     next_slot = rest[:1] == ["--next-slot"]
     args = [] if (print_binds or dry or next_slot) else rest
@@ -709,7 +718,8 @@ def main(argv):
 
     if print_binds:
         s = load(project_key, agent_name, run=run)
-        slot = None if run else session_slot(s, project_key, agent_name, claim=False)
+        slot = (None if (run or primary_only)
+                else session_slot(s, project_key, agent_name, claim=False))
         if slot and slot["role"] != "primary":
             s = as_reader(s, slot)
         header(project_key, s)

@@ -2976,3 +2976,113 @@ questions:
     for it would ship at that resource's next release for no gain. One mention stays
     because it is already published, a line in the record of one agent's scope:
     published history is not rewritten.
+
+- id: MQ133
+  question: >-
+    Where does an agent that belongs to no project keep its records, and is a type with
+    no rules of its own listed as a type of the domain?
+  state: open
+  decision: ''
+  decided_by: ''
+  date: ''
+  note: >-
+    What prompted it: the layout every domain is held to, `docs/domain_layout.md`, has
+    five parts, and the analysis domain holds three folders that fit none of them. The
+    gamer's folder holds its shared tools and their tests and no rules, because the rules
+    of that type are written per project. Heimdall's trust records and the improvement
+    entries it keeps for each auditor sit in the domain repository while its type rules
+    are in the general definitions, and the page says a project's content never goes in a
+    domain repository and says nothing about an agent that has no project. The RAFT
+    assistant keeps its rule file, its Claude home, its documents, tools, run script and
+    its `meta_comms/` channel inside the domain repository, which is the shape every
+    agent had before the channels were renamed and before an agent's folder moved beside
+    its project. Three things to settle, in the order they bite: where an agent with no
+    project keeps its records; whether a type with no rules of its own is listed as a
+    type here; and whether the RAFT assistant is moved to the shape the other agents
+    have. Also measured and not a question: the analysis domain has no `QUESTIONS.yaml`,
+    which the page requires, so its decisions are still mixed into this file, and sorting
+    them is a judgment per record rather than a decision to take.
+
+- id: MQ134
+  question: >-
+    Which machine may commit the version line of a shared resource, when one machine's
+    host releases it the moment the commit lands?
+  state: decided
+  decision: >-
+    Only the machine whose host releases that resource. A session on another machine
+    changes the source, leaves `VERSION` as it is, and asks for the release in that
+    resource's changelog or in an item addressed to the machine that releases it. The
+    reading of the files changed since the previous release against the new version's
+    changelog entry comes before that commit, and the version line is committed last,
+    after everything it ships. `META-V11` and `META-V12` carry it, in the shared-resource
+    section of the Meta-Agent's type rules rather than the general tier, because no other
+    agent writes a shared resource. The job system now keeps the changelog file every
+    other shared resource has.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: this session raised the job system's version in a commit at 11:04 am
+    Eastern for a one-line change to that folder's own map, and the broker on this machine
+    compared the committed version with the running one and cut the release at 11:06 am,
+    moved `versions/current` to it and removed the copy before last. No session read what
+    it shipped, and it shipped more than the change that raised the version: three commits
+    had been waiting since the previous release, touching `broker.py`, `registry.py` and
+    two tests. The Mac has no broker, so the same commit there does nothing until someone
+    pulls it to a machine that has one, which is the asymmetry: a session on the Mac can
+    believe it is proposing a release and cause one, unseen, on the cluster. The way not
+    taken was making the broker release on an explicit marker beside the source, which
+    would make both machines behave alike at the cost of a broker change, a release to
+    install it, and the property that a committed bump is never forgotten.
+
+- id: MQ135
+  question: >-
+    How is a decision record numbered when both machines take the next number from the
+    same file?
+  state: decided
+  decision: >-
+    A number is taken after pulling, and where two machines have taken the same one the
+    record already pushed keeps it while the one arriving second is renumbered, keeping
+    its text, before it is pushed. `META-D16` carries it. The ids stay one series:
+    a machine letter in the id was the alternative and was not taken, because every
+    record written so far, every citation in the rules and every reference in a note
+    reads as the one series. `tools/questions_check.py --records` reports an id two
+    records carry, a decision with no date or no decider, a missing or unknown field or
+    state, and a state and a decision that disagree, and the Stop hook says so when the
+    records are malformed without refusing the reply.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: on 2026-11-07 each machine wrote a record numbered `MQ119`, one
+    about the inbox leaving Git and one about a domain's design, and the Mac resolved it
+    by keeping the number for the record already pushed and moving its own elsewhere.
+    Nothing checked the file: the questions check read every project's own questions
+    document and not this agent's records. What the new check found on its first run: no
+    fault, and one reference to a record this file no longer holds, which is a note
+    rather than a fault because a record that moved to another repository leaves such a
+    pointer behind. Thirteen cases cover the records.
+
+- id: MQ136
+  question: >-
+    How does a session know whether the two machines' clones are in step, when no
+    session can fetch or push?
+  state: decided
+  decision: >-
+    The session-start hook says it: how many commits this clone is ahead of and behind
+    the origin it last saw, when that was fetched, and the push where the repository
+    holds one, which no container can run because no agent image carries ssh. Where a
+    session has changed a file another machine's clone also writes, it says so in its
+    reply (`GEN-K08`). A repository whose branch has no upstream, which is every
+    project's, prints nothing. The exchange itself stays the user's in both directions.
+  decided_by: the user
+  date: '2026-11-09'
+  note: >-
+    What prompted it: the Docker launcher was edited on both machines between two pulls
+    and cost a merge, and nothing in a session said whether an exchange was owed.
+    Measured in the container before deciding: `git ls-remote` fails with "cannot run
+    ssh: No such file or directory", so the rule could not be to pull first; what a
+    session can read is `rev-list --left-right --count` against the upstream it last
+    fetched, which said ten commits ahead and none behind, and the time of the last
+    fetch from the mtime of `FETCH_HEAD`, which was 10:15 am Eastern, just before the
+    session that took this decision. The alternative was to leave the exchange to the
+    user's habit, which has lost nothing so far; what it leaves is the silent case of
+    two machines writing one file between two exchanges.

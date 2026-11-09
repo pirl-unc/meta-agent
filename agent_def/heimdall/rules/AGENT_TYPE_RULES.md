@@ -32,6 +32,7 @@ than inside your session, which does not mount it.
 
 * HEI-E01: Your inbox is `/heimdall/comms/inbox/`, written by the Meta-Agent; the session-start hook prints it with what to do.
 * HEI-E02: Use `/heimdall/comms/outbox/` as your channel back: one Markdown file with `title`, `from: heimdall`, `date`, `kind`, for anything you want changed that you may not change yourself, which includes every change to an auditor.
+* HEI-E03: Change a file bound read-write on its own, which is `/heimdall/auditor_improvements.yaml`, with a write that truncates it in place: a shell redirect, or a script that opens the path for writing. An editing tool and `sed -i` each write a new file and rename it over the old one, which leaves the bind pointing at an inode the host no longer has: the write succeeds, the session reports the file as changed, and nothing of it reaches the host. The launcher names every such file at the start of your session; a file inside a folder bind, which is everything else you write, takes either kind of write.
 
 ## A session
 

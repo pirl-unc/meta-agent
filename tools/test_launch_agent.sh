@@ -33,7 +33,10 @@ pinned() { sed -E 's|contracts/versions/v[0-9.]+|contracts/versions/pinned|g'; }
 old="$(pinned < "$HERE/expected/${P}_analysis.txt")"
 # The job system's two rows (/jobs and the agent's request folder) are new with the
 # registry's job_system: true; the old launcher bound neither, so they are left out here.
-new="$(python3 "$TOOL" "$P" analysis --print-binds 2>&1 | grep -v -E ':/jobs(/[^:]*)?:r[ow]$' | pinned)"
+# --primary, because the list to compare is a primary session's: without it the
+# launcher answers for whichever slot is free, so this passed on a machine where the
+# primary slot was free and read as a change in the launcher where it was taken.
+new="$(python3 "$TOOL" "$P" analysis --print-binds --primary 2>&1 | grep -v -E ':/jobs(/[^:]*)?:r[ow]$' | pinned)"
 if [ "$old" = "$new" ]; then
     ok "the analysis agent's printed list is the one its old launcher printed ($(printf '%s\n' "$new" | grep -c ':/') binds)"
 else
@@ -223,8 +226,12 @@ fix-worker-Bob"
 printf 'machine: longleaf\n' >> "$F/system/config.yaml"
 named="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$T/named.log" fx >/dev/null 2>&1; \
          cat "$T/named.log" 2>/dev/null)"
-has "and a named machine leads that phone name" "$named" "--remote-control
-longleaf-fix-worker-Bob"
+# The slot is whichever is free when this second start runs, so what is pinned here is
+# the machine leading the name and not which slot it got: naming a slot made this case
+# pass where the one before it had left Bob free and fail where it had not.
+rcname="$(printf '%s\n' "$named" | sed -n '/^--remote-control$/{n;p;}')"
+case "$rcname" in longleaf-fix-worker-*) ok "and a named machine leads that phone name" ;;
+  *) fail "and a named machine leads that phone name" "$rcname" ;; esac
 sed -i '/^machine: longleaf$/d' "$F/system/config.yaml"
 copy="$(printf '%s\n' "$log" | sed -n 's/^\(.*\):\/project\/contract.lock.yaml:ro$/\1/p')"
 case "$copy" in "$F/system/scratch/agent_tmp/"*) ok "the lock is bound from a copy made for the session" ;; *) fail "the lock is bound from a copy" "$copy" ;; esac

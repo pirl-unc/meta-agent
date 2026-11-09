@@ -16,68 +16,35 @@ conversation rather than from the machinery.
 
 ## What a digest is for
 
-* SDG-P01: Write it for a session that was not yours: a later session of the
-  same agent, a reader session catching up, or the user months afterwards.
-* SDG-P02: Make it the thing that is read, and the transcript the thing that is
-  consulted. A digest that cannot be acted on without opening the transcript
-  has not been written yet.
-* SDG-P03: Never let a digest stand in for a decision record, a commit message
-  or an inbox item. Those are where a decision lives; the digest says it was
-  taken and names where it lives.
+* SDG-P01: Write it for a session that was not yours: a later session of the same agent, a reader session catching up, or the user months afterwards.
+* SDG-P02: Make it the thing that is read, and the transcript the thing that is consulted. A digest that cannot be acted on without opening the transcript has not been written yet.
+* SDG-P03: Never let a digest stand in for a decision record, a commit message or an inbox item. Those are where a decision lives; the digest says it was taken and names where it lives.
 
 ## What it holds, in this order
 
-* SDG-S01: **A heading naming the session**: its agent, its date, its length in
-  exchanges, and the id of its transcript.
-* SDG-S02: **What was asked**, in the user's own words. Quote the request, short,
-  and quote the corrections: the wording of a correction is what later sessions
-  get wrong.
-* SDG-S03: **What was decided**, each with the record that carries it. A
-  decision with no record named is either undecided or unrecorded, and saying
-  which is the point.
-* SDG-S04: **What changed**: the commits, the releases, the items written to
-  other agents, the sessions started. Name each by what it does, with its id
-  after the words.
-* SDG-S05: **What was left open**: a question put to the user and not answered,
-  a piece of work started and not finished, a thing noticed and not acted on.
-* SDG-S06: **What the session got wrong**, where it was corrected: the fault,
-  the correction, and the rule or test that now holds it. A digest that records
-  only successes teaches nothing.
-* SDG-S07: Leave a section out when the session has nothing for it. An empty
-  heading reads as a thing that did not happen rather than a thing not written.
+* SDG-S01: **A heading naming the session**: its agent, its date, its length in exchanges, and the id of its transcript.
+* SDG-S02: **What was asked**, in the user's own words. Quote the request, short, and quote the corrections: the wording of a correction is what later sessions get wrong.
+* SDG-S03: **What was decided**, each with the record that carries it. A decision with no record named is either undecided or unrecorded, and saying which is the point.
+* SDG-S04: **What changed**: the commits, the releases, the items written to other agents, the sessions started. Name each by what it does, with its id after the words.
+* SDG-S05: **What was left open**: a question put to the user and not answered, a piece of work started and not finished, a thing noticed and not acted on.
+* SDG-S06: **What the session got wrong**, where it was corrected: the fault, the correction, and the rule or test that now holds it. A digest that records only successes teaches nothing.
+* SDG-S07: Leave a section out when the session has nothing for it. An empty heading reads as a thing that did not happen rather than a thing not written.
 
 ## How to write it
 
 * SDG-W01: Read the `words/` copy, not the transcript.
 * SDG-W10: Digest a session once it is three days old, unless a sleep is digesting it, which digests a session whose slot has been released however new it is (`SDG-N04`). Sooner than three days a session may still be resumed and is still in somebody's head; later than that it is already being searched for. The transcript is archived and stripped on its own schedule, which is longer.
-* SDG-W02: Quote the user; summarise yourself. The user's words are evidence of
-  what was wanted; the agent's are recoverable from what it did.
+* SDG-W02: Quote the user; summarise yourself. The user's words are evidence of what was wanted; the agent's are recoverable from what it did.
 * SDG-W11: Cite the turns a statement came from, `[t014]` or `[t014, t021]`, at the end of the sentence. The conversation marks every turn, and the mark carries the transcript entry's own id, so a reader goes to the passage instead of reading the session again. A digest without them makes its reader search what it was meant to replace.
 * SDG-W12: Cite the turn where the thing happened, not where it was summarised afterwards. Where several bear on one statement, cite the first and the one that settled it.
-* SDG-W03: Name every thing by what it is, with its id in parentheses after the
-  words (`COM-L06`). A digest full of bare ids is unreadable six weeks later,
-  which is exactly when it is read.
-* SDG-W04: Invent no id. Every commit, decision, item and path in a digest must
-  exist; the check beside this file refuses one that does not.
-* SDG-W05: Keep it under two pages. A digest that grows to the length of the
-  conversation has replaced nothing.
-* SDG-W06: Write one digest per session, and give it the name of the words copy
-  it was written from: the session's date, then the head of its id,
-  `2026-10-13_989a1b8e.md`. The shared name is what pairs a digest with its
-  conversation across the two folders they sit in; two different names are a
-  lookup.
-* SDG-W13: Keep the digests in `digests/` in the agent's own folder, which the
-  agent's repository tracks, and leave the words copies and the transcripts in
-  the agent's Claude home, which no repository holds. A digest and the roll-up
-  are a session's own reading and nothing regenerates them; a transcript is the
-  raw record and is consulted rather than read a second time.
-* SDG-W07: Say when a session's work was superseded by a later one, if that is
-  already known. A digest is not rewritten afterwards: a later digest says so.
-* SDG-W08: Mark what you could not establish from the words alone rather than
-  filling it in from the repository's state today, which has moved on.
-* SDG-W09: Write each paragraph and each bullet as one line, however long. A
-  digest is read in whatever the reader opens it with, and a line broken at
-  some column breaks mid-sentence in half of them.
+* SDG-W03: Name every thing by what it is, with its id in parentheses after the words (`COM-L06`). A digest full of bare ids is unreadable six weeks later, which is exactly when it is read.
+* SDG-W04: Invent no id. Every commit, decision, item and path in a digest must exist; the check beside this file refuses one that does not.
+* SDG-W05: Keep it under two pages. A digest that grows to the length of the conversation has replaced nothing.
+* SDG-W06: Write one digest per session, and give it the name of the words copy it was written from: the session's date, then the head of its id, `2026-10-13_989a1b8e.md`. The shared name is what pairs a digest with its conversation across the two folders they sit in; two different names are a lookup.
+* SDG-W13: Keep the digests in `digests/` in the agent's own folder, which the agent's repository tracks, and leave the words copies and the transcripts in the agent's Claude home, which no repository holds. A digest and the roll-up are a session's own reading and nothing regenerates them; a transcript is the raw record and is consulted rather than read a second time.
+* SDG-W07: Say when a session's work was superseded by a later one, if that is already known. A digest is not rewritten afterwards: a later digest says so.
+* SDG-W08: Mark what you could not establish from the words alone rather than filling it in from the repository's state today, which has moved on.
+* SDG-W09: Write each paragraph and each bullet as one line, however long. A digest is read in whatever the reader opens it with, and a line broken at some column breaks mid-sentence in half of them.
 
 ## Sleep
 
@@ -138,5 +105,4 @@ home, so neither command above names them; `--words` is for copies kept
 anywhere else.
 
 * SDG-C01: Run the check on every digest before it is kept.
-* SDG-C02: Fix the digest, never the check, when it refuses: an id that does
-  not resolve is a sentence a reader cannot follow.
+* SDG-C02: Fix the digest, never the check, when it refuses: an id that does not resolve is a sentence a reader cannot follow.
