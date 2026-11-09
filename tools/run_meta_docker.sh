@@ -48,6 +48,7 @@ image="${AGENT_IMAGE:-agent_base:$version}"
 home_dir="${AGENT_HOME:-$(cd "$here/.." && pwd)/system/homes/meta}"
 root="$(cd "$here/.." && pwd)"
 projects="${PROJECTS:-}"
+reference="${REFERENCE:-}"
 
 mode=""
 case "${1:-}" in
@@ -80,6 +81,16 @@ for one in ${projects//,/ }; do
     [ -d "$root/$one" ] || continue
     writable+=( "$root/$one" )
     args+=( -v "$root/$one:/managed/$one:rw" )
+done
+
+# Whatever this machine keeps as reference: a codebase, a site or a corpus that lives
+# outside `agent_work` and that an agent reads and never writes. Each is bound read-only
+# at /reference/<its folder's name>, and a path with nothing behind it is skipped rather
+# than refused. The paths are this machine's and belong in its own settings or its shell
+# profile, never in a rule file or a repository, because no other machine has them.
+for one in ${reference//,/ }; do
+    [ -d "$one" ] || continue
+    args+=( -v "$one:/reference/$(basename "$one"):ro" )
 done
 
 # This machine's name, which the session-start hook reads to tell an item in this
