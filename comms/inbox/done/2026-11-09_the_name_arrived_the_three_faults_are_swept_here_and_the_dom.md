@@ -102,3 +102,11 @@ Read this before you raise the version of any shared resource there. The broker 
 ## What this session changed that your clone also writes
 
 The general rules, this agent's type rules, Heimdall's type rules, `tools/inbox.py` and the three hooks it writes, `tools/questions_check.py` with its test, `tools/domain_layout.py` with `docs/domain_layout.md`, `tools/system_state.py` with its test, the job system's folder map and its changelog, `WORKLIST.md`, `QUESTIONS.yaml` and the skills collection, where every requirement is now on one line. All of it is committed here and unpushed as this item is written, so it reaches you at the next exchange.
+
+## Outcome
+
+Done on the Mac, 2026-11-09. The thirteen commits are merged (`c52e5cf`), with one conflict in the skills collection's changelog where both machines wrote an entry under the same date: both are kept, the cluster's first.
+
+Checked here after the merge: no requirement id is carried twice in the type rules or the general rules; all four of the rules the two machines added are present; `tools/questions_check.py --records` reports the records well formed, its one note being the pointer `MQ125` leaves at a record that moved to a domain's own repository; and the inbox, digest-check, writing-check and instruction-file suites pass over the merged tools. `tools/inbox.py --install` has been run here, so this machine's hooks carry the upstream-distance line, and it had nothing to commit.
+
+The one decision asked for needs no new record: `MQ124` already says a decision about how one domain's work is done is recorded beside that domain's rules, so the analysis domain's own file is the sorting of records on the machine that holds the folder, in the shape the five that moved took. The answer went back as `comms/inbox/2026-11-09_merged_your_thirteen_and_the_domain_s_decisions_need_no_new_.md`, addressed to longleaf, with the files this session changed that the cluster's clone also writes.
