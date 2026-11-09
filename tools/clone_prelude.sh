@@ -99,7 +99,10 @@ clone_rc() {              # [the agent's short name; the one given to clone_clai
     # CLONE_RC_SUFFIX says how this session was started when that is worth seeing on
     # the phone: a session submitted as a job sets `job`, so `Meta-Bob-job` is a
     # compute node and `Meta-Bob` is a terminal somebody is sitting at.
-    printf '%s-%s%s' "${1:-$CLONE_SHORT}" "${CLONE_NAME:-primary}" \
+    # AGENT_MACHINE leads the name where the machine has one, because an agent that
+    # runs on every machine has a session in that list from each of them.
+    printf '%s%s-%s%s' "${AGENT_MACHINE:+$AGENT_MACHINE-}" \
+        "${1:-$CLONE_SHORT}" "${CLONE_NAME:-primary}" \
         "${CLONE_RC_SUFFIX:+-$CLONE_RC_SUFFIX}"
 }
 

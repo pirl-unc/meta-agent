@@ -862,6 +862,12 @@ def main(argv):
             rc = short_name(s, project_key, agent_name)
             if slot:
                 rc = f"{rc}-{slot['name']}"
+            # The machine leads the name. An agent that runs on every machine, which this
+            # one does, has a session in that list from each of them, and nothing else in
+            # the name says which is which. A machine with no name adds nothing.
+            machine = s["config"].get("machine")
+            if machine:
+                rc = f"{machine}-{rc}"
         args = args + ["--remote-control", rc]
 
     # A run's Claude home is fresh: it holds no memory of the real project. It is given

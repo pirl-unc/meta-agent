@@ -48,7 +48,6 @@ image="${AGENT_IMAGE:-agent_base:$version}"
 home_dir="${AGENT_HOME:-$(cd "$here/.." && pwd)/system/homes/meta}"
 root="$(cd "$here/.." && pwd)"
 projects="${PROJECTS:-}"
-remote=(--remote-control "${REMOTE_NAME:-Meta}")
 
 mode=""
 case "${1:-}" in
@@ -94,6 +93,11 @@ else
     echo "         including those only another machine can do. Give it one:" >&2
     echo "         echo 'machine: mac' >> $root/system/config.yaml" >&2
 fi
+
+# The name this session shows on the phone and at claude.ai. It leads with the machine,
+# because this agent runs on every machine and two of its sessions in one list are told
+# apart by nothing else; a machine with no name gives the short name alone.
+remote=(--remote-control "${REMOTE_NAME:-${machine:+$machine-}Meta}")
 
 args+=( -w /workspace "$image" )
 

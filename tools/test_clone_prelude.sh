@@ -89,6 +89,12 @@ check "no destination is bound twice" "$dupes" ""
 check "a session's remote-control name carries its slot" "$(clone_rc Meta)" "Meta-$CLONE_NAME"
 case "$(clone_rc Meta)" in Meta-*) ok "and it begins with the agent's short name" ;;
   *) fail "and it begins with the agent's short name" ;; esac
+# And where the machine has a name, that leads, because this agent runs on every
+# machine and two of its sessions in one phone list are told apart by nothing else.
+check "a named machine leads the remote-control name" \
+    "$(AGENT_MACHINE=longleaf clone_rc Meta)" "longleaf-Meta-$CLONE_NAME"
+check "and a machine with no name adds nothing to it" \
+    "$(AGENT_MACHINE= clone_rc Meta)" "Meta-$CLONE_NAME"
 
 # A session submitted as a job says so in its name, so the phone shows which is which.
 check "a job's name says how it was started" \
