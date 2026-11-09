@@ -23,7 +23,11 @@ others. `--machine NAME` addresses an item to one of them, and the three hooks p
 full only the items for the machine the session is on, which it learns from
 `AGENT_MACHINE`. An item that names no machine is for any of them. An item that names
 another machine is listed on every machine, with the machine it is for, so a name no
-machine answers to is visible rather than hiding the work from everyone.
+machine answers to is visible rather than hiding the work from everyone. An item
+records the machine it was written on as `from_machine:`, which is where an answer
+goes: an answer travels as a new item addressed back to that machine, because the
+item it answers is moved into `done/` by the machine that did it and nobody reads a
+closed item.
 
     inbox.py WORKSPACE --install                 # create comms/{inbox,outbox,clones}, the hook
     inbox.py WORKSPACE --add "Title" [--body-file F | < body] [--priority P]
@@ -1477,8 +1481,18 @@ def add(ws: pathlib.Path, title: str, body: str, priority: str,
     # and the primary, can go and read why (D-272).
     slot = os.environ.get("CLONE_NAME", "")
     who = "meta-agent" + (f" ({slot})" if slot and slot != "primary" else "")
-    text = (f"---\ntitle: {title}\nfrom: {who}\ndate: {today}\n"
-            f"priority: {priority}\n"
+    # The machine this was written on, so an item can be answered where it came from.
+    # An answer travels as a new item addressed back to that machine, because the item
+    # it answers is closed into `done/` by the machine that did it and nobody reads a
+    # closed item. A machine with no name writes no such line, which is the state its
+    # own session reports at its start, and a malformed name writes none either rather
+    # than refusing to write the item at all.
+    sender = os.environ.get("AGENT_MACHINE", "").strip().lower()
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", sender):
+        sender = ""
+    text = (f"---\ntitle: {title}\nfrom: {who}\n"
+            + (f"from_machine: {sender}\n" if sender else "")
+            + f"date: {today}\npriority: {priority}\n"
             + (f"machine: {machine}\n" if machine else "")
             + f"---\n\n{body.rstrip()}\n")
     path.write_text(text)

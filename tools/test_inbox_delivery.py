@@ -269,6 +269,34 @@ def main():
                "and does hold open the session on the machine it names",
                got.stdout + got.stderr)
 
+        # The address an answer goes back to: an item carries the machine it was
+        # written on, because the item an answer closes is moved into done/ by the
+        # machine that did it and nobody reads a closed item.
+        ws8 = tmp / "ws_from_machine"
+        (ws8 / "comms" / "inbox").mkdir(parents=True)
+        os.environ["AGENT_MACHINE"] = "mac"
+        inbox.add(ws8, "An item written on the Mac", "the body", "when-convenient",
+                  machine="longleaf")
+        wrote = sorted((ws8 / "comms" / "inbox").glob("*.md"))[-1].read_text()
+        expect("from_machine: mac" in wrote,
+               "an item records the machine it was written on, as the reply address",
+               wrote.split("---")[1] if "---" in wrote else wrote)
+        expect("machine: longleaf" in wrote,
+               "and still records the machine it is addressed to", wrote)
+        os.environ["AGENT_MACHINE"] = "Not A Name"
+        inbox.add(ws8, "An item written where the name is malformed", "the body",
+                  "when-convenient")
+        wrote = sorted((ws8 / "comms" / "inbox").glob("*.md"))[-1].read_text()
+        expect("from_machine:" not in wrote,
+               "a malformed machine name writes no reply address rather than refusing "
+               "to write the item", wrote)
+        os.environ.pop("AGENT_MACHINE", None)
+        inbox.add(ws8, "An item written on a machine with no name", "the body",
+                  "when-convenient")
+        wrote = sorted((ws8 / "comms" / "inbox").glob("*.md"))[-1].read_text()
+        expect("from_machine:" not in wrote,
+               "and a machine with no name writes none either", wrote)
+
     print()
     if FAILED:
         print(f"{len(FAILED)} check(s) failed")
