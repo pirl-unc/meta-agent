@@ -5,6 +5,10 @@
 # and left alone, because a push that is not a fast-forward is refused by the remote and
 # history is never rewritten in a shared repository.
 #
+# This one only sends. What brings down what another machine pushed is
+# pull_repositories.sh beside it, and four turns of the user's time went on this script
+# being handed over for that job.
+#
 # **On a login node:** on the host, not in an agent session. An agent image carries no
 # ssh, so a container cannot reach GitHub at all. It prints one line per repository and
 # ends with the count pushed.
