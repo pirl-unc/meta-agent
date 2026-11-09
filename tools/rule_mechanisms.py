@@ -116,7 +116,7 @@ def main():
                   "/managed/auditing_agents", "/managed/project_managers",
                   "/presenter_agent", "/raft_assistant_agent", "/gamer_agent",
                   "/managed/agent_resources/skills/repo",
-                  "/managed/agent_resources/images/repo/agent_guard.sh",
+                  "/managed/agent_resources/images/agent_guard.sh",
                   "/managed/agent_resources/jobs/versions/current"]
     ap.add_argument("--rules", nargs="*",
                     default=[str(p) for p in rules if pathlib.Path(p).exists()])

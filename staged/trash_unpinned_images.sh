@@ -53,7 +53,7 @@ if [[ "$listed" != "$readable" ]]; then
     exit 1
 fi
 
-newest="v$(cat "$TREE/meta/agent_def/shared_resources/images/repo/VERSION")"
+newest="v$(cat "$TREE/meta/agent_def/shared_resources/images/VERSION")"
 going=$(echo "$pins" | awk '
     /^image \(/ {in_image = 1; next}
     /^[a-z].*\(/ {in_image = 0}

@@ -238,9 +238,24 @@ def readme_top_level(readme):
 
 
 def bound_paths():
-    """Every container path a registry row or the job system's roles bind."""
+    """Every container path a registry row or a job system role binds.
+
+    The rows live in two kinds of file and not in the domain's repository, which
+    keeps no registry of its own: `meta/agent_registry.yaml` for an agent that
+    belongs to no project, and each project's `meta_data/agent_registry.yaml` for
+    its own agents. The job system's roles are read as well, because an agent's
+    batch session is bound from those and not from the registry row.
+    """
     out = set()
-    files = [META / "agent_registry.yaml", DOMAIN / "agent_registry.yaml"]
+    files = [META / "agent_registry.yaml"]
+    try:
+        listed = yaml.safe_load((META / "docs/projects.yaml").read_text()) or {}
+    except (OSError, ValueError, yaml.YAMLError):
+        listed = {}
+    for project in listed.get("projects") or []:
+        mount = project.get("mount")
+        if mount:
+            files.append(pathlib.Path(mount) / "meta_data/agent_registry.yaml")
     files += sorted((SHARED / "jobs").glob("repo/agents.yaml"))
     files += sorted((SHARED / "jobs").glob("versions/*/agents.yaml"))
     for f in files:
@@ -344,10 +359,17 @@ def doc_drift():
                       "went with the move into one folder per agent."))
 
     # A mount point the image creates that no role binds.
-    try:
-        layer = (SHARED / "images/repo/agent_layer.sh").read_text()
-    except OSError:
-        layer = ""
+    layer_file = SHARED / "images/agent_layer.sh"
+    if not layer_file.is_file():
+        # Reading nothing would empty the list below and report no disagreement, which
+        # is the one answer this check must not give because a file moved. The script
+        # left images/repo/ when that level went, so the path has moved once already.
+        found.append(("the shared install script is not where this check looks",
+                      f"{layer_file} is not there, so which mount points the image "
+                      "makes cannot be read, and this row is unchecked rather than "
+                      "clean. Find the script and correct the path."))
+        return found
+    layer = layer_file.read_text()
     made = set(re.findall(r"(/managed/[A-Za-z0-9_/]+)", layer))
     bound = bound_paths()
     unbound = sorted(m for m in made
@@ -355,9 +377,10 @@ def doc_drift():
     if unbound:
         found.append(("the agent_base image creates mount points no role binds: "
                       + ", ".join(unbound),
-                      "agent_layer.sh makes them and no row of either registry and no "
-                      "role of the job system binds them, so they are empty in every "
-                      "running container. Removing the line is an image release."))
+                      "agent_layer.sh makes them, and no row of this agent's registry, no "
+                      "row of any project's and no role of the job system binds them, so "
+                      "they are empty in every running container. Removing the line is an "
+                      "image release."))
 
     return found
 
