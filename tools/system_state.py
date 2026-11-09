@@ -613,7 +613,10 @@ def review_state(d, ws):
     d = Path(d)
     r = read_yaml(d / "review.yaml") if (d / "review.yaml").exists() else {}
     if not r or ("error" in r and len(r) == 1):
+        # A review.yaml that cannot be read says so. Without the field it read as a
+        # review nobody has written yet, which is the one reading that asks for nothing.
         return {"present": d.is_dir(), "subjects": 0, "status_counts": {}, "last_evaluated": None,
+                "unreadable": r.get("error") if isinstance(r, dict) else None,
                 "evaluator_commits": [], "contract_versions": [], "wrong_audit_type": [], "results": []}
     assessments = r.get("assessments") or []
     counts = {}
@@ -715,7 +718,12 @@ def audit_subtree_state(d, subtree, audit_type, ws):
         })
     counts, closed_counts = {}, {}
     for r in results:
-        k = r.get("status") or "unreadable"
+        # A result the parser could not read and a result it read that records no status
+        # are two different things, and one bucket for both sent an agent to look for a
+        # fault in a file that was exactly as its rules asked: an empty `audit.yaml` is
+        # valid YAML, so it parses to nothing and carries no status. The first is a
+        # broken file and the second is a result still being written.
+        k = "unreadable" if "error" in r else (r.get("status") or "no status recorded")
         counts[k] = counts.get(k, 0) + 1
         if r.get("closed"):
             closed_counts[k] = closed_counts.get(k, 0) + 1
@@ -1391,6 +1399,8 @@ def render_md(state):
         for name, a in p["audits"].items():
             if not a.get("present"):
                 w(f"| {name} | not present | | | | |")
+            elif a.get("unreadable"):
+                w(f"| {name} | unreadable | {a['unreadable']} | | | |")
             elif not a["subjects"]:
                 w(f"| {name} | 0 | | | | |")
             else:

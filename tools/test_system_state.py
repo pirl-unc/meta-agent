@@ -302,6 +302,33 @@ def closed_finding_cases():
     rc += check("NOT_RUN for a mark the picture does not draw is no finding and nothing to close",
                 a["status_counts"] == {"PASS": 1} and a["status_counts_closed"] == {}
                 and a["results"][0]["closed"] is False)
+
+    # An empty result file is valid YAML, so it parses to nothing and carries no status.
+    # Counting it as unreadable sent an agent to look for a fault in a file that was
+    # exactly as its rules asked.
+    def one_file(text):
+        d = pathlib.Path(tempfile.mkdtemp())
+        s = d / "workspace" / "audit" / "figures" / "F31"
+        s.mkdir(parents=True)
+        (s / "audit.yaml").write_text(text)
+        return system_state.audit_subtree_state(d / "workspace" / "audit" / "figures",
+                                                "audit/figures", "figure", d / "workspace")
+
+    a = one_file("")
+    rc += check("a result file that parsed and records no status is counted apart from an unreadable one",
+                a["status_counts"] == {"no status recorded": 1})
+    a = one_file("status: [unclosed\n")
+    rc += check("a result file the parser could not read is counted as unreadable",
+                a["status_counts"] == {"unreadable": 1})
+
+    # The Scientific Context Review writes one file, so an unreadable one used to read
+    # as a review nobody had written, which asks for nothing.
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "review").mkdir(parents=True)
+    (d / "review" / "review.yaml").write_text("assessments: [unclosed\n")
+    r = system_state.review_state(d / "review", d / "workspace")
+    rc += check("an unreadable review file says so rather than reading as no review at all",
+                r["subjects"] == 0 and r.get("unreadable"))
     return rc
 
 
