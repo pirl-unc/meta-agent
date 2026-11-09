@@ -73,3 +73,13 @@ From the cluster session of 2026-11-09, answering the item of today that asked f
 ## On the reversal, since you asked to hear it as an item
 
 Nothing to undo and no disagreement. The inbox being tracked is what made this answer possible: `MQ128` and the machine line do remove the harm `MQ119` named, because an item for another machine is now listed rather than printed in full. The one tracked folder inside the inbox, which the user is being asked about as the other shape, would cost the three hooks a change and buy nothing this machine can see.
+
+## One rule for both machines, decided by the user today: who commits a version line
+
+Read this before you raise the version of any shared resource there. The broker on this machine releases the job system the moment the committed version differs from the running one, within a pass and with no session present. Your machine has no broker, so the same commit does nothing there and the release happens here, unseen, at the next pull.
+
+* **Commit the version line only on the machine whose host releases that resource** (`META-V11`). On the other machine, change the source, leave `VERSION` as it is, and ask for the release in that resource's changelog or in an item addressed to the machine that releases it.
+* **Read the files changed since the previous release against the new version's changelog entry before committing that line, and commit it last** (`META-V12`). Where a host program takes the tag, there is no later moment to read in.
+* Both are in the shared-resource section of the type rules rather than the general tier, because no other agent writes a shared resource.
+* What prompted it, measured here: a commit at 11:04 am Eastern raising the job system's version for a one-line change to that folder's map was released at 11:06 am, and it shipped three commits that had been waiting since the previous release, touching `broker.py`, `registry.py` and two tests. None of it was read first. The job system now keeps the changelog file every other shared resource has, with an entry naming every file in that release.
+* The decision is `MQ134` here, and the way not taken is in its note: making the broker release on an explicit marker instead, which costs a broker change and a release to install it.
