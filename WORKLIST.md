@@ -2,6 +2,10 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## A starting kit for a second story: held until there is one
+
+The story domain has templates for three of the files a new story needs and none for the rest, so a second story would be made by copying "Known" and deleting its content. The author declined to build the kit while the first story is still settling its shape, and the trigger is a second story being named or the layout holding still (the story domain's record of when the kit is built, `SW13`). Nothing waits on it today.
+
 ## The story writing domain: built on the Mac, and two sweeps it leaves for the cluster
 
 This agent's. The domain is built and running: `story-writer-agent-def` beside the clone, five auditors and an editor in `stories/known`, a round that starts containers, merges the audits and commits each agent's folder. Its decisions are in that repository's own `QUESTIONS.yaml`; the layout every domain takes is `docs/domain_layout.md` with `tools/domain_layout.py` checking it.
