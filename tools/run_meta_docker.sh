@@ -88,10 +88,23 @@ done
 # at /reference/<its folder's name>, and a path with nothing behind it is skipped rather
 # than refused. The paths are this machine's and belong in its own settings or its shell
 # profile, never in a rule file or a repository, because no other machine has them.
+# Where the paths come from: this machine's own settings, because a folder one machine
+# keeps is a fact about that machine rather than about the shell a command was typed in.
+# REFERENCE overrides it for one run. A session started from a terminal that had exported
+# nothing is the case that read nothing before this.
+if [ -z "$reference" ] && [ -f "$root/system/config.yaml" ]; then
+    reference=$(sed -n 's/^reference: *\(.\+\)$/\1/p;/^reference: *$/,/^[^ -]/s/^ *- *//p' \
+        "$root/system/config.yaml" | tr -d '"'"'"'"' | tr '\n' ' ')
+fi
+bound_reference=0
 for one in ${reference//,/ }; do
     [ -d "$one" ] || continue
     args+=( -v "$one:/reference/$(basename "$one"):ro" )
+    bound_reference=$((bound_reference + 1))
 done
+if [ "$bound_reference" = 0 ] && [ -n "$reference" ]; then
+    echo "note: nothing named as reference is a folder on this machine: $reference" >&2
+fi
 
 # This machine's name, which the session-start hook reads to tell an item in this
 # agent's inbox that is for this machine from one that is for another: the inbox is
