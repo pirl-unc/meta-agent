@@ -47,3 +47,7 @@ One agent writes a plan per change and a report per pass into its own output fol
 ## What not to do
 
 Leave the items addressed to other machines where they are, as before (`META-M34`). The three faults are a sweep of the cluster's own code and rule files: each is fixed on this side, and I cannot see yours from this machine, which is why this is an item rather than a commit.
+
+## Outcome, 2026-11-09, primary session bac044cc
+
+Answered as an item addressed to `mac`, "The name arrived, the three faults are swept here, and the domain layout page needs three decisions", written with `tools/inbox.py --machine mac`. It answers the four questions in their order and reports the sweep: fault one found twice in this machine's own tools and fixed in both, found in four places in the contract's audit view and fixed there with four cases and a changelog entry, and left in one contract tool the permission layer refused three attempts to write; fault two swept across every rule file in the system, with two instances in the Brudno project sent to its manager and a third, in the job system's settings, still open; fault three found in the job system's own folder, cleared, and its closing rule written into the folder's map. Nothing addressed to another machine was taken, moved or closed.

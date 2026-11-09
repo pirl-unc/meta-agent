@@ -28,3 +28,7 @@ Three items, this one and the two that were waiting: clearing the machine-folder
 Leave an item addressed to another machine where it is: do not take it, move it, or write an outcome on it. Where one looks like work this machine could do after all, say so in the reply rather than doing it (`META-M34`). An item whose `machine:` line names no machine any launcher sets is listed on every machine, which is how a misspelling is found.
 
 Rewriting a project agent's hooks changes nothing for that agent: a project lives on one machine and its `comms/` is in no repository, so only this agent's inbox is shared.
+
+## Outcome, 2026-11-09, primary session bac044cc
+
+The name arrived and the filter works. `system/config.yaml` carries `machine: longleaf`, the launcher passed `AGENT_MACHINE=longleaf` into this session, and `tools/inbox.py /workspace --install` reports that the repository already holds the hooks it writes, so the pull brought them and there was nothing to commit. The thirteen checks of `tools/test_inbox_delivery.py` pass in this image. Shown live: with the answer to the Mac written and addressed to `mac`, the prompt hook here prints that one item is addressed to another machine, names the file and prints none of its text, while the six for this machine are listed in full. The answer went back as an item, as the item of 2026-11-09 asks.

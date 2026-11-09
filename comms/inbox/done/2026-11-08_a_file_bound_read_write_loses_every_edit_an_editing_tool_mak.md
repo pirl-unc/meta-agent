@@ -27,3 +27,11 @@ Measured here, on one file, in this image: the Edit tool changed the inode, the 
 4. **Say in the reply which of the five files had lost a change**, so the user hears it from the machine that can read them.
 
 The launcher now prints a warning naming every writable file bind at the start of a session, so the next session on this machine is told rather than finding out.
+
+## Outcome, 2026-11-09, primary session bac044cc
+
+None of the five files had lost a change. Three of the four project rule files were last written on 2026-10-30 and match their committed content exactly; the Dotti one was written on 2026-11-05 and that change is committed (`4ab65e4`). Heimdall's improvement entries were last written on 2026-10-29 and no scoring round has run since 2026-10-20, so nothing was owed to that file. Every project requirement id this agent's own records name as installed is in its project's file; the only ones missing anywhere are 15 in `docs/decisions.md` that belong to rule files rewritten before the split.
+
+The rule is carried to Heimdall as `HEI-E03` in its type rules, which are in the general definitions rather than the analysis domain as this item says, so it reaches Heimdall on every machine. The shape is put to the user as an ask, with moving the file into a folder bound read-write recommended, because changing a bind another agent reads and a path a dashboard reads is the user's (`GEN-Q04`).
+
+One measurement to add: what fails is a write that renames a new file over the old one, not every write. A write that truncates the file in place reaches the host, which the rewrap of the four project rule files in this session showed: `write_text` left all four inodes unchanged and Git in each project sees the change. So a script may rewrite such a file and only the editing tools may not.

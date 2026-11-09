@@ -2976,3 +2976,29 @@ questions:
     for it would ship at that resource's next release for no gain. One mention stays
     because it is already published, a line in the record of one agent's scope:
     published history is not rewritten.
+
+- id: MQ133
+  question: >-
+    Where does an agent that belongs to no project keep its records, and is a type with
+    no rules of its own listed as a type of the domain?
+  state: open
+  decision: ''
+  decided_by: ''
+  date: ''
+  note: >-
+    What prompted it: the layout every domain is held to, `docs/domain_layout.md`, has
+    five parts, and the analysis domain holds three folders that fit none of them. The
+    gamer's folder holds its shared tools and their tests and no rules, because the rules
+    of that type are written per project. Heimdall's trust records and the improvement
+    entries it keeps for each auditor sit in the domain repository while its type rules
+    are in the general definitions, and the page says a project's content never goes in a
+    domain repository and says nothing about an agent that has no project. The RAFT
+    assistant keeps its rule file, its Claude home, its documents, tools, run script and
+    its `meta_comms/` channel inside the domain repository, which is the shape every
+    agent had before the channels were renamed and before an agent's folder moved beside
+    its project. Three things to settle, in the order they bite: where an agent with no
+    project keeps its records; whether a type with no rules of its own is listed as a
+    type here; and whether the RAFT assistant is moved to the shape the other agents
+    have. Also measured and not a question: the analysis domain has no `QUESTIONS.yaml`,
+    which the page requires, so its decisions are still mixed into this file, and sorting
+    them is a judgment per record rather than a decision to take.

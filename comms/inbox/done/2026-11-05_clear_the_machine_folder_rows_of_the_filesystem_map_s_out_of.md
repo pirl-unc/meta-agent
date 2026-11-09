@@ -52,3 +52,17 @@ Regenerate the state (`tools/system_state.py`) and redraw the map (`diagrams/fil
 This session ran in the Docker recipe on the user's Mac, and `system/`, `analysis_agent_def/` and `/workspace/.trash/` are absent here. The two `release-*.log` files are not in this copy of the repository either: Git ignores them, so they stayed on the cluster. No row has been moved, measured again or confirmed still present.
 
 The item stays open as written. It needs a session on the cluster, and the measurements in it date from 2026-11-05, so read each row again before moving it, `system/scratch/reruns/Brudno_InVivoCART_2026/` and `system/scratch/agent_tmp/` above all.
+
+## Outcome, 2026-11-09, primary session bac044cc
+
+Every row this item names is cleared, into `system/.trash/out_of_date_20261109/` and `/workspace/.trash/out_of_date_20261109/` for the two logs in this agent's own folder, and each was measured again first because the item's numbers were five days old. The state is regenerated and the map redrawn, so what reads as cleared is read from the filesystem.
+
+* The four retired `.git` folders, 2.4 GB today rather than 1.7 GB. The precondition was checked again here: `git bundle verify` reports a complete history for each of the four bundles of 2026-11-03, and each bundle's HEAD is the commit `refs/heads/master` names in the retired folder beside it.
+* The Brudno rerun clone, 3.3 GB today rather than 2.6 GB. The Dotti rerun clone stays, as the item asks.
+* The per-session temporary folders older than two days: 106 folders holding 4.5 GB, against 61 folders and 0.2 GB in the item, so this row grows faster than any other on the list. Beside them, 61 copies of a project's lock, one per session and the oldest from 2026-10-28, which the launcher writes for every session and nothing removes.
+* The retired runner's four job files, and the older job spool, where nothing but a fallback in `tools/launch_agent.py` names `system/jobs` and it applies only to a machine whose config sets no `jobs.spool`.
+* The two image release logs a reader session could not take.
+
+Left as the item left them: the stale mirror clones, which need a decision from the user that has not been put; and the 15 contract releases no project pins, where the item recommends dropping the row.
+
+Two things found while clearing, both recorded for the user rather than acted on: the job system's `site.yaml` names `rerun_root`, `tmp_root` and `trust_homes` under a directory that does not exist, while the launcher writes both reruns and per-session folders under `system/scratch`; and making the launcher clear a lock copy whose session is gone is what would stop that row coming back.
