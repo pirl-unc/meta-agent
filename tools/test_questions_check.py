@@ -120,6 +120,61 @@ def main():
     faults, did = qc.check_project("P", "/nonexistent")
     expect(not did and faults == [], "a project not mounted here is skipped, not failed")
 
+    # This agent's own decision records, which are a different shape.
+    def rec(**kw):
+        base = {"id": "MQ10", "question": "Does the thing happen?", "state": "open"}
+        base.update(kw)
+        return base
+
+    def faults_of(*records):
+        return qc.records_problems({"questions": list(records)})[0]
+
+    def notes_of(*records):
+        return qc.records_problems({"questions": list(records)})[1]
+
+    decided = rec(id="MQ11", state="decided", decision="It happens.",
+                  decided_by="the user", date="2026-11-09")
+    expect(faults_of(rec(), decided) == [],
+           "an open record and a decided one with its date and decider pass")
+
+    two = faults_of(decided, rec(id="MQ11", question="Something else entirely?"))
+    expect(any("id of two records" in x for x in two),
+           "an id two records carry is reported, which is what two machines produce")
+    expect(any("Something else entirely" in x for x in two),
+           "and the report names both questions, so the one to renumber can be told")
+
+    expect(any("carries no date" in x for x in
+               faults_of(rec(id="MQ12", state="decided", decision="It happens.",
+                             decided_by="the user"))),
+           "a decided record with no date is reported")
+    expect(any("who decided it" in x for x in
+               faults_of(rec(id="MQ13", state="decided", decision="It happens.",
+                             date="2026-11-09"))),
+           "a decided record that does not say who decided it is reported")
+    expect(any("decision is empty" in x for x in faults_of(rec(id="MQ14", state="decided"))),
+           "a record whose state is decided and whose decision is empty is reported")
+    expect(any("has a decision filled in" in x for x in
+               faults_of(rec(id="MQ15", state="open", decision="It happens.",
+                             decided_by="the user", date="2026-11-09"))),
+           "a decision filled in under another state is reported")
+    expect(any("has no question" in x for x in faults_of(rec(id="MQ16", question=""))),
+           "a record with no question is reported")
+    expect(any("not one of" in x for x in faults_of(rec(id="MQ17", state="pondering"))),
+           "a state the file does not use is reported")
+    expect(any("no id" in x for x in faults_of(rec(id=""))),
+           "a record with no id is reported by its question")
+
+    pointer = rec(id="MQ18", state="decided", decision="It happens.", decided_by="the user",
+                  date="2026-11-09", replaces="MQ99 in the part about the folder")
+    expect(faults_of(pointer) == [] and any("does not hold" in x for x in notes_of(pointer)),
+           "a reference to a record this file does not hold is a note, not a fault")
+
+    expect(qc.records_problems({"questions": "not a list"})[0],
+           "a file with no questions list is reported rather than read as empty")
+
+    own, _ = qc.check_records(pathlib.Path(__file__).resolve().parent.parent / "QUESTIONS.yaml")
+    expect(own == [], f"this agent's own records pass: {own[:2]}")
+
     print(f"\n{len(FAILED)} failure(s)" if FAILED else "\nall checks passed")
     return 1 if FAILED else 0
 
