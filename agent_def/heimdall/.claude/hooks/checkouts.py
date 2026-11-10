@@ -49,9 +49,14 @@ RECENT_SECONDS = 3600  # how long a released path still counts as this session's
 NO_JOB_STALE = 7200   # a hold that records no job ends after this; see `gone`
 GIT_TRIES = 30
 
-# Paths this mechanism leaves alone: runtime channels, scratch, and the session's own
-# reply draft, none of which two sessions write under one name.
-FREE = ("comms/", "scratch/", ".trash/", "__pycache__/", ".git/", "claude_home/")
+# Paths this mechanism leaves alone: runtime channels, scratch, the session's own reply
+# draft, and the digests, none of which two sessions write under one name. A digest is
+# named for the one session it is written from, so two writers never meet on a file, and
+# the folder grows past the per-path limit below as an agent accumulates sessions. The
+# one roll-up over them is not here: it is a single file rewritten whole at a sleep, and
+# a sleep takes it.
+FREE = ("comms/", "scratch/", ".trash/", "__pycache__/", ".git/", "claude_home/",
+        "digests/")
 FREE_FILES = (".style_draft.md",)
 # Folders the check for an unheld shell write does not walk: `FREE`, and what a read-only
 # bind already protects.

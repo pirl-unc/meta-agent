@@ -100,11 +100,34 @@ def _session_started():
     return 0
 
 
+# The machine this session is on. One inbox is shared between machines, the
+# Meta-Agent's own, because it is tracked in a repository every machine clones, and an
+# item for another machine must not hold this session open over work it cannot do.
+_HERE = (os.environ.get("AGENT_MACHINE") or "").strip().lower()
+
+
+def _machine_of(path):
+    """The machine an item names, lowercased; empty where it names none."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for _i, _line in enumerate(fh):
+                if _i > 12:
+                    break
+                if _line.startswith("machine:"):
+                    return _line.split(":", 1)[1].strip().lower()
+    except OSError:
+        pass
+    return ""
+
+
 _started = _session_started()
 _fresh = []
 if _started:
     import glob as _g
     for _item in sorted(_g.glob(INBOX + "/*.md")):
+        _named = _machine_of(_item)
+        if _HERE and _named and _named != _HERE:
+            continue
         try:
             if os.path.getmtime(_item) > _started:
                 _fresh.append(_item)
@@ -356,6 +379,31 @@ if TRANSCRIPT and os.path.exists(CHECKER):
                 "opening line, after the agent's short name and before the "
                 "run of = characters that brings the line to 69, and keep "
                 "everything else it said.")
+
+# The decision records of the agent whose folder this is, where it keeps them as
+# one file of mappings. Two machines clone that file and each takes the highest
+# number in it plus one, so the same number can be written twice on one day and
+# neither session can see the other's (META-D16). Nothing else reads this file,
+# so a malformed record is found by whoever next needs it. Said, never refused:
+# the fault is in the repository rather than in the message, and a reply held
+# back over it would be the wrong thing handed to the reader.
+_records = os.path.join(AGENT, "QUESTIONS.yaml")
+_records_check = os.path.join(AGENT, "tools", "questions_check.py")
+if os.path.exists(_records) and os.path.exists(_records_check):
+    import subprocess
+    try:
+        _r = subprocess.run([sys.executable, _records_check, "--records", _records],
+                            capture_output=True, text=True, timeout=30)
+    except Exception:
+        _r = None
+    if _r is not None and _r.returncode == 1 and _r.stdout.strip():
+        print("THIS AGENT'S DECISION RECORDS HAVE A FAULT IN THEM:\n\n"
+              + _r.stdout.strip()
+              + "\n\nAn id two records carry is what two machines produce when "
+              "neither has pulled: the record already pushed keeps the number and "
+              "the one arriving second is renumbered, keeping its text, before it "
+              "is pushed (META-D16). Fix it in QUESTIONS.yaml and say in your "
+              "reply what you changed.", file=sys.stderr)
 
 # Every process this hook is part of: itself, its ancestors (Claude, the
 # session wrapper) and its own children. Anything else still writing into the
