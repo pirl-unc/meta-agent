@@ -2824,7 +2824,32 @@ questions:
     are meta_data/, PROJECT_RULES.md and each manager's inbox. On 2026-11-10 the item
     asking each project to track its agents' digests and roll-ups came back from the
     Binder Selection Model's manager for that reason, and none of the four projects could
-    have done it. The two lines went in by a host script the user ran
-    (tools/add_digest_lines_to_project_ignores.py), so nothing is waiting on this; what is
-    open is whether the next such change costs the user a command again. Binding one more
+    have done it. The two lines go in by a host script written for the user to run
+    (tools/add_digest_lines_to_project_ignores.py), which as of 2026-11-10 has not been
+    run: no project's .gitignore holds them yet. What is open is whether the next such
+    change costs the user a command again. Binding one more
     file read-write is a change to a filesystem boundary (META-X01), so it is the user's.
+
+- id: MQ139
+  question: >-
+    Does the Binder Selection Model's analysis agent get a read-only bind on the user's
+    Oberath_2025 folder, and does the bind reach that agent alone or every agent of the
+    project?
+  state: open
+  note: >-
+    On 2026-11-10 the Binder Selection Model's manager asked for a read-only bind on
+    /work/users/d/b/dbortone/Oberath_2025, the user's own supervised binder-ranking model
+    from 2026-09, reporting that the user had asked for it. No agent of any project binds
+    that path today and nothing under /work is bound anywhere, so the folder is
+    unreachable from every container. Binding a new host path is a change to a filesystem
+    boundary (META-X01), so it is the user's. Three things the answer turns on. The folder
+    sits under /work, which is scratch on longleaf rather than lab storage, so a bind to
+    it breaks when the filesystem is purged and the material goes with it. The job
+    system binds a project's named inputs read-only to every agent of that project, which
+    is how the Hess project's two earlier-project inputs reach it, so the unattended route
+    has no way to give the bind to the analysis agent alone; the manager asked for the
+    analysis agent only and declined one for itself (PM-B04). The terminal launcher fills
+    no name from a project's inputs at all, which the Hess project's registry already
+    records as a gap, so that launcher needs the names before any registry row can use
+    one. Nothing waits on the answer: the manager says no step of the project is declared
+    against that material and the eight modelling steps it would bear on are unwritten.
