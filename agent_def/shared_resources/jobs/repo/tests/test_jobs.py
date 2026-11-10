@@ -414,6 +414,20 @@ def main():
         no_inputs.projects["P"] = {k: v for k, v in no_inputs.projects["P"].items() if k != "inputs"}
         expect(not any(str(tmp / "prior") in src for src, _, _ in no_inputs.plan("agent", session=False).binds),
                "a project that names no input locations gets no such bind")
+        # An input folder that is not on this machine, or that a scratch purge has taken:
+        # the row says optional, so the plan leaves it out and every other bind stands.
+        # Nothing checks a source's existence at plan time, so without optional the
+        # session is built and Apptainer refuses it at container creation instead.
+        purged = registry.Registry(code, jobs)
+        purged.projects["P"]["inputs"] = dict(purged.projects["P"]["inputs"],
+                                              gone=str(tmp / "no_such_input"))
+        row = next(b for b in purged.roles["tester"]["binds"] if b.get("each") == "project.inputs")
+        row["optional"] = True
+        kept = purged.plan("agent", session=False).binds
+        expect(not any(str(tmp / "no_such_input") in src for src, _, _ in kept),
+               "an input folder that is not there is left out of the plan where the row is optional")
+        expect((str(tmp / "prior"), str(tmp / "prior"), "ro") in {(s, d, m) for s, d, m in kept},
+               "and the input folder that is there is still bound")
 
         # An agent that watches the whole system reads the one-folder-per-agent tree's
         # machine config, and nothing inside a Claude home there: a session folder in a

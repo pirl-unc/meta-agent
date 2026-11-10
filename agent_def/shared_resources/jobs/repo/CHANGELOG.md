@@ -8,6 +8,12 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.101
+
+- `repo/site.yaml`, which is this machine's own file and is copied into the release rather than exported from the commit: the Binder Selection Model reads one further folder, the user's own binder-ranking model of 2026-09, read-only at its own host path. It is named as a project input so that an unattended step reads what a session started in a terminal reads; the tree's own launcher fills the same name from its `system/config.yaml` (the user, 2026-11-10, MQ139 in meta/QUESTIONS.yaml).
+- `repo/agents.yaml`: the analysis role's layout row for those folders is optional, as every other role's layout row for them already was. The folder above sits on a scratch filesystem, and a purge now leaves the row out instead of building a session Apptainer refuses at container creation.
+- `repo/tests/test_jobs.py`: a check that an input folder which is not there is left out of the plan while the one beside it is still bound.
+
 ## 0.2.100
 
 Released by the broker from the commit that raised the version, within a pass of reading it. Three of the four changes had been waiting for a version line since 0.2.99.

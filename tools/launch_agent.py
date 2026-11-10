@@ -100,7 +100,7 @@ def names_for(config, project_key, lock, lock_copy, run=None, domain=None):
     runs = f"{root}/adversarial_runs"
     if run:
         project = f"{runs}/{run}/project"
-    return {
+    names = {
         "runs": runs,
         "run": f"{runs}/{run}" if run else None,
         "run_id": run,
@@ -126,6 +126,19 @@ def names_for(config, project_key, lock, lock_copy, run=None, domain=None):
         # A folder kept empty, laid read-only over a path an agent must not see.
         "empty": f"{root}/system/scratch/empty",
     }
+    # A project may read further folders that are not its delivered data and not under
+    # root: an earlier project's data, a model the user built before this project
+    # existed. system/config.yaml names each one under the project, and the name is what
+    # a registry row writes its bind with, so the registry still shows every path an
+    # agent of the project can reach (MQ15) and travels to a machine that fills the name
+    # differently. The job system reads the same block and binds every one of them
+    # read-only to each agent of the project (its agents.yaml, `each: project.inputs`).
+    for key, value in (dotted(config, f"projects.{project_key}.inputs") or {}).items() if project_key else []:
+        if key in names:
+            fail(66, f"system/config.yaml: {project_key} names an input {key}, which is "
+                     f"already the name of {names[key]}; give it another name")
+        names[key] = value
+    return names
 
 
 def newest_contract(root, domain):
@@ -225,6 +238,15 @@ def load(project_key, agent_name, lock_copy=None, run=None):
         host = fill(b["from"], names, where)
         if run and b["at"] == "/rerun":
             host = f"{names['run']}/rerun"      # the run's own clone, never production's
+        # A row marked optional is left out when its source is not there, rather than
+        # stopping the start. It is for a folder outside this tree that the project reads
+        # and does not own: a scratch filesystem is purged, a machine the project moves to
+        # has no copy of it, and an agent that cannot read it still has every step that
+        # does not. Apptainer refuses a missing source with its own message and no row
+        # name, so the line below is what says which folder went and why.
+        if b.get("optional") and not pathlib.Path(host).exists():
+            print(f"launch_agent: {where} is left out: {host} is not there", file=sys.stderr)
+            continue
         binds.append((host, fill(b["at"], names, where), b["mode"]))
     image = dotted(lock, "image.path")
     if agent.get("image") and image:

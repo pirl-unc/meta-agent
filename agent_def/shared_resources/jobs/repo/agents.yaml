@@ -94,7 +94,10 @@ roles:
         - {src: "{jobs}", dst: /jobs, mode: ro}
         - {src: "{spool}", dst: "/jobs/spool/{agent}", mode: rw, prepare: sentinel}
         - {src: "{data}", dst: "{data}", mode: ro}
-        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs}
+        # Optional, as every other role's layout row for these folders is: an input that
+        # is not on this machine, or that a scratch purge has taken, leaves the row out
+        # rather than refusing every session of the project.
+        - {src: "{each_input}", dst: "{each_input}", mode: ro, each: project.inputs, optional: true}
         - {src: "{references}", dst: /references, mode: ro, optional: true}
         - {src: "{tools}", dst: "{tools}", mode: ro, optional: true}
 

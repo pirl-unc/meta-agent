@@ -2835,7 +2835,20 @@ questions:
     Does the Binder Selection Model's analysis agent get a read-only bind on the user's
     Oberath_2025 folder, and does the bind reach that agent alone or every agent of the
     project?
-  state: open
+  state: decided
+  decision: >-
+    Yes, read-only, to the project manager and the analysis agent, through the project's
+    own named inputs rather than a path written into the registry. The folder is named
+    `oberath` under the project in this machine's `system/config.yaml` and in the job
+    system's `site.yaml`, and each of the two agents carries one bind row written with
+    that name, so the registry still shows every path an agent of the project can reach
+    and the project travels to a machine that fills the name differently. Both rows are
+    optional: the folder is on scratch, so when it is purged the row is left out with a
+    line saying which folder went, and every session still starts. Nothing there is
+    evidence until a retrieval step writes a file into the project's dataset folder with
+    its source, its date and its checksum, which is a separate request.
+  decided_by: the user
+  date: '2026-11-10'
   note: >-
     On 2026-11-10 the Binder Selection Model's manager asked for a read-only bind on
     /work/users/d/b/dbortone/Oberath_2025, the user's own supervised binder-ranking model
@@ -2853,3 +2866,10 @@ questions:
     records as a gap, so that launcher needs the names before any registry row can use
     one. Nothing waits on the answer: the manager says no step of the project is declared
     against that material and the eight modelling steps it would bear on are unwritten.
+    Two things the work turned up. The terminal launcher filled no name from a project's
+    inputs at all, which the Hess project's registry had already recorded as a gap by
+    writing its two earlier-project folders as literal host paths; it now fills every one
+    of them and refuses a name that is already its own. And the job system plans no
+    unattended session of a project manager in the one-folder-per-agent layout, because
+    its `agents.yaml` gives that role no layout bind list, so such a manager runs only in
+    a terminal.

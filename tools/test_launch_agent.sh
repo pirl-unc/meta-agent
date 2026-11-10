@@ -378,6 +378,44 @@ sed -i 's/v0.1.16/v0.1.15/' "$FP/contract.lock.yaml" "$FP/meta_data/contract.loc
 out="$(SLURM_JOB_ID=4242 FAKE_APPTAINER_LOG="$L" fx)"; st=$?
 [ $st -eq 69 ] && ok "an image older than 0.1.16 is refused" || fail "an old image exits $st" "$out"
 
+# --- a project's further read-only inputs, named in system/config.yaml -------------
+# A project may read a folder that is neither its delivered data nor under the tree: an
+# earlier project's data, or a model the user built before the project existed. The name
+# is what the registry writes the bind with, so the registry still shows every path the
+# agent reaches and the project travels to a machine that fills the name differently.
+cp "$F/system/config.yaml" "$T/config.before"
+cp "$FP/agent_registry.yaml" "$T/registry.before"
+mkdir -p "$T/earlier_model"
+python3 - "$F/system/config.yaml" "$FP/agent_registry.yaml" "$T" <<'PYY'
+import sys, yaml
+cfg, reg, tmp = sys.argv[1], sys.argv[2], sys.argv[3]
+c = yaml.safe_load(open(cfg))
+c["projects"]["Fix_Project_2026"]["inputs"] = {"earlier": f"{tmp}/earlier_model",
+                                               "gone": f"{tmp}/no_such_folder"}
+yaml.safe_dump(c, open(cfg, "w"))
+r = yaml.safe_load(open(reg))
+r["agents"][0]["binds"] += [{"at": "{earlier}", "from": "{earlier}", "mode": "ro"},
+                            {"at": "{gone}", "from": "{gone}", "mode": "ro", "optional": True}]
+yaml.safe_dump(r, open(reg, "w"))
+PYY
+out="$(fx --print-binds)"
+has "a project's named input fills a bind of its own" "$out" "$T/earlier_model:$T/earlier_model:ro"
+hasnt "and the folder that is not there is left out of the binds" "$out" "$T/no_such_folder:$T"
+has "and the start says which row went and why" "$out" "$T/no_such_folder is not there"
+# A name that is already the launcher's own would silently replace it, so it is refused.
+python3 - "$F/system/config.yaml" <<'PYY'
+import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))
+inputs = c["projects"]["Fix_Project_2026"]["inputs"]
+inputs["data"] = inputs.pop("earlier")
+yaml.safe_dump(c, open(sys.argv[1], "w"))
+PYY
+out="$(fx --print-binds)"; st=$?
+[ $st -ne 0 ] && ok "an input named for one of the launcher's own names is refused" || fail "an input named data started" "$out"
+has "and the refusal says which name it collides with" "$out" "already the name of"
+cp "$T/config.before" "$F/system/config.yaml"
+cp "$T/registry.before" "$FP/agent_registry.yaml"
+
 # --- a whole-system agent on the fixture tree, started through the stand-in ---------
 mkdir -p "$F/overseer" "$F/meta/agent_def/shared_resources/images/versions/v0.1.16"
 touch "$F/meta/agent_def/shared_resources/images/versions/v0.1.16/agent_base.sif"
