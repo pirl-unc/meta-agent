@@ -273,6 +273,19 @@ def this_agent() -> pathlib.Path:
         if value:
             path = pathlib.Path(value)
             return path.parent if path.name in ("comms", "meta_comms") else path
+    # Neither variable is set in a terminal session of an agent whose folder sits inside
+    # a project: the launcher passes neither, and the broker passes AGENT_COMMS only
+    # where the channels are bound at /agent_lib/comms. The fallback was /workspace,
+    # which such a project does not bind at all, so writing an ask ended in
+    # "Read-only file system: '/workspace/comms'" and the one route for a decision the
+    # user must make was shut (the Binder Selection Model's manager, 2026-11-10). Take
+    # the first folder above this file that holds its channels instead, which is how the
+    # session-stop hook finds the same folder: the copy that runs inside another agent
+    # sits at <agent>/.claude/hooks/asks.py and this one at <agent>/tools/asks.py.
+    here = pathlib.Path(__file__).resolve()
+    for folder in here.parents:
+        if (folder / "comms").is_dir() or (folder / "meta_comms").is_dir():
+            return folder
     return pathlib.Path("/workspace")
 
 

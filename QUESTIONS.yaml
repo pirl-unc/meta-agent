@@ -2809,3 +2809,22 @@ questions:
     reaching an analysis from the image that installs it, each a mechanism rather than
     this domain's subject. `MQ132` is the same move for the other domain, and `MQ124`
     decided where a domain's decisions live.
+
+- id: MQ138
+  question: >-
+    Is each project's .gitignore bound read-write to the Meta-Agent, the way its
+    PROJECT_RULES.md is?
+  state: ask_after
+  ask_after: >-
+    the next time a project's tracking rules have to change, and the change waits on the
+    user because no session can make it
+  note: >-
+    A project's .gitignore sits at the root of the project folder, which is read-only to
+    every agent of the project and to this agent, whose only writable paths in a project
+    are meta_data/, PROJECT_RULES.md and each manager's inbox. On 2026-11-10 the item
+    asking each project to track its agents' digests and roll-ups came back from the
+    Binder Selection Model's manager for that reason, and none of the four projects could
+    have done it. The two lines went in by a host script the user ran
+    (tools/add_digest_lines_to_project_ignores.py), so nothing is waiting on this; what is
+    open is whether the next such change costs the user a command again. Binding one more
+    file read-write is a change to a filesystem boundary (META-X01), so it is the user's.

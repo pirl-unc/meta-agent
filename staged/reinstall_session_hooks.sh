@@ -1,11 +1,23 @@
 #!/bin/bash
-# Rewrites every agent's hooks and skill links from the Meta-Agent's installer. What
-# it carries now is the check-out hook and its tool, which keep the sessions of one
-# agent from overwriting each other's work, and a link to the session-checkouts skill;
-# it also carries the session-start collision check, which tells a session of an agent
-# type from the same type's session on another project. The check-out hook does nothing
-# in an agent whose folder has no comms/checkouts/, which the launcher creates at the
-# first start of a clone that writes.
+# Rewrites every agent's hooks and skill links from the Meta-Agent's installer, and
+# writes that tree's copy of the three tools an agent runs inside its own container:
+# asks.py, checkouts.py and session_checkout.py. An agent of a project binds none of
+# the Meta-Agent's tree, so those copies are what it runs and a fix at the source
+# reaches them only here.
+#
+# What it carries now:
+#   - the ask tool's fallback for an agent whose folder is inside a project. It was the
+#     literal path /workspace, which such a project does not bind, so writing an ask
+#     ended in "Read-only file system" and every agent of every project had no route
+#     for a decision the user must make (2026-11-10).
+#   - the check-out tool leaving a digests/ folder alone, so a session writing its own
+#     digest is not told to check the path out first.
+#   - the check-out hook and its tool, which keep the sessions of one agent from
+#     overwriting each other's work, and a link to the session-checkouts skill. The
+#     hook does nothing in an agent whose folder has no comms/checkouts/, which the
+#     launcher creates at the first start of a clone that writes.
+#   - the session-start collision check, which tells a session of an agent type from
+#     the same type's session on another project.
 #
 # **On a login node:** on the host, not in an agent session. It prints one line per
 # agent folder and ends with the count. Running it again rewrites the same hook
