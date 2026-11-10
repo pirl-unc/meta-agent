@@ -25,6 +25,12 @@ Two kinds of finding:
   `COM-C14`). A command run in the wrong place fails for want of memory or
   loads a node everyone shares, and the reader should not have to infer the
   place from the command.
+* **a path only an agent's container has.** A block the reader runs that names
+  `/workspace`, `/project`, `/skills`, `/jobs`, `/managed` or another of the
+  mounts a session reads the system through, under a place that is not an agent
+  session (`COM-C26`). None of those names anything in the reader's own shell,
+  so the command fails there with "No such file or directory". Reported for a
+  message, where the block is one the reader pastes.
 * **a block to run with the message going on after it.** The reader acts from
   the bottom of the reply, so what they have to run is the last thing in it
   (`COM-C12`, `COM-O10`, `COM-O13`). This one is about a message: it is reported
@@ -206,6 +212,23 @@ PLACE = re.compile(r"""\*\*[^*]*?\b(
     | on\s+your\s+(?:mac|own\s+machine|laptop)
     )\b[^*]*?\*\*""", re.X | re.I)
 
+# The place that runs a command inside a container, where the agent's own mounts
+# are the paths that exist.
+AGENT_PLACE = re.compile(r"in\s+(?:an|the)\s+(?:\w+\s+){0,3}?agent(?:'s)?\s+session",
+                         re.I)
+
+# The mounts an agent reads the system through: its own folder, the rules, the
+# contract, the skills, the job system. A session sees the whole system by these
+# names and the reader's shell has none of them, so a path under one, in a block
+# the reader pastes, is a command that cannot run (`COM-C26`). A path that
+# already starts with a host directory is left alone by the lookbehind.
+CONTAINER_ROOTS = ("agent_lib", "agent_rules", "claude_home", "contract",
+                   "domain_rules", "general_rules", "heimdall", "jobs", "loki",
+                   "managed", "measured", "mutated_data", "project",
+                   "project_raft", "rerun", "resource_audit", "runs", "skills",
+                   "tree", "workspace")
+CONTAINER_PATH = re.compile(r"(?<![\w/])/(?:" + "|".join(CONTAINER_ROOTS) + r")(?!\w)")
+
 # The terminal the reader works in. A line wider than this wraps where the
 # window ends rather than where the command does.
 MAXCOL = 80
@@ -251,6 +274,20 @@ def _allocation_findings(lines, first_line):
         out.append((n, "work inside an allocation the reader has to hold",
                     "write it as a script and give the sbatch line that submits it",
                     stripped[:80]))
+    return out
+
+
+def _container_path_findings(lines, first_line):
+    """The lines of one handed-over block that name a path only a session has."""
+    out = []
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        for m in CONTAINER_PATH.finditer(line):
+            out.append((first_line + i,
+                        "a path only an agent's container has: write the host path",
+                        m.group(0), stripped[:80]))
     return out
 
 
@@ -449,6 +486,9 @@ def check(text, message=True, names=None, repairs=None):
                            for l in above):
                         last_run_end = n
                         findings.extend(_allocation_findings(block, block_start))
+                        if message and not any(AGENT_PLACE.search(l) for l in above):
+                            findings.extend(
+                                _container_path_findings(block, block_start))
                         if not any(PLACE.search(l) for l in above):
                             findings.append(
                                 (block_start, "a block to run with no place named",

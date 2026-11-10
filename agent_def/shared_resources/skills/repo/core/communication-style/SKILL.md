@@ -195,7 +195,7 @@ When connected prose is appropriate:
 * COM-L19: Where the ids in a draft are of things that carry a stored name, run the repair pass over it rather than writing the words in by hand: `--fix` with the rows that hold those names puts each thing's own words in front of its id, so the same thing reads the same way everywhere (`COM-L07`) and nothing is left to remember. It rewrites no requirement id, because a requirement has no stored name and the right words for it change with the sentence; it quotes that requirement's own first sentence instead, with `--rules`, and leaves the phrasing to the writer.
 
 `check_identifiers.py`, beside this file, finds the places `COM-L06` to
-`COM-L15`, `COM-C01`, `COM-C07`, `COM-C13`, `COM-C22` and, in a message, `COM-K12`, `COM-K13` and `COM-K16` are broken in any text, along with the fixed
+`COM-L15`, `COM-C01`, `COM-C07`, `COM-C13`, `COM-C22` and, in a message, `COM-C26`, `COM-K12`, `COM-K13` and `COM-K16` are broken in any text, along with the fixed
 phrases `COM-F14`, `COM-F17` and `COM-F18` name, and every agent's `Stop` hook
 runs it on the message the session is about to send. `COM-C12`, where the block
 sits, is a rule about a message: the check reports it for the text on stdin and
@@ -327,6 +327,9 @@ instead of inferring it from the command.
 * COM-C23: An allocation a block does open ends when the act that needed the keyboard ends. Leave no shell holding it afterwards, and say in the line above what releases it. A first sign-in handed over as an ordinary start left four allocations running after their sessions had ended, on a partition that gives the reader eight processors in all.
 * COM-C20: Never write "on the host" as the place. It says the command runs outside a container, which is a different question from which node runs it, and a reader given only that lands on a login node. Name the place from `COM-C14`, and add "on the host, not in an agent session" beside it where that distinction matters.
 * COM-C19: Name the place the same way in a script written for the reader to run: in its header comment, in the words of `COM-C14`, beside the command that runs the script.
+* COM-C26: Write every path in a block the reader runs as the path that exists in the place the block names, which for a login node, an interactive session, a batch job or the reader's Mac is the host path. The mounts a session reads the system through, `/workspace`, `/project`, `/skills`, `/contract`, `/jobs`, `/managed`, `/general_rules`, `/agent_rules`, `/domain_rules`, `/agent_lib`, `/claude_home` and the rest, exist only inside that container, so a command naming one fails in the reader's own shell with "No such file or directory".
+* COM-C27: Read the host path off the bind that mounts it rather than rewriting the first segment from memory: `/proc/mounts` inside the session gives the host side of every bind, and `launch_agent.py --print-binds` gives one agent's whole list. A path assembled from what the session remembers of the layout is the one that fails in the reader's shell.
+* COM-C28: Hand over the host form wherever the work can run on the host, and name an agent session as the place only for an act that has to happen inside an agent, which is a session the reader is driving from the keyboard. A tool that writes a file or submits a request runs on a login node, where the reader already is.
 
 ### Keep every line inside the terminal
 

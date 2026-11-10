@@ -142,8 +142,18 @@ def main():
     caught("The fix is in `tools/inbox.py`; you should run "
            "`python3 tools/test_style_hook.py` after.",
            "a command to run, with its path in another clause")
-    passed("**On a login node:** run this.\n\n```bash\npython3 /workspace/tools/pins.py\n```\n",
+    passed("**On a login node:** run this.\n\n```bash\npython3 /proj/agents/meta/tools/pins.py\n```\n",
            "the same command in a block to paste")
+    caught("**On a login node:** run the request:\n\n```bash\n"
+           "python3 /managed/agent_resources/jobs/tools/session.py binder-pm\n```\n",
+           "a mount only the session has, in a block the reader pastes")
+    passed("**On a login node:** run the request:\n\n```bash\n"
+           "J=/proj/agents/meta/agent_def/shared_resources/jobs\n"
+           "python3 $J/tools/session.py binder-pm\n```\n",
+           "the same request written by its host path")
+    passed("**In an agent session:** run the check on the draft:\n\n```bash\n"
+           "python3 /skills/core/communication-style/check_identifiers.py d.md\n```\n",
+           "the agent's own mount in a block typed into an agent session")
     passed("I ran `python3 tools/pins.py` and every project resolved.",
            "a command this session ran itself")
 
