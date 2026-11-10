@@ -2831,3 +2831,28 @@ questions:
     only thing it needed from this repository was the four shared skills it reads
     read-only. What this record does not hold, by `META-D15`: anything about what that
     domain's work is, which is in its own repository.
+
+- id: MQ139
+  question: How is an agent stood up for a project of a domain whose machine has no
+    registry and no job system?
+  state: decided
+  decision: >-
+    The same way as anywhere, with two steps dropped. The type is defined in the domain's
+    repository and the project holds one folder per agent, as the four rule layers
+    already require; what carries the binds is the domain's own run script under
+    `shared_resources/` rather than a registry row, and there is no registry row, no
+    batch-compute step and no inbox item written for an unattended session, because every
+    session of such a machine is one the user sits with. Several agents of one type are
+    numbered folders in the project, the type's name and then that name with a number
+    after it, each with its own output, its own inbox and its own sign-in.
+    `docs/setting_up_an_agent.md` now says so, and the bullet that said a registry row is
+    the only place a bind is written names both cases.
+  decided_by: the Meta-Agent
+  date: '2026-11-10'
+  note: >-
+    What prompted it: a domain on the second machine needed a new agent type with several
+    agents of it running at once, and the setting-up page sent the session to a registry
+    file and a job system that machine has not got. What it cost: nothing yet, because
+    the session reading the page is the one that wrote the domain. Consequences: the page
+    is now read the same way on either machine, and the run script of a domain with no
+    registry is where its binds are read and checked.

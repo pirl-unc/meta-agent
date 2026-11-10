@@ -1,6 +1,6 @@
 # Setting up a new agent
 
-For the Meta-Agent session that has to stand one up inside a domain that already exists. Standing up a whole domain is `setting_up_a_domain.md` beside this page, whose sections on registering a component and on creating each new agent folder's channels and hooks are the same work this page states in full. Every mechanism named here is in force today and was read from the files when this page was written (2026-11-05); the page that owns each fact is named so that this one can be checked rather than believed.
+For the Meta-Agent session that has to stand one up inside a domain that already exists. Standing up a whole domain is `setting_up_a_domain.md` beside this page, whose sections on registering a component and on creating each new agent folder's channels and hooks are the same work this page states in full. Every mechanism named here is in force today and was read from the files when this page was written (2026-11-10); the page that owns each fact is named so that this one can be checked rather than believed.
 
 ## Before anything: is it an agent at all
 
@@ -13,7 +13,7 @@ Creating a major new agent class is proposed, never made (`META-X01`).
 ## What an agent is, mechanically
 
 * **One folder, in one place.** An agent that serves a project has a folder of its own in that project, named after the agent, and that name is what its registry row and the contract's path helper both use. An agent that belongs to no project has a folder outside one: Loki's and Heimdall's are their type folders under `meta/agent_def/`, the Resource Audit's is its own folder there, and the Meta-Agent's is `meta/` itself (`docs/layout.md`).
-* **One registry row, which is the whole write boundary.** Every bind is written out in `meta/agent_registry.yaml` for an agent with no project, and in that project's `meta_data/agent_registry.yaml` for an agent that has one. Nothing else states them, no page copies them, and `launch_agent.py <project> <agent> --print-binds` prints them as the launcher resolves them (`META-R05`).
+* **One place that states every bind, which is the whole write boundary.** On a machine the job system runs, that place is a registry row: `meta/agent_registry.yaml` for an agent with no project, and that project's `meta_data/agent_registry.yaml` for an agent that has one, printed as the launcher resolves them by `launch_agent.py <project> <agent> --print-binds` (`META-R05`). On a machine with no Slurm and no job system, it is the domain's own run script under `<domain>_agent_def/shared_resources/`, which builds the binds from the folders it finds and prints them with `--print`. Either way one file states them, no page copies them, and the mode on each bind is the boundary.
 * **Four rule layers, and a `CLAUDE.md` that holds nothing of its own.** `ALL_AGENT_RULES.md`, then the type's `AGENT_TYPE_RULES.md`, then the domain's refinement of that type where there is one, then the project's `PROJECT_RULES.md` and the agent's own `THIS_AGENTS_RULES.md`. The more general governs where two disagree, and the agent's `CLAUDE.md` imports them in that order (`docs/layout.md`, "The rule layers").
 * **A type folder is looked for in the domain first and in `meta/agent_def/` second.** A type both define has code in both: the general type's and the domain's refinement beside it.
 * **The host is the only committer.** No container holds a project's `.git`. An agent's own folder in a project is committed for it by the host's commit pass; an agent whose folder is inside the Meta-Agent's repository has no `.git` of its own either, and the Meta-Agent commits it from the message that agent leaves.
@@ -41,6 +41,16 @@ Write no claim into it that the agent's code has not demonstrated in the image i
 ### 2. The folder the agent works in
 
 For an agent of a project, the folder in that project, with `output/` shaped as the contract names it for that kind of agent, `lib/` for code it reuses, and `scratch/`. For an agent with no project, the folder outside one. The agent writes its own `THIS_AGENTS_RULES.md`; this agent does not write it for it (`META-R06`).
+
+### Where the domain has no registry and no job system
+
+A domain whose machine runs neither Slurm nor the job system has no registry file and no unattended session. Its own run script under `<domain>_agent_def/shared_resources/` builds each agent's binds from the folders it finds, and every session is one the user sits with.
+
+* The type folder and its rules, the folder the agent works in, the channels and the skills are the same work, in the same order.
+* The registry row and the batch-compute steps do not apply, and neither does the first inbox item written for an unattended session: the user starts the agent and talks to it.
+* What that script decides from a folder's name is what to read before adding a folder to a project: which type's rules the agent is given, which other folders it may write, and where its sign-in is kept.
+* Several agents of one type run at once by having one folder each in the project, the type's name and then that name with a number after it, and each one signs in once in its own Claude home.
+* The check before handing it over is that script's own `--print`, read against what the agent may see, and that domain's test of the script, which says in which mode each folder is bound.
 
 ### 3. The registry row
 
