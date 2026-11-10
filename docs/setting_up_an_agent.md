@@ -48,6 +48,7 @@ A domain whose machine runs neither Slurm nor the job system has no registry fil
 
 * The type folder and its rules, the folder the agent works in, the channels and the skills are the same work, in the same order.
 * The registry row and the batch-compute steps do not apply, and neither does the first inbox item written for an unattended session: the user starts the agent and talks to it.
+* A new agent's `output/` needs one tracked file in it, naming what the folder holds: the guard's marker is ignored, Git carries no empty folder, and a script that finds an agent by that folder finds nothing in a fresh clone.
 * What that script decides from a folder's name is what to read before adding a folder to a project: which type's rules the agent is given, which other folders it may write, and where its sign-in is kept.
 * Several agents of one type run at once by having one folder each in the project, the type's name and then that name with a number after it, and each one signs in once in its own Claude home.
 * The check before handing it over is that script's own `--print`, read against what the agent may see, and that domain's test of the script, which says in which mode each folder is bound.
