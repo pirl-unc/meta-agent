@@ -38,6 +38,7 @@ YAML
     mkdir -p "$tree/system" "$tree/raw_data" \
              "$tree/analyses/Fixture_Project/analysis" \
              "$tree/analyses/Fixture_Project/statistics"
+    : > "$tree/analyses/Fixture_Project/analysis/a_file_it_holds.md"
     cat > "$tree/system/config.yaml" <<YAML
 root: $tree
 projects:
@@ -134,6 +135,16 @@ for name in fix_analyst fix_raw; do
         fails=$((fails + 1))
     fi
 done
+
+# 7b. It says what it found. Arriving in a folder with no idea what is in it is the
+#     next command typed every time, so the name runs it.
+out="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; fix_analyst" 2>/dev/null)"
+if printf '%s' "$out" | grep -qx "a_file_it_holds.md"; then
+    echo "ok   a folder name lists what it found once it is there"
+else
+    echo "FAIL fix_analyst listed nothing: '$out'"
+    fails=$((fails + 1))
+fi
 
 # 8. The two listings stay apart: `agent-names` is the agents you can start, `places` is
 #    the folders you can go to. A folder name in the agent list is read as an agent.

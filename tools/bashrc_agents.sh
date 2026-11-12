@@ -253,7 +253,9 @@ agent-stop() {                   # <name>, as you would type it to agent-job
 # its folder, and `dotti_raw` to the data that lab delivered. RStudio defines the same
 # names as functions, from the same rows, so `dotti_pm` and `dotti_pm()` go to one place.
 #
-# A name goes to a subfolder of its own when you give it one: `dotti_pm output`.
+# A name goes to a subfolder of its own when you give it one: `dotti_pm output`. Each
+# lists what it found once it is there, which is the question you were about to ask.
+# Where the folder is not on this machine, `cd` says so and nothing is listed.
 #
 # A name something else already answers to is left alone, because a shell where `meta`
 # or `tree` has a new meaning is worse than a missing shortcut. `places` names the ones
@@ -271,7 +273,7 @@ else
             continue
         fi
         _AGENT_PLACES_NAMES="$_AGENT_PLACES_NAMES $_name"
-        eval "${_name}() { cd \"${_path}\${1:+/\$1}\" || return 1; }"
+        eval "${_name}() { cd \"${_path}\${1:+/\$1}\" && ls; }"
     done <<< "$_place_table"
 fi
 unset _place_table _name _path _what
