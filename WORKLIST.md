@@ -2,6 +2,15 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## The Hess manager's outbox: eleven answered, three with the user
+
+This agent's. The fourteen items are answered in that manager's inbox, written on 2026-11-11; it closes its own outbox. What is left here:
+
+* **Three asks on the user's page carry what this agent may not decide.** The four projects' image pins moving to v0.1.21, which is what stops the guard warning (`meta-3`); three read-only rows for the Hess manager, the reference store and the two LINE-1 folders (`meta-4`); and the Hess lock's workflow pin at v0.1.6 with the cached tasks recorded beside it (`meta-5`). Each is a lock or a permission, which `GEN-Q04` leaves to the user. When one is answered, make the change and tell that manager through its inbox.
+* **One line the user adds to the Hess project's root ignore file.** `!/*/output/*/verification/*.sh`, beside the two lines that admit the Python and R verification scripts. Two scripts the Reproducibility Audit cites are outside Git without it, and that file is read-only to every agent including this one.
+* **The contract's held list gained three entries and nothing was released.** A figure's image named for the figure, a relative source location resolved against the workspace, and an input declared as project context. The first two are committed in the contract source and ship at the next release; the third is a request. The list stands at 26.
+* **The figure auditor's library fix reaches a project at its next install.** `lib/figure_result.py` reads the image by the name the manifest records. Each project's auditor installs that library into its own subtree, so a project is still reading the old copy until its next audit installs the new one.
+
 ## Five faults found on the other machine's work, three swept here and two still open
 
 This agent's. All five were found while working in a domain that is not the lab's, so each is written here as the fault and not as an account of that work, and that domain keeps its own decisions in its own repository (`META-D15`, `MQ132`). The layout every domain is held to is `docs/domain_layout.md`, with `tools/domain_layout.py` checking it.
