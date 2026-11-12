@@ -139,10 +139,11 @@ done
 # 7b. It says what it found. Arriving in a folder with no idea what is in it is the
 #     next command typed every time, so the name runs it.
 out="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; fix_analyst" 2>/dev/null)"
-if printf '%s' "$out" | grep -qx "a_file_it_holds.md"; then
-    echo "ok   a folder name lists what it found once it is there"
+if [ "$(printf '%s' "$out" | head -1)" = "$t/analyses/Fixture_Project/analysis" ] \
+   && printf '%s' "$out" | grep -qx "a_file_it_holds.md"; then
+    echo "ok   a folder name says where it arrived, then lists what it found"
 else
-    echo "FAIL fix_analyst listed nothing: '$out'"
+    echo "FAIL fix_analyst printed: '$out'"
     fails=$((fails + 1))
 fi
 
