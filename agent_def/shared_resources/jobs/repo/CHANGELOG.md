@@ -8,6 +8,12 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.104
+
+The release pass runs even when the registry does not load, which is the one case that needs it.
+
+- `repo/broker.py`: a registry that cannot be read used to end the pass before the step that installs a new version, so the reader that refuses the registry could not be replaced by the broker that reads it: submissions stopped for every agent until someone ran the release by hand. The release now runs in that branch too, under the same guard that keeps a release problem from stopping the jobs.
+
 ## 0.2.103
 
 An agent bind marked optional, which the launcher has always taken, no longer refuses the whole registry.

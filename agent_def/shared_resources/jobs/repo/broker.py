@@ -1845,6 +1845,13 @@ def one_pass(jobs_dir):
     for spool in spools:
         (spool / ".broker_heartbeat").write_text(f"{time.time():.0f} {socket.gethostname()} {os.getpid()}\n")
     if not REG["reg"]:
+        # A registry that does not load is fixed by releasing the reader that refuses
+        # it, so the release runs before this pass gives up: otherwise the two wait on
+        # each other and every agent's submissions stop until someone releases by hand.
+        try:
+            release_pass(policy, root)
+        except Exception as e:  # a release problem never stops the jobs
+            log(f"release: error: {type(e).__name__}: {e}")
         return policy
     # Stamp every new request before any state is refreshed (stamp()).
     for spool in spools:
