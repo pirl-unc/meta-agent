@@ -17,7 +17,7 @@ This agent's. The `project-cheatsheet` skill, its generator and its self-test ar
 
 This agent's. `tools/places.py` prints both lists from one reading of the registries, and a name means the same thing wherever it is typed: `hess-pm` starts that agent, `hess_pm` takes a shell to its folder, `hess_pm()` takes the RStudio file browser there, and `hess_raw` is the data that lab delivered (`MQ141`, `MQ142`). The shell names come at the next login; `tools/rprofile_agents.R` is what RStudio loads, and it defines nothing outside an interactive session. What is left:
 
-* **The user adds one line to `~/.Rprofile` on the machine that runs RStudio** and sources `tools/test_rprofile_agents.R` in the console, which ends with the count of expectations that failed. Nothing here can run R: this image carries none.
+* **The user runs `bash add_rstudio_names.sh` in `meta/tools/`**, which puts the one line in `~/.Rprofile`, keeps a copy of what that file was and adds nothing twice, and then sources `tools/test_rprofile_agents.R` in the RStudio console, which ends with the count of expectations that failed. Nothing here can run R: this image carries none. The line is handed over as a script because at 78 columns it wrapped in the user's terminal and ran as two commands.
 * **A machine whose tree is not Longleaf's sets `AGENT_TREE` before that line.** The R file falls back to this machine's root, which is the only one it can know.
 
 ## The Hess manager's outbox: eleven answered, three with the user

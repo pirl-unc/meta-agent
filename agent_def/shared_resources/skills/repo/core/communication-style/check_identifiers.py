@@ -15,7 +15,7 @@ Two kinds of finding:
   checks: "the pMHC scoring filter (`RAF-U11`)" passes, "the five RAF-U11
   changes" does not.
 * **a line too long for the terminal.** A line of a block the reader runs that
-  is wider than 80 columns and could have been broken. The window wraps it
+  is wider than 72 columns and could have been broken. The window wraps it
   mid-path and mid-flag, and the reader cannot read back what they are about to
   run. Comments, heredoc content and a line one long path fills are left alone
   (`COM-C07` to `COM-C11`).
@@ -230,8 +230,10 @@ CONTAINER_ROOTS = ("agent_lib", "agent_rules", "claude_home", "contract",
 CONTAINER_PATH = re.compile(r"(?<![\w/])/(?:" + "|".join(CONTAINER_ROOTS) + r")(?!\w)")
 
 # The terminal the reader works in. A line wider than this wraps where the
-# window ends rather than where the command does.
-MAXCOL = 80
+# window ends rather than where the command does. It is narrower than the
+# standard 80 because a pasted block arrives indented by two spaces and the
+# window itself is narrower than 80: a line of 78 wraps mid-command.
+MAXCOL = 72
 
 # The start of a heredoc, whose lines are the content of a file and not commands.
 HEREDOC = re.compile(r"<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?")
