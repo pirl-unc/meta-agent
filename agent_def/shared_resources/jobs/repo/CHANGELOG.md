@@ -8,6 +8,17 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.102
+
+Three answers to the Hess project manager's outbox, and two self-tests that had stopped testing anything.
+
+- `repo/registry.py`: the contract release is resolved only for a registry row that names it. It is the one name filled from the filesystem, and the folder the releases sit in is a host path no agent's container binds, so resolving it for every row refused a manager that asked for one of its own agents' sessions from inside its container: the row being filled was `/claude_home`, which names no contract. The plan built for an agent outside a project registry already resolved it only where a bind or the image needs it. The refusal when nothing resolves now separates a `paths.contracts` that site.yaml does not name from a folder it names that this process cannot read.
+- `repo/broker.py`: the commit pass skips an agent whose own job is still in the queue, not only one with a session open or a fresh session file. A session ends while the steps it submitted go on writing the agent's folder, and the pass then committed a step's output without the manifest that records its checksum: for two minutes one project's repository held an artifact its own manifest contradicted, which is what a corrupted artifact looks like to every reader of the pair. The queue is read rather than the spools' status files, which hold thousands of job folders between them.
+- `repo/tests/test_lock_without_contract.py`: two cases for the above, that a row naming no contract is filled where the releases folder cannot be read, and that a plan binding `/contract` is still refused there, naming the folder.
+- `repo/tests/test_agent_running.py`: four cases for the queue reading, including another agent's job and one of this agent's that has ended.
+- `repo/tools/test_commit_audits.py`: the fixture now creates the contract release its project's lock pins. Without it every plan raised, `audit_binds()` read that as "not plannable here", the pass committed nothing, and eight expectations about what it commits passed or failed on an empty repository.
+- `repo/tools/test_finding_rounds.py`: the contract tools folder lost its `repo/` level in the fold, and the default path still carried it, so the test ended in a traceback before its first case.
+
 ## 0.2.101
 
 - `repo/site.yaml`, which is this machine's own file and is copied into the release rather than exported from the commit: the Binder Selection Model reads one further folder, the user's own binder-ranking model of 2026-09, read-only at its own host path. It is named as a project input so that an unattended step reads what a session started in a terminal reads; the tree's own launcher fills the same name from its `system/config.yaml` (the user, 2026-11-10, MQ139 in meta/QUESTIONS.yaml).

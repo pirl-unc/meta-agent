@@ -359,6 +359,28 @@ def record_allocations(root, min_interval=0):
         log(f"allocation {r['id']} ({r['name']}): {r['state']} in {r['elapsed']}, {r['cpus']} cpu {r['mem']}, maxrss {r['max_rss']}, cpu {r['cpu_time']}")
 
 
+def agent_job_running(spool, queue):
+    """True while a job this agent submitted is still in the queue.
+
+    A session ends while the compute jobs it submitted go on writing the agent's own
+    folder, and the next commit pass then committed a step's output without the manifest
+    that records its checksum: for two minutes the repository held an artifact whose own
+    manifest contradicted it, which is the signature of a corrupted artifact (the Hess
+    manager, 2026-10-30). The queue is read rather than the spools' status files, because
+    the spools hold thousands of job folders and this runs every audit_commit_seconds. A
+    compute job is named `<short name>-<request id>` and a session `<short name>-1`, both
+    built from `Registry.short`, so one prefix covers both.
+    """
+    try:
+        short = REG["reg"].short(agent_name(spool))
+    except (registry_mod.RegistryError, AttributeError, KeyError, SystemExit):
+        return False
+    starts = (f"{short}-", f"{short[:20]}-")
+    return any(q["state"] in ("PENDING", "RUNNING", "CONFIGURING", "COMPLETING")
+               and (q["name"] == short or str(q["name"]).startswith(starts))
+               for q in queue)
+
+
 def agent_running(policy, spool, queue, after=()):
     """Why an agent_session for this spool must wait, or None.
 
@@ -1538,9 +1560,9 @@ def mirror_pass(root):
 
 def audits_pass(policy, root, queue):
     """Every audit_commit_seconds, commit each quiet auditor's results in the
-    project repository (tools/commit_audits.py); an auditor with a Slurm job or
-    a fresh session file is skipped, so nothing is committed under a session
-    that is still writing. A project an analysis loop is running is also skipped
+    project repository (tools/commit_audits.py); an agent with a session open, a
+    fresh session file, or a job of its own still in the queue is skipped, so nothing
+    is committed under a session or a step that is still writing. A project an analysis loop is running is also skipped
     while its `.loop_no_autocommit` marker is fresh: the loop commits its own
     workspace and batches the audit results (D-53).
 
@@ -1556,7 +1578,8 @@ def audits_pass(policy, root, queue):
         return
     stamp.write_text(now() + "\n")
     skip = {spool.name for spool in (root / "spool").glob("*/")
-            if spool.is_dir() and agent_running(policy, spool, queue)}
+            if spool.is_dir() and (agent_running(policy, spool, queue)
+                                   or agent_job_running(spool, queue))}
     commit_quiet(REG["reg"], skip, log=log)
     # An agent that asked for its own folder to be committed is not skipped for being
     # live: it is the writer of that folder and it chose the moment, which is what a

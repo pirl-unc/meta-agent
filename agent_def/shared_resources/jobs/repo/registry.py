@@ -607,8 +607,14 @@ class Registry:
                   f"version is in {self.paths.get('contracts') or 'site.yaml paths.contracts'}")
         newest = self.newest_contract()
         if not newest:
-            _fail(f"{self.lock_file(project)} pins no contract and site.yaml names no "
-                  "paths.contracts, so the contract release to bind cannot be found")
+            named = str(self.paths.get("contracts") or "")
+            if not named:
+                _fail(f"{self.lock_file(project)} pins no contract and site.yaml names no "
+                      "paths.contracts, so the contract release to bind cannot be found")
+            _fail(f"{self.lock_file(project)} pins no contract, and no release is readable in "
+                  f"{named}, which site.yaml's paths.contracts names"
+                  + ("" if Path(named).is_dir() else
+                     ": that folder is a host path, which this process cannot read"))
         return newest
 
     def _registry_fill(self, name, text, run=None):
@@ -624,13 +630,22 @@ class Registry:
                  "homes": f"{runs}/{run}/homes" if run else (self.paths.get("layout_homes") or f"{root}/system/homes"),
                  "runs": runs, "run": f"{runs}/{run}" if run else None, "run_id": run,
                  "spool": f"{self.jobs_dir}/spool",
-                 "contract": self._contract_dir(self._registry_lock_project(name, run), cv),
                  "lock_copy": LOCK_VAR, "empty": EMPTY_VAR, "data": p.get("data"),
                  "references": self.paths.get("references")}
+        # The contract release is resolved only for a row that names it. It is the one
+        # name here that is read off the filesystem, and the folder the releases sit in
+        # is a host path no agent's container binds, so resolving it for every row
+        # refused a manager asking for one of its own agents' sessions from inside its
+        # container: the row being filled was /claude_home (the Hess manager,
+        # 2026-11-12). The plan built for an agent that is not in a project registry
+        # resolves it the same way, when a bind or the image needs it.
         def one(m):
-            v = names.get(m.group(1))
+            key = m.group(1)
+            if key == "contract" and key not in names:
+                names[key] = self._contract_dir(self._registry_lock_project(name, run), cv)
+            v = names.get(key)
             if not v:
-                _fail(f"{name}: nothing on this machine fills {{{m.group(1)}}} in {text}")
+                _fail(f"{name}: nothing on this machine fills {{{key}}} in {text}")
             return str(v)
         return FIELD.sub(one, str(text))
 

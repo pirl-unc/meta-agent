@@ -36,6 +36,10 @@ with tempfile.TemporaryDirectory() as tmp:
     code = tmp / "code"; code.mkdir()
     shutil.copy(Path(__file__).resolve().parents[1] / "agents.yaml", code / "agents.yaml")
     (project / "contract.lock.yaml").write_text(yaml.safe_dump({"contract": {"version": "v0.1.0"}, "image": {"version": "v0.1.0"}}))
+    # The release the lock pins has to be on disk: a plan that cannot resolve it raises,
+    # audit_binds() takes that as "not plannable here" and the pass commits nothing, which
+    # is how every expectation below passed vacuously for a while.
+    (tmp / "resources" / "contracts" / "versions" / "v0.1.0").mkdir(parents=True)
     site = {"paths": {k: str(tmp / k) for k in ("resources", "rerun_root", "trust_homes", "loki_copies", "tools", "references")},
             "projects": {"project": {"path": str(project), "data": str(tmp / "data")}},
             "agents": {"rationale": {"role": "rationale", "setup": str(tmp / "r"), "project": "project"},
