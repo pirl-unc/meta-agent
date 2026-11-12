@@ -2903,3 +2903,35 @@ questions:
     schedule chart the user already opens there, at the cost of a path that names
     the agent rather than the project and that moves if another agent ever keeps it.
     The generator takes the folder as an argument, so either answer costs no code.
+
+- id: MQ141
+  question: Where do the names the user types come from, now that RStudio needs them too?
+  state: decided
+  decision: >-
+    From one file, `tools/places.py`, which reads each project's own
+    `agent_registry.yaml` and this machine's `system/config.yaml` and prints two
+    lists: the agent rows `tools/bashrc_agents.sh` defines a login shell's names from,
+    and the folder rows `tools/rprofile_agents.R` defines an R session's names from.
+    A shell name keeps its hyphen and starts that agent (`hess-pm`); the R name is the
+    same word with underscores and takes the RStudio file browser to that agent's
+    folder (`hess_pm()`). The R file defines nothing unless `interactive()` is true,
+    so no Rscript, no build and no job that computes pays for it. Its functions are
+    attached as `agent_places` rather than written into the global environment, so
+    `rm(list = ls())` does not take them and a name of the user's own is never
+    replaced.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    On 2026-11-12 the user asked for shortcuts to type into RStudio that take the file
+    browser to a folder, as the login shell's names start an agent, and said the two
+    must be defined from one source so they cannot drift apart. Before this the shell
+    names were built by a Python program written inside `bashrc_agents.sh`, which no
+    other reader could call; it moved into `tools/places.py` unchanged in what it
+    prints, and `tools/test_bashrc_agents.sh` still passes every case. Three choices
+    were taken here rather than put to the user: the folder list carries each
+    project's delivered data and the further inputs its machine config names, because
+    those are folders the user opens and no registry row holds them; a name R already
+    answers to is left alone and reported at startup rather than replaced; and the
+    functions move the file browser and return the path, so `setwd(hess_pm())` and
+    `list.files(hess_data())` read as ordinary R, with `hess_pm(cd = TRUE)` doing the
+    `setwd` for the reader who wants it.

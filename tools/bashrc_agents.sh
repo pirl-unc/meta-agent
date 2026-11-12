@@ -93,51 +93,15 @@ _tree_job_run() {                # <name> [--run <run id>] [flags]
 }
 
 # Every agent of every project in the tree, with the name you type, the project folder,
-# the agent's name in that registry, and the name it answers to on the phone when it is
+# the agent's name in that registry, the name it answers to on the phone when it is
 # one a person drives (`-` when it is not). Loki and Heimdall belong to no project and
 # are started for one whose registry says its auditors are tested.
+#
+# The rows are read by tools/places.py, which is also where RStudio reads the folder
+# names it opens (hess-pm starts that agent, hess_pm() goes to its folder), so the two
+# sets of names are built from one reading of the registries and cannot drift apart.
 _agent_rows() {
-    python3 - "$AGENT_TREE" <<'PY'
-import pathlib, sys, yaml
-
-tree = pathlib.Path(sys.argv[1])
-# Where a project keeps its registry is one question with one answer, in the helper every
-# tool asks: its meta_data/ folder, or the project root until its manager has moved it.
-sys.path.insert(0, str(tree / "meta" / "tools"))
-from project_files import project_file
-# The agents a person sits with, and the word their phone name uses.
-DRIVEN = {"analysis": "Analyst", "project_manager": "PM", "raft_run_designer": "RAFT",
-          "presenter": "Presenter", "loki": "Loki", "heimdall": "Heimdall"}
-
-unattached = {}
-meta_reg = tree / "meta" / "agent_registry.yaml"
-if meta_reg.exists():
-    for a in (yaml.safe_load(meta_reg.read_text()) or {}).get("agents") or []:
-        unattached[a.get("name")] = a
-
-rows = []
-for project_dir in sorted(d for d in (tree / "analyses").glob("*") if d.is_dir()):
-    reg = project_file(project_dir, "agent_registry.yaml")
-    if not reg.is_file():
-        continue
-    r = yaml.safe_load(reg.read_text()) or {}
-    if not r.get("job_system"):
-        continue
-    project = project_dir.name
-    short = r.get("short") or project.split("_")[0].lower()
-    entries = list(r.get("agents") or [])
-    if r.get("auditors_tested"):
-        entries += [a for a in (unattached.get("loki"), unattached.get("heimdall")) if a]
-    for a in entries:
-        name = a.get("name")
-        kind = a.get("type") or name
-        cmd = f"{short}-{a.get('short') or name}"
-        word = DRIVEN.get(kind)
-        phone = f"{short.capitalize()}-{word}-job" if word else "-"
-        run = "run" if a.get("needs_run") else "-"
-        rows.append("\t".join((cmd, project, name, phone, run)))
-print("\n".join(rows))
-PY
+    python3 "$AGENT_TREE/meta/tools/places.py" --agents
 }
 
 # One interactive function and one job function per row. Nothing else defines an agent

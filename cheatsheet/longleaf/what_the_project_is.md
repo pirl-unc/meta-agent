@@ -21,6 +21,15 @@ This agent maintains the system that performs, audits, challenges and reviews yo
 * Every decision ever taken here: `meta/QUESTIONS.yaml`
 * What exists right now, generated: `meta/docs/system_state.md`
 
+**Go to a folder in RStudio**
+
+**In an interactive session.** The RStudio console, once `~/.Rprofile` sources `meta/tools/rprofile_agents.R`. Every agent folder, project and dataset has a name: `hess_pm()` is the Hess manager's, `hess_data()` the data that lab delivered.
+
+```r
+places()
+hess_pm()
+```
+
 **Start an agent at the keyboard**
 
 **On a login node.** It opens a tmux session holding an allocation and the container. Run it again while one is open and the next session is a reader.

@@ -52,7 +52,10 @@ meta/
 │                             #   pins.py, repin_image.py, image_names.py,
 │                             #   live_sessions.py, system_state.py, project_paths.py,
 │                             #   skill_use.py (which skill each session loaded, and
-│                             #   what the load cost), rule_use.py (the same for rules)
+│                             #   what the load cost), rule_use.py (the same for rules),
+│                             #   places.py (the names the user types, read by
+│                             #   bashrc_agents.sh for the terminal and by
+│                             #   rprofile_agents.R for RStudio's file browser)
 │                             #   (where a project keeps each thing, in either shape),
 │                             #   agent_registry.py (what a project's own registry says)
 ├── comms/                    # this agent's own channels: inbox/, which is tracked, and
