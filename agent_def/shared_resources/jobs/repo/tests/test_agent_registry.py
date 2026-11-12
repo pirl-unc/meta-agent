@@ -189,6 +189,29 @@ def main():
         expect(refused(lambda: build(Path(td), bad), "no machine fills"),
                "a row naming something no machine fills is refused")
 
+    # A row marked optional: the registry every machine reads holds a folder one machine
+    # has and another does not, so the row is taken and left out of the plan where its
+    # source is missing, rather than refusing the whole registry and stopping every
+    # agent's submissions.
+    opt = yaml.safe_load(yaml.safe_dump(REGISTRY))
+    opt["agents"][0]["binds"].append(
+        {"at": "/startup", "from": "{root}/not_on_this_machine", "mode": "rw", "optional": True})
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), opt)
+        plan = reg.plan("p-worker", session=True)
+        expect(not any(dst == "/startup" for _s, dst, _m in plan.binds),
+               "an agent bind marked optional whose source is not there is left out of the plan")
+        expect(any(dst == "/project" for _s, dst, _m in plan.binds),
+               "every other row of that agent still stands")
+    there = yaml.safe_load(yaml.safe_dump(REGISTRY))
+    there["agents"][0]["binds"].append(
+        {"at": "/startup", "from": "{project}", "mode": "rw", "optional": True})
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), there)
+        plan = reg.plan("p-worker", session=True)
+        expect(any(dst == "/startup" for _s, dst, _m in plan.binds),
+               "an optional row whose source is there is bound like any other")
+
     nohome = yaml.safe_load(yaml.safe_dump(REGISTRY))
     nohome["agents"][1]["binds"] = [b for b in nohome["agents"][1]["binds"] if b["at"] != "/claude_home"]
     with tempfile.TemporaryDirectory() as td:

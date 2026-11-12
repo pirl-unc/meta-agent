@@ -8,6 +8,13 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.103
+
+An agent bind marked optional, which the launcher has always taken, no longer refuses the whole registry.
+
+- `repo/registry.py`: a row of an agent's own registry may say `optional`, and the plan leaves that row out when its source is not there, which is what `launch_agent.py` does with the same row. Until now the reader took only `at`, `from`, `mode` and `jobs`, so one such row in one project's registry refused every registry this reader loads: no session of any agent could be asked for, on a machine where four were waiting on their inboxes, and the message named the row without saying that the key is the fault. The registry every machine reads holds folders one machine has and another does not, which is what the key is for.
+- `repo/tests/test_agent_registry.py`: two cases, that an optional row whose source is missing is left out of the plan while every other row of that agent stands, and that one whose source is there is bound like any other.
+
 ## 0.2.102
 
 Three answers to the Hess project manager's outbox, and two self-tests that had stopped testing anything.

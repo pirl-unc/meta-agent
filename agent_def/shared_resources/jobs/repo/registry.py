@@ -36,6 +36,11 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 KINDS = {"default", "r_step", "audit_subject", "rerun", "agent_session"}
 ROLE_KEYS = {"image", "kinds", "copies", "threads", "rerun", "binds", "layout", "workdir", "description"}
 BIND_KEYS = {"src", "dst", "mode", "prepare", "optional", "each", "copy_only"}
+# What a row of an agent's own registry may say. `optional` leaves the row out when its
+# source is not there, which is what the launcher does with it: a folder outside this
+# tree that one machine has and another does not, bound by a registry every machine
+# reads.
+REGISTRY_BIND_KEYS = {"at", "from", "mode", "jobs", "optional"}
 SITE_AGENT_KEYS = {"role", "setup", "layout_setup", "project", "image_version", "lists",
                    "needs_project", "interactive_cpus", "home"}
 SYMBOLS = {"setup", "agent", "agent_folder", "project", "data", "contract", "skills", "jobs",
@@ -451,8 +456,8 @@ class Registry:
                 if e["workdir"] not in ats:
                     _fail(f"{what} works at {e['workdir']}, which it does not bind")
                 for b in e["binds"]:
-                    if set(b) - {"at", "from", "mode", "jobs"} or b.get("mode") not in ("ro", "rw"):
-                        _fail(f"{what}: bind {b} is not at, from, mode ro|rw and jobs")
+                    if set(b) - REGISTRY_BIND_KEYS or b.get("mode") not in ("ro", "rw"):
+                        _fail(f"{what}: bind {b} is not at, from, mode ro|rw, jobs and optional")
                     for field in (b["at"], b["from"]):
                         unknown = set(FIELD.findall(str(field))) - REGISTRY_NAMES
                         if unknown:
@@ -523,8 +528,8 @@ class Registry:
             if "/claude_home" not in ats:
                 _fail(f"{what} binds no /claude_home")
             for b in e["binds"]:
-                if set(b) - {"at", "from", "mode", "jobs"} or b.get("mode") not in ("ro", "rw"):
-                    _fail(f"{what}: bind {b} is not at, from, mode ro|rw and jobs")
+                if set(b) - REGISTRY_BIND_KEYS or b.get("mode") not in ("ro", "rw"):
+                    _fail(f"{what}: bind {b} is not at, from, mode ro|rw, jobs and optional")
                 for field in (b["at"], b["from"]):
                     unknown = set(FIELD.findall(str(field))) - REGISTRY_NAMES
                     if unknown:
@@ -1156,6 +1161,11 @@ def _registry_plan_impl(self, name, session, project_key, home_key, rerun_key, j
         src, dst = self._registry_fill(name, b["from"], run), self._registry_fill(name, b["at"], run)
         if run and dst == "/rerun":
             src = f"{self._run_dir(run)}/rerun"
+        # A row marked optional is left out when its source is not there, rather than
+        # stopping the plan, which is what the launcher does with the same row. Apptainer
+        # refuses a missing source with no row name, so the agent would start nowhere.
+        if b.get("optional") and src not in (EMPTY_VAR, LOCK_VAR) and not os.path.exists(src):
+            continue
         if dst == "/claude_home":
             src = src if session else (job_home or "${JOB_HOME}")
             plan.claude_home = src
