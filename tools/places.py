@@ -9,16 +9,20 @@ login and in RStudio at your next start, with nothing edited here.
 
     python3 tools/places.py                 # the folder names, with their paths
     python3 tools/places.py --places        # the same, as name<TAB>path<TAB>what, for a program
-    python3 tools/places.py --agents        # the agent rows bashrc_agents.sh defines its names from
+    python3 tools/places.py --agents        # the agent rows, as name<TAB>project<TAB>agent<TAB>phone<TAB>run
+    python3 tools/places.py --both          # both, under a `#agents` and a `#places` line
 
 Two readers:
 
-* `tools/bashrc_agents.sh` asks for `--agents` and defines one shell function per row,
-  which is how `hess-pm` starts the Hess project manager.
-* `tools/rprofile_agents.R` asks for `--places` and defines one R function per row, which
-  is how `hess_pm()` takes the RStudio file browser to that agent's folder. A shell name
-  is written with hyphens and an R name with underscores, because R reads a hyphen as
-  subtraction; they are otherwise the same name.
+* `tools/bashrc_agents.sh` asks for both. The agent rows give the names that start an
+  agent, written with hyphens: `hess-pm` opens a session of the Hess project manager. The
+  folder rows give the names that go to a folder, written with underscores: `hess_pm`
+  changes directory to that agent's folder and `hess_raw` to the data that lab delivered.
+* `tools/rprofile_agents.R` asks for `--places` and defines the same folder names as R
+  functions, so `hess_pm()` takes the RStudio file browser where `hess_pm` takes a shell.
+
+So one word means one thing in both places: a hyphen starts an agent, an underscore goes
+to a folder, and the pair is typed the same way in the terminal and in RStudio.
 
 AGENT_TREE names the tree to read, for the tests and for a second clone; a shell that
 names none gets this machine's.
@@ -103,7 +107,7 @@ def place_rows(tree):
     """
     config = _yaml(tree / "system" / "config.yaml")
     root = pathlib.Path(config.get("root") or tree)
-    rows = [("tree", root, "everything the agents work in"),
+    rows = [("agent_work", root, "everything the agents work in"),
             ("meta", root / "meta", "the Meta-Agent: the rules, the skills, the job system")]
     spool = (config.get("jobs") or {}).get("spool")
     if spool:
@@ -119,8 +123,8 @@ def place_rows(tree):
                          f"its {name.replace('_', ' ')}"))
         settings = (config.get("projects") or {}).get(project_dir.name) or {}
         if settings.get("data"):
-            rows.append((f"{short}_data", pathlib.Path(settings["data"]),
-                         "the data the collaborator delivered"))
+            rows.append((f"{short}_raw", pathlib.Path(settings["data"]),
+                         "the raw data the collaborator delivered"))
         for key, path in sorted((settings.get("inputs") or {}).items()):
             rows.append((f"{short}_{key}", pathlib.Path(path), "a further input it reads"))
     return _unique(rows)
@@ -146,6 +150,14 @@ def main(argv):
     if "--agents" in argv:
         print("\n".join("\t".join(r) for r in agent_rows(tree)))
         return 0
+    if "--both" in argv:
+        # One reading for a shell that defines both sets of names, because a login pays
+        # for every start of this program.
+        print("#agents")
+        print("\n".join("\t".join(r) for r in agent_rows(tree)))
+        print("#places")
+        print("\n".join(f"{n}\t{p}\t{w}" for n, p, w in place_rows(tree)))
+        return 0
     rows = place_rows(tree)
     if "--places" in argv:
         print("\n".join(f"{n}\t{p}\t{w}" for n, p, w in rows))
@@ -153,8 +165,8 @@ def main(argv):
     width = max((len(n) for n, _, _ in rows), default=0)
     for name, path, what in rows:
         print(f"{name.ljust(width)}  {path}")
-    print(f"\n{len(rows)} folder(s). In RStudio the name is written with underscores and "
-          "typed as a function: hess_pm()")
+    print(f"\n{len(rows)} folder(s). The name goes to the folder, in a shell as hess_pm "
+          "and in RStudio as hess_pm()")
     return 0
 
 

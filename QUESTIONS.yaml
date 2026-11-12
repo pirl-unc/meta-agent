@@ -2935,3 +2935,26 @@ questions:
     functions move the file browser and return the path, so `setwd(hess_pm())` and
     `list.files(hess_data())` read as ordinary R, with `hess_pm(cd = TRUE)` doing the
     `setwd` for the reader who wants it.
+
+- id: MQ142
+  question: How is a folder's name spelled, now that a shell goes there as well as RStudio?
+  state: decided
+  decision: >-
+    One word, two endings. A hyphen starts an agent and an underscore goes to a folder:
+    `dotti-pm` opens a session of the Dotti project manager, `dotti_pm` takes a shell to
+    its folder, and `dotti_pm()` takes the RStudio file browser to the same place. The
+    raw data a collaborator delivered is `<short>_raw`, so `dotti_raw` and `dotti_raw()`,
+    and the root everything sits under is `agent_work` rather than `tree`, which a shell
+    already has a command for. A shell name that something else already answers to is
+    left alone rather than replaced, which today is `meta` alone, and `places` names
+    the ones it left. This supersedes the part of `MQ141` that gave the shell no folder
+    names and called the delivered data `<short>_data`, and nothing else in it.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The first shape had the shell starting agents and RStudio opening folders, which
+    left the user typing a path in the terminal for the folder they could reach by name
+    one window over. Both lists still come from one reading of the registries in
+    `tools/places.py`, so the pair cannot drift apart. `agent-names` lists the agents
+    you can start and `places` the folders you can go to, each leaving the other's names
+    out, because a folder name printed among the agents reads as an agent.

@@ -81,11 +81,13 @@ expect(by_name.get("fix_pm", "").endswith("Fixture_Project/project_manager"),
        "that name is the manager's own folder inside the project")
 expect(by_name.get("fix") == str(root / "analyses" / "Fixture_Project"),
        "the project's short name alone is the project folder")
-expect(by_name.get("fix_data") == "/elsewhere/data/Fixture_Project",
-       "the data the collaborator delivered has a name, from the machine's own config")
+expect(by_name.get("fix_raw") == "/elsewhere/data/Fixture_Project",
+       "the raw data the collaborator delivered has a name, from the machine's own config")
 expect(by_name.get("fix_earlier_study") == "/elsewhere/archive/Earlier",
        "a further input the config names has a name too")
 expect(by_name.get("meta") == str(root / "meta"), "the Meta-Agent's folder has a name")
+expect(by_name.get("agent_work") == str(root),
+       "the root everything sits under has a name that no shell command already uses")
 expect(by_name.get("references") == "/elsewhere/references",
        "a shared input outside the tree has a name")
 expect(by_name.get("spool", "").endswith("jobs/spool"),
@@ -129,17 +131,26 @@ expect("fix_analyst" in names(places.place_rows(older)),
 
 bare = fixture(config=False)
 bare_names = names(places.place_rows(bare))
-expect("fix_pm" in bare_names and "fix_data" not in bare_names,
+expect("fix_pm" in bare_names and "fix_raw" not in bare_names,
        "without a machine config the agents' folders are still named and the data is not")
 
 # ---------------------------------------------------------- what the two readers run
 
-for flag, wanted in (("--places", "fix_pm\t"), ("--agents", "fix-pm\t")):
+for flag, wanted in (("--places", "fix_pm\t"), ("--agents", "fix-pm\t"),
+                     ("--both", "#agents\nfix-pm\t")):
     out = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("places.py")), flag],
                          capture_output=True, text=True, env={"AGENT_TREE": str(root),
                                                               "PATH": "/usr/bin:/bin"})
     expect(out.returncode == 0 and wanted in out.stdout,
            f"{flag} prints tab-separated rows for the file that reads it")
+
+out = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("places.py")), "--both"],
+                     capture_output=True, text=True,
+                     env={"AGENT_TREE": str(root), "PATH": "/usr/bin:/bin"})
+expect(out.stdout.count("#agents") == 1 and out.stdout.count("#places") == 1
+       and out.stdout.index("#agents") < out.stdout.index("#places"),
+       "--both marks where one table ends and the other begins, which is how a shell "
+       "splits them")
 
 print(f"\n{len(FAILED)} expectation(s) failed")
 sys.exit(1 if FAILED else 0)

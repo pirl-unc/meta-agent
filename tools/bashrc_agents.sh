@@ -92,16 +92,19 @@ _tree_job_run() {                # <name> [--run <run id>] [flags]
     python3 "$AGENT_JOBS/tools/session.py" "${pass[@]}"
 }
 
-# Every agent of every project in the tree, with the name you type, the project folder,
-# the agent's name in that registry, the name it answers to on the phone when it is
-# one a person drives (`-` when it is not). Loki and Heimdall belong to no project and
-# are started for one whose registry says its auditors are tested.
+# Both tables, in one reading, because a login pays for every start of a program.
 #
-# The rows are read by tools/places.py, which is also where RStudio reads the folder
-# names it opens (hess-pm starts that agent, hess_pm() goes to its folder), so the two
-# sets of names are built from one reading of the registries and cannot drift apart.
-_agent_rows() {
-    python3 "$AGENT_TREE/meta/tools/places.py" --agents
+# The agent rows carry the name you type, the project folder, the agent's name in that
+# registry, the name it answers to on the phone when it is one a person drives (`-` when
+# it is not), and whether it works on one adversarial run. Loki and Heimdall belong to no
+# project and are started for one whose registry says its auditors are tested. The folder
+# rows carry a name, its path and what it is.
+#
+# tools/places.py is where RStudio reads the folder rows too, so one word means one thing
+# wherever it is typed: hess-pm starts that agent, hess_pm goes to its folder here, and
+# hess_pm() goes to the same folder in RStudio's file browser.
+_name_tables() {
+    python3 "$AGENT_TREE/meta/tools/places.py" --both
 }
 
 # One interactive function and one job function per row. Nothing else defines an agent
@@ -112,11 +115,13 @@ _agent_rows() {
 # are spared the read and anything it would print.
 if [[ $- != *i* ]]; then
     :
-elif ! _agent_table="$(_agent_rows 2>&1)" || [ -z "$_agent_table" ]; then
-    echo "bashrc_agents: the tree's registries could not be read, so no agent name was" >&2
-    echo "defined. agent-run and agent-job still work. The reason:" >&2
-    printf '%s\n' "$_agent_table" >&2
+elif ! _both_tables="$(_name_tables 2>&1)" || [ -z "$_both_tables" ]; then
+    echo "bashrc_agents: the tree's registries could not be read, so no agent name and no" >&2
+    echo "folder name was defined. agent-run and agent-job still work. The reason:" >&2
+    printf '%s\n' "$_both_tables" >&2
 else
+    _agent_table="$(printf '%s\n' "$_both_tables" | sed -n '/^#agents$/,/^#places$/p' | grep -v '^#')"
+    _place_table="$(printf '%s\n' "$_both_tables" | sed -n '/^#places$/,$p' | grep -v '^#')"
     while IFS=$'\t' read -r _cmd _project _agent _phone _run; do
         [ -n "$_cmd" ] || continue
         _job=_tree_job; [ "$_run" = "run" ] && _job=_tree_job_run
@@ -128,7 +133,7 @@ else
         fi
     done <<< "$_agent_table"
 fi
-unset _agent_table _cmd _project _agent _phone _run _job
+unset _both_tables _agent_table _cmd _project _agent _phone _run _job
 
 # The Meta-Agent, which belongs to no project and so is started by its name alone. It
 # lives in the tree, so both of its names go through the tree's launcher, which is the
@@ -175,8 +180,14 @@ _agent_group() {
 agent-names() {
     local all names n last="" line="" example=""
     all="$(declare -F | awk '{print $3}' \
-        | grep -vE '^(_|agent-job$|agent-run$|agent-stop$|agent-names$|agent-list$|list-agents$|cmnds$|meta-job-stop$)' \
+        | grep -vE '^(_|agent-job$|agent-run$|agent-stop$|agent-names$|agent-list$|list-agents$|cmnds$|meta-job-stop$|places$)' \
         | sort)"
+    # A folder name is not an agent name, and `places` is where those are listed. The
+    # name of a folder that is also an agent, such as `meta`, was never defined as a
+    # folder here and stays in this list.
+    if [ -n "${_AGENT_PLACES_NAMES:-}" ]; then
+        all="$(printf '%s\n' "$all" | grep -vxF -f <(printf '%s\n' $_AGENT_PLACES_NAMES))"
+    fi
     names=""
     while read -r n; do
         [ -n "$n" ] || continue
@@ -234,4 +245,51 @@ agent-stop() {                   # <name>, as you would type it to agent-job
     echo "stopping: $ids"
     # shellcheck disable=SC2086
     scancel $ids
+}
+
+# The folders you go to, one name for each, from the same reading of the registries that
+# gave the names above. A hyphen starts an agent and an underscore goes to its folder:
+# `dotti-pm` opens a session of the Dotti project manager, `dotti_pm` takes this shell to
+# its folder, and `dotti_raw` to the data that lab delivered. RStudio defines the same
+# names as functions, from the same rows, so `dotti_pm` and `dotti_pm()` go to one place.
+#
+# A name goes to a subfolder of its own when you give it one: `dotti_pm output`.
+#
+# A name something else already answers to is left alone, because a shell where `meta`
+# or `tree` has a new meaning is worse than a missing shortcut. `places` names the ones
+# that were left alone, at the end of its list.
+_AGENT_PLACES_TAKEN=""
+_AGENT_PLACES_NAMES=""
+
+if [[ $- != *i* ]] || [ -z "${_place_table:-}" ]; then
+    :
+else
+    while IFS=$'\t' read -r _name _path _what; do
+        [ -n "$_name" ] || continue
+        if type "$_name" >/dev/null 2>&1; then
+            _AGENT_PLACES_TAKEN="$_AGENT_PLACES_TAKEN $_name"
+            continue
+        fi
+        _AGENT_PLACES_NAMES="$_AGENT_PLACES_NAMES $_name"
+        eval "${_name}() { cd \"${_path}\${1:+/\$1}\" || return 1; }"
+    done <<< "$_place_table"
+fi
+unset _place_table _name _path _what
+
+# The folders you can go to, all of them or the ones whose name or path carries the text
+# you give: `places hess`. It reads the registries again, so it shows what exists now.
+places() {
+    local name path what
+    while IFS=$'\t' read -r name path what; do
+        [ -n "$name" ] || continue
+        if [ -n "${1:-}" ] && [[ "$name" != *"$1"* && "$path" != *"$1"* ]]; then
+            continue
+        fi
+        printf '%-26s %s\n' "$name" "$path"
+    done < <(python3 "$AGENT_TREE/meta/tools/places.py" --places)
+    if [ -n "$_AGENT_PLACES_TAKEN" ]; then
+        echo
+        echo "no folder name here, because each already does something else in a shell:"
+        echo "  $_AGENT_PLACES_TAKEN"
+    fi
 }

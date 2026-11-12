@@ -10,16 +10,20 @@
 # is left as it was.
 #
 # hess_pm() takes the file browser to the Hess project manager's folder, meta() to the
-# Meta-Agent's, hess_data() to the data the Hess lab delivered. places() lists them all.
-# Each returns its path, so setwd(hess_pm()) and list.files(hess_data()) read as ordinary
-# R, and hess_pm(cd = TRUE) does the setwd for you.
+# Meta-Agent's, hess_raw() to the raw data the Hess lab delivered. places() lists them.
+# Each returns its path, so setwd(hess_pm()) and list.files(hess_raw()) read as ordinary
+# R, and hess_pm(cd = TRUE) does the setwd for you. A name goes to a subfolder of its own
+# when you give it one, as in a shell: hess_pm("output").
 #
-# The names come from tools/places.py beside this file, which is also where the terminal
-# reads the names it starts agents with: a project's own agent_registry.yaml, and this
-# machine's system/config.yaml for the data each project was given. So the two sets of
-# names cannot drift apart, and a new agent in a registry has its name here at your next
-# start. A shell name is written with hyphens (hess-pm starts that agent) and an R name
-# with underscores (hess_pm() goes to its folder), because R reads a hyphen as minus.
+# The names come from tools/places.py beside this file, which is where the terminal reads
+# its names too: a project's own agent_registry.yaml, and this machine's
+# system/config.yaml for the data each project was given. So a name means the same thing
+# in both places and a new agent in a registry has its name here at your next start.
+#
+# A hyphen starts an agent and an underscore goes to a folder: hess-pm opens a session of
+# the Hess project manager in a terminal, hess_pm takes a shell to its folder, and
+# hess_pm() takes the RStudio file browser there. R reads a hyphen as minus, which is why
+# the two are spelled apart.
 #
 # The functions are attached as "agent_places" rather than written into the global
 # environment, so rm(list = ls()) does not take them with it and anything of your own
@@ -37,16 +41,17 @@ if (interactive()) {
     place_function <- function(path, what) {
       force(path)
       force(what)
-      function(cd = FALSE) {
-        if (!dir.exists(path)) {
-          say("no folder is at ", path, " on this machine")
+      function(sub = NULL, cd = FALSE) {
+        where <- if (is.null(sub) || !nzchar(sub)) path else file.path(path, sub)
+        if (!dir.exists(where)) {
+          say("no folder is at ", where, " on this machine")
         } else if (requireNamespace("rstudioapi", quietly = TRUE) &&
                    rstudioapi::isAvailable()) {
-          rstudioapi::filesPaneNavigate(path)
+          rstudioapi::filesPaneNavigate(where)
         }
-        if (isTRUE(cd)) setwd(path)
-        message(path)
-        invisible(path)
+        if (isTRUE(cd)) setwd(where)
+        message(where)
+        invisible(where)
       }
     }
 

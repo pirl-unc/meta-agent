@@ -21,13 +21,20 @@ This agent maintains the system that performs, audits, challenges and reviews yo
 * Every decision ever taken here: `meta/QUESTIONS.yaml`
 * What exists right now, generated: `meta/docs/system_state.md`
 
-**Go to a folder in RStudio**
+**Go to a folder**
 
-**In an interactive session.** The RStudio console, once `~/.Rprofile` sources `meta/tools/rprofile_agents.R`. Every agent folder, project and dataset has a name: `hess_pm()` is the Hess manager's, `hess_data()` the data that lab delivered.
+**On a login node.** A hyphen starts an agent, an underscore goes to its folder. `places` lists them all, `places hess` one project's.
+
+```bash
+hess_pm
+hess_raw
+```
+
+**In an interactive session.** The same names in the RStudio console, once `~/.Rprofile` sources `meta/tools/rprofile_agents.R`.
 
 ```r
-places()
 hess_pm()
+places()
 ```
 
 **Start an agent at the keyboard**

@@ -13,9 +13,9 @@ This agent's. The `project-cheatsheet` skill, its generator and its self-test ar
 * **The user supplies a photograph of each collaborator.** The managers write `images: []`, because no agent may invent one. A file in the folder's `images/` and one line in the front matter adds it.
 * **No editor and no technical lead exists to give the skill to.** The user named both; the types this system defines are the project manager, the communicator, the presenter, the analysis agent, the auditors, the RAFT assistant, the gamer, Loki, Heimdall and the Resource Audit. Whether a project's communicator keeps the cheatsheet instead is a question for the user once the managers have written theirs.
 
-## The folder names RStudio opens are written and wait on one line in the user's ~/.Rprofile
+## The folder names are written and wait on one line in the user's ~/.Rprofile
 
-This agent's. `tools/places.py` now prints both lists from one reading of the registries: the agent names a login shell defines (`hess-pm` starts that agent) and the folder names an R session defines (`hess_pm()` takes the file browser to its folder). `tools/rprofile_agents.R` is what RStudio loads, and it defines nothing outside an interactive session (`MQ141`). What is left:
+This agent's. `tools/places.py` prints both lists from one reading of the registries, and a name means the same thing wherever it is typed: `hess-pm` starts that agent, `hess_pm` takes a shell to its folder, `hess_pm()` takes the RStudio file browser there, and `hess_raw` is the data that lab delivered (`MQ141`, `MQ142`). The shell names come at the next login; `tools/rprofile_agents.R` is what RStudio loads, and it defines nothing outside an interactive session. What is left:
 
 * **The user adds one line to `~/.Rprofile` on the machine that runs RStudio** and sources `tools/test_rprofile_agents.R` in the console, which ends with the count of expectations that failed. Nothing here can run R: this image carries none.
 * **A machine whose tree is not Longleaf's sets `AGENT_TREE` before that line.** The R file falls back to this machine's root, which is the only one it can know.
