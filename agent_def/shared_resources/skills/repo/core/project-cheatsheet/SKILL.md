@@ -31,6 +31,9 @@ the reader.
 * CHT-L04: Never edit the PDF, and never keep a second copy of the cheatsheet anywhere. The two Markdown files are where every word is written.
 * CHT-L05: Keep the cheatsheet in a folder the agent already writes, and add no bind for it. One project, one cheatsheet, one agent that keeps it.
 * CHT-L06: Say in the report which of the two Markdown sources the project's ignore rules keep out of Git, and give the reader the exception line that would track them. Nothing but the reader can change a project's root ignore file, and a source outside Git is lost when the folder is restored from the mirror.
+* CHT-L07: An agent with no output folder, which is an agent that belongs to no project, keeps `cheatsheet/` at the top of its own folder.
+* CHT-L08: An agent whose folder is cloned on several machines keeps one cheatsheet per machine, in `cheatsheet/<machine>/`, named by the machine the session is running on. The sheets differ in what is live, what is built and which work is addressed to that machine, and one shared folder would have each machine overwriting the last.
+* CHT-L09: Read the machine's name from `AGENT_MACHINE`, which the launcher sets, and stop rather than guessing where it is unset. A sheet written under the wrong name is one the reader opens on the wrong machine.
 
 ## Two sources, because they change at different rates
 
@@ -53,6 +56,8 @@ renames one, drops one or moves one.
 * CHT-C06: Write "Key concepts and workflow" as the terms this project uses, what the collaborator gave, the major steps in order, and what would count as done.
 * CHT-C07: Write "Recent work" as what the last session finished, and keep at most a line or two about the session before it.
 * CHT-C08: Write "Next steps" as what happens next and whose each one is: the reader's, an agent's, or a collaborator's.
+* CHT-C09: Keep all five headings in the source even where one has nothing under it, and leave that one empty rather than deleting it. The generator leaves an empty section off the page and names it in its report, so the reader never reads a heading over nothing and the writer is still reminded of the section at the next rewrite.
+* CHT-C10: Write every section the agent has something to say under. An agent that keeps no project has less for some of them, which is a reason for a shorter section and not for an absent one.
 
 ## Writing the sections
 

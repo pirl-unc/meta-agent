@@ -312,8 +312,8 @@ There is no aggregator and no stored aggregate. The picture across the five audi
 - **Responsibilities.** This registry, the architecture specification and diagrams, contract alignment, boundaries and interfaces, cross-agent failure diagnosis, Loki/Heimdall follow-up, shared skills, the determinization review and the stewardship of the shared deterministic software (section 7), version alignment, its own repository.
 - **Not responsible for.** Primary analysis; redoing any audit; writing scientific outputs or audit results.
 - **Inputs.** `/workspace` (RW, own repository), `/managed/projects/*` (project configuration RW, science RO), `/managed/agent_resources/*` (RW).
-- **Outputs.** `docs/`, `diagrams/`, `CLAUDE.md`; the generated rows in `docs/measured/`, which the Resource Audit reads; contract and skills releases; proposed image and job-system changes, which the user releases; project locks, READMEs, skill links, and the middle rule tier (`AGENT_TYPE_RULES.md`) of each agent, which the agent itself reads read-only.
-- **Skills.** `communication-style`, `instruction-file-maintenance`, `download-provenance`, from the collection's development checkout.
+- **Outputs.** `docs/`, `diagrams/`, `CLAUDE.md`; one cheatsheet per machine in `cheatsheet/<machine>/`, which is the page the user loads this machine's Meta work back from; the generated rows in `docs/measured/`, which the Resource Audit reads; contract and skills releases; proposed image and job-system changes, which the user releases; project locks, READMEs, skill links, and the middle rule tier (`AGENT_TYPE_RULES.md`) of each agent, which the agent itself reads read-only.
+- **Skills.** `communication-style`, `instruction-file-maintenance`, `download-provenance`, `project-cheatsheet`, from the collection's development checkout.
 - **Specification.** `/workspace/CLAUDE.md`. Not pinned by projects.
 
 ## 5. Skill assignments

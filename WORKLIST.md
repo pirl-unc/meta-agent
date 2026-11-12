@@ -2,12 +2,14 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
-## The cheatsheets: four manager sessions are writing the first ones
+## The cheatsheets: this machine's is written and four manager sessions are writing the projects'
 
-This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection. The user decided on 2026-11-12 (`MQ140`) that the document sits in `project_manager/output/cheatsheet/`, so no project needs a bind. Each of the four managers has the item and a session was asked for at 9:29 am Eastern that day. What is left:
+This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection. The user decided on 2026-11-12 (`MQ140`) that a project's sits in `project_manager/output/cheatsheet/`, so no project needs a bind, and this agent keeps one per machine in `cheatsheet/<machine>/` (`META-D17`). Longleaf's is written. What is left:
 
-* **Read what the four sessions report and fix what they could not do.** `brudno-pm`, `dotti-pm`, `hess-pm` and `binder-pm`, each queued as `20261112_1429xx_session`. A manager that cannot link the skill or cannot reach a record it needs says so in its final message.
-* **Two lines the user adds to each project's root ignore file**, which no agent can write: `!/project_manager/output/cheatsheet/*.md` and `!/project_manager/output/cheatsheet/images/**`. Without them the hand-written sources are outside Git, so a folder restored from the mirror comes back with no cheatsheet.
+* **Read what the four manager sessions report and fix what they could not do.** `brudno-pm`, `dotti-pm`, `hess-pm` and `binder-pm`, each queued as `20261112_1429xx_session`. A manager that cannot link the skill or cannot reach a record it needs says so in its final message.
+* **The Mac writes its own sheet**, from the item addressed to it in this agent's inbox, dated 2026-11-12. It reaches that machine at the user's next pull.
+* **Rewrite `cheatsheet/longleaf/where_the_work_stands.md` at the end of any session here that finished something,** and rebuild. The first three sections change only when what this machine is has changed.
+* **Two lines the user adds to each project's root ignore file**, which no agent can write: `!/project_manager/output/cheatsheet/*.md` and `!/project_manager/output/cheatsheet/images/**`. Without them a project's hand-written sources are outside Git, so a folder restored from the mirror comes back with no cheatsheet. This agent's own folder needs no such line.
 * **The user supplies a photograph of each collaborator.** The managers write `images: []`, because no agent may invent one. A file in the folder's `images/` and one line in the front matter adds it.
 * **No editor and no technical lead exists to give the skill to.** The user named both; the types this system defines are the project manager, the communicator, the presenter, the analysis agent, the auditors, the RAFT assistant, the gamer, Loki, Heimdall and the Resource Audit. Whether a project's communicator keeps the cheatsheet instead is a question for the user once the managers have written theirs.
 

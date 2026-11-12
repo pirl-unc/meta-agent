@@ -206,6 +206,10 @@ def wrap_tokens(tokens: list[tuple[str, str]], size: float,
     for token, style in tokens:
         fsize, family, bold, italic = _tok_metrics(style, size)
         width = text_width(token, fsize, family, bold, italic)
+        if style == CODE:
+            # The tint reaches past the text on both sides, and a code span
+            # measured without it runs over the right margin.
+            width += 2 * CODE_PAD
         if token == " ":
             if cur:
                 cur.append((token, style))
@@ -338,7 +342,13 @@ def split_front_matter(text: str) -> tuple[dict, str]:
     head = text[3:end]
     rest = text[end + 4:].lstrip("\n")
     import yaml
-    data = yaml.safe_load(head) or {}
+    try:
+        data = yaml.safe_load(head) or {}
+    except yaml.YAMLError as exc:
+        raise Refused(
+            "the front matter at the top of the file is not readable as YAML, "
+            "which a colon inside an unquoted value is the usual cause of: put "
+            f"quotes round that value. What the reader said: {exc}") from exc
     if not isinstance(data, dict):
         raise Refused("the front matter at the top of the file is not a mapping")
     return data, rest
@@ -388,6 +398,7 @@ class Canvas:
         self.body: list[str] = []
         self.y = MARGIN_TOP
         self.warnings: list[str] = []
+        self.left_off: list[str] = []
         self.height = 0.0
         self.built: pathlib.Path | None = None
 
@@ -717,10 +728,21 @@ def build(root: pathlib.Path, out: pathlib.Path | None = None,
     stamp = eastern_stamp(now or dt.datetime.now(dt.timezone.utc))
     draw_header(canvas, stable_meta, root, stamp)
     note = source_date(current_path, current_meta)
-    for index, title in enumerate(STABLE_SECTIONS + CURRENT_SECTIONS):
+    # A section whose heading is in the source with nothing under it is left
+    # off the page. An agent that keeps no project has less to say under some
+    # of these headings, and a heading over nothing is noise the reader reads.
+    drawn = 0
+    for title in STABLE_SECTIONS + CURRENT_SECTIONS:
+        if not sections[title]:
+            canvas.left_off.append(title)
+            continue
         draw_section(canvas, title, sections[title], root,
                      note=note if title == "Recent work" else "",
-                     rule=index > 0)
+                     rule=drawn > 0)
+        drawn += 1
+    if not drawn:
+        raise Refused("every section is empty, so the page would be a title "
+                      "and nothing else")
 
     height = canvas.y + MARGIN_BOTTOM
     canvas.height = height
@@ -856,6 +878,9 @@ def main(argv=None) -> int:
 
     for warning in canvas.warnings:
         print(f"warning: {warning}", file=sys.stderr)
+    if canvas.left_off:
+        print("left off the page, empty in the source: "
+              + ", ".join(canvas.left_off))
     screens = canvas.height / 900.0
     if args.check:
         print(f"the sources read; the page would be {canvas.height:.0f} px "

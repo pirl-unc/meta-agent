@@ -194,6 +194,54 @@ expect("and is read-only" in svg,
 expect("/some/host/pathand" not in svg.replace("</text><text", ""),
        "a code span and the word after it are separate runs")
 
+# ------------------------------------- a code span stays inside the margins
+
+import cheatsheet as _cs
+_width = 200.0
+_tokens = _cs.tokenize(_cs.inline_runs("a path `/proj/bgvincentlab/users/x/agent_work/meta` here"))
+for _line in _cs.wrap_tokens(_tokens, 9.6, _width):
+    _used = 0.0
+    for _tok, _style in _line:
+        _f, _fam, _b, _i = _cs._tok_metrics(_style, 9.6)
+        _used += _cs.text_width(_tok, _f, _fam, _b, _i)
+        if _style == _cs.CODE:
+            _used += 2 * _cs.CODE_PAD
+    expect(_used <= _width + 0.5,
+           f"a wrapped line with a code span measures {_used:.0f} px, inside {_width:.0f}")
+
+# ---------------------------------------- unreadable front matter is reported
+
+bad = STABLE.replace("subtitle: whose data it is",
+                     "subtitle: a thing: with a colon in it")
+message = refusal(stable=bad)
+expect("front matter" in message and "quotes" in message,
+       "front matter that is not YAML stops the build and says what to do")
+
+# ------------------------------------------- an empty section leaves the page
+
+empty = CURRENT.replace("* Run the audit round.\n", "")
+drawn = cs.build(make(current=empty), check_only=True)
+expect(drawn.left_off == ["Next steps"],
+       "a section with its heading and nothing under it is named as left off")
+expect("Next steps" not in drawn.svg(drawn.height),
+       "that section's heading is not drawn over nothing")
+expect("Recent work" in drawn.svg(drawn.height),
+       "the sections that have something to say are still drawn")
+
+hollow = """---
+project: A test project
+---
+
+## Project summary
+
+## Quick reference
+
+## Key concepts and workflow
+"""
+expect("every section is empty" in refusal(stable=hollow,
+                                           current="## Recent work\n\n## Next steps\n"),
+       "a cheatsheet whose every section is empty stops the build")
+
 # ---------------------------------------------- a command too wide is reported
 
 wide = STABLE.replace("cd /some/host/path", "cd " + "/verylongdirectory" * 12)
