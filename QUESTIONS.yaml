@@ -2987,3 +2987,25 @@ questions:
     asked for it to be taken in; it is now the skill's own generator, with the links moved
     into the front matter so no path is written into the script. The four projects' sources
     build under it unchanged, and each manager has an inbox item to rebuild.
+
+- id: MQ144
+  question: How does this agent reach the user's own startup scripts, where RStudio is started?
+  state: decided
+  decision: >-
+    One bind row in this agent's own registry: `/nas/longleaf/home/dbortone/startup_scripts`
+    at its own host path, read-write and optional. Read-write because what the user asks
+    for there is a change to those scripts; at its own path so a path this agent writes
+    is one the user's shell resolves; optional because the folder is in this machine's
+    home, which no other machine holding this registry has, and an optional row is left
+    out where its source is not there. The folder is bound rather than the one script
+    inside it, so the repository it belongs to is readable and committable whichever
+    level of it is the repository.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The user had already set the RStudio folder names up in a repository of their own,
+    `~/startup_scripts/run_rserver`, and asked for this agent to be run with a bind to
+    it so the changes could be made there rather than described. Binds are read when a
+    session starts, so the row reaches no session already open: the change is made by
+    the next session of this agent, which is why the work is written into this agent's
+    inbox rather than left in a reply.

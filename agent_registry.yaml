@@ -176,6 +176,12 @@ agents:
   - {at: /raft_assistant_agent/meta_comms/inbox,      from: /proj/bgvincentlab/users/dbortone/raft_assistant_agent/meta_comms/inbox, mode: rw}   # its inbox: this agent belongs to no project
   # The lab reference root: its convention and index, which this agent keeps.
   - {at: /references, from: /proj/bgvincentlab/references, mode: rw}
+  # The user's own startup scripts, which start RStudio on this machine, at their own
+  # host path so a path written here is one their shell resolves. Read-write, because
+  # what this agent is asked for there is a change to those scripts. Optional: the folder
+  # is in this machine's home, which no other machine holding this registry has, and the
+  # row is left out where it is not there (the user, 2026-11-12, MQ143).
+  - {at: /nas/longleaf/home/dbortone/startup_scripts, from: /nas/longleaf/home/dbortone/startup_scripts, mode: rw, optional: true}
   # The source data of the two projects whose declared inputs this agent checks, and the
   # earlier analysis one of them reuses. Read-only: no agent writes source data.
   - {at: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, from: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, mode: ro}
