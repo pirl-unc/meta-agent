@@ -2876,10 +2876,17 @@ questions:
 
 - id: MQ140
   question: Where does each project's cheatsheet live, and which agent keeps it?
-  state: open
-  decision: ""
-  decided_by: ""
-  date: ""
+  state: decided
+  decision: >-
+    In the project manager's own output folder, `project_manager/output/cheatsheet/`,
+    beside the schedule chart the user already opens there, with the PDF always called
+    `PROJECT_CHEATSHEET.pdf`. No bind row is added to any project: the manager already
+    writes that folder, so every project can have a cheatsheet with no permission
+    change. The project manager keeps it. The two Markdown sources are outside Git
+    until the user adds an exception to each project's root ignore file, which no agent
+    can write.
+  decided_by: the user
+  date: 2026-11-12
   note: >-
     On 2026-11-12 the user asked for one narrow PDF per project, opened beside their
     work, that gives them a project back in thirty to sixty seconds: its name, a

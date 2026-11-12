@@ -25,11 +25,12 @@ the reader.
 
 ## Where it lives
 
-* CHT-L01: Keep one cheatsheet per project, in a folder called `cheatsheet/` at the top of the project, beside `README.md`.
+* CHT-L01: Keep one cheatsheet per project, in a folder called `cheatsheet/` inside the output folder of the agent that keeps it, which for a project manager is `project_manager/output/cheatsheet/`.
 * CHT-L02: Keep these files in it and no others: `what_the_project_is.md`, `where_the_work_stands.md`, `images/`, and the generated `PROJECT_CHEATSHEET.pdf`.
 * CHT-L03: Never move or rename `PROJECT_CHEATSHEET.pdf`. The reader opens that one path and keeps the window open, so a new name is a window that stops updating.
 * CHT-L04: Never edit the PDF, and never keep a second copy of the cheatsheet anywhere. The two Markdown files are where every word is written.
-* CHT-L05: The agent that keeps a project's cheatsheet needs `cheatsheet/` bound read-write. Where it is not, write the fault to the outbox rather than keeping the cheatsheet somewhere else.
+* CHT-L05: Keep the cheatsheet in a folder the agent already writes, and add no bind for it. One project, one cheatsheet, one agent that keeps it.
+* CHT-L06: Say in the report which of the two Markdown sources the project's ignore rules keep out of Git, and give the reader the exception line that would track them. Nothing but the reader can change a project's root ignore file, and a source outside Git is lost when the folder is restored from the mirror.
 
 ## Two sources, because they change at different rates
 
@@ -87,14 +88,16 @@ one true sentence at a time.
 sources with their sections in place and leaves an existing one alone.
 
 ```bash
-python3 /skills/core/project-cheatsheet/cheatsheet.py --init /project/cheatsheet
+cd /project/project_manager/output
+python3 /skills/core/project-cheatsheet/cheatsheet.py --init cheatsheet
 ```
 
 **In an agent session:** rebuild the PDF after editing either source. It prints
 the path it wrote and how tall the page came out.
 
 ```bash
-python3 /skills/core/project-cheatsheet/cheatsheet.py /project/cheatsheet
+cd /project/project_manager/output
+python3 /skills/core/project-cheatsheet/cheatsheet.py cheatsheet
 ```
 
 `--check` reads the sources and reports without writing a PDF, and

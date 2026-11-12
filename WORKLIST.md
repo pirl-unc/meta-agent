@@ -2,15 +2,14 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
-## The cheatsheets: the skill is built and four projects wait on one bind row
+## The cheatsheets: four manager sessions are writing the first ones
 
-This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection, and a sample is rendered at `meta/scratch/cheatsheet_sample/PROJECT_CHEATSHEET.pdf`. What is left:
+This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection. The user decided on 2026-11-12 (`MQ140`) that the document sits in `project_manager/output/cheatsheet/`, so no project needs a bind. Each of the four managers has the item and a session was asked for at 9:29 am Eastern that day. What is left:
 
-* **One ask on the user's page settles where the document sits** (`meta-6`, recorded as `MQ140`): a read-write bind row of `{project}/cheatsheet` for each project's manager, which puts the PDF at `<project>/cheatsheet/PROJECT_CHEATSHEET.pdf`, against keeping it inside the manager's own folder, which needs no permission change.
-* **Four projects then need the row, the skill link and an inbox item each.** The row goes in each project's `meta_data/agent_registry.yaml`, which this agent may write; the symlink into `project_manager/.claude/skills/` and the two Markdown sources are the manager's own, so each manager gets one item saying what its project's cheatsheet must say and that it writes the first one from the project's records.
-* **Running those four managers is a compute spend the user orders** (`GEN-Q04`). Each is one unattended session through `tools/session.py`.
-* **The registry's project manager entry gains the skill and the output** once the location is settled: `docs/agent_registry.md`, its Skills and Outputs lines.
-* **No editor and no technical lead exists to give the skill to.** The user named both; the types this system defines are the project manager, the communicator, the presenter, the analysis agent, the auditors, the RAFT assistant, the gamer, Loki, Heimdall and the Resource Audit. Whether a project's communicator also keeps the cheatsheet is a question for the user once the managers have written theirs.
+* **Read what the four sessions report and fix what they could not do.** `brudno-pm`, `dotti-pm`, `hess-pm` and `binder-pm`, each queued as `20261112_1429xx_session`. A manager that cannot link the skill or cannot reach a record it needs says so in its final message.
+* **Two lines the user adds to each project's root ignore file**, which no agent can write: `!/project_manager/output/cheatsheet/*.md` and `!/project_manager/output/cheatsheet/images/**`. Without them the hand-written sources are outside Git, so a folder restored from the mirror comes back with no cheatsheet.
+* **The user supplies a photograph of each collaborator.** The managers write `images: []`, because no agent may invent one. A file in the folder's `images/` and one line in the front matter adds it.
+* **No editor and no technical lead exists to give the skill to.** The user named both; the types this system defines are the project manager, the communicator, the presenter, the analysis agent, the auditors, the RAFT assistant, the gamer, Loki, Heimdall and the Resource Audit. Whether a project's communicator keeps the cheatsheet instead is a question for the user once the managers have written theirs.
 
 ## The Hess manager's outbox: eleven answered, three with the user
 
