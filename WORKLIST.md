@@ -2,10 +2,12 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
-## The cheatsheets: this machine's is written and four manager sessions are writing the projects'
+## The cheatsheets: every one is a web page now, and the four managers have been told to rebuild
 
-This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection. The user decided on 2026-11-12 (`MQ140`) that a project's sits in `project_manager/output/cheatsheet/`, so no project needs a bind, and this agent keeps one per machine in `cheatsheet/<machine>/` (`META-D17`). Longleaf's is written. What is left:
+This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection. The user decided on 2026-11-12 (`MQ140`) that a project's sits in `project_manager/output/cheatsheet/`, so no project needs a bind, and this agent keeps one per machine in `cheatsheet/<machine>/` (`META-D17`). The generator writes `PROJECT_CHEATSHEET.html` and the sections are the project's own to name and order. Longleaf's is written as that page. What is left:
 
+* **Each manager rebuilds its sheet as the web page**, from the item written into its inbox on 2026-11-12. All four projects' sources build under the new generator unchanged, which this session checked on copies, so the work is the rebuild, a `links:` entry for the schedule chart with its host path, and moving the old PDF out of the folder. Nothing runs until the user starts those agents.
+* **The Dotti project's own web-page generator is retired by that item.** `project_manager/lib/cheatsheet_html.py` is what the shared generator was built from; the project keeps no copy once its page rebuilds from the skill.
 * **Read what the four manager sessions report and fix what they could not do.** `brudno-pm`, `dotti-pm`, `hess-pm` and `binder-pm`, each queued as `20261112_1429xx_session`. A manager that cannot link the skill or cannot reach a record it needs says so in its final message.
 * **The Mac writes its own sheet**, from the item addressed to it in this agent's inbox, dated 2026-11-12. It reaches that machine at the user's next pull.
 * **Rewrite `cheatsheet/longleaf/where_the_work_stands.md` at the end of any session here that finished something,** and rebuild. The first three sections change only when what this machine is has changed.

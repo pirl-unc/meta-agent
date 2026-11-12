@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a project's cheatsheet to one narrow PDF the reader keeps open.
+"""Render a project's cheatsheet to one web page the reader keeps open.
 
     python3 /skills/core/project-cheatsheet/cheatsheet.py <cheatsheet dir>
     python3 /skills/core/project-cheatsheet/cheatsheet.py --init <cheatsheet dir>
@@ -8,239 +8,91 @@
 The folder holds two Markdown sources and the pictures they name:
 
     cheatsheet/
-    |-- what_the_project_is.md     name, pictures, summary, quick reference,
-    |                              key concepts and workflow
-    |-- where_the_work_stands.md   recent work, next steps
+    |-- what_the_project_is.md     what the project is, and everything about
+    |                              it that changes rarely
+    |-- where_the_work_stands.md   what the last session did and what is next
     |-- images/                    the pictures the first file names
-    `-- PROJECT_CHEATSHEET.pdf     generated; the one file the reader opens
+    `-- PROJECT_CHEATSHEET.html    generated; the one file the reader opens
 
-The page is 500 px wide, which is the narrowest a Chrome window goes, and one
-page however long it runs, so the reader scrolls rather than turning pages.
-Text is wrapped with the same font engine that draws it, cairo, so a line that
-fits here fits in the PDF.
+Each source holds whatever `## ` sections the project writes, in the order it
+writes them, and the page draws them in that order. The page holds the title
+and the portraits at the top of the window while the reader scrolls, makes
+every section collapsible and remembers which ones this reader left closed,
+and draws a list of key terms as words that open their own meaning.
 
-The output path never changes: PROJECT_CHEATSHEET.pdf beside the sources.
+It carries its pictures as data, so the one file is the whole page and the
+reader can open it from disk, through the cluster's file viewer, or over any
+web server. Nothing but python3 is needed to build it; PyYAML is read where it
+is installed and the front matter is read without it where it is not.
+
+The output path never changes: PROJECT_CHEATSHEET.html beside the sources.
 """
 from __future__ import annotations
 
 import argparse
 import base64
 import datetime as dt
-import io
+import html
 import os
 import pathlib
 import re
 import sys
-import xml.sax.saxutils as saxutils
+import urllib.parse
 import zoneinfo
 
-# ------------------------------------------------------------------ the page
+# ------------------------------------------------------------------ the files
 
-PAGE_W = 500.0
-MARGIN_X = 18.0
-COL = PAGE_W - 2 * MARGIN_X
-MARGIN_TOP = 20.0
-MARGIN_BOTTOM = 22.0
-
-SANS = "DejaVu Sans"
-MONO = "DejaVu Sans Mono"
-
-INK = "#1c1b19"
-DIM = "#6e6b66"
-RULE = "#d7d3cc"
-ACCENT = "#1a5fb4"
-CODE_INK = "#23428a"
-CODE_BG = "#f0eee9"
-PAPER = "#ffffff"
-
-TITLE_SIZE = 17.0
-SUBTITLE_SIZE = 9.6
-STAMP_SIZE = 8.0
-SECTION_SIZE = 12.0
-SUBHEAD_SIZE = 10.2
-BODY_SIZE = 9.6
-MONO_SIZE = 8.8
-CAPTION_SIZE = 7.4
-CODE_PAD = 1.8      # the tint behind a code span, each side of its text
-
-LINE = 1.34          # line height, as a multiple of the font size
-PARA_GAP = 5.0
-BULLET_GAP = 2.6
-SECTION_GAP_ABOVE = 11.0      # above the hairline that opens a section
-SECTION_GAP_UNDER_RULE = 15.0  # that hairline to the heading's baseline
-SECTION_GAP_BELOW = 6.0
-INDENT = 11.0
-IMAGE_H = 82.0
-
-# The five sections, in the order the reader reads them, and which file writes
-# each. The headings are fixed: a cheatsheet whose sections move is one the
-# reader has to search rather than glance at.
 STABLE_FILE = "what_the_project_is.md"
 CURRENT_FILE = "where_the_work_stands.md"
-PDF_NAME = "PROJECT_CHEATSHEET.pdf"
+PAGE_NAME = "PROJECT_CHEATSHEET.html"
 
-STABLE_SECTIONS = ["Project summary", "Quick reference", "Key concepts and workflow"]
-CURRENT_SECTIONS = ["Recent work", "Next steps"]
+# The sections `--init` writes. A project adds, renames and reorders its own;
+# these are the ones a project that has said nothing else starts from.
+TEMPLATE_STABLE_SECTIONS = ["Project summary", "Quick reference",
+                            "Key concepts and workflow"]
+TEMPLATE_CURRENT_SECTIONS = ["Recent work", "Next steps"]
 
-# What keeps the document from growing without end. Each is the number of
-# top-level bullets the section may carry.
+# The sections the caps below are keyed to, by the names `--init` gives them.
+RECENT_SECTION = "Recent work"
+NEXT_SECTION = "Next steps"
+SUMMARY_SECTION = "Project summary"
+
+# A bullet list under one of these labels, every bullet of it reading
+# `**the word**: what it means`, is drawn as a row of words that open their
+# own meaning.
+TERM_LABELS = ("Key terms", "Terms")
+
 CAP_RECENT = 8
 CAP_NEXT = 6
-CAP_HEIGHT = 3200.0
+CAP_WORDS = 1600     # the whole page; it is read in under a minute or not read
 SUMMARY_WORDS = 90
+PASTE_COLS = 72      # what the reader's terminal takes from a pasted block
+MAX_FACES = 3        # the portraits sit in one row beside the title
 
 EASTERN = zoneinfo.ZoneInfo("America/New_York")
+
+# What a browser is told a picture is.
+IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+               ".gif": "image/gif", ".webp": "image/webp", ".avif": "image/avif",
+               ".svg": "image/svg+xml"}
+FACE_PX = 40
+
+# The cluster's file viewer, which carries the file it is showing as a query.
+VIEWER = "file_show?path="
 
 
 class Refused(Exception):
     """The sources say something the generator will not draw."""
 
 
-# ------------------------------------------------------------- text measuring
-
-_measure_ctx = None
-
-
-def _ctx():
-    global _measure_ctx
-    if _measure_ctx is None:
-        import cairocffi
-        surface = cairocffi.PDFSurface(io.BytesIO(), 10, 10)
-        _measure_ctx = (cairocffi, cairocffi.Context(surface))
-    return _measure_ctx
-
-
-def text_width(s: str, size: float, family: str = SANS,
-               bold: bool = False, italic: bool = False) -> float:
-    """The advance cairo gives this string, which is what cairosvg will draw."""
-    if not s:
-        return 0.0
-    cairocffi, ctx = _ctx()
-    ctx.select_font_face(
-        family,
-        cairocffi.FONT_SLANT_ITALIC if italic else cairocffi.FONT_SLANT_NORMAL,
-        cairocffi.FONT_WEIGHT_BOLD if bold else cairocffi.FONT_WEIGHT_NORMAL)
-    ctx.set_font_size(size)
-    return ctx.text_extents(s)[4]
-
-
-# ------------------------------------------------------- inline Markdown runs
-
-# A run is (text, style). The styles are the only ones the page draws.
-BODY, BOLD, ITALIC, CODE, LINK = "body", "bold", "italic", "code", "link"
+_TERM = re.compile(r"\*\*(?P<word>[^*]+)\*\*\s*:?\s*(?P<meaning>.+)",
+                   re.S)
 
 _INLINE = re.compile(
     r"(?P<code>`[^`]+`)"
     r"|(?P<link>\[[^\]]+\]\([^)\s]+\))"
     r"|(?P<bold>\*\*[^*]+\*\*)"
     r"|(?P<italic>(?<![*\w])\*[^*\n]+\*(?!\*))")
-
-
-def inline_runs(s: str) -> list[tuple[str, str]]:
-    """Split one line of Markdown into styled runs."""
-    runs: list[tuple[str, str]] = []
-    pos = 0
-    for m in _INLINE.finditer(s):
-        if m.start() > pos:
-            runs.append((s[pos:m.start()], BODY))
-        if m.lastgroup == "code":
-            runs.append((m.group()[1:-1], CODE))
-        elif m.lastgroup == "link":
-            text, url = re.match(r"\[([^\]]+)\]\(([^)\s]+)\)", m.group()).groups()
-            runs.append((text, LINK))
-            runs.append((" ", BODY))
-            runs.append((url, CODE))
-        elif m.lastgroup == "bold":
-            runs.append((m.group()[2:-2], BOLD))
-        else:
-            runs.append((m.group()[1:-1], ITALIC))
-        pos = m.end()
-    if pos < len(s):
-        runs.append((s[pos:], BODY))
-    return [(t.replace("\\*", "*"), st) for t, st in runs if t]
-
-
-def run_font(style: str, size: float) -> tuple[str, float, bool, bool, str]:
-    """family, size, bold, italic, colour for one run style."""
-    if style == CODE:
-        return MONO, size * 0.92, False, False, CODE_INK
-    if style == BOLD:
-        return SANS, size, True, False, INK
-    if style == ITALIC:
-        return SANS, size, False, True, INK
-    if style == LINK:
-        return SANS, size, False, False, ACCENT
-    return SANS, size, False, False, INK
-
-
-def tokenize(runs: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Words and single spaces, each carrying its style."""
-    out: list[tuple[str, str]] = []
-    for text, style in runs:
-        for piece in re.split(r"(\s+)", text):
-            if not piece:
-                continue
-            out.append((" " if piece.isspace() else piece, style))
-    return out
-
-
-def _tok_metrics(style: str, size: float):
-    family, fsize, bold, italic, _ = run_font(style, size)
-    return fsize, family, bold, italic
-
-
-def wrap_tokens(tokens: list[tuple[str, str]], size: float,
-                limit: float) -> list[list[tuple[str, str]]]:
-    """Greedy wrap, breaking a token too long for a line of its own."""
-    lines: list[list[tuple[str, str]]] = []
-    cur: list[tuple[str, str]] = []
-    used = 0.0
-
-    def drop_trailing_space():
-        nonlocal used
-        while cur and cur[-1][0] == " ":
-            fsize, family, bold, italic = _tok_metrics(cur[-1][1], size)
-            used -= text_width(" ", fsize, family, bold, italic)
-            cur.pop()
-
-    for token, style in tokens:
-        fsize, family, bold, italic = _tok_metrics(style, size)
-        width = text_width(token, fsize, family, bold, italic)
-        if style == CODE:
-            # The tint reaches past the text on both sides, and a code span
-            # measured without it runs over the right margin.
-            width += 2 * CODE_PAD
-        if token == " ":
-            if cur:
-                cur.append((token, style))
-                used += width
-            continue
-        if cur and used + width > limit:
-            drop_trailing_space()
-            lines.append(cur)
-            cur, used = [], 0.0
-        while width > limit - used and len(token) > 1:
-            cut = len(token)
-            while cut > 1 and text_width(token[:cut], fsize, family, bold,
-                                         italic) > limit - used:
-                cut -= 1
-            if cut <= 1 and cur:
-                drop_trailing_space()
-                lines.append(cur)
-                cur, used = [], 0.0
-                continue
-            cur.append((token[:cut], style))
-            lines.append(cur)
-            cur, used = [], 0.0
-            token = token[cut:]
-            width = text_width(token, fsize, family, bold, italic)
-        if token:
-            cur.append((token, style))
-            used += width
-    if cur:
-        drop_trailing_space()
-        lines.append(cur)
-    return lines or [[]]
 
 
 # ------------------------------------------------------------- block Markdown
@@ -333,357 +185,552 @@ def parse_blocks(text: str) -> list[Block]:
     return blocks
 
 
-def split_front_matter(text: str) -> tuple[dict, str]:
+# ------------------------------------------------------------- front matter
+
+def split_front_matter(text: str,
+                       warnings: list[str] | None = None) -> tuple[dict, str]:
+    """The `---` block at the top of a source, and everything under it.
+
+    PyYAML reads it where it is installed. The reader rebuilds this page from
+    their own shell as often as an agent does, and a login node's python often
+    carries no PyYAML, so a missing library is not a reason to refuse. Neither
+    is an unquoted colon in the title, which is the first thing anyone writes:
+    the loose reader below takes it and the build says to quote it.
+    """
     if not text.startswith("---"):
         return {}, text
     end = text.find("\n---", 3)
     if end < 0:
-        return {}, text
-    head = text[3:end]
-    rest = text[end + 4:].lstrip("\n")
-    import yaml
+        raise Refused("the front matter at the top of the file is opened with "
+                      "--- and never closed")
+    head, rest = text[3:end], text[end + 4:].lstrip("\n")
+    try:
+        import yaml
+    except ImportError:
+        return loose_front_matter(head), rest
     try:
         data = yaml.safe_load(head) or {}
     except yaml.YAMLError as exc:
-        raise Refused(
-            "the front matter at the top of the file is not readable as YAML, "
-            "which a colon inside an unquoted value is the usual cause of: put "
-            f"quotes round that value. What the reader said: {exc}") from exc
+        if warnings is not None:
+            warnings.append(
+                f"the front matter is not readable as YAML and was read line "
+                f"by line instead, which an unquoted colon inside a value is "
+                f"the usual cause of: put quotes round that value. What the "
+                f"reader said: {exc}")
+        return loose_front_matter(head), rest
     if not isinstance(data, dict):
         raise Refused("the front matter at the top of the file is not a mapping")
     return data, rest
 
 
-def split_sections(blocks: list[Block], wanted: list[str],
-                   where: str) -> dict[str, list[Block]]:
-    """Group blocks under their `## ` headings, and refuse an unexpected one."""
-    found: dict[str, list[Block]] = {}
-    order: list[str] = []
-    current = None
-    for block in blocks:
-        if block.kind == "heading" and block.level == 2:
-            current = block.text
-            if current in found:
-                raise Refused(f"{where} names the section \"{current}\" twice")
-            found[current] = []
-            order.append(current)
+def loose_front_matter(head: str) -> dict:
+    """What a cheatsheet's front matter holds, read a line at a time.
+
+    Comments, `key: value` with or without quotes, and a list of mappings such
+    as `images:` with its `- file:` and `caption:` lines under it.
+    """
+    meta: dict = {}
+    current_list: list | None = None
+    for line in head.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
             continue
-        if current is None:
+        item = re.match(r"^\s*-\s*(\w+):\s*(.*)$", line)
+        if item and current_list is not None:
+            current_list.append({item.group(1): _scalar(item.group(2))})
+            continue
+        pair = re.match(r"^(\s*)(\w+):\s*(.*)$", line)
+        if not pair:
+            continue
+        indent, key, value = pair.group(1), pair.group(2), pair.group(3)
+        if indent and current_list:
+            current_list[-1][key] = _scalar(value)
+            continue
+        if value.strip() in ("", "[]"):
+            current_list = [] if value.strip() == "" else None
+            meta[key] = current_list if current_list is not None else []
+            continue
+        meta[key] = _scalar(value)
+        current_list = None
+    return meta
+
+
+def _scalar(value: str):
+    value = value.strip()
+    if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+# --------------------------------------------------------- the page's parts
+
+def data_uri(path: pathlib.Path) -> str:
+    """One picture as a data URI, so the one file is the whole page."""
+    path = pathlib.Path(path)
+    if not path.exists():
+        raise Refused(f"the picture {path} is named in the cheatsheet and "
+                         f"is not on disk")
+    kind = IMAGE_TYPES.get(path.suffix.lower())
+    if not kind:
+        raise Refused(
+            f"the picture {path.name} is a {path.suffix} file, which a browser "
+            f"may not draw. Use one of: "
+            f"{', '.join(sorted(IMAGE_TYPES))}")
+    return (f"data:{kind};base64,"
+            + base64.b64encode(path.read_bytes()).decode("ascii"))
+
+def inline_html(s: str) -> str:
+    """One line of Markdown as HTML, with every other character escaped."""
+    out, pos = [], 0
+    for m in _INLINE.finditer(s):
+        if m.start() > pos:
+            out.append(html.escape(s[pos:m.start()]))
+        kind, text = m.lastgroup, m.group()
+        if kind == "code":
+            out.append(f"<code>{html.escape(text[1:-1])}</code>")
+        elif kind == "link":
+            label, url = re.match(r"\[([^\]]+)\]\(([^)\s]+)\)", text).groups()
+            out.append(f'<a href="{html.escape(url, quote=True)}">'
+                       f'{html.escape(label)}</a>')
+        elif kind == "bold":
+            out.append(f"<strong>{html.escape(text[2:-2])}</strong>")
+        else:
+            out.append(f"<em>{html.escape(text[1:-1])}</em>")
+        pos = m.end()
+    out.append(html.escape(s[pos:]))
+    return "".join(out).replace("\\*", "*")
+
+
+def label_text(block):
+    """The words of a bold label, or None where the block is not one."""
+    if block.kind == "heading":
+        return str(block.text).strip()
+    if block.kind in ("bullet", "code", "image"):
+        return None
+    whole = re.fullmatch(r"\*\*([^*]+)\*\*", str(block.text or "").strip())
+    return whole.group(1).strip() if whole else None
+
+
+def terms_html(bullets) -> str:
+    """A row of words, each opening its meaning below the row.
+
+    Every bullet has to read `**the word**: what it means`. Where one does not,
+    this returns nothing and the group is drawn as the ordinary list it is,
+    rather than losing a line the author wrote.
+    """
+    rows = []
+    for block in bullets:
+        found = _TERM.fullmatch(str(block.text).strip())
+        if not found or not found.group("meaning").strip():
+            return ""
+        word = found.group("word").strip()
+        slug = re.sub(r"[^a-z0-9]+", "-", word.lower()).strip("-")
+        rows.append((word, found.group("meaning").strip(), f"term-{slug}"))
+    if not rows:
+        return ""
+    words = "".join(
+        f'<button type="button" class="term" aria-expanded="false"'
+        f' aria-controls="{html.escape(key, quote=True)}">'
+        f"{html.escape(word)}</button>"
+        for word, _, key in rows)
+    meanings = "".join(
+        f'<p class="meaning" id="{html.escape(key, quote=True)}" hidden>'
+        f"<b>{html.escape(word)}</b>: {inline_html(meaning)}</p>"
+        for word, meaning, key in rows)
+    return f'<div class="terms"><div class="words">{words}</div>{meanings}</div>'
+
+
+def blocks_html(blocks, root: pathlib.Path) -> str:
+    """The blocks of one section as HTML, with the key terms drawn as words."""
+    blocks = list(blocks)
+    out, run, i = [], [], 0
+    while i < len(blocks):
+        label = label_text(blocks[i])
+        if label in TERM_LABELS:
+            group, j = [], i + 1
+            while j < len(blocks) and blocks[j].kind == "bullet":
+                group.append(blocks[j])
+                j += 1
+            widget = terms_html(group)
+            if widget:
+                out.append(plain_html(run, root))
+                run = []
+                out.append(f'<p class="label">{html.escape(label)}</p>')
+                out.append(widget)
+                i = j
+                continue
+        run.append(blocks[i])
+        i += 1
+    out.append(plain_html(run, root))
+    return "\n".join(part for part in out if part)
+
+
+def plain_html(blocks, root: pathlib.Path) -> str:
+    """The blocks of one section as HTML, with bullets nested as written."""
+    out: list[str] = []
+    stack: list[str] = []          # the list tags still open, outermost first
+
+    def close_to(depth: int):
+        while len(stack) > depth:
+            out.append(f"</li></{stack.pop()}>")
+
+    for block in blocks:
+        if block.kind == "bullet":
+            tag = "ol" if block.ordered else "ul"
+            depth = block.depth + 1
+            if len(stack) >= depth and stack[depth - 1] != tag:
+                close_to(depth - 1)
+            if len(stack) < depth:
+                while len(stack) < depth - 1:          # a skipped level
+                    out.append(f"<{tag}><li>")
+                    stack.append(tag)
+                out.append(f"<{tag}>")
+                stack.append(tag)
+            else:
+                close_to(depth)
+                out.append("</li>")
+            out.append(f"<li>{inline_html(block.text)}")
+            continue
+        close_to(0)
+        if block.kind == "heading":
+            out.append(f"<p class=\"label\">{inline_html(block.text)}</p>")
+        elif block.kind == "code":
+            body = "\n".join(html.escape(line) for line in block.lines)
+            out.append(f"<pre><code>{body}</code></pre>")
+        elif block.kind == "image":
+            uri = data_uri((root / str(block.file)).resolve())
+            out.append(f'<figure><img src="{uri}" alt="'
+                       f'{html.escape(block.caption, quote=True)}">'
+                       f"<figcaption>{inline_html(block.caption)}"
+                       f"</figcaption></figure>")
+        else:
+            text = block.text
+            whole = re.fullmatch(r"\*\*([^*]+)\*\*", text.strip())
+            if whole:
+                out.append(f"<p class=\"label\">"
+                           f"{html.escape(whole.group(1))}</p>")
+            else:
+                out.append(f"<p>{inline_html(text)}</p>")
+    close_to(0)
+    return "\n".join(out)
+
+
+def sections_in_order(body: str, where: str):
+    """Every `## ` section of one source, in the order the source writes it."""
+    found: list[tuple[str, list]] = []
+    for block in parse_blocks(body):
+        if block.kind == "heading" and block.level == 2:
+            found.append((block.text, []))
+            continue
+        if not found:
             raise Refused(
-                f"{where} has text before its first \"## \" heading; every line "
-                f"belongs under one of: {', '.join(wanted)}")
-        found[current].append(block)
-    unknown = [s for s in order if s not in wanted]
-    if unknown:
-        raise Refused(
-            f"{where} has the section(s) {', '.join(repr(u) for u in unknown)}, "
-            f"which this cheatsheet does not draw. The sections it draws, in "
-            f"order, are: {', '.join(wanted)}")
-    missing = [s for s in wanted if s not in found]
-    if missing:
-        raise Refused(
-            f"{where} is missing the section(s) "
-            f"{', '.join(repr(m) for m in missing)}")
-    if order != wanted:
-        raise Refused(
-            f"{where} puts its sections in the order {', '.join(order)}; the "
-            f"reader reads them in the order {', '.join(wanted)}")
+                f"{where} has text before its first \"## \" heading")
+        found[-1][1].append(block)
     return found
 
+STYLE = """
+:root {
+  --bg: #ffffff; --ink: #1a1d21; --muted: #626b76; --rule: #dfe3e8;
+  --accent: #1f5fa8; --code-bg: #f1f3f6; --code-ink: #27405c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c; --ink: #e7eaee; --muted: #9aa4b1; --rule: #2d333b;
+    --accent: #7fb2ec; --code-bg: #1e232a; --code-ink: #b8cde6;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.52 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+}
+header.top {
+  position: sticky; top: 0; z-index: 20; background: var(--bg);
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; border-bottom: 1px solid var(--rule);
+}
+header.top .faces { display: flex; gap: 6px; flex: none; }
+header.top .faces img {
+  width: FACEpx; height: FACEpx; object-fit: cover; object-position: center top;
+  border-radius: 6px; display: block; background: var(--code-bg);
+}
+header.top h1 { font-size: 17px; line-height: 1.2; margin: 0; }
+header.top .stamp { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+header.top .stamp a { color: var(--accent); }
+main { max-width: 780px; padding: 0 16px 48px; }
+details { border-bottom: 1px solid var(--rule); }
+details > summary {
+  display: flex; align-items: baseline; gap: 7px; cursor: pointer;
+  font-size: 15px; font-weight: 700; padding: 11px 0; list-style: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "\\25B8"; color: var(--accent); }
+details[open] > summary::before { content: "\\25BE"; }
+details > summary .note {
+  margin-left: auto; font-weight: 400; font-size: 11.5px; color: var(--muted);
+}
+.body { padding: 0 0 12px 18px; }
+.body > :first-child { margin-top: 0; }
+p { margin: 8px 0; }
+p.label { font-size: 13.5px; font-weight: 700; margin: 14px 0 4px; }
+ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+li { margin: 4px 0; }
+li > ul, li > ol { margin: 4px 0; }
+a { color: var(--accent); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; background: var(--code-bg); color: var(--code-ink);
+  padding: 1px 4px; border-radius: 3px;
+}
+pre {
+  background: var(--code-bg); border-radius: 5px; padding: 9px 11px;
+  overflow-x: auto; margin: 8px 0;
+}
+pre code { background: none; padding: 0; }
+.terms .words { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+button.term {
+  font: inherit; font-size: 13.5px; color: var(--accent); cursor: pointer;
+  background: var(--code-bg); border: 1px solid var(--rule);
+  border-radius: 12px; padding: 2px 11px;
+}
+button.term:hover { border-color: var(--accent); }
+button.term[aria-expanded="true"] {
+  background: var(--accent); color: var(--bg); border-color: var(--accent);
+}
+p.meaning {
+  margin: 8px 0 2px; padding-left: 10px;
+  border-left: 2px solid var(--accent);
+}
+figure { margin: 10px 0; }
+figure img { max-width: 100%; border-radius: 5px; }
+figcaption { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+""".replace("FACE", str(FACE_PX))
 
-# ----------------------------------------------------------------- the canvas
+SCRIPT = """
+// Remember which sections this reader left closed. Storage can be blocked or
+// empty, which is no reason for the page not to render, so every touch of it
+// is guarded and the page is correct with none of it.
+(function () {
+  var KEY = "cheatsheet-closed";
+  var closed = {};
+  try { closed = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }
+  catch (e) { closed = {}; }
+  var all = document.querySelectorAll("details[data-key]");
+  all.forEach(function (d) { if (closed[d.dataset.key]) d.open = false; });
+  all.forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      try {
+        var now = {};
+        all.forEach(function (o) { if (!o.open) now[o.dataset.key] = 1; });
+        localStorage.setItem(KEY, JSON.stringify(now));
+      } catch (e) { /* a reader with storage off still gets the page */ }
+    });
+  });
+})();
 
-class Canvas:
-    def __init__(self):
-        self.body: list[str] = []
-        self.y = MARGIN_TOP
-        self.warnings: list[str] = []
-        self.left_off: list[str] = []
-        self.height = 0.0
-        self.built: pathlib.Path | None = None
+// A key term opens its meaning under the row of words, and closes it when the
+// word is clicked again. One meaning is open at a time, so the row stays where
+// it is and the reader can read a word and check whether they still know it.
+(function () {
+  document.querySelectorAll(".terms").forEach(function (box) {
+    box.querySelectorAll("button.term").forEach(function (word) {
+      word.addEventListener("click", function () {
+        var was = word.getAttribute("aria-expanded") === "true";
+        var meaning = document.getElementById(
+          word.getAttribute("aria-controls"));
+        box.querySelectorAll("button.term").forEach(function (other) {
+          other.setAttribute("aria-expanded", "false");
+        });
+        box.querySelectorAll("p.meaning").forEach(function (other) {
+          other.hidden = true;
+        });
+        if (!was && meaning) {
+          word.setAttribute("aria-expanded", "true");
+          meaning.hidden = false;
+        }
+      });
+    });
+  });
+})();
 
-    def add(self, markup: str):
-        self.body.append(markup)
-
-    def text(self, x: float, y: float, s: str, size: float, family: str = SANS,
-             bold: bool = False, italic: bool = False, fill: str = INK,
-             anchor: str = "start"):
-        if not s:
-            return
-        attrs = [f'x="{x:.2f}"', f'y="{y:.2f}"',
-                 f'font-family="{family}"', f'font-size="{size:.2f}"',
-                 f'fill="{fill}"', 'xml:space="preserve"']
-        if bold:
-            attrs.append('font-weight="bold"')
-        if italic:
-            attrs.append('font-style="italic"')
-        if anchor != "start":
-            attrs.append(f'text-anchor="{anchor}"')
-        self.add(f'<text {" ".join(attrs)}>{saxutils.escape(s)}</text>')
-
-    def rect(self, x: float, y: float, w: float, h: float, fill: str,
-             rx: float = 0.0):
-        self.add(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" '
-                 f'height="{h:.2f}" rx="{rx:.2f}" fill="{fill}"/>')
-
-    def line(self, x1: float, y1: float, x2: float, y2: float,
-             stroke: str = RULE, width: float = 0.7):
-        self.add(f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" '
-                 f'y2="{y2:.2f}" stroke="{stroke}" stroke-width="{width}"/>')
-
-    def svg(self, height: float) -> str:
-        return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" '
-            f'xmlns:xlink="http://www.w3.org/1999/xlink" '
-            f'width="{PAGE_W:.0f}" height="{height:.0f}" '
-            f'viewBox="0 0 {PAGE_W:.0f} {height:.0f}">'
-            f'<rect width="{PAGE_W:.0f}" height="{height:.0f}" fill="{PAPER}"/>'
-            + "".join(self.body) + "</svg>")
-
-    # ----------------------------------------------------------- drawing text
-
-    def flow(self, tokens: list[tuple[str, str]], x: float, width: float,
-             size: float, colour: str = INK, bold: bool = False):
-        """Draw wrapped styled tokens from the current y, and advance it.
-
-        A space between two runs of different styles is drawn as a gap in the
-        cursor rather than as a character, because a leading space inside an
-        SVG `<text>` is collapsed away and the words either side of a code span
-        then touch.
-        """
-        for line in wrap_tokens(tokens, size, width):
-            self.y += size * LINE
-            cursor = x
-            run_text, run_style, run_x = "", None, cursor
-            pending_space = False
-            for token, style in line:
-                if token == " ":
-                    pending_space = True
-                    continue
-                if run_text and style == run_style and pending_space:
-                    run_text += " "
-                elif run_text and style != run_style:
-                    cursor = self._emit(run_text, run_style, run_x, colour,
-                                        size, bold)
-                    run_text = ""
-                if not run_text:
-                    if pending_space:
-                        # A code span is drawn on a tint that reaches past its
-                        # text, so the space before one has to clear the tint
-                        # as well or the word and the box touch.
-                        cursor += text_width(" ", size)
-                        if style == CODE:
-                            cursor += CODE_PAD
-                    run_x, run_style = cursor, style
-                pending_space = False
-                run_text += token
-            if run_text:
-                self._emit(run_text, run_style, run_x, colour, size, bold)
-
-    def _emit(self, text: str, style: str, x: float, colour: str,
-              size: float | None = None, force_bold: bool = False) -> float:
-        fsize, family, bold, italic = _tok_metrics(style, size or BODY_SIZE)
-        fill = run_font(style, fsize)[4]
-        if style == BODY:
-            fill = colour
-            bold = bold or force_bold
-        width = text_width(text, fsize, family, bold, italic)
-        if style == CODE:
-            self.rect(x - CODE_PAD, self.y - fsize * 0.94,
-                      width + 2 * CODE_PAD, fsize * 1.26, CODE_BG, rx=1.8)
-            self.text(x, self.y, text, fsize, family, bold, italic, fill)
-            return x + width + CODE_PAD
-        self.text(x, self.y, text, fsize, family, bold, italic, fill)
-        return x + width
-
-
-# ---------------------------------------------------------------- the picture
-
-def load_image(path: pathlib.Path) -> tuple[str, int, int]:
-    """A data URI and the pixel size of a picture the sources name."""
-    if not path.exists():
-        raise Refused(f"the picture {path.name} is named but no file is at {path}")
-    from PIL import Image
-    with Image.open(path) as im:
-        w, h = im.size
-    suffix = path.suffix.lower()
-    kinds = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-             ".gif": "image/gif"}
-    if suffix not in kinds:
-        raise Refused(f"{path.name} is a {suffix} picture; the page draws "
-                      f"{', '.join(sorted(kinds))}")
-    data = base64.b64encode(path.read_bytes()).decode("ascii")
-    return f"data:{kinds[suffix]};base64,{data}", w, h
-
-
-def draw_image_row(canvas: Canvas, entries: list, root: pathlib.Path):
-    """A row of pictures across the column, each with its caption beneath."""
-    if not entries:
-        return
-    count = len(entries)
-    gap = 9.0
-    cell = (COL - gap * (count - 1)) / count
-    top = canvas.y + 4.0
-    caption_top = top + IMAGE_H + 3.0
-    deepest = caption_top
-    for index, entry in enumerate(entries):
-        file = entry.get("file") if isinstance(entry, dict) else entry
-        caption = entry.get("caption", "") if isinstance(entry, dict) else ""
-        if not file:
-            raise Refused("a picture is listed with no `file:`")
-        uri, pw, ph = load_image((root / str(file)).resolve())
-        scale = min(cell / pw, IMAGE_H / ph)
-        dw, dh = pw * scale, ph * scale
-        x = MARGIN_X + index * (cell + gap) + (cell - dw) / 2
-        y = top + (IMAGE_H - dh) / 2
-        canvas.add(f'<image x="{x:.2f}" y="{y:.2f}" width="{dw:.2f}" '
-                   f'height="{dh:.2f}" preserveAspectRatio="xMidYMid meet" '
-                   f'xlink:href="{uri}"/>')
-        if caption:
-            lines = wrap_tokens(tokenize([(str(caption), BODY)]),
-                                CAPTION_SIZE, cell)
-            cy = caption_top
-            for line in lines[:3]:
-                cy += CAPTION_SIZE * 1.25
-                canvas.text(MARGIN_X + index * (cell + gap) + cell / 2, cy,
-                            "".join(t for t, _ in line), CAPTION_SIZE,
-                            fill=DIM, anchor="middle")
-            deepest = max(deepest, cy)
-    canvas.y = deepest + 4.0
+// The chart link is written for the cluster's file viewer, which carries the
+// file it is showing as a query. Where this page was opened some other way,
+// from the disk or over a plain web server, the path beside the page is the
+// one that resolves.
+(function () {
+  var link = document.querySelector("a[data-file]");
+  if (link && location.pathname.indexOf("file_show") === -1) {
+    link.setAttribute("href", link.getAttribute("data-file"));
+  }
+})();
+"""
 
 
-# ------------------------------------------------------------------- the page
-
-def draw_header(canvas: Canvas, meta: dict, root: pathlib.Path, stamp: str):
-    name = str(meta.get("project", "")).strip()
-    if not name:
-        raise Refused(f"{STABLE_FILE} has no `project:` in its front matter, so "
-                      f"the page has no name to put at the top")
-    for line in wrap_tokens(tokenize([(name, BODY)]), TITLE_SIZE, COL):
-        canvas.y += TITLE_SIZE * 1.22
-        canvas.text(MARGIN_X, canvas.y, "".join(t for t, _ in line),
-                    TITLE_SIZE, bold=True)
+def page(meta: dict, sections, root: pathlib.Path, stamp: str,
+         note: str, warnings: list[str]) -> str:
+    entries = list(meta.get("images") or [])
+    if len(entries) > MAX_FACES:
+        raise Refused(
+            f"the cheatsheet names {len(entries)} pictures and {MAX_FACES} sit "
+            f"beside the title. Keep the faces the reader recognises the "
+            f"project by.")
+    faces = []
+    for entry in entries:
+        caption = str(entry.get("caption", "") or "")
+        uri = data_uri((root / str(entry["file"])).resolve())
+        faces.append(f'<img src="{uri}" alt="{html.escape(caption, quote=True)}"'
+                     f' title="{html.escape(caption, quote=True)}">')
+    links = links_html(meta, root, warnings)
+    title = str(meta.get("project", "") or "").strip()
+    if not title:
+        raise Refused("the cheatsheet has no project name; put one in "
+                      "`project:` at the top of what_the_project_is.md")
     subtitle = str(meta.get("subtitle", "") or "").strip()
+    head = [f"<h1>{html.escape(title)}</h1>"]
     if subtitle:
-        canvas.y += 2.0
-        canvas.flow(tokenize(inline_runs(subtitle)), MARGIN_X, COL,
-                    SUBTITLE_SIZE, colour=DIM)
-    canvas.y += 3.0
-    canvas.text(MARGIN_X, canvas.y + STAMP_SIZE, stamp, STAMP_SIZE, fill=DIM)
-    canvas.y += STAMP_SIZE + 4.0
-    draw_image_row(canvas, meta.get("images") or [], root)
-    canvas.y += 2.0
-    canvas.line(MARGIN_X, canvas.y, PAGE_W - MARGIN_X, canvas.y)
+        head.append(f'<p class="stamp">{inline_html(subtitle)}</p>')
+    head.append('<p class="stamp">' + " &middot; ".join([stamp] + links)
+                + "</p>")
 
-
-def draw_section(canvas: Canvas, title: str, blocks: list[Block],
-                 root: pathlib.Path, note: str = "", rule: bool = True):
-    if rule:
-        canvas.y += SECTION_GAP_ABOVE
-        canvas.line(MARGIN_X, canvas.y, PAGE_W - MARGIN_X, canvas.y)
-    canvas.y += SECTION_GAP_UNDER_RULE
-    canvas.rect(MARGIN_X, canvas.y - SECTION_SIZE + 2.0, 2.4,
-                SECTION_SIZE, ACCENT, rx=1.2)
-    canvas.text(MARGIN_X + 7.0, canvas.y, title, SECTION_SIZE, bold=True)
-    if note:
-        canvas.text(PAGE_W - MARGIN_X, canvas.y, note, STAMP_SIZE,
-                    fill=DIM, anchor="end")
-    canvas.y += SECTION_GAP_BELOW
-    draw_blocks(canvas, blocks, root)
-
-
-def draw_blocks(canvas: Canvas, blocks: list[Block], root: pathlib.Path):
-    previous = None
-    for block in blocks:
-        if block.kind == "heading":
-            canvas.y += 7.0 if previous else 2.0
-            canvas.flow(tokenize(inline_runs(block.text)), MARGIN_X, COL,
-                        SUBHEAD_SIZE, bold=True)
-            canvas.y += 1.5
-        elif block.kind == "para":
-            canvas.y += PARA_GAP if previous else 0.0
-            canvas.flow(tokenize(inline_runs(block.text)), MARGIN_X, COL,
-                        BODY_SIZE)
-        elif block.kind == "bullet":
-            canvas.y += BULLET_GAP if previous == "bullet" else PARA_GAP
-            indent = block.depth * INDENT
-            marker = (block.marker if block.ordered
-                      else ("•", "–", "·")[block.depth])
-            gutter = max(text_width(marker, BODY_SIZE) + 4.0, 10.0)
-            start = canvas.y
-            canvas.flow(tokenize(inline_runs(block.text)),
-                        MARGIN_X + indent + gutter, COL - indent - gutter,
-                        BODY_SIZE)
-            canvas.text(MARGIN_X + indent, start + BODY_SIZE * LINE, marker,
-                        BODY_SIZE, fill=INK if block.ordered else DIM)
-        elif block.kind == "code":
-            canvas.y += PARA_GAP
-            draw_code(canvas, block.lines)
-        elif block.kind == "image":
-            canvas.y += PARA_GAP
-            draw_image_row(canvas, [{"file": block.file,
-                                     "caption": block.caption}], root)
-        previous = block.kind
-
-
-def draw_code(canvas: Canvas, lines: list[str]):
-    """A command block: monospace on a tint, wrapped with a hanging indent."""
-    pad = 5.0
-    inner = COL - 2 * pad
-    char = text_width("0", MONO_SIZE, MONO)
-    drawn: list[str] = []
-    for raw in lines:
-        if text_width(raw, MONO_SIZE, MONO) <= inner:
-            drawn.append(raw)
+    body = []
+    for name, blocks in sections:
+        if not blocks:
             continue
-        canvas.warnings.append(
-            f"this command runs past the page and was wrapped, which is a "
-            f"command the reader cannot paste whole: {raw[:52]}")
-        room = max(int(inner / char), 8)
-        drawn.append(raw[:room])
-        rest, hang = raw[room:], "  "
-        while rest:
-            drawn.append(hang + rest[:room - len(hang)])
-            rest = rest[room - len(hang):]
-    height = len(drawn) * MONO_SIZE * 1.42 + 2 * pad
-    canvas.rect(MARGIN_X, canvas.y, COL, height, CODE_BG, rx=2.5)
-    y = canvas.y + pad
-    for line in drawn:
-        y += MONO_SIZE * 1.42
-        canvas.text(MARGIN_X + pad, y - 2.0, line, MONO_SIZE, MONO,
-                    fill=CODE_INK)
-    canvas.y += height
+        tag = (f'<span class="note">{html.escape(note)}</span>'
+               if note and name == RECENT_SECTION else "")
+        body.append(
+            f'<details open data-key="{html.escape(name, quote=True)}">'
+            f"<summary>{html.escape(name)}{tag}</summary>"
+            f'<div class="body">{blocks_html(blocks, root)}</div></details>')
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>{STYLE}</style>
+</head>
+<body>
+<header class="top">
+<div class="faces">{"".join(faces)}</div>
+<div class="who">{"".join(head)}</div>
+</header>
+<main>
+{chr(10).join(body)}
+</main>
+<script>{SCRIPT}</script>
+</body>
+</html>
+"""
+
+
+# ------------------------------------------------------- the links by the name
+
+def links_html(meta: dict, root: pathlib.Path, warnings: list[str]) -> list[str]:
+    """The links the front matter names, drawn beside the project's name.
+
+    Each entry is a `label:` with either a `url:` or a `file:` beside the page.
+    A `file:` that is not on disk is left off and named in a warning, because a
+    chart that has not been built yet is no reason to refuse the whole page.
+
+    A `host:` beside a `file:` is that file's path on the machine the reader
+    works on. The reader opens this page through the cluster's file viewer,
+    whose own URL carries the file it is showing as a query
+    (`.../file_show?path=%2Fproj%2F...`), so a link written as `../chart.pdf`
+    resolves against the viewer's folder and lands nowhere. Where `host:` is
+    given, the link keeps the viewer and swaps only the file, and the page's
+    own script puts the path beside the page back when the page was opened
+    some other way.
+    """
+    out = []
+    for entry in meta.get("links") or []:
+        if not isinstance(entry, dict):
+            raise Refused("every entry under `links:` is a mapping with a "
+                          "`label:` and a `url:` or a `file:`")
+        label = str(entry.get("label", "") or "").strip()
+        url = str(entry.get("url", "") or "").strip()
+        rel = str(entry.get("file", "") or "").strip()
+        host = str(entry.get("host", "") or "").strip()
+        if not label:
+            raise Refused("a link under `links:` has no `label:`, so the "
+                          "reader would see nothing to click")
+        if url:
+            out.append(f'<a href="{html.escape(url, quote=True)}">'
+                       f"{html.escape(label)}</a>")
+            continue
+        if not rel:
+            raise Refused(f"the link \"{label}\" names neither a `url:` nor a "
+                          f"`file:`")
+        if not (root / rel).exists():
+            warnings.append(
+                f"the link \"{label}\" points at {rel}, which is not on disk, "
+                f"so it is left off the page")
+            continue
+        href = rel
+        if host:
+            href = VIEWER + urllib.parse.quote(host, safe="")
+        out.append(f'<a href="{html.escape(href, quote=True)}" '
+                   f'data-file="{html.escape(rel, quote=True)}">'
+                   f"{html.escape(label)}</a>")
+    return out
 
 
 # ------------------------------------------------------------------- the caps
 
-def top_bullets(blocks: list[Block]) -> int:
+def top_bullets(blocks) -> int:
     return sum(1 for b in blocks if b.kind == "bullet" and b.depth == 0)
 
 
-def check_caps(sections: dict[str, list[Block]], canvas: Canvas):
-    recent = top_bullets(sections.get("Recent work", []))
+def section_words(blocks) -> int:
+    total = 0
+    for block in blocks:
+        if block.kind in ("para", "bullet", "heading"):
+            total += len(str(block.text).split())
+        elif block.kind == "code":
+            total += sum(len(line.split()) for line in block.lines)
+    return total
+
+
+def check_caps(sections, sheet) -> None:
+    """Refuse a page that has grown past what is read in under a minute."""
+    named = {name: blocks for name, blocks in sections}
+    recent = top_bullets(named.get(RECENT_SECTION, []))
     if recent > CAP_RECENT:
         raise Refused(
-            f"\"Recent work\" has {recent} bullets and the page holds "
+            f"\"{RECENT_SECTION}\" has {recent} bullets and the page holds "
             f"{CAP_RECENT}. Drop the oldest: this section is what the last "
             f"session did, not the project's history.")
-    nxt = top_bullets(sections.get("Next steps", []))
+    nxt = top_bullets(named.get(NEXT_SECTION, []))
     if nxt > CAP_NEXT:
         raise Refused(
-            f"\"Next steps\" has {nxt} bullets and the page holds {CAP_NEXT}. "
-            f"Keep the ones that are actually next; the rest belong in the "
-            f"project's schedule.")
-    words = sum(len(b.text.split()) for b in sections.get("Project summary", [])
-                if b.kind in ("para", "bullet"))
-    if words > SUMMARY_WORDS:
-        canvas.warnings.append(
-            f"\"Project summary\" runs to {words} words; two or three sentences, "
-            f"about {SUMMARY_WORDS} words, is what the reader takes in at a "
-            f"glance")
+            f"\"{NEXT_SECTION}\" has {nxt} bullets and the page holds "
+            f"{CAP_NEXT}. Keep the ones that are actually next; the rest "
+            f"belong in the project's schedule.")
+    words = sum(section_words(blocks) for _name, blocks in sections)
+    sheet.words = words
+    if words > CAP_WORDS:
+        raise Refused(
+            f"the page comes to {words} words, past the {CAP_WORDS} this "
+            f"document is allowed. The reader loads a project from it in under "
+            f"a minute, so cut the longest section rather than raising the cap.")
+    summary = section_words(named.get(SUMMARY_SECTION, []))
+    if summary > SUMMARY_WORDS:
+        sheet.warnings.append(
+            f"\"{SUMMARY_SECTION}\" runs to {summary} words; two or three "
+            f"sentences, about {SUMMARY_WORDS} words, is what the reader takes "
+            f"in at a glance")
+    for name, blocks in sections:
+        for block in blocks:
+            if block.kind != "code":
+                continue
+            for line in block.lines:
+                if len(line) > PASTE_COLS:
+                    sheet.warnings.append(
+                        f"a command under \"{name}\" runs to {len(line)} "
+                        f"characters, past the {PASTE_COLS} a pasted block "
+                        f"keeps on one line: {line[:52]}")
 
-
-# ------------------------------------------------------------------- building
 
 def eastern_stamp(when: dt.datetime) -> str:
     local = when.astimezone(EASTERN)
@@ -702,8 +749,24 @@ def source_date(path: pathlib.Path, meta: dict) -> str:
     return f"written {local.day} {local.strftime('%b')}"
 
 
+# ------------------------------------------------------------------- building
+
+class Sheet:
+    """What one build found, for the report the session prints."""
+
+    def __init__(self):
+        self.warnings: list[str] = []
+        self.left_off: list[str] = []
+        self.sections: list[str] = []
+        self.words = 0
+        self.title = ""
+        self.html = ""
+        self.built: pathlib.Path | None = None
+
+
 def build(root: pathlib.Path, out: pathlib.Path | None = None,
-          check_only: bool = False, now: dt.datetime | None = None) -> Canvas:
+          check_only: bool = False, now: dt.datetime | None = None) -> Sheet:
+    root = pathlib.Path(root)
     stable_path = root / STABLE_FILE
     current_path = root / CURRENT_FILE
     for path in (stable_path, current_path):
@@ -711,69 +774,62 @@ def build(root: pathlib.Path, out: pathlib.Path | None = None,
             raise Refused(f"{path} is missing; `--init {root}` writes both "
                           f"sources with their sections in place")
 
+    sheet = Sheet()
     stable_meta, stable_body = split_front_matter(
-        stable_path.read_text(encoding="utf-8"))
+        stable_path.read_text(encoding="utf-8"), sheet.warnings)
     current_meta, current_body = split_front_matter(
-        current_path.read_text(encoding="utf-8"))
+        current_path.read_text(encoding="utf-8"), sheet.warnings)
 
-    stable = split_sections(parse_blocks(stable_body), STABLE_SECTIONS,
-                            STABLE_FILE)
-    current = split_sections(parse_blocks(current_body), CURRENT_SECTIONS,
-                             CURRENT_FILE)
-    sections = {**stable, **current}
+    sections = (sections_in_order(stable_body, STABLE_FILE)
+                + sections_in_order(current_body, CURRENT_FILE))
+    seen: set[str] = set()
+    for name, _blocks in sections:
+        if name in seen:
+            raise Refused(f"the section \"{name}\" is written twice, so the "
+                          f"reader would meet the same heading twice")
+        seen.add(name)
+    if not sections:
+        raise Refused("neither source has a \"## \" section, so the page would "
+                      "be a title and nothing else")
 
-    canvas = Canvas()
-    check_caps(sections, canvas)
-
-    stamp = eastern_stamp(now or dt.datetime.now(dt.timezone.utc))
-    draw_header(canvas, stable_meta, root, stamp)
-    note = source_date(current_path, current_meta)
-    # A section whose heading is in the source with nothing under it is left
-    # off the page. An agent that keeps no project has less to say under some
-    # of these headings, and a heading over nothing is noise the reader reads.
-    drawn = 0
-    for title in STABLE_SECTIONS + CURRENT_SECTIONS:
-        if not sections[title]:
-            canvas.left_off.append(title)
-            continue
-        draw_section(canvas, title, sections[title], root,
-                     note=note if title == "Recent work" else "",
-                     rule=drawn > 0)
-        drawn += 1
-    if not drawn:
+    check_caps(sections, sheet)
+    sheet.sections = [name for name, blocks in sections if blocks]
+    sheet.left_off = [name for name, blocks in sections if not blocks]
+    if not sheet.sections:
         raise Refused("every section is empty, so the page would be a title "
                       "and nothing else")
 
-    height = canvas.y + MARGIN_BOTTOM
-    canvas.height = height
-    if height > CAP_HEIGHT:
-        raise Refused(
-            f"the page comes to {height:.0f} px, past the {CAP_HEIGHT:.0f} px "
-            f"this document is allowed. The reader loads a project from it in "
-            f"under a minute, so cut the longest section rather than raising "
-            f"the cap.")
+    stamp = eastern_stamp(now or dt.datetime.now(dt.timezone.utc))
+    note = source_date(current_path, current_meta)
+    sheet.html = page(stable_meta, sections, root, stamp, note, sheet.warnings)
+    sheet.title = str(stable_meta.get("project", "") or "").strip()
 
     if not check_only:
-        import cairosvg
-        target = out or (root / PDF_NAME)
+        target = pathlib.Path(out) if out else (root / PAGE_NAME)
         tmp = target.with_name(target.name + ".tmp")
-        cairosvg.svg2pdf(bytestring=canvas.svg(height).encode("utf-8"),
-                         write_to=str(tmp))
+        tmp.write_text(sheet.html, encoding="utf-8")
         os.replace(tmp, target)
-        canvas.built = target
-    return canvas
+        sheet.built = target
+    return sheet
 
 
 # --------------------------------------------------------------------- --init
 
 TEMPLATE_STABLE = """---
-project: <the project, in the words the reader uses for it>
-subtitle: <whose data it is and who is doing what, in one line>
-# Put each picture in images/ and name it here, up to three across the page.
+project: "<the project, in the words the reader uses for it>"
+subtitle: "<whose data it is and who is doing what, in one line>"
+# Put each picture in images/ and name it here, up to three beside the title.
 # images:
 #   - file: images/<a picture>.jpg
 #     caption: <who or what this is>
 images: []
+# A link beside the title. `file:` is read beside this page; `host:` is that
+# file's path on the machine the reader works on, which the cluster's file
+# viewer needs.
+# links:
+#   - label: Schedule chart
+#     file: ../SCHEDULE_GANTT.pdf
+#     host: /proj/<...>/project_manager/output/SCHEDULE_GANTT.pdf
 ---
 
 ## Project summary
@@ -790,7 +846,7 @@ on, and what the current approach is.>
 **What to run**
 
 ```bash
-<one command, under 80 columns>
+<one command, under 72 columns>
 ```
 
 **Where to read more**
@@ -799,7 +855,7 @@ on, and what the current approach is.>
 
 ## Key concepts and workflow
 
-**Terms**
+**Key terms**
 
 * **<term>**: <what it means here>
 
@@ -848,13 +904,13 @@ def init(root: pathlib.Path) -> list[pathlib.Path]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Render a project's cheatsheet to PROJECT_CHEATSHEET.pdf")
+        description=f"Render a project's cheatsheet to {PAGE_NAME}")
     parser.add_argument("directory", help="the project's cheatsheet/ folder")
     parser.add_argument("-o", "--output",
-                        help=f"where to write it (default: {PDF_NAME} in that "
+                        help=f"where to write it (default: {PAGE_NAME} in that "
                              f"folder, which is the path the reader opens)")
     parser.add_argument("--check", action="store_true",
-                        help="read the sources and report, writing no PDF")
+                        help="read the sources and report, writing no page")
     parser.add_argument("--init", action="store_true",
                         help="write the two sources with their sections in "
                              "place, leaving an existing one alone")
@@ -870,24 +926,24 @@ def main(argv=None) -> int:
         return 0
 
     try:
-        canvas = build(root, pathlib.Path(args.output) if args.output else None,
-                       check_only=args.check)
+        sheet = build(root, pathlib.Path(args.output) if args.output else None,
+                      check_only=args.check)
     except Refused as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
 
-    for warning in canvas.warnings:
+    for warning in sheet.warnings:
         print(f"warning: {warning}", file=sys.stderr)
-    if canvas.left_off:
+    if sheet.left_off:
         print("left off the page, empty in the source: "
-              + ", ".join(canvas.left_off))
-    screens = canvas.height / 900.0
+              + ", ".join(sheet.left_off))
+    print("sections, in the order the page draws them: "
+          + ", ".join(sheet.sections))
     if args.check:
-        print(f"the sources read; the page would be {canvas.height:.0f} px "
-              f"({screens:.1f} screens)")
+        print(f"the sources read; the page would be {sheet.words} words")
     else:
-        print(f"wrote {canvas.built} ({canvas.height:.0f} px tall, "
-              f"{screens:.1f} screens)")
+        size = sheet.built.stat().st_size / 1024
+        print(f"wrote {sheet.built} ({sheet.words} words, {size:.0f} KB)")
     return 0
 
 

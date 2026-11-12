@@ -2,10 +2,10 @@
 """Self-test for cheatsheet.py.
 
 What it pins are the ways the page can quietly say something the sources do
-not. A section the author renamed must stop the build rather than vanish from
-the page. A bullet that wraps must keep every word. A command too wide for the
-column must be reported, because the reader pastes it. A picture named but not
-present must stop the build rather than leave a hole. And the document must
+not. A section the author wrote must reach the page, under its own name and in
+its own place. A command too wide to paste must be reported, because the reader
+pastes it. A picture named but not present must stop the build rather than
+leave a hole. A term's meaning must stay with its word. And the document must
 refuse to grow without end, which is the one thing that makes it readable in
 under a minute.
 
@@ -13,7 +13,6 @@ under a minute.
 """
 import datetime as dt
 import pathlib
-import re
 import sys
 import tempfile
 
@@ -49,7 +48,12 @@ cd /some/host/path
 
 ## Key concepts and workflow
 
+**Key terms**
+
 * **Arm**: one dosing route.
+* **Clone**: one expanded cell.
+
+**The steps**
 
 1. Count the molecules.
 2. Cluster them.
@@ -85,243 +89,253 @@ def refusal(stable=STABLE, current=CURRENT):
     return ""
 
 
-def png(path: pathlib.Path, size=(40, 30)):
-    from PIL import Image
-    Image.new("RGB", size, (200, 200, 200)).save(path)
+def picture(path: pathlib.Path):
+    """A file a browser would take for a PNG. Nothing here decodes it."""
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 64)
 
 
 # ------------------------------------------------------- the sources are read
 
-canvas = cs.build(make(), check_only=True)
-expect(canvas.height > 200, "a cheatsheet with every section renders")
-expect(not canvas.warnings,
-       "a cheatsheet inside its caps raises no warning")
+sheet = cs.build(make(), check_only=True)
+expect(sheet.words > 30, "a cheatsheet with every section is read")
+expect(not sheet.warnings, "a cheatsheet inside its caps raises no warning")
 
-text = canvas.svg(canvas.height)
+text = sheet.html
 for word in ("Project summary", "Quick reference", "Key concepts and workflow",
              "Recent work", "Next steps"):
     expect(word in text, f"the page carries the section {word!r}")
 expect("A test project" in text, "the page carries the project's name")
+expect("whose data it is" in text, "the page carries the subtitle")
 expect("11 Nov 2026" in text,
-       "the page carries the day the current sections were written")
+       "the page says when the current source was written")
+expect(sheet.built is None, "--check writes no page")
 
-# ------------------------------------------------- a renamed section is caught
+# --------------------------------------------- the project writes its own sections
 
-renamed = STABLE.replace("## Quick reference", "## Paths and commands")
-message = refusal(stable=renamed)
-expect("Paths and commands" in message and "Quick reference" in message,
-       "a renamed section stops the build and names what it should be")
+own = STABLE.replace("## Quick reference",
+                     "## Collaborator findings\n\n"
+                     "* Their arm survives better.\n\n## Quick reference")
+drawn = cs.build(make(stable=own), check_only=True)
+expect("Collaborator findings" in drawn.html,
+       "a section the skill does not name is drawn")
+expect(drawn.sections.index("Collaborator findings")
+       < drawn.sections.index("Quick reference"),
+       "sections are drawn in the order the source writes them")
+expect(drawn.sections[-1] == "Next steps",
+       "the current source's sections come after the stable source's")
 
-missing = STABLE.replace("## Key concepts and workflow\n", "")
-expect("Key concepts and workflow" in refusal(stable=missing),
-       "a missing section stops the build and names it")
+twice = STABLE + "\n## Project summary\n\n* Again.\n"
+expect("twice" in refusal(stable=twice),
+       "a section written twice is refused")
 
-reordered = """---
-project: A test project
----
-
-## Quick reference
-
-* a path: `/x`
-
-## Project summary
-
-One sentence.
-
-## Key concepts and workflow
-
-* a term.
-"""
-expect("order" in refusal(stable=reordered),
-       "sections out of order stop the build")
-
-stray = STABLE.replace("---\n\n## Project summary", "---\n\nA stray line.\n\n## Project summary")
+stray = "---\nproject: A test project\n---\n\nA line before any heading.\n"
 expect("before its first" in refusal(stable=stray),
-       "a line that belongs to no section stops the build")
+       "text before the first section is refused")
 
-nameless = STABLE.replace("project: A test project", "subtitle_only: x")
+nameless = STABLE.replace("project: A test project", "images: []")
 expect("project:" in refusal(stable=nameless),
-       "a cheatsheet with no project name stops the build")
+       "a cheatsheet with no project name is refused")
 
-# ------------------------------------------------------- the caps are enforced
+# ------------------------------------------------------------------- the caps
 
 many = CURRENT.replace("* The clustering ran.",
-                       "\n".join(f"* Thing {i} happened."
-                                 for i in range(cs.CAP_RECENT + 1)))
+                       "\n".join(f"* Thing {i}." for i in range(cs.CAP_RECENT + 1)))
 message = refusal(current=many)
 expect(str(cs.CAP_RECENT) in message and "Recent work" in message,
-       "more recent work than the page holds stops the build")
+       "more recent work than the cap is refused, and the cap is named")
 
 nexts = CURRENT.replace("* Run the audit round.",
-                        "\n".join(f"* Step {i}." for i in range(cs.CAP_NEXT + 1)))
+                        "\n".join(f"* Then {i}." for i in range(cs.CAP_NEXT + 1)))
 expect("Next steps" in refusal(current=nexts),
-       "more next steps than the page holds stops the build")
+       "more next steps than the cap is refused")
 
 long_summary = STABLE.replace(
     "One sentence about the question. A second about the approach.",
-    " ".join(["word"] * (cs.SUMMARY_WORDS + 20)))
+    " ".join(f"word{i}" for i in range(cs.SUMMARY_WORDS + 10)))
 warned = cs.build(make(stable=long_summary), check_only=True)
 expect(any("Project summary" in w for w in warned.warnings),
-       "a summary past two or three sentences is reported")
+       "a summary too long to take in at a glance is warned about")
 
-# Quick reference carries no bullet cap of its own, so the height is the only
-# thing that stops a section from growing without end.
-tall = STABLE.replace("* The project: `/some/host/path`",
-                      "\n".join(f"* A path called `/some/host/path/{i}`"
-                                for i in range(260)))
-expect("px" in refusal(stable=tall),
-       "a page past the height it is allowed stops the build")
+fat = STABLE.replace("* The project: `/some/host/path`",
+                     "\n".join(f"* {' '.join(['word'] * 20)}"
+                               for _ in range(cs.CAP_WORDS // 20)))
+expect("words" in refusal(stable=fat),
+       "a page past its word cap is refused")
 
-# ----------------------------------------------------- every word reaches the page
+wide = STABLE.replace("cd /some/host/path", "cd " + "/dir" * 30)
+expect(any("paste" in w for w in cs.build(make(stable=wide),
+                                          check_only=True).warnings),
+       "a command too wide to paste is warned about")
+expect(not any("paste" in w for w in sheet.warnings),
+       "a command inside the width raises no warning")
 
-long_bullet = CURRENT.replace(
-    "* The clustering ran.",
-    "* " + " ".join(f"word{i}" for i in range(60)))
-drawn = cs.build(make(current=long_bullet), check_only=True)
-svg = drawn.svg(drawn.height)
-expect(all(f"word{i}" in svg for i in range(60)),
-       "every word of a bullet that wraps over several lines reaches the page")
+# ----------------------------------------------------------- the front matter
 
-mixed = STABLE.replace("* The project: `/some/host/path`",
-                       "* The project is at `/some/host/path` and is read-only")
-drawn = cs.build(make(stable=mixed), check_only=True)
-svg = drawn.svg(drawn.height)
-expect("and is read-only" in svg,
-       "the words after an inline code span reach the page")
+coloned = STABLE.replace("project: A test project",
+                         "project: A test project: the second half")
+built = cs.build(make(stable=coloned), check_only=True)
+expect("A test project: the second half" in built.html,
+       "a title with an unquoted colon in it still reaches the page")
+expect(any("quotes" in w for w in built.warnings),
+       "a title with an unquoted colon is warned about")
 
-# A space between two runs of different styles is drawn as a gap in the
-# cursor, so the two words must not be emitted as one.
-expect("/some/host/pathand" not in svg.replace("</text><text", ""),
-       "a code span and the word after it are separate runs")
+unclosed = "---\nproject: A test project\n\n## Project summary\n\nWords.\n"
+expect("never closed" in refusal(stable=unclosed),
+       "front matter that is never closed is refused")
 
-# ------------------------------------- a code span stays inside the margins
+# ------------------------------------------------------------ empty sections
 
-import cheatsheet as _cs
-_width = 200.0
-_tokens = _cs.tokenize(_cs.inline_runs("a path `/proj/bgvincentlab/users/x/agent_work/meta` here"))
-for _line in _cs.wrap_tokens(_tokens, 9.6, _width):
-    _used = 0.0
-    for _tok, _style in _line:
-        _f, _fam, _b, _i = _cs._tok_metrics(_style, 9.6)
-        _used += _cs.text_width(_tok, _f, _fam, _b, _i)
-        if _style == _cs.CODE:
-            _used += 2 * _cs.CODE_PAD
-    expect(_used <= _width + 0.5,
-           f"a wrapped line with a code span measures {_used:.0f} px, inside {_width:.0f}")
+hollow = STABLE.replace("* The project: `/some/host/path`\n", "").replace(
+    "```bash\ncd /some/host/path\n```\n", "")
+drawn = cs.build(make(stable=hollow), check_only=True)
+expect(drawn.left_off == ["Quick reference"],
+       "a section with nothing under it is named as left off")
+expect("Quick reference" not in drawn.html,
+       "a section with nothing under it is left off the page")
+expect("Recent work" in drawn.html, "the sections that have words are drawn")
 
-# ---------------------------------------- unreadable front matter is reported
+empty_stable = "---\nproject: A test project\n---\n\n## Project summary\n"
+empty_current = "---\nupdated: 11 Nov 2026\n---\n\n## Recent work\n"
+expect("every section is empty" in refusal(stable=empty_stable,
+                                           current=empty_current),
+       "a cheatsheet with nothing under any heading is refused")
 
-bad = STABLE.replace("subtitle: whose data it is",
-                     "subtitle: a thing: with a colon in it")
-message = refusal(stable=bad)
-expect("front matter" in message and "quotes" in message,
-       "front matter that is not YAML stops the build and says what to do")
+# ----------------------------------------------------------------- the terms
 
-# ------------------------------------------- an empty section leaves the page
+expect("button" in sheet.html and "Arm" in sheet.html,
+       "a key term is drawn as a word the reader can open")
+expect("one dosing route" in sheet.html,
+       "a key term's meaning is on the page with it")
+mixed = STABLE.replace("* **Clone**: one expanded cell.",
+                       "* Not a term at all.")
+plain = cs.build(make(stable=mixed), check_only=True)
+expect("Not a term at all." in plain.html,
+       "a group that is not all terms keeps every line it was written with")
+alias = STABLE.replace("**Key terms**", "**Terms**")
+expect("button" in cs.build(make(stable=alias), check_only=True).html,
+       "the label \"Terms\" opens the same row of words")
 
-empty = CURRENT.replace("* Run the audit round.\n", "")
-drawn = cs.build(make(current=empty), check_only=True)
-expect(drawn.left_off == ["Next steps"],
-       "a section with its heading and nothing under it is named as left off")
-expect("Next steps" not in drawn.svg(drawn.height),
-       "that section's heading is not drawn over nothing")
-expect("Recent work" in drawn.svg(drawn.height),
-       "the sections that have something to say are still drawn")
+# ---------------------------------------------------------------- the picture
 
-hollow = """---
-project: A test project
----
+missing = refusal(stable=STABLE.replace(
+    "images: []",
+    "images:\n  - file: images/none.png\n    caption: a caption"))
+expect("not on disk" in missing, "a picture named but not there is refused")
 
-## Project summary
-
-## Quick reference
-
-## Key concepts and workflow
-"""
-expect("every section is empty" in refusal(stable=hollow,
-                                           current="## Recent work\n\n## Next steps\n"),
-       "a cheatsheet whose every section is empty stops the build")
-
-# ---------------------------------------------- a command too wide is reported
-
-wide = STABLE.replace("cd /some/host/path", "cd " + "/verylongdirectory" * 12)
-drawn = cs.build(make(stable=wide), check_only=True)
-expect(any("paste" in w for w in drawn.warnings),
-       "a command wider than the column is reported, not silently wrapped")
-
-narrow = cs.build(make(), check_only=True)
-expect(not any("paste" in w for w in narrow.warnings),
-       "a command that fits the column raises no warning")
-
-# ---------------------------------------------------------------- the pictures
-
-root = make(stable=STABLE.replace("images: []",
-                                  "images:\n  - file: images/p.png\n"
-                                  "    caption: a caption"))
-try:
-    cs.build(root, check_only=True)
-    missing_picture = ""
-except cs.Refused as exc:
-    missing_picture = str(exc)
-expect("no file is at" in missing_picture,
-       "a picture named but not on disk stops the build")
-
-png(root / "images" / "p.png")
+root = make(stable=STABLE.replace(
+    "images: []",
+    "images:\n  - file: images/face.png\n    caption: a caption"))
+picture(root / "images" / "face.png")
 drawn = cs.build(root, check_only=True)
-expect("<image" in drawn.svg(drawn.height) and "base64" in drawn.svg(drawn.height),
-       "a picture that is on disk is embedded in the page")
-expect("a caption" in drawn.svg(drawn.height), "a picture's caption is drawn")
+expect("data:image/png;base64," in drawn.html,
+       "a picture is carried by the page as data")
+expect("a caption" in drawn.html, "a picture's caption travels with it")
 
-# ------------------------------------------------------------------- the page
+odd = make(stable=STABLE.replace(
+    "images: []",
+    "images:\n  - file: images/face.tiff\n    caption: a caption"))
+(odd / "images" / "face.tiff").write_bytes(b"\0" * 8)
+try:
+    cs.build(odd, check_only=True)
+    expect(False, "a picture a browser may not draw is refused")
+except cs.Refused as exc:
+    expect("tiff" in str(exc),
+           "a picture a browser may not draw is refused")
 
-drawn = cs.build(make(), check_only=True)
-svg = drawn.svg(drawn.height)
-expect(f'width="{int(cs.PAGE_W)}"' in svg,
-       f"the page is {int(cs.PAGE_W)} px wide, which is Chrome's narrowest window")
-expect(svg.count("<svg") == 1,
-       "the whole cheatsheet is one page, so the reader scrolls and never turns one")
+crowd = make(stable=STABLE.replace(
+    "images: []",
+    "images:\n" + "".join(
+        f"  - file: images/face{i}.png\n    caption: face {i}\n"
+        for i in range(cs.MAX_FACES + 1))))
+for i in range(cs.MAX_FACES + 1):
+    picture(crowd / "images" / f"face{i}.png")
+try:
+    cs.build(crowd, check_only=True)
+    expect(False, "more pictures than sit beside the title is refused")
+except cs.Refused as exc:
+    expect(str(cs.MAX_FACES) in str(exc),
+           "more pictures than sit beside the title is refused")
 
-for line in re.findall(r'<text[^>]*x="([\d.]+)"', svg):
-    if float(line) > cs.PAGE_W - cs.MARGIN_X:
-        expect(False, f"a line starts past the right margin, at x={line}")
-        break
-else:
-    expect(True, "no line starts past the right margin")
+# ------------------------------------------------------------------ the links
 
-# ---------------------------------------------------------------- the time
+linked = make(stable=STABLE.replace(
+    "images: []",
+    "images: []\nlinks:\n  - label: Schedule chart\n"
+    "    file: chart.pdf\n    host: /proj/here/chart.pdf"))
+(linked / "chart.pdf").write_bytes(b"%PDF-1.4\n")
+drawn = cs.build(linked, check_only=True)
+expect("Schedule chart" in drawn.html, "a link beside the title is drawn")
+expect("file_show?path=%2Fproj%2Fhere%2Fchart.pdf" in drawn.html,
+       "a link with a host path is written for the cluster's file viewer")
+expect('data-file="chart.pdf"' in drawn.html,
+       "the page keeps the path beside it, for a reader who opened it another way")
 
-stamp = cs.eastern_stamp(dt.datetime(2026, 11, 12, 19, 5,
+gone = cs.build(make(stable=STABLE.replace(
+    "images: []",
+    "images: []\nlinks:\n  - label: Schedule chart\n    file: chart.pdf")),
+    check_only=True)
+expect(any("not on disk" in w for w in gone.warnings),
+       "a link to a file that is not built yet is left off and warned about")
+expect("Schedule chart" not in gone.html,
+       "a link to a file that is not built yet is not drawn")
+
+unlabelled = refusal(stable=STABLE.replace(
+    "images: []", "images: []\nlinks:\n  - url: https://example.org"))
+expect("label" in unlabelled, "a link with nothing to click is refused")
+
+# ------------------------------------------------------------- the page itself
+
+expect("position: sticky" in sheet.html,
+       "the title stays at the top of the window while the page scrolls")
+expect(sheet.html.count("<details open") == len(sheet.sections),
+       "every section the page draws can be collapsed")
+expect("localStorage" in sheet.html and "catch" in sheet.html,
+       "the closed sections are remembered, and storage that is off is caught")
+expect("prefers-color-scheme: dark" in sheet.html,
+       "the page is drawn for a dark window as well as a light one")
+
+escaped = cs.build(make(stable=STABLE.replace(
+    "* The project: `/some/host/path`",
+    "* Keep <angles> & ampersands.")), check_only=True)
+expect("&lt;angles&gt; &amp; ampersands" in escaped.html,
+       "characters a browser would read as markup are escaped")
+expect("<code>/some/host/path</code>" in sheet.html,
+       "a path in backticks is drawn as code")
+
+nested = cs.build(make(stable=STABLE.replace(
+    "* The project: `/some/host/path`",
+    "* The project\n  * Its folder\n")), check_only=True)
+expect(nested.html.count("<ul>") >= 2, "a nested bullet stays nested")
+
+stamp = cs.eastern_stamp(dt.datetime(2026, 11, 11, 19, 5,
                                      tzinfo=dt.timezone.utc))
 expect("2:05 pm Eastern" in stamp,
-       "a UTC time is written as the reader's own Eastern clock with am or pm")
+       "the time the page was built is Eastern, with am or pm")
 expect("19:05" not in stamp and "7:05" not in stamp,
-       "the reader is never given a time to convert")
+       "no 24-hour clock and no unconverted UTC reaches the page")
 
-# ------------------------------------------------------------------ the writing
+expect(chr(8212) not in sheet.html,
+       "no em dash reaches the page")
 
-source = pathlib.Path(__file__).resolve().parent
-for path in sorted(source.glob("*.py")) + sorted(source.glob("*.md")):
-    body = path.read_text(encoding="utf-8")
-    expect(chr(8212) not in body,
-           f"{path.name} writes no em dash (COM-F11)")
-
-# --------------------------------------------------------------- what it wrote
+# ---------------------------------------------------------------- the writing
 
 out = make()
 built = cs.build(out)
-expect(built.built.name == cs.PDF_NAME,
-       f"the file the reader opens is always called {cs.PDF_NAME}")
-expect(built.built.exists() and built.built.read_bytes()[:4] == b"%PDF",
-       "the generator writes a PDF")
+expect(built.built.name == cs.PAGE_NAME,
+       f"the page is written to {cs.PAGE_NAME}, the path the reader opens")
+expect(built.built.read_text(encoding="utf-8").startswith("<!doctype html>"),
+       "what was written is a web page")
 expect(not list(out.glob("*.tmp")),
-       "the half-written file is moved into place, never left beside it")
+       "the half-written page is not left beside the real one")
 
-written = cs.init(pathlib.Path(tempfile.mkdtemp()))
+fresh = pathlib.Path(tempfile.mkdtemp()) / "cheatsheet"
+written = cs.init(fresh)
 expect(len(written) == 2, "--init writes both sources")
-again = cs.init(written[0].parent)
+again = cs.init(fresh)
 expect(again == [], "--init leaves a source that is already there alone")
-expect(cs.build(written[0].parent, check_only=True).height > 100,
-       "what --init writes renders as it stands")
+expect(cs.build(fresh, check_only=True).words > 20,
+       "what --init writes builds as it stands")
 
-print(f"\n{len(FAILED)} expectation(s) failed")
+print()
+print(f"{len(FAILED)} expectation(s) failed")
 sys.exit(1 if FAILED else 0)

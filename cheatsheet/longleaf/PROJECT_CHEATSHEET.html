@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta-Agent, Longleaf</title>
+<style>
+:root {
+  --bg: #ffffff; --ink: #1a1d21; --muted: #626b76; --rule: #dfe3e8;
+  --accent: #1f5fa8; --code-bg: #f1f3f6; --code-ink: #27405c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c; --ink: #e7eaee; --muted: #9aa4b1; --rule: #2d333b;
+    --accent: #7fb2ec; --code-bg: #1e232a; --code-ink: #b8cde6;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.52 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+}
+header.top {
+  position: sticky; top: 0; z-index: 20; background: var(--bg);
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; border-bottom: 1px solid var(--rule);
+}
+header.top .faces { display: flex; gap: 6px; flex: none; }
+header.top .faces img {
+  width: 40px; height: 40px; object-fit: cover; object-position: center top;
+  border-radius: 6px; display: block; background: var(--code-bg);
+}
+header.top h1 { font-size: 17px; line-height: 1.2; margin: 0; }
+header.top .stamp { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+header.top .stamp a { color: var(--accent); }
+main { max-width: 780px; padding: 0 16px 48px; }
+details { border-bottom: 1px solid var(--rule); }
+details > summary {
+  display: flex; align-items: baseline; gap: 7px; cursor: pointer;
+  font-size: 15px; font-weight: 700; padding: 11px 0; list-style: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "\25B8"; color: var(--accent); }
+details[open] > summary::before { content: "\25BE"; }
+details > summary .note {
+  margin-left: auto; font-weight: 400; font-size: 11.5px; color: var(--muted);
+}
+.body { padding: 0 0 12px 18px; }
+.body > :first-child { margin-top: 0; }
+p { margin: 8px 0; }
+p.label { font-size: 13.5px; font-weight: 700; margin: 14px 0 4px; }
+ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+li { margin: 4px 0; }
+li > ul, li > ol { margin: 4px 0; }
+a { color: var(--accent); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; background: var(--code-bg); color: var(--code-ink);
+  padding: 1px 4px; border-radius: 3px;
+}
+pre {
+  background: var(--code-bg); border-radius: 5px; padding: 9px 11px;
+  overflow-x: auto; margin: 8px 0;
+}
+pre code { background: none; padding: 0; }
+.terms .words { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+button.term {
+  font: inherit; font-size: 13.5px; color: var(--accent); cursor: pointer;
+  background: var(--code-bg); border: 1px solid var(--rule);
+  border-radius: 12px; padding: 2px 11px;
+}
+button.term:hover { border-color: var(--accent); }
+button.term[aria-expanded="true"] {
+  background: var(--accent); color: var(--bg); border-color: var(--accent);
+}
+p.meaning {
+  margin: 8px 0 2px; padding-left: 10px;
+  border-left: 2px solid var(--accent);
+}
+figure { margin: 10px 0; }
+figure img { max-width: 100%; border-radius: 5px; }
+figcaption { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+</style>
+</head>
+<body>
+<header class="top">
+<div class="faces"></div>
+<div class="who"><h1>Meta-Agent, Longleaf</h1><p class="stamp">The agent system behind your analyses: its architecture, rules, shared code and machines</p><p class="stamp">Updated 12:56 pm Eastern, Thu 12 Nov 2026 &middot; <a href="file_show?path=%2Fproj%2Fbgvincentlab%2Fusers%2Fdbortone%2Fagent_work%2Fmeta%2Fagent_def%2Fshared_resources%2Fjobs%2Floop_dashboard.html" data-file="../../agent_def/shared_resources/jobs/loop_dashboard.html">Adversarial loop dashboard</a></p></div>
+</header>
+<main>
+<details open data-key="Project summary"><summary>Project summary</summary><div class="body"><p>This agent maintains the system that performs, audits, challenges and reviews your bioinformatic analyses, and does none of that science itself. It owns the architecture, every agent&#x27;s rules, the shared skills and software, the job system, the images and the machines. Four analysis projects run on it, each with its own manager, analysis agent, five auditors, presenter and communicator.</p></div></details>
+<details open data-key="Quick reference"><summary>Quick reference</summary><div class="body"><p class="label">Where things are</p>
+<ul>
+<li>This agent and the general definitions: <code>/proj/bgvincentlab/users/dbortone/agent_work/meta</code>
+</li>
+<li>The analysis domain&#x27;s own repository: <code>agent_work/analysis_agent_def</code>
+</li>
+<li>The four projects, one repository each: <code>agent_work/analyses</code>
+</li>
+<li>This machine only, in no repository: <code>agent_work/system</code>
+</li>
+<li>What to do next, in order: <code>meta/WORKLIST.md</code>
+</li>
+<li>Decisions waiting on you, all agents: <code>meta/ASKS.md</code>
+</li>
+<li>Every decision ever taken here: <code>meta/QUESTIONS.yaml</code>
+</li>
+<li>What exists right now, generated: <code>meta/docs/system_state.md</code>
+</li></ul>
+<p class="label">Go to a folder</p>
+<p><strong>On a login node.</strong> A hyphen starts an agent, an underscore goes to its folder. <code>places</code> lists them all, <code>places hess</code> one project&#x27;s.</p>
+<pre><code>hess_pm
+hess_raw</code></pre>
+<p><strong>In an interactive session.</strong> The same names in the RStudio console, once <code>~/.Rprofile</code> sources <code>meta/tools/rprofile_agents.R</code>.</p>
+<pre><code>hess_pm()
+places()</code></pre>
+<p class="label">Start an agent at the keyboard</p>
+<p><strong>On a login node.</strong> It opens a tmux session holding an allocation and the container. Run it again while one is open and the next session is a reader.</p>
+<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+bash tools/start_agent.sh meta
+bash tools/start_agent.sh Hess_DH82_Neoantigen_2026 project_manager</code></pre>
+<p class="label">Reach an agent without starting one</p>
+<p><strong>On a login node.</strong> A note is something you thought of while the agent was busy; it deals with it when free.</p>
+<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+python3 tools/note.py meta &quot;what you thought of&quot;
+python3 tools/note.py --list</code></pre>
+<p class="label">See the queue and the asks</p>
+<p class="label">On a login node.</p>
+<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+python3 agent_def/shared_resources/jobs/jobs.py status
+python3 tools/asks.py</code></pre>
+<p class="label">Run an agent unattended, which does its inbox and stops</p>
+<p><strong>On a login node.</strong> The host program starts it as a Slurm job named after it.</p>
+<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
+python3 agent_def/shared_resources/jobs/tools/session.py hess-pm</code></pre></div></details>
+<details open data-key="Key concepts and workflow"><summary>Key concepts and workflow</summary><div class="body"><p class="label">The words this system uses</p>
+<ul>
+<li><strong>An ask and a note</strong>: an ask is an agent&#x27;s question for you, collected on one page; a note is yours for an agent, dealt with when it is next free. Neither stops the other&#x27;s work.
+</li>
+<li><strong>An inbox item and an outbox item</strong>: an item in an agent&#x27;s inbox is an instruction whose decisions are already made, printed when that agent next starts. Its outbox is how it reports what only you or this agent can change.
+</li>
+<li><strong>A rule tier</strong>: four files an agent reads in order, the more general governing. The rules for every agent, then the type&#x27;s, then the domain&#x27;s, then the project&#x27;s.
+</li>
+<li><strong>A shared resource</strong>: the contract, the images, the job system, the R library and the skills. Each has a source folder here and released copies beside it; a project&#x27;s lock pins the ones that can change what its analysis generates.
+</li>
+<li><strong>The machines</strong>: <code>longleaf</code> is this one, <code>mac</code> is yours, <code>lineberger</code> is planned. No image carries ssh, so nothing pulls or pushes by itself and every exchange between them is yours.
+</li></ul>
+<p class="label">How work reaches an agent</p>
+<ol>
+<li>The decisions get made, here or by you.
+</li>
+<li>An item goes into that agent&#x27;s inbox, carrying every decision so the session never has to stop.
+</li>
+<li>A session of that agent runs, at the keyboard or as a job. An item nothing reads delivers nothing.
+</li>
+<li>The agent reports, commits its own folder, and writes anything outside its remit to its outbox.
+</li></ol>
+<p class="label">What this agent does not do</p>
+<ul>
+<li>No analysis, no audit, no rerun of production, no reinterpretation of a result.
+</li>
+<li>Nothing inside a project but its configuration and its manager&#x27;s inbox.
+</li></ul></div></details>
+<details open data-key="Recent work"><summary>Recent work<span class="note">written 12 Nov 2026</span></summary><div class="body"><ul>
+<li>Every project now gets a cheatsheet like this one: the <code>project-cheatsheet</code> skill and its generator are in the shared collection, and four manager sessions are writing the first ones.
+</li>
+<li>The folders you open have names now: <code>hess_pm</code> in a shell, <code>hess_pm()</code> in RStudio, <code>hess_raw</code> for a project&#x27;s delivered data. The shell ones come at your next login; RStudio waits on a line in your <code>~/.Rprofile</code>.
+</li>
+<li>The Hess manager&#x27;s fourteen outbox items are swept: eleven answered in its inbox, three left as asks because each is a lock or a permission.
+</li>
+<li>The job system is at 0.2.102, which lets a manager commission a session from inside its own container and stops a commit splitting an artifact from its manifest.
+</li>
+<li>Five faults found while working on the other machine were written up here; three were fixed on this machine and the answer went back as an item addressed to <code>mac</code>.
+</li></ul></div></details>
+<details open data-key="Next steps"><summary>Next steps</summary><div class="body"><ul>
+<li>Add the line to <code>~/.Rprofile</code> that loads the folder names, and run the check in the RStudio console.
+</li>
+<li>Read what the four manager sessions report, and fix what they could not do.
+</li>
+<li>Answer the five asks on your page: the merge of the older layout&#x27;s agents, Heimdall&#x27;s improvement entries, the four projects&#x27; image pin, the Hess manager&#x27;s three read-only rows and the Hess lock&#x27;s workflow pin. Each is a lock or a permission, so each is yours.
+</li>
+<li>Add <code>machine: mac</code> to the Mac&#x27;s <code>system/config.yaml</code>, the one line that stops a session there reading every item addressed to this machine.
+</li>
+<li>Finish the pass over the rule files: the rewrap is done and the promotions are begun.
+</li>
+<li>Release the contract, which is holding 26 items.
+</li></ul></div></details>
+</main>
+<script>
+// Remember which sections this reader left closed. Storage can be blocked or
+// empty, which is no reason for the page not to render, so every touch of it
+// is guarded and the page is correct with none of it.
+(function () {
+  var KEY = "cheatsheet-closed";
+  var closed = {};
+  try { closed = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }
+  catch (e) { closed = {}; }
+  var all = document.querySelectorAll("details[data-key]");
+  all.forEach(function (d) { if (closed[d.dataset.key]) d.open = false; });
+  all.forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      try {
+        var now = {};
+        all.forEach(function (o) { if (!o.open) now[o.dataset.key] = 1; });
+        localStorage.setItem(KEY, JSON.stringify(now));
+      } catch (e) { /* a reader with storage off still gets the page */ }
+    });
+  });
+})();
+
+// A key term opens its meaning under the row of words, and closes it when the
+// word is clicked again. One meaning is open at a time, so the row stays where
+// it is and the reader can read a word and check whether they still know it.
+(function () {
+  document.querySelectorAll(".terms").forEach(function (box) {
+    box.querySelectorAll("button.term").forEach(function (word) {
+      word.addEventListener("click", function () {
+        var was = word.getAttribute("aria-expanded") === "true";
+        var meaning = document.getElementById(
+          word.getAttribute("aria-controls"));
+        box.querySelectorAll("button.term").forEach(function (other) {
+          other.setAttribute("aria-expanded", "false");
+        });
+        box.querySelectorAll("p.meaning").forEach(function (other) {
+          other.hidden = true;
+        });
+        if (!was && meaning) {
+          word.setAttribute("aria-expanded", "true");
+          meaning.hidden = false;
+        }
+      });
+    });
+  });
+})();
+
+// The chart link is written for the cluster's file viewer, which carries the
+// file it is showing as a query. Where this page was opened some other way,
+// from the disk or over a plain web server, the path beside the page is the
+// one that resolves.
+(function () {
+  var link = document.querySelector("a[data-file]");
+  if (link && location.pathname.indexOf("file_show") === -1) {
+    link.setAttribute("href", link.getAttribute("data-file"));
+  }
+})();
+</script>
+</body>
+</html>

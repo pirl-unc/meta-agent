@@ -2958,3 +2958,32 @@ questions:
     `tools/places.py`, so the pair cannot drift apart. `agent-names` lists the agents
     you can start and `places` the folders you can go to, each leaving the other's names
     out, because a folder name printed among the agents reads as an agent.
+
+- id: MQ143
+  question: What does a cheatsheet come out as, and who decides its sections?
+  state: decided
+  decision: >-
+    A web page, `PROJECT_CHEATSHEET.html`, and the project decides its own sections. The
+    generator takes whatever `## ` headings the two sources hold, in the order they are
+    written, and refuses none of them; it holds the title and the portraits at the top of
+    the window while the page scrolls, makes every section collapsible and remembers in
+    the reader's own browser which ones they left closed, draws a list of key terms as a
+    row of words that open their meaning, and links the pages named under `links:` beside
+    the title. The names "Project summary", "Recent work" and "Next steps" stay, because
+    the caps that stop the page growing are keyed to them, and the page is held to 1,600
+    words rather than to a height in pixels. This supersedes the five fixed sections and
+    the PDF of `MQ140`, and nothing else in it: where a project's cheatsheet sits is
+    unchanged.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The user read their own cheatsheet twice on 2026-11-12 and asked, in that order, for
+    their own section headings and for the page to be a web page: the portraits small and
+    to the left of the title, both held at the top while the page scrolls, every section
+    collapsible, and the schedule chart linked. The two asks are one problem, because a
+    PDF can hold neither a header nor a collapsed section and the five fixed sections had
+    nowhere to put the collaborator's own findings, which every project running on someone
+    else's data carries. The Dotti project manager built the page beside the skill and
+    asked for it to be taken in; it is now the skill's own generator, with the links moved
+    into the front matter so no path is written into the script. The four projects' sources
+    build under it unchanged, and each manager has an inbox item to rebuild.

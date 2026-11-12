@@ -2,6 +2,10 @@
 project: Meta-Agent, Longleaf
 subtitle: "The agent system behind your analyses: its architecture, rules, shared code and machines"
 images: []
+links:
+  - label: Adversarial loop dashboard
+    file: ../../agent_def/shared_resources/jobs/loop_dashboard.html
+    host: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs/loop_dashboard.html
 ---
 
 ## Project summary
