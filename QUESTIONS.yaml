@@ -2873,3 +2873,26 @@ questions:
     unattended session of a project manager in the one-folder-per-agent layout, because
     its `agents.yaml` gives that role no layout bind list, so such a manager runs only in
     a terminal.
+
+- id: MQ140
+  question: Where does each project's cheatsheet live, and which agent keeps it?
+  state: open
+  decision: ""
+  decided_by: ""
+  date: ""
+  note: >-
+    On 2026-11-12 the user asked for one narrow PDF per project, opened beside their
+    work, that gives them a project back in thirty to sixty seconds: its name, a
+    picture of the collaborator, two or three sentences of summary, the paths and
+    commands they reach for, the project's terms and steps, what the last session
+    did and what is next. The `project-cheatsheet` skill and its generator are
+    built and tested in the shared collection; what is open is where the document
+    sits and who writes it. The project manager is the agent that holds a project's
+    standing picture, and it can write only its own folder, so a cheatsheet at the
+    top of the project needs one read-write bind row of `{project}/cheatsheet` in
+    each project's `meta_data/agent_registry.yaml`, which is a permission and so the
+    user's (`GEN-Q04`), on the precedent of the Oberath bind (`MQ139`). The
+    alternative needs nothing: `project_manager/output/cheatsheet/`, beside the
+    schedule chart the user already opens there, at the cost of a path that names
+    the agent rather than the project and that moves if another agent ever keeps it.
+    The generator takes the folder as an argument, so either answer costs no code.

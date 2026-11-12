@@ -2,6 +2,16 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## The cheatsheets: the skill is built and four projects wait on one bind row
+
+This agent's. The `project-cheatsheet` skill, its generator and its self-test are in the shared collection, and a sample is rendered at `meta/scratch/cheatsheet_sample/PROJECT_CHEATSHEET.pdf`. What is left:
+
+* **One ask on the user's page settles where the document sits** (`meta-6`, recorded as `MQ140`): a read-write bind row of `{project}/cheatsheet` for each project's manager, which puts the PDF at `<project>/cheatsheet/PROJECT_CHEATSHEET.pdf`, against keeping it inside the manager's own folder, which needs no permission change.
+* **Four projects then need the row, the skill link and an inbox item each.** The row goes in each project's `meta_data/agent_registry.yaml`, which this agent may write; the symlink into `project_manager/.claude/skills/` and the two Markdown sources are the manager's own, so each manager gets one item saying what its project's cheatsheet must say and that it writes the first one from the project's records.
+* **Running those four managers is a compute spend the user orders** (`GEN-Q04`). Each is one unattended session through `tools/session.py`.
+* **The registry's project manager entry gains the skill and the output** once the location is settled: `docs/agent_registry.md`, its Skills and Outputs lines.
+* **No editor and no technical lead exists to give the skill to.** The user named both; the types this system defines are the project manager, the communicator, the presenter, the analysis agent, the auditors, the RAFT assistant, the gamer, Loki, Heimdall and the Resource Audit. Whether a project's communicator also keeps the cheatsheet is a question for the user once the managers have written theirs.
+
 ## The Hess manager's outbox: eleven answered, three with the user
 
 This agent's. The fourteen items are answered in that manager's inbox, written on 2026-11-11; it closes its own outbox. What is left here:
