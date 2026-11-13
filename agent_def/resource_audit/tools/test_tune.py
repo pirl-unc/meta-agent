@@ -32,14 +32,22 @@ def record(spool, jid, name, state, mem="8G", time_="01:00:00", rss="1000000K", 
     (d / "status.yaml").write_text(yaml.safe_dump(status))
 
 
+def policy(tuning):
+    """Kinds at one hour, so a run of 15 minutes or less fits and a longer one needs an entry."""
+    (tuning / "policy.yaml").write_text(yaml.safe_dump({"kinds": {"default": {"cpus": 2, "mem": "8G", "time": "01:00:00"}, "agent_session": {"time": "01:00:00"}},
+                                                        "caps": {"time": "24:00:00"}}))
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         jobs = Path(tmp); spool = jobs / "spool" / "brudno"; settings = jobs / "tuning" / "settings"; settings.mkdir(parents=True)
+        policy(jobs / "tuning")
         for i in range(3):
             record(spool, f"2026-09-2{i}_a", "08_structure.R", "COMPLETED", mem="32G", rss=f"{(20 + i) * 1024 * 1024}K", elapsed=f"00:{40 + i}:00")
         record(spool, "2026-09-23_b", "06_qc.R", "COMPLETED", rss="500000K", elapsed="00:03:00")
         record(spool, "2026-09-24_c", "20_de.R", "OUT_OF_MEMORY", mem="16G")
         record(spool, "2026-09-25_d", "21_pathways.R", "TIMEOUT", time_="00:30:00")
+        record(spool, "2026-09-25_d2", "22_killed.R", "TIMEOUT", time_="02:00:00")
         for i, ct in enumerate(["05:00.000", "12:30.000", "11:59.999"]):
             record(spool, f"2026-09-2{i}_e", "16_tcell.R", "COMPLETED", cpu_time=ct)
         for i in range(3):
@@ -49,9 +57,9 @@ def main():
         # a run out of memory at 16G, then one at the 32G it was given: the base stays 16G, not the latest 32G
         record(spool, "2026-09-24_i", "30_ratchet.R", "OUT_OF_MEMORY", mem="16G")
         record(spool, "2026-09-25_i", "30_ratchet.R", "COMPLETED", mem="32G", rss="20000000K")
-        # a timeout at 00:30:00, then a run that asked for 01:00:00 (transformation_fidelity A25, 2026-09-25)
-        record(spool, "2026-09-24_j", "31_a25.R", "TIMEOUT", time_="00:30:00")
-        record(spool, "2026-09-25_j", "31_a25.R", "COMPLETED", time_="01:00:00", elapsed="00:02:00")
+        # a timeout at 01:00:00, then a run that asked for 02:00:00 (transformation_fidelity A25, 2026-09-25)
+        record(spool, "2026-09-24_j", "31_a25.R", "TIMEOUT", time_="01:00:00")
+        record(spool, "2026-09-25_j", "31_a25.R", "COMPLETED", time_="02:00:00", elapsed="00:02:00")
         # out of memory at 2G, then three runs whose max RSS (3G) calls for more than the doubled 4G
         record(spool, "2026-09-20_k", "32_grow.R", "OUT_OF_MEMORY", mem="2G")
         for i in range(3):
@@ -69,6 +77,13 @@ def main():
         for i in range(3):
             record(spool, f"2026-09-2{i}_p", "37_slower.R", "COMPLETED", cpus=8, elapsed="00:20:00", cpu_time="02:00.000")
         # RES-C18: a completed run at 6,291,296K of its 6G (Hess step 01, 2026-10-02) was bound by the limit
+        # RES-C17: 5 min at 8 CPUs is 40 min at 1, past the 15 minutes its old request held and inside the kind's hour
+        for i in range(3):
+            record(spool, f"2026-09-2{i}_t", "43_fits.R", "COMPLETED", cpus=8, time_="00:15:00", elapsed="00:05:00", cpu_time="00:30.000")
+        # RES-C19: one run past the kind is enough for a time; four times it would pass the cap
+        record(spool, "2026-09-22_u", "44_once_long.R", "COMPLETED", elapsed="00:40:00")
+        for i in range(3):
+            record(spool, f"2026-09-2{i}_v", "45_capped.R", "COMPLETED", time_="12:00:00", elapsed="10:00:00")
         record(spool, "2026-09-22_q", "38_ceiling.R", "COMPLETED", mem="6G", rss="6291296K")
         # three runs at 98% of 6G were not bound, so they get the ordinary 50% headroom
         for i in range(3):
@@ -78,10 +93,18 @@ def main():
         r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning")], capture_output=True, text=True)
         out = r.stdout
         expect(r.returncode == 0, "tune.py runs")
-        expect("brudno/08_structure.R: propose cpus 4, mem 33G, time 01:30:00" in out, "three runs (max RSS 22G, longest 42 min) propose 33G and 1h30")
+        expect("brudno/08_structure.R: propose cpus 4, mem 33G, time 03:00:00" in out and "longest 42 min over 3 run(s); x4" in out, "three runs (max RSS 22G, longest 42 min) propose 33G, and 3 hours as four times the run is past the kind")
         expect("brudno/06_qc.R: 1 completed run(s), fewer than 3; no proposal" in out, "one run is too few")
         expect("brudno/20_de.R: propose cpus 4, mem 32G" in out and "out of memory at 16G; doubled" in out, "an out-of-memory run doubles the memory at once")
-        expect("brudno/21_pathways.R: propose" in out and "time 01:00:00" in out and "timed out at 00:30:00; doubled" in out, "a timed-out run doubles the time at once")
+        expect("brudno/22_killed.R: propose" in out and "time 04:00:00" in out and "timed out at 02:00:00; doubled" in out, "a timed-out run doubles the time at once")
+        expect("brudno/21_pathways.R: 0 completed run(s)" in out and "timed out" not in out.split("brudno/21_pathways.R")[1].split("\n")[0],
+               "RES-C19: a timed-out run whose double is not above the kind proposes no time")
+        expect("time as before" in out.split("brudno/13_detect.R")[1].split("\n")[0] and "longest" not in out.split("brudno/13_detect.R")[1].split("\n")[0],
+               "RES-C19: a job that fits inside its kind gets no time, and its basis says nothing of one")
+        expect("brudno/43_fits.R: propose cpus 1, mem 2G, time as before" in out,
+               "RES-C17: lowering CPUs is measured against the kind's limit, not a shorter limit a record asked for")
+        expect("brudno/44_once_long.R: propose cpus 4, mem as before, time 02:45:00" in out, "RES-C19: one completed run past the kind proposes a time")
+        expect("brudno/45_capped.R: propose cpus 4, mem 2G, time 24:00:00" in out, "a time is never proposed above the cap")
         expect("brudno/16_tcell.R: propose cpus 2," in out and "CPU use up to 1.25 core(s) over 3 run(s); +25%" in out,
                "three runs with cpu_time (up to 12 min 30 s of CPU over 10 min, 1.25 cores) propose 2 CPUs of the 4 requested")
         expect("brudno/13_detect.R: propose cpus 1," in out and "CPU use up to 0.39 core(s)" in out, "a run at 0.39 cores proposes 1 CPU, never fewer")
@@ -89,7 +112,7 @@ def main():
         expect("brudno/session: kind agent_session is not tuned per job; no proposal" in out, "an agent_session job gets no proposal")
         expect("brudno/30_ratchet.R: propose cpus 4, mem 32G" in out and "out of memory at 16G; doubled" in out,
                "memory is doubled from the failed run's request, not from a later run's larger one")
-        expect("brudno/31_a25.R: propose cpus 4, mem as before, time 01:00:00" in out and "timed out at 00:30:00; doubled" in out,
+        expect("brudno/31_a25.R: propose cpus 4, mem as before, time 02:00:00" in out and "timed out at 01:00:00; doubled" in out,
                "time is doubled from the timed-out run's request; an unproposed resource prints as before, not None")
         expect("brudno/32_grow.R: propose cpus 4, mem 5G" in out and "max RSS 3.0G over 3 run(s)" in out,
                "completed runs that need more than the doubled memory raise it")
@@ -113,7 +136,9 @@ def main():
         doc = yaml.safe_load((settings / "brudno.yaml").read_text())
         expect(doc["jobs"]["08_structure.R"]["mem"] == "33G" and doc["jobs"]["08_structure.R"]["basis"].startswith("max RSS 22.0G") and "updated" in doc["jobs"]["08_structure.R"], "--write records the entry with its basis and date")
         expect(doc["jobs"]["16_tcell.R"]["cpus"] == 2 and "CPU use" in doc["jobs"]["16_tcell.R"]["basis"], "--write records the CPUs with their basis")
-        expect("15 entr" in r.stdout and "session" not in doc["jobs"], "fifteen entries written, none for the session")
+        expect("session" not in doc["jobs"] and len(doc["jobs"]) == int(r.stdout.rsplit(" entr", 1)[0].rsplit("\n", 1)[1]), "one entry per proposal, none for the session")
+        expect(not any("longest" in e["basis"] for n, e in doc["jobs"].items() if "time" not in e),
+               "RES-C05: no entry without a time has a basis that speaks of one")
         expect("time" not in doc["jobs"]["30_ratchet.R"] and "mem" not in doc["jobs"]["31_a25.R"],
                "a resource with no proposal is left out of the entry, so the kind's default applies")
         r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--write"], capture_output=True, text=True)
@@ -123,7 +148,29 @@ def main():
         expect("brudno/30_ratchet.R: keep cpus 4, mem 32G" in r.stdout and "0 entr" in r.stdout,
                "another run at the doubled memory does not double it again")
     with tempfile.TemporaryDirectory() as tmp:
+        jobs = Path(tmp); spool = jobs / "spool" / "brudno"; settings = jobs / "tuning" / "settings"; settings.mkdir(parents=True)
+        policy(jobs / "tuning")
+        for i in range(3):
+            record(spool, f"2026-09-2{i}_w", "50_short.R", "COMPLETED", cpu_time="05:00.000")
+            record(spool, f"2026-09-2{i}_x", "51_raised.R", "COMPLETED", cpu_time="05:00.000")
+        (settings / "brudno.yaml").write_text(yaml.safe_dump({"jobs": {
+            "50_short.R": {"cpus": 1, "mem": "2G", "time": "00:15:00", "basis": "old"},
+            "51_raised.R": {"cpus": 1, "mem": "2G", "time": "12:00:00", "basis": "old"}}}))
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--write"], capture_output=True, text=True)
+        doc = yaml.safe_load((settings / "brudno.yaml").read_text())["jobs"]
+        expect("time" not in doc["50_short.R"] and "00:15:00 dropped; the kind's 01:00:00 applies" in doc["50_short.R"]["basis"],
+               "RES-C19: --write drops a time below the kind, which an entry would otherwise hold the job to")
+        expect(doc["51_raised.R"]["time"] == "12:00:00" and "time 12:00:00 kept from the entry" in r.stdout,
+               "time is never tuned down: a time above the kind stays though the runs need less")
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--write"], capture_output=True, text=True)
+        expect("0 entr" in r.stdout, "the entry with its time dropped stays as it is on a second pass")
+        nopolicy = jobs / "no_policy"; (nopolicy / "settings").mkdir(parents=True)
+        r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(nopolicy), "--write"], capture_output=True, text=True)
+        expect(r.returncode != 0 and "no policy.yaml" in r.stderr and not list((nopolicy / "settings").iterdir()),
+               "with no policy.yaml nothing is proposed or written")
+    with tempfile.TemporaryDirectory() as tmp:
         jobs = Path(tmp); (jobs / "tuning" / "settings").mkdir(parents=True)
+        policy(jobs / "tuning")
         record(jobs / "spool" / "live", "2026-09-22_s", "40_new.R", "COMPLETED", cpu_time="10:00.000")
         record(jobs / "spool" / "frozen", "2026-09-22_s", "40_old.R", "COMPLETED", cpu_time="10:00.000")
         r = subprocess.run([sys.executable, str(HERE / "tools" / "tune.py"), "--jobs", str(jobs), "--tuning", str(jobs / "tuning"), "--agent", "live", "--write"], capture_output=True, text=True)

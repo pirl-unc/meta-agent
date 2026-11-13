@@ -13,5 +13,9 @@ comms/
 .trash/
 __pycache__/
 *.pyc
+# A copy of the policy before an edit: the policy's own history in Git holds it.
+output/tuning/*.bak.*
 # Temporary work between sessions (GEN-T01): nothing else reads it.
 scratch/
+# The PNG of each chart is a result the user opens, whatever an enclosing repository ignores.
+!output/tuning/reports/*.png
