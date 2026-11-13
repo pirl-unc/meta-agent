@@ -3009,3 +3009,44 @@ questions:
     session starts, so the row reaches no session already open: the change is made by
     the next session of this agent, which is why the work is written into this agent's
     inbox rather than left in a reply.
+
+- id: MQ145
+  question: Does a cheatsheet still carry the project's major steps and what counts as done, where the same page links a schedule chart that carries every step?
+  state: decided
+  decision: >-
+    Yes: the requirement is unchanged. "Key concepts and workflow" keeps the steps in
+    order and the definition of done, and the schedule chart is linked beside them. The
+    duplication is accepted: the cheatsheet is read in under a minute and the chart is
+    opened when the reader wants dates and dependencies.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The Hess project's manager raised it after the user deleted both lists from that
+    sheet twice in one day, and asked whether the skill or the user was to be followed.
+    Put as an ask and answered "c", the option that leaves the requirement alone.
+
+- id: MQ146
+  question: Which form of a document does a cheatsheet link, where the same document exists as a web page and as a PDF?
+  state: decided
+  decision: >-
+    The web page. A project's schedule chart is linked as `SCHEDULE_GANTT.html` and the
+    PDF beside it is not linked, and every other document named under `links:` is named
+    once, in the form a browser opens.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The Dotti project's page had linked the chart twice, as HTML and as PDF, which reads
+    as two documents to anyone who did not build them.
+
+- id: MQ147
+  question: What does a cheatsheet open with, before the project summary?
+  state: decided
+  decision: >-
+    The context the project starts from, in a section of its own: the background a reader
+    needs to place the work, or the collaborator's own result the project is built on.
+    `--init` writes it as "Background" and a project may name it otherwise.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The summary states the question the project answers, and the user asked for what comes
+    before the question: why anyone is asking it.

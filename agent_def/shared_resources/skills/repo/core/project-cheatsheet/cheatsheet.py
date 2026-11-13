@@ -48,8 +48,8 @@ PAGE_NAME = "PROJECT_CHEATSHEET.html"
 
 # The sections `--init` writes. A project adds, renames and reorders its own;
 # these are the ones a project that has said nothing else starts from.
-TEMPLATE_STABLE_SECTIONS = ["Project summary", "Quick reference",
-                            "Key concepts and workflow"]
+TEMPLATE_STABLE_SECTIONS = ["Background", "Project summary", "Quick reference",
+                            "Key concepts and workflow", "Pipeline and tools"]
 TEMPLATE_CURRENT_SECTIONS = ["Recent work", "Next steps"]
 
 # The sections the caps below are keyed to, by the names `--init` gives them.
@@ -62,12 +62,13 @@ SUMMARY_SECTION = "Project summary"
 # own meaning.
 TERM_LABELS = ("Key terms", "Terms")
 
-CAP_RECENT = 8
+CAP_RECENT = 5
 CAP_NEXT = 6
 CAP_WORDS = 1600     # the whole page; it is read in under a minute or not read
 SUMMARY_WORDS = 90
 PASTE_COLS = 72      # what the reader's terminal takes from a pasted block
 MAX_FACES = 3        # the portraits sit in one row beside the title
+MAX_TERMS = 8        # the words the title bar holds and the reader scans
 
 EASTERN = zoneinfo.ZoneInfo("America/New_York")
 
@@ -87,6 +88,14 @@ class Refused(Exception):
 
 _TERM = re.compile(r"\*\*(?P<word>[^*]+)\*\*\s*:?\s*(?P<meaning>.+)",
                    re.S)
+
+# A bullet reading ``**What it is**: `the command``` is drawn as one line the
+# reader clicks to put that command on the clipboard.
+_COPY = re.compile(r"\*\*(?P<what>[^*]+)\*\*\s*:\s*`(?P<command>[^`]+)`")
+
+# The same line with the label left unbolded, which draws as an ordinary
+# bullet and loses the click silently.
+_NEAR_COPY = re.compile(r"[^*`]{1,48}:\s*`[^`]+`")
 
 _INLINE = re.compile(
     r"(?P<code>`[^`]+`)"
@@ -278,6 +287,50 @@ def data_uri(path: pathlib.Path) -> str:
     return (f"data:{kind};base64,"
             + base64.b64encode(path.read_bytes()).decode("ascii"))
 
+def code_html(command: str) -> str:
+    """A command written in a line, which the reader clicks to copy it.
+
+    Every command on the page is clickable, wherever it is written, so the
+    reader never selects one with the mouse: the words beside it are clickable
+    too, where the line carries one command (`copy_attrs`).
+    """
+    return (f'<code class="snip" role="button" tabindex="0"'
+            f' title="click to copy"'
+            f' data-copy="{html.escape(command, quote=True)}">'
+            f"{html.escape(command)}</code>")
+
+
+def one_command(text) -> str:
+    """The command a line carries, where it carries exactly one.
+
+    A line with two commands in it is not clickable as a whole, because a
+    click on its words could mean either; each command stays clickable on its
+    own.
+    """
+    found = re.findall(r"`([^`]+)`", str(text or ""))
+    return found[0].strip() if len(found) == 1 else ""
+
+
+def copy_attrs(command: str, css: str = "") -> str:
+    """What a clickable line carries: its classes and the command it copies."""
+    classes = " ".join(part for part in (css, "copyline" if command else "")
+                       if part)
+    out = f' class="{classes}"' if classes else ""
+    if command:
+        out += (f' title="click to copy"'
+                f' data-copy="{html.escape(command, quote=True)}"')
+    return out
+
+
+def block_html(lines) -> str:
+    """A fenced block, which the reader clicks anywhere in to copy it whole."""
+    body = "\n".join(html.escape(line) for line in lines)
+    return (f'<div class="block"'
+            f' data-copy="{html.escape(chr(10).join(lines), quote=True)}">'
+            f"<pre><code>{body}</code></pre>"
+            f'<span class="hint">click to copy</span></div>')
+
+
 def inline_html(s: str) -> str:
     """One line of Markdown as HTML, with every other character escaped."""
     out, pos = [], 0
@@ -286,7 +339,7 @@ def inline_html(s: str) -> str:
             out.append(html.escape(s[pos:m.start()]))
         kind, text = m.lastgroup, m.group()
         if kind == "code":
-            out.append(f"<code>{html.escape(text[1:-1])}</code>")
+            out.append(code_html(text[1:-1]))
         elif kind == "link":
             label, url = re.match(r"\[([^\]]+)\]\(([^)\s]+)\)", text).groups()
             out.append(f'<a href="{html.escape(url, quote=True)}">'
@@ -339,8 +392,43 @@ def terms_html(bullets) -> str:
     return f'<div class="terms"><div class="words">{words}</div>{meanings}</div>'
 
 
-def blocks_html(blocks, root: pathlib.Path) -> str:
-    """The blocks of one section as HTML, with the key terms drawn as words."""
+def copies_html(bullets) -> str:
+    """One line each, which the reader clicks to copy the command.
+
+    Every bullet has to read ``**What it is**: `the command```, at the top
+    level of the list. Where one does not, this returns nothing and the group
+    is drawn as the ordinary list it is, rather than losing a line the author
+    wrote.
+    """
+    rows = []
+    for block in bullets:
+        if block.kind != "bullet" or block.depth:
+            return ""
+        found = _COPY.fullmatch(str(block.text).strip())
+        if not found:
+            return ""
+        rows.append((found.group("what").strip(),
+                     found.group("command").strip()))
+    if not rows:
+        return ""
+    items = "".join(
+        f'<li><button type="button" class="copy"'
+        f' data-copy="{html.escape(command, quote=True)}">'
+        f'<span class="what">{html.escape(what)}</span>'
+        f"<code>{html.escape(command)}</code>"
+        f"</button></li>"
+        for what, command in rows)
+    return f'<ul class="copies">{items}</ul>'
+
+
+def blocks_html(blocks, root: pathlib.Path, lifted=None) -> str:
+    """The blocks of one section as HTML.
+
+    A row of key terms is drawn in the title bar rather than in the section it
+    is written in, so the words stay in front of the reader wherever they have
+    scrolled to: where `lifted` is a list, the row goes into it and neither the
+    label nor the words are drawn here.
+    """
     blocks = list(blocks)
     out, run, i = [], [], 0
     while i < len(blocks):
@@ -354,7 +442,22 @@ def blocks_html(blocks, root: pathlib.Path) -> str:
             if widget:
                 out.append(plain_html(run, root))
                 run = []
-                out.append(f'<p class="label">{html.escape(label)}</p>')
+                if lifted is None:
+                    out.append(f'<p class="label">{html.escape(label)}</p>')
+                    out.append(widget)
+                else:
+                    lifted.append(widget)
+                i = j
+                continue
+        if blocks[i].kind == "bullet":
+            group, j = [], i
+            while j < len(blocks) and blocks[j].kind == "bullet":
+                group.append(blocks[j])
+                j += 1
+            widget = copies_html(group)
+            if widget:
+                out.append(plain_html(run, root))
+                run = []
                 out.append(widget)
                 i = j
                 continue
@@ -365,7 +468,13 @@ def blocks_html(blocks, root: pathlib.Path) -> str:
 
 
 def plain_html(blocks, root: pathlib.Path) -> str:
-    """The blocks of one section as HTML, with bullets nested as written."""
+    """The blocks of one section as HTML, with bullets nested as written.
+
+    A line that names one command is clickable as a whole, and so is the line
+    of words above a fenced block, which is where the reader reads what the
+    block does.
+    """
+    blocks = list(blocks)
     out: list[str] = []
     stack: list[str] = []          # the list tags still open, outermost first
 
@@ -373,7 +482,12 @@ def plain_html(blocks, root: pathlib.Path) -> str:
         while len(stack) > depth:
             out.append(f"</li></{stack.pop()}>")
 
-    for block in blocks:
+    for i, block in enumerate(blocks):
+        after = blocks[i + 1] if i + 1 < len(blocks) else None
+        command = one_command(getattr(block, "text", ""))
+        if block.kind != "bullet" and after is not None \
+                and after.kind == "code":
+            command = "\n".join(after.lines)       # the block it introduces
         if block.kind == "bullet":
             tag = "ol" if block.ordered else "ul"
             depth = block.depth + 1
@@ -388,14 +502,19 @@ def plain_html(blocks, root: pathlib.Path) -> str:
             else:
                 close_to(depth)
                 out.append("</li>")
-            out.append(f"<li>{inline_html(block.text)}")
+            # A bullet with bullets under it keeps no click of its own: a
+            # click on one of its children would copy the parent's command.
+            if after is not None and after.kind == "bullet" \
+                    and after.depth > block.depth:
+                command = ""
+            out.append(f"<li{copy_attrs(command)}>{inline_html(block.text)}")
             continue
         close_to(0)
         if block.kind == "heading":
-            out.append(f"<p class=\"label\">{inline_html(block.text)}</p>")
+            out.append(f"<p{copy_attrs(command, 'label')}>"
+                       f"{inline_html(block.text)}</p>")
         elif block.kind == "code":
-            body = "\n".join(html.escape(line) for line in block.lines)
-            out.append(f"<pre><code>{body}</code></pre>")
+            out.append(block_html(block.lines))
         elif block.kind == "image":
             uri = data_uri((root / str(block.file)).resolve())
             out.append(f'<figure><img src="{uri}" alt="'
@@ -406,10 +525,10 @@ def plain_html(blocks, root: pathlib.Path) -> str:
             text = block.text
             whole = re.fullmatch(r"\*\*([^*]+)\*\*", text.strip())
             if whole:
-                out.append(f"<p class=\"label\">"
+                out.append(f"<p{copy_attrs(command, 'label')}>"
                            f"{html.escape(whole.group(1))}</p>")
             else:
-                out.append(f"<p>{inline_html(text)}</p>")
+                out.append(f"<p{copy_attrs(command)}>{inline_html(text)}</p>")
     close_to(0)
     return "\n".join(out)
 
@@ -446,8 +565,15 @@ body {
 }
 header.top {
   position: sticky; top: 0; z-index: 20; background: var(--bg);
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 16px; border-bottom: 1px solid var(--rule);
+  display: block; padding: 9px 16px; border-bottom: 1px solid var(--rule);
+}
+header.top .row { display: flex; align-items: center; gap: 10px; }
+header.top .terms {
+  border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 7px;
+}
+header.top .terms .words { margin: 0; }
+header.top p.meaning {
+  font-size: 12.5px; max-height: 5.2em; overflow-y: auto; margin: 7px 0 1px;
 }
 header.top .faces { display: flex; gap: 6px; flex: none; }
 header.top .faces img {
@@ -487,6 +613,30 @@ pre {
   overflow-x: auto; margin: 8px 0;
 }
 pre code { background: none; padding: 0; }
+code.snip { cursor: pointer; }
+code.snip:hover, code.snip:focus-visible {
+  outline: 1px solid var(--accent); outline-offset: 1px;
+}
+.copyline { cursor: pointer; border-radius: 4px; }
+li.copyline { padding: 1px 4px; margin-left: -4px; }
+p.copyline { padding: 2px 5px; margin-left: -5px; }
+.copyline:hover { background: var(--code-bg); }
+.copyline:hover > code.snip { outline: 1px solid var(--accent); }
+.block { position: relative; cursor: pointer; }
+.block .hint {
+  position: absolute; top: 5px; right: 7px; font-size: 10.5px;
+  color: var(--muted); background: var(--bg); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 0 7px; opacity: 0;
+}
+.block:hover .hint { opacity: 1; }
+.block:hover pre { outline: 1px solid var(--accent); }
+#said {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 40; background: var(--accent); color: var(--bg);
+  font-size: 12.5px; border-radius: 13px; padding: 4px 13px;
+  opacity: 0; pointer-events: none; transition: opacity 120ms;
+}
+#said.on { opacity: 1; }
 .terms .words { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 button.term {
   font: inherit; font-size: 13.5px; color: var(--accent); cursor: pointer;
@@ -497,6 +647,19 @@ button.term:hover { border-color: var(--accent); }
 button.term[aria-expanded="true"] {
   background: var(--accent); color: var(--bg); border-color: var(--accent);
 }
+ul.copies { list-style: none; margin: 6px 0 10px; padding-left: 0; }
+ul.copies li { margin: 2px 0; }
+button.copy {
+  font: inherit; width: 100%; text-align: left; cursor: pointer;
+  display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;
+  background: none; color: var(--ink); padding: 3px 6px;
+  border: 1px solid transparent; border-radius: 5px;
+}
+button.copy:hover, button.copy:focus-visible {
+  border-color: var(--accent); background: var(--code-bg);
+}
+button.copy .what { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+button.copy code { background: none; padding: 0; font-size: 11.5px; }
 p.meaning {
   margin: 8px 0 2px; padding-left: 10px;
   border-left: 2px solid var(--accent);
@@ -553,6 +716,92 @@ SCRIPT = """
   });
 })();
 
+// Everything the reader can click to copy carries the command in a data-copy
+// attribute: a line of the quick reference, a line whose words sit beside one
+// command, the words above a fenced block, the block itself, and every command
+// written inside a line of prose. One handler on the page serves them all, so
+// a line the project writes tomorrow is clickable with no listener of its own.
+//
+// The modern clipboard call works where the browser calls the page secure,
+// which it does for a page served over https and, in some browsers, for one
+// opened from the disk; where it refuses, a hidden textarea copied inside the
+// click itself works in every browser this reader has. Where both refuse, the
+// command is selected and the reader presses the copy key.
+(function () {
+  var note = document.getElementById("said");
+  var holding;
+  function say(words) {
+    if (!note) { return; }
+    note.textContent = words;
+    note.className = "on";
+    clearTimeout(holding);
+    holding = setTimeout(function () {
+      note.className = "";
+      note.textContent = "";
+    }, 1800);
+  }
+  function fallback(text) {
+    var box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.top = "-1000px";
+    document.body.appendChild(box);
+    box.select();
+    box.setSelectionRange(0, text.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    document.body.removeChild(box);
+    return done;
+  }
+  function offer(line) {
+    var code = line.querySelector ? line.querySelector("code") : null;
+    if (!code) { code = line; }
+    if (!window.getSelection || !document.createRange) { return; }
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var picked = window.getSelection();
+    picked.removeAllRanges();
+    picked.addRange(range);
+  }
+  function tried(line, text) {
+    if (fallback(text)) { say("copied"); }
+    else { offer(line); say("selected: press the copy key"); }
+  }
+  function copy(line) {
+    var text = line.getAttribute("data-copy") || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { say("copied"); },
+        function () { tried(line, text); });
+      return;
+    }
+    tried(line, text);
+  }
+  function asked(event) {
+    var at = event.target;
+    if (!at || !at.closest) { return null; }
+    if (at.closest("a")) { return null; }   // a link is still a link
+    return at.closest("[data-copy]");
+  }
+  document.addEventListener("click", function (event) {
+    var line = asked(event);
+    if (!line) { return; }
+    // The reader is allowed to select words with the mouse as they always
+    // could: a click that ends a selection copies nothing.
+    var picked = window.getSelection ? String(window.getSelection()) : "";
+    if (picked && !event.target.closest("code")) { return; }
+    copy(line);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") { return; }
+    var line = asked(event);
+    if (!line || line.tagName === "BUTTON") { return; }
+    event.preventDefault();
+    copy(line);
+  });
+})();
+
 // The chart link is written for the cluster's file viewer, which carries the
 // file it is showing as a query. Where this page was opened some other way,
 // from the disk or over a plain web server, the path beside the page is the
@@ -567,7 +816,7 @@ SCRIPT = """
 
 
 def page(meta: dict, sections, root: pathlib.Path, stamp: str,
-         note: str, warnings: list[str]) -> str:
+         note: str, warnings: list[str], left_off=None) -> str:
     entries = list(meta.get("images") or [])
     if len(entries) > MAX_FACES:
         raise Refused(
@@ -592,16 +841,27 @@ def page(meta: dict, sections, root: pathlib.Path, stamp: str,
     head.append('<p class="stamp">' + " &middot; ".join([stamp] + links)
                 + "</p>")
 
-    body = []
+    body, lifted = [], []
     for name, blocks in sections:
         if not blocks:
+            continue
+        drawn = blocks_html(blocks, root, lifted)
+        if not drawn.strip():
+            if left_off is not None and name not in left_off:
+                left_off.append(name)
             continue
         tag = (f'<span class="note">{html.escape(note)}</span>'
                if note and name == RECENT_SECTION else "")
         body.append(
             f'<details open data-key="{html.escape(name, quote=True)}">'
             f"<summary>{html.escape(name)}{tag}</summary>"
-            f'<div class="body">{blocks_html(blocks, root)}</div></details>')
+            f'<div class="body">{drawn}</div></details>')
+    words = sum(part.count('class="term"') for part in lifted)
+    if words > MAX_TERMS:
+        warnings.append(
+            f"{words} key terms sit in the title bar, past the {MAX_TERMS} "
+            f"that leave the first section on the screen; the row is there to "
+            f"be read at a glance")
 
     return f"""<!doctype html>
 <html lang="en">
@@ -613,12 +873,16 @@ def page(meta: dict, sections, root: pathlib.Path, stamp: str,
 </head>
 <body>
 <header class="top">
+<div class="row">
 <div class="faces">{"".join(faces)}</div>
 <div class="who">{"".join(head)}</div>
+</div>
+{"".join(lifted)}
 </header>
 <main>
 {chr(10).join(body)}
 </main>
+<div id="said" role="status" aria-live="polite"></div>
 <script>{SCRIPT}</script>
 </body>
 </html>
@@ -722,6 +986,14 @@ def check_caps(sections, sheet) -> None:
             f"in at a glance")
     for name, blocks in sections:
         for block in blocks:
+            if block.kind == "bullet":
+                line = str(block.text).strip()
+                if not _COPY.fullmatch(line) and _NEAR_COPY.fullmatch(line):
+                    sheet.warnings.append(
+                        f"a line under \"{name}\" is a label and a path and "
+                        f"is drawn as an ordinary bullet rather than a "
+                        f"quick-reference row; put the label in **bold** and "
+                        f"it is drawn as the row it reads as: {line[:48]}")
             if block.kind != "code":
                 continue
             for line in block.lines:
@@ -801,7 +1073,10 @@ def build(root: pathlib.Path, out: pathlib.Path | None = None,
 
     stamp = eastern_stamp(now or dt.datetime.now(dt.timezone.utc))
     note = source_date(current_path, current_meta)
-    sheet.html = page(stable_meta, sections, root, stamp, note, sheet.warnings)
+    sheet.html = page(stable_meta, sections, root, stamp, note,
+                      sheet.warnings, sheet.left_off)
+    sheet.sections = [name for name in sheet.sections
+                      if name not in sheet.left_off]
     sheet.title = str(stable_meta.get("project", "") or "").strip()
 
     if not check_only:
@@ -828,9 +1103,14 @@ images: []
 # viewer needs.
 # links:
 #   - label: Schedule chart
-#     file: ../SCHEDULE_GANTT.pdf
-#     host: /proj/<...>/project_manager/output/SCHEDULE_GANTT.pdf
+#     file: ../SCHEDULE_GANTT.html
+#     host: /proj/<...>/project_manager/output/SCHEDULE_GANTT.html
 ---
+
+## Background
+
+<The context this project starts from: what is already known, or the
+collaborator's own result it is built on. One or two short bullets.>
 
 ## Project summary
 
@@ -841,7 +1121,7 @@ on, and what the current approach is.>
 
 **Where things are**
 
-* <what it is>: `<host path>`
+* **<what it is>**: `<host path>`
 
 **What to run**
 
@@ -851,7 +1131,7 @@ on, and what the current approach is.>
 
 **Where to read more**
 
-* <what it is>: `<path or URL>`
+* **<what it is>**: `<path or URL>`
 
 ## Key concepts and workflow
 
@@ -870,6 +1150,11 @@ on, and what the current approach is.>
 **What counts as done**
 
 * <the goal, stated so it can be checked>
+
+## Pipeline and tools
+
+* **<the step>**: <the tool that does it, as it is published, and what it does
+  here. A version only where another version would answer differently.>
 """
 
 TEMPLATE_CURRENT = """---

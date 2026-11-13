@@ -12,7 +12,10 @@ under a minute.
     python3 /skills/core/project-cheatsheet/test_cheatsheet.py
 """
 import datetime as dt
+import ast
 import pathlib
+import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -40,7 +43,7 @@ One sentence about the question. A second about the approach.
 
 ## Quick reference
 
-* The project: `/some/host/path`
+* **The project**: `/some/host/path`
 
 ```bash
 cd /some/host/path
@@ -156,7 +159,7 @@ warned = cs.build(make(stable=long_summary), check_only=True)
 expect(any("Project summary" in w for w in warned.warnings),
        "a summary too long to take in at a glance is warned about")
 
-fat = STABLE.replace("* The project: `/some/host/path`",
+fat = STABLE.replace("* **The project**: `/some/host/path`",
                      "\n".join(f"* {' '.join(['word'] * 20)}"
                                for _ in range(cs.CAP_WORDS // 20)))
 expect("words" in refusal(stable=fat),
@@ -185,7 +188,7 @@ expect("never closed" in refusal(stable=unclosed),
 
 # ------------------------------------------------------------ empty sections
 
-hollow = STABLE.replace("* The project: `/some/host/path`\n", "").replace(
+hollow = STABLE.replace("* **The project**: `/some/host/path`\n", "").replace(
     "```bash\ncd /some/host/path\n```\n", "")
 drawn = cs.build(make(stable=hollow), check_only=True)
 expect(drawn.left_off == ["Quick reference"],
@@ -214,6 +217,142 @@ expect("Not a term at all." in plain.html,
 alias = STABLE.replace("**Key terms**", "**Terms**")
 expect("button" in cs.build(make(stable=alias), check_only=True).html,
        "the label \"Terms\" opens the same row of words")
+
+# The reader rebuilds the page from their own shell, and the login node they
+# run it on carries python 3.9.
+
+generator = pathlib.Path(cs.__file__).read_text(encoding="utf-8")
+expect("from __future__ import annotations" in generator,
+       "the generator carries the import that lets 3.9 read a 3.10 annotation")
+try:
+    ast.parse(generator, feature_version=(3, 9))
+    reads = True
+except SyntaxError:
+    reads = False
+expect(reads, "python 3.9 reads the generator, which is what the login node "
+              "the reader rebuilds from runs")
+
+# ------------------------------------------------- the lines that are copied
+
+commands = STABLE.replace(
+    "* **The project**: `/some/host/path`",
+    "* **The project**: `cd /some/host/path`\n"
+    "* **The data**: `cd /some/host/data`")
+copied = cs.build(make(stable=commands), check_only=True)
+expect('data-copy="cd /some/host/path"' in copied.html,
+       "a quick-reference line carries the command it puts on the clipboard")
+expect("The data" in copied.html and "cd /some/host/data" in copied.html,
+       "every line of the group is drawn, with its own command")
+expect("navigator.clipboard" in copied.html
+       and "execCommand" in copied.html,
+       "the page copies where the browser allows the modern call and where "
+       "it does not")
+half = commands.replace("* **The data**: `cd /some/host/data`",
+                        "* The data is somewhere else.")
+loose = cs.build(make(stable=half), check_only=True)
+expect("The data is somewhere else." in loose.html
+       and 'class="copy"' not in loose.html,
+       "a group that is not all commands keeps every line it was written with")
+code_terms = STABLE.replace("* **Arm**: one dosing route.",
+                            "* **Arm**: `one dosing route`")
+expect('class="term"' in cs.build(make(stable=code_terms),
+                                  check_only=True).html,
+       "a key term whose meaning is written as code is still a term")
+held, _, under = sheet.html.partition("</header>")
+expect('class="terms"' in held,
+       "the row of key terms is held in the title bar, with the portraits")
+expect('class="terms"' not in under,
+       "and is not drawn a second time in the section it was written in")
+expect("header.top .terms {" in sheet.html
+       and "border-top" in sheet.html,
+       "a line separates the words from the portraits above them")
+many = STABLE.replace("* **Arm**: one dosing route.",
+                      "\n".join(f"* **Term {n}**: what it means."
+                                for n in range(cs.MAX_TERMS + 2)))
+expect(any("key terms sit in the title bar" in line
+           for line in cs.build(make(stable=many),
+                                check_only=True).warnings),
+       "a row too long to scan at a glance is reported")
+expect(not any("key terms sit in the title bar" in line
+               for line in sheet.warnings),
+       "a row inside the cap is not reported, however much markup each word takes")
+near = STABLE.replace("* **The project**: `/some/host/path`",
+                      "* The project: `/some/host/path`")
+expect(any("quick-reference row" in line for line
+           in cs.build(make(stable=near), check_only=True).warnings),
+       "a label and a path with the bold left off is reported, since it reads "
+       "as a quick-reference row and is not drawn as one")
+
+# ------------------------------------- every command on the page is clickable
+
+runs = STABLE.replace(
+    "## Key concepts and workflow",
+    "## Where the work runs\n\n"
+    "**On a login node:** it prints the queue.\n\n"
+    "```bash\nsqueue -u $USER\n```\n\n"
+    "* The lock is at `meta_data/contract.lock.yaml`, which is read each time.\n"
+    "* Either `sacct -j JOBID` or `scontrol show job JOBID` says why it ended.\n\n"
+    "## Key concepts and workflow")
+every = cs.build(make(stable=runs), check_only=True).html
+expect('<div class="block" data-copy="squeue -u $USER">' in every,
+       "a fenced block is clickable, and copies every line it holds")
+expect('<p class="copyline" title="click to copy"'
+       ' data-copy="squeue -u $USER">' in every,
+       "the words above a block copy that block, which is where the reader "
+       "reads what it does")
+expect('<li class="copyline" title="click to copy"'
+       ' data-copy="meta_data/contract.lock.yaml">' in every,
+       "a bullet naming one path is clickable along its whole line")
+expect('class="copyline"' not in every.split("Either")[1].split("</li>")[0],
+       "a line naming two commands is not clickable as a whole, since a click "
+       "on its words could mean either")
+expect(every.count('data-copy="sacct -j JOBID"') == 1
+       and every.count('data-copy="scontrol show job JOBID"') == 1,
+       "each of those two commands is still clickable on its own")
+nested = STABLE.replace(
+    "* **The project**: `/some/host/path`",
+    "* The project is `/some/host/path`\n  * and this sits under it")
+expect('class="copyline"' not in cs.build(make(stable=nested),
+                                          check_only=True).html,
+       "a bullet with bullets under it keeps no click of its own, so a click "
+       "on a child copies nothing the child does not say")
+expect('<div id="said"' in every and "#said.on" in every,
+       "one note at the foot of the page says what was copied")
+
+# -------------------------------------------- the tools behind the key steps
+
+tools = STABLE.replace(
+    "## Key concepts and workflow",
+    "## Pipeline and tools\n\n"
+    "* **Binding calls**: MHCflurry, at 500 nM for both alleles.\n\n"
+    "## Key concepts and workflow")
+built = cs.build(make(stable=tools), check_only=True)
+expect("Pipeline and tools" in built.html and "MHCflurry" in built.html,
+       "a section naming the tool behind each key step is drawn")
+expect("## Pipeline and tools" in cs.TEMPLATE_STABLE
+       and "Pipeline and tools" in cs.TEMPLATE_STABLE_SECTIONS,
+       "--init writes that section, so a new sheet starts with it")
+expect("Pipeline and tools" in cs.build(make(), check_only=True).left_off
+       or "Pipeline and tools" not in sheet.html,
+       "a project with no pipeline writes nothing there and the page leaves "
+       "the heading off")
+
+# What the line does when it is clicked is the browser's, so it is driven in
+# one, which this image has and another may not.
+beside = pathlib.Path(__file__).resolve().parent / "test_copy_line.js"
+node = shutil.which("node") or shutil.which("nodejs")
+if node and beside.exists():
+    built = make(stable=commands)
+    cs.build(built)
+    ran = subprocess.run([node, str(beside), str(built / cs.PAGE_NAME)],
+                         capture_output=True, text=True)
+    last = (ran.stdout.strip().splitlines() or ["nothing was printed"])[-1]
+    expect(ran.returncode == 0 and "0 expectation(s) failed" in ran.stdout,
+           f"the clicked line copies, falls back and offers the command: "
+           f"{last}")
+else:
+    print("skip  what a clicked line does is driven in node, which this "
+          "image does not carry")
 
 # ---------------------------------------------------------------- the picture
 
@@ -295,7 +434,7 @@ expect("prefers-color-scheme: dark" in sheet.html,
        "the page is drawn for a dark window as well as a light one")
 
 escaped = cs.build(make(stable=STABLE.replace(
-    "* The project: `/some/host/path`",
+    "* **The project**: `/some/host/path`",
     "* Keep <angles> & ampersands.")), check_only=True)
 expect("&lt;angles&gt; &amp; ampersands" in escaped.html,
        "characters a browser would read as markup are escaped")
@@ -303,7 +442,7 @@ expect("<code>/some/host/path</code>" in sheet.html,
        "a path in backticks is drawn as code")
 
 nested = cs.build(make(stable=STABLE.replace(
-    "* The project: `/some/host/path`",
+    "* **The project**: `/some/host/path`",
     "* The project\n  * Its folder\n")), check_only=True)
 expect(nested.html.count("<ul>") >= 2, "a nested bullet stays nested")
 
