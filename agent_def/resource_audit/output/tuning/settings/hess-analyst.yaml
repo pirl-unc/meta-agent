@@ -25,3 +25,28 @@ jobs:
     cpus: 2
     basis: 1 completed run(s) at their memory ceiling at 6G; doubled
     updated: '2026-11-05'
+  A011_relabel:
+    cpus: 1
+    basis: CPU use up to 0.75 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A013_relabel:
+    mem: 12G
+    cpus: 2
+    basis: 1 completed run(s) at their memory ceiling at 6G; doubled
+    updated: '2026-11-05'
+  A016_relabel:
+    cpus: 1
+    basis: CPU use up to 0.35 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A028_relabel:
+    cpus: 1
+    basis: CPU use up to 0.47 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A042_kinds:
+    cpus: 1
+    basis: CPU use up to 0.38 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'
+  A042_relabel:
+    cpus: 1
+    basis: CPU use up to 0.52 core(s) over 1 run(s); +25%
+    updated: '2026-11-05'

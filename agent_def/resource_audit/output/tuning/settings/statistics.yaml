@@ -2,145 +2,147 @@ jobs:
   C001:
     mem: 7G
     cpus: 2
-    basis: max RSS 4.5G over 9 run(s); +50%; longest 2 min over 9 run(s); x2; CPU use up to
-      0.98 core(s) over 9 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 4.5G over 9 run(s); +50%; CPU use up to 0.98 core(s) over 9 run(s);
+      +50%
+    updated: '2026-11-05'
   C002:
     mem: 7G
     cpus: 2
-    basis: max RSS 4.5G over 7 run(s); +50%; longest 1 min over 7 run(s); x2; CPU use up to
-      0.92 core(s) over 7 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 4.5G over 7 run(s); +50%; CPU use up to 0.92 core(s) over 7 run(s);
+      +50%
+    updated: '2026-11-05'
   C003:
     mem: 4G
     cpus: 2
-    basis: OUT_OF_MEMORY at the 2G requested (20261001_171611, 2,097,216K), which cancelled
-      1 job that waited on it; doubled from that request (RES-C04), kept until completed runs
-      need more (RES-C13). Was 2G from max RSS 0.5G over 8 runs (2026-09-24).
+    basis: OUT_OF_MEMORY at the 2G requested (20261001_171611, 2,097,216K), which
+      cancelled 1 job that waited on it; doubled from that request (RES-C04), kept
+      until completed runs need more (RES-C13). Was 2G from max RSS 0.5G over 8 runs
+      (2026-09-24).
     updated: '2026-10-29'
   C004:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.5G over 8 run(s); +50%; longest 2 min over 8 run(s); x2; CPU use up to
-      0.96 core(s) over 8 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 0.5G over 8 run(s); +50%; CPU use up to 0.96 core(s) over 8 run(s);
+      +50%
+    updated: '2026-11-05'
   C005:
     mem: 9G
     cpus: 2
-    basis: max RSS 5.4G over 15 run(s); +50%; longest 10 min over 15 run(s); x2; CPU use up
-      to 0.98 core(s) over 15 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 5.4G over 15 run(s); +50%; CPU use up to 0.98 core(s) over 15 run(s);
+      +50%
+    updated: '2026-11-05'
   C007:
     mem: 3G
     cpus: 2
-    basis: max RSS 1.5G over 10 run(s); +50%; longest 0 min over 10 run(s); x2; CPU use up
-      to 0.94 core(s) over 10 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.5G over 10 run(s); +50%; CPU use up to 0.94 core(s) over 10 run(s);
+      +50%
+    updated: '2026-11-05'
   C008:
     mem: 3G
     cpus: 2
-    basis: max RSS 1.4G over 9 run(s); +50%; longest 0 min over 9 run(s); x2; CPU use up to
-      0.93 core(s) over 9 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.4G over 9 run(s); +50%; CPU use up to 0.93 core(s) over 9 run(s);
+      +50%
+    updated: '2026-11-05'
   C009:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.1G over 7 run(s); +50%; longest 0 min over 7 run(s); x2; CPU use up to
-      0.89 core(s) over 7 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.1G over 7 run(s); +50%; CPU use up to 0.89 core(s) over 7 run(s);
+      +50%
+    updated: '2026-11-05'
   C010:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.1G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU use up to
-      0.43 core(s) over 4 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 0.1G over 4 run(s); +50%; CPU use up to 0.43 core(s) over 4 run(s);
+      +50%
+    updated: '2026-11-05'
   C011:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.3G over 11 run(s); +50%; longest 0 min over 11 run(s); x2; CPU use up
-      to 0.84 core(s) over 11 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.3G over 11 run(s); +50%; CPU use up to 0.84 core(s) over 11 run(s);
+      +50%
+    updated: '2026-11-05'
   C012:
     mem: 3G
     cpus: 2
-    basis: max RSS 1.9G over 11 run(s); +50%; longest 0 min over 11 run(s); x2; CPU use up
-      to 1.02 core(s) over 11 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.9G over 11 run(s); +50%; CPU use up to 1.02 core(s) over 11 run(s);
+      +50%
+    updated: '2026-11-05'
   C013:
     mem: 3G
     cpus: 2
-    basis: max RSS 1.7G over 12 run(s); +50%; longest 2 min over 12 run(s); x2; CPU use up
-      to 0.91 core(s) over 12 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.7G over 12 run(s); +50%; CPU use up to 0.91 core(s) over 12 run(s);
+      +50%
+    updated: '2026-11-05'
   C014:
     mem: 3G
     cpus: 2
-    basis: max RSS 1.4G over 5 run(s); +50%; longest 0 min over 5 run(s); x2; CPU use up to
-      0.82 core(s) over 5 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.4G over 5 run(s); +50%; CPU use up to 0.82 core(s) over 5 run(s);
+      +50%
+    updated: '2026-11-05'
   C015:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.1G over 7 run(s); +50%; longest 0 min over 7 run(s); x2; CPU use up to
-      0.85 core(s) over 7 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.1G over 7 run(s); +50%; CPU use up to 0.85 core(s) over 7 run(s);
+      +50%
+    updated: '2026-11-05'
   C016:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.0G over 7 run(s); +50%; longest 0 min over 7 run(s); x2; CPU use up to
-      0.80 core(s) over 7 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.0G over 7 run(s); +50%; CPU use up to 0.80 core(s) over 7 run(s);
+      +50%
+    updated: '2026-11-05'
   C017:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.3G over 9 run(s); +50%; longest 1 min over 9 run(s); x2; CPU use up to
-      0.90 core(s) over 9 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.3G over 9 run(s); +50%; CPU use up to 0.90 core(s) over 9 run(s);
+      +50%
+    updated: '2026-11-05'
   C018:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.1G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU use up to
-      0.42 core(s) over 4 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 0.1G over 4 run(s); +50%; CPU use up to 0.42 core(s) over 4 run(s);
+      +50%
+    updated: '2026-11-05'
   C019:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.1G over 5 run(s); +50%; longest 1 min over 5 run(s); x2; CPU use up to
-      0.83 core(s) over 5 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.1G over 5 run(s); +50%; CPU use up to 0.83 core(s) over 5 run(s);
+      +50%
+    updated: '2026-11-05'
   C021:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.5G over 8 run(s); +50%; longest 3 min over 8 run(s); x2; CPU use up to
-      0.97 core(s) over 8 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 0.5G over 8 run(s); +50%; CPU use up to 0.97 core(s) over 8 run(s);
+      +50%
+    updated: '2026-11-05'
   C022:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.1G over 9 run(s); +50%; longest 0 min over 9 run(s); x2; CPU use up to
-      0.40 core(s) over 9 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 0.1G over 9 run(s); +50%; CPU use up to 0.40 core(s) over 9 run(s);
+      +50%
+    updated: '2026-11-05'
   C023:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.2G over 6 run(s); +50%; longest 0 min over 6 run(s); x2; CPU use up to
-      0.92 core(s) over 6 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.2G over 6 run(s); +50%; CPU use up to 0.92 core(s) over 6 run(s);
+      +50%
+    updated: '2026-11-05'
   C024:
     mem: 2G
     cpus: 2
-    basis: max RSS 1.3G over 6 run(s); +50%; longest 1 min over 6 run(s); x2; CPU use up to
-      0.97 core(s) over 6 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 1.3G over 6 run(s); +50%; CPU use up to 0.97 core(s) over 6 run(s);
+      +50%
+    updated: '2026-11-05'
   C025:
     mem: 3G
     cpus: 2
-    basis: max RSS 2.0G over 9 run(s); +50%; longest 0 min over 9 run(s); x2; CPU use up to
-      0.94 core(s) over 9 run(s); +50%
-    updated: '2026-09-24'
+    basis: max RSS 2.0G over 9 run(s); +50%; CPU use up to 0.94 core(s) over 9 run(s);
+      +50%
+    updated: '2026-11-05'
   session:
     cpus: 2
-    basis: '100 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to 1.14 core(s)
-      (run 20261020_010038_session), median 0.24; +25% rounded up gives 2 (RES-C15). Kept
-      at 2 against the user''s question of 2026-10-29 whether sessions can drop to one.'
+    basis: '100 completed run(s) to 2026-10-30 (kind agent_session): CPU use up to
+      1.14 core(s) (run 20261020_010038_session), median 0.24; +25% rounded up gives
+      2 (RES-C15). Kept at 2 against the user''s question of 2026-10-29 whether sessions
+      can drop to one.'
     updated: '2026-10-30'

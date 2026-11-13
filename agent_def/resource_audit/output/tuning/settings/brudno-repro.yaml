@@ -20,8 +20,7 @@ jobs:
     updated: '2026-10-30'
   chain_force:
     cpus: 3
-    basis: max RSS 5.2G over 3 run(s); +50%; longest 78 min over 3 run(s); x2; CPU
-      use up to 1.65 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: max RSS 5.2G over 3 run(s); +50%; CPU use up to 1.65 core(s) over 3 run(s);
+      +25%; time 02:45:00 dropped; the kind's 24:00:00 applies
+    updated: '2026-11-05'
     mem: 8G
-    time: 02:45:00

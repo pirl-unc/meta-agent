@@ -11,32 +11,32 @@ jobs:
   01_input_inventory.R:
     mem: 8G
     cpus: 1
-    basis: max RSS 4.7G over 3 run(s); +50%; longest 2 min over 3 run(s); x2; CPU
-      use up to 0.58 core(s) over 3 run(s); +25%
+    basis: max RSS 4.7G over 3 run(s); +50%; CPU use up to 0.58 core(s) over 3 run(s);
+      +25%
     updated: '2026-11-05'
   04_clonotype_tables.R:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.50 core(s) over 3 run(s); +25%
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.50 core(s) over 3 run(s);
+      +25%
     updated: '2026-11-05'
   07_fig_trb_morisita_horn.R:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.62 core(s) over 3 run(s); +25%
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.62 core(s) over 3 run(s);
+      +25%
     updated: '2026-11-05'
   09_fig_trb_diversity_comparison.R:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU
-      use up to 0.74 core(s) over 4 run(s); +25%
+    basis: max RSS 0.3G over 4 run(s); +50%; CPU use up to 0.74 core(s) over 4 run(s);
+      +25%
     updated: '2026-11-05'
   11_fig_mixcr_read_qc.R:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 5 run(s); +50%; longest 0 min over 5 run(s); x2; CPU
-      use up to 0.71 core(s) over 5 run(s); +25%
+    basis: max RSS 0.3G over 5 run(s); +50%; CPU use up to 0.71 core(s) over 5 run(s);
+      +25%
     updated: '2026-11-05'
   12_fig_trb_reads_vs_molecules.R:
     cpus: 1
@@ -45,30 +45,30 @@ jobs:
   15_fig_trb_preparation_comparison.R:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.4G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.81 core(s) over 3 run(s); +25%
+    basis: max RSS 0.4G over 3 run(s); +50%; CPU use up to 0.81 core(s) over 3 run(s);
+      +25%
     updated: '2026-11-05'
   17_fig_trb_diversity_over_time.R:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU
-      use up to 0.68 core(s) over 4 run(s); +25%
+    basis: max RSS 0.3G over 4 run(s); +50%; CPU use up to 0.68 core(s) over 4 run(s);
+      +25%
     updated: '2026-11-05'
   19_fig_trb_vj_gene_usage.R:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 6 run(s); +50%; longest 0 min over 6 run(s); x2; CPU
-      use up to 0.74 core(s) over 6 run(s); +25%
+    basis: max RSS 0.3G over 6 run(s); +50%; CPU use up to 0.74 core(s) over 6 run(s);
+      +25%
     updated: '2026-11-05'
   21_trb_post_cart_dominant_clonotypes.R:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.4G over 3 run(s); +50%; longest 1 min over 3 run(s); x2; CPU
-      use up to 0.86 core(s) over 3 run(s); +25%
+    basis: max RSS 0.4G over 3 run(s); +50%; CPU use up to 0.86 core(s) over 3 run(s);
+      +25%
     updated: '2026-11-05'
   22_fig_trb_dominant_clonotypes.R:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.4G over 18 run(s); +50%; longest 0 min over 18 run(s); x2; CPU
-      use up to 0.84 core(s) over 18 run(s); +25%
+    basis: max RSS 0.4G over 18 run(s); +50%; CPU use up to 0.84 core(s) over 18 run(s);
+      +25%
     updated: '2026-11-05'

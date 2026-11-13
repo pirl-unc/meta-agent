@@ -2,44 +2,44 @@ jobs:
   F002:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.71 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.71 core(s) over 3 run(s);
+      +25%
+    updated: '2026-11-05'
   F003:
     cpus: 1
-    basis: max RSS 0.3G over 7 run(s); +50%; longest 0 min over 7 run(s); x2; CPU
-      use up to 0.73 core(s) over 7 run(s); +25%
+    basis: max RSS 0.3G over 7 run(s); +50%; CPU use up to 0.73 core(s) over 7 run(s);
+      +25%
     updated: '2026-11-05'
     mem: 2G
   F004:
     cpus: 1
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.72 core(s) over 3 run(s); +25%
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.72 core(s) over 3 run(s);
+      +25%
     updated: '2026-11-05'
     mem: 2G
   F005:
     cpus: 1
-    basis: max RSS 0.3G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU
-      use up to 0.62 core(s) over 4 run(s); +25%
+    basis: max RSS 0.3G over 4 run(s); +50%; CPU use up to 0.62 core(s) over 4 run(s);
+      +25%
     updated: '2026-11-05'
     mem: 2G
   F006:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.55 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.55 core(s) over 3 run(s);
+      +25%
+    updated: '2026-11-05'
   F007:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.81 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.81 core(s) over 3 run(s);
+      +25%
+    updated: '2026-11-05'
   A001:
     mem: 8G
     cpus: 2
-    basis: max RSS 4.8G over 7 run(s); +50%; longest 1 min over 7 run(s); x2; CPU
-      use up to 0.90 core(s) over 7 run(s); +25%
+    basis: max RSS 4.8G over 7 run(s); +50%; CPU use up to 0.90 core(s) over 7 run(s);
+      +25%
     updated: '2026-11-05'
   A002:
     cpus: 3
@@ -48,8 +48,8 @@ jobs:
   A005:
     mem: 5G
     cpus: 3
-    basis: max RSS 2.7G over 5 run(s); +50%; longest 2 min over 5 run(s); x2; CPU
-      use up to 1.70 core(s) over 5 run(s); +25%
+    basis: max RSS 2.7G over 5 run(s); +50%; CPU use up to 1.70 core(s) over 5 run(s);
+      +25%
     updated: '2026-11-05'
   A007:
     cpus: 1
@@ -58,30 +58,30 @@ jobs:
   A013:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.4G over 4 run(s); +50%; longest 1 min over 4 run(s); x2; CPU
-      use up to 0.92 core(s) over 4 run(s); +25%
+    basis: max RSS 0.4G over 4 run(s); +50%; CPU use up to 0.92 core(s) over 4 run(s);
+      +25%
     updated: '2026-11-05'
   A014:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.5G over 4 run(s); +50%; longest 0 min over 4 run(s); x2; CPU
-      use up to 0.95 core(s) over 4 run(s); +25%
+    basis: max RSS 0.5G over 4 run(s); +50%; CPU use up to 0.95 core(s) over 4 run(s);
+      +25%
     updated: '2026-11-05'
   A015:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.4G over 5 run(s); +50%; longest 0 min over 5 run(s); x2; CPU
-      use up to 0.90 core(s) over 5 run(s); +25%
+    basis: max RSS 0.4G over 5 run(s); +50%; CPU use up to 0.90 core(s) over 5 run(s);
+      +25%
     updated: '2026-11-05'
   F001:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.3G over 5 run(s); +50%; longest 0 min over 5 run(s); x2; CPU
-      use up to 0.91 core(s) over 5 run(s); +25%
+    basis: max RSS 0.3G over 5 run(s); +50%; CPU use up to 0.91 core(s) over 5 run(s);
+      +25%
     updated: '2026-11-05'
   F008:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.3G over 9 run(s); +50%; longest 0 min over 9 run(s); x2; CPU
-      use up to 0.84 core(s) over 9 run(s); +25%
+    basis: max RSS 0.3G over 9 run(s); +50%; CPU use up to 0.84 core(s) over 9 run(s);
+      +25%
     updated: '2026-11-05'
