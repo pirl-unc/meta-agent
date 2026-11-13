@@ -23,8 +23,15 @@ body {
 }
 header.top {
   position: sticky; top: 0; z-index: 20; background: var(--bg);
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 16px; border-bottom: 1px solid var(--rule);
+  display: block; padding: 9px 16px; border-bottom: 1px solid var(--rule);
+}
+header.top .row { display: flex; align-items: center; gap: 10px; }
+header.top .terms {
+  border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 7px;
+}
+header.top .terms .words { margin: 0; }
+header.top p.meaning {
+  font-size: 12.5px; max-height: 5.2em; overflow-y: auto; margin: 7px 0 1px;
 }
 header.top .faces { display: flex; gap: 6px; flex: none; }
 header.top .faces img {
@@ -64,6 +71,30 @@ pre {
   overflow-x: auto; margin: 8px 0;
 }
 pre code { background: none; padding: 0; }
+code.snip { cursor: pointer; }
+code.snip:hover, code.snip:focus-visible {
+  outline: 1px solid var(--accent); outline-offset: 1px;
+}
+.copyline { cursor: pointer; border-radius: 4px; }
+li.copyline { padding: 1px 4px; margin-left: -4px; }
+p.copyline { padding: 2px 5px; margin-left: -5px; }
+.copyline:hover { background: var(--code-bg); }
+.copyline:hover > code.snip { outline: 1px solid var(--accent); }
+.block { position: relative; cursor: pointer; }
+.block .hint {
+  position: absolute; top: 5px; right: 7px; font-size: 10.5px;
+  color: var(--muted); background: var(--bg); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 0 7px; opacity: 0;
+}
+.block:hover .hint { opacity: 1; }
+.block:hover pre { outline: 1px solid var(--accent); }
+#said {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 40; background: var(--accent); color: var(--bg);
+  font-size: 12.5px; border-radius: 13px; padding: 4px 13px;
+  opacity: 0; pointer-events: none; transition: opacity 120ms;
+}
+#said.on { opacity: 1; }
 .terms .words { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 button.term {
   font: inherit; font-size: 13.5px; color: var(--accent); cursor: pointer;
@@ -74,6 +105,19 @@ button.term:hover { border-color: var(--accent); }
 button.term[aria-expanded="true"] {
   background: var(--accent); color: var(--bg); border-color: var(--accent);
 }
+ul.copies { list-style: none; margin: 6px 0 10px; padding-left: 0; }
+ul.copies li { margin: 2px 0; }
+button.copy {
+  font: inherit; width: 100%; text-align: left; cursor: pointer;
+  display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;
+  background: none; color: var(--ink); padding: 3px 6px;
+  border: 1px solid transparent; border-radius: 5px;
+}
+button.copy:hover, button.copy:focus-visible {
+  border-color: var(--accent); background: var(--code-bg);
+}
+button.copy .what { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+button.copy code { background: none; padding: 0; font-size: 11.5px; }
 p.meaning {
   margin: 8px 0 2px; padding-left: 10px;
   border-left: 2px solid var(--accent);
@@ -85,108 +129,54 @@ figcaption { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 </head>
 <body>
 <header class="top">
+<div class="row">
 <div class="faces"></div>
-<div class="who"><h1>Meta-Agent, Longleaf</h1><p class="stamp">The agent system behind your analyses: its architecture, rules, shared code and machines</p><p class="stamp">Updated 12:56 pm Eastern, Thu 12 Nov 2026 &middot; <a href="file_show?path=%2Fproj%2Fbgvincentlab%2Fusers%2Fdbortone%2Fagent_work%2Fmeta%2Fagent_def%2Fshared_resources%2Fjobs%2Floop_dashboard.html" data-file="../../agent_def/shared_resources/jobs/loop_dashboard.html">Adversarial loop dashboard</a></p></div>
+<div class="who"><h1>Meta-Agent, Longleaf</h1><p class="stamp">Updated 6:02 pm Eastern, Thu 12 Nov 2026 &middot; <a href="file_show?path=%2Fproj%2Fbgvincentlab%2Fusers%2Fdbortone%2Fagent_work%2Fmeta%2Fagent_def%2Fshared_resources%2Fjobs%2Floop_dashboard.html" data-file="../../agent_def/shared_resources/jobs/loop_dashboard.html">Adversarial loop dashboard</a></p></div>
+</div>
+
 </header>
 <main>
-<details open data-key="Project summary"><summary>Project summary</summary><div class="body"><p>This agent maintains the system that performs, audits, challenges and reviews your bioinformatic analyses, and does none of that science itself. It owns the architecture, every agent&#x27;s rules, the shared skills and software, the job system, the images and the machines. Four analysis projects run on it, each with its own manager, analysis agent, five auditors, presenter and communicator.</p></div></details>
-<details open data-key="Quick reference"><summary>Quick reference</summary><div class="body"><p class="label">Where things are</p>
-<ul>
-<li>This agent and the general definitions: <code>/proj/bgvincentlab/users/dbortone/agent_work/meta</code>
-</li>
-<li>The analysis domain&#x27;s own repository: <code>agent_work/analysis_agent_def</code>
-</li>
-<li>The four projects, one repository each: <code>agent_work/analyses</code>
-</li>
-<li>This machine only, in no repository: <code>agent_work/system</code>
-</li>
-<li>What to do next, in order: <code>meta/WORKLIST.md</code>
-</li>
-<li>Decisions waiting on you, all agents: <code>meta/ASKS.md</code>
-</li>
-<li>Every decision ever taken here: <code>meta/QUESTIONS.yaml</code>
-</li>
-<li>What exists right now, generated: <code>meta/docs/system_state.md</code>
-</li></ul>
+<details open data-key="Quick links"><summary>Quick links</summary><div class="body"><ul class="copies"><li><button type="button" class="copy" data-copy="cd /proj/bgvincentlab/users/dbortone/agent_work/meta; ls"><span class="what">Meta</span><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta; ls</code></button></li></ul>
 <p class="label">Go to a folder</p>
-<p><strong>On a login node.</strong> A hyphen starts an agent, an underscore goes to its folder. <code>places</code> lists them all, <code>places hess</code> one project&#x27;s.</p>
-<pre><code>hess_pm
-hess_raw</code></pre>
-<p><strong>In an interactive session.</strong> The same names in the RStudio console, once <code>~/.Rprofile</code> sources <code>meta/tools/rprofile_agents.R</code>.</p>
-<pre><code>hess_pm()
-places()</code></pre>
+<p class="copyline" title="click to copy" data-copy="hess_pm()"><strong>On a login node.</strong> A hyphen starts an agent, an underscore goes to its folder. The same names work in the RStudio console, as <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="hess_pm()">hess_pm()</code>.</p>
+<ul class="copies"><li><button type="button" class="copy" data-copy="hess_pm"><span class="what">Hess PM</span><code>hess_pm</code></button></li><li><button type="button" class="copy" data-copy="hess_raw"><span class="what">Hess raw data</span><code>hess_raw</code></button></li><li><button type="button" class="copy" data-copy="places"><span class="what">List all</span><code>places</code></button></li></ul>
 <p class="label">Start an agent at the keyboard</p>
 <p><strong>On a login node.</strong> It opens a tmux session holding an allocation and the container. Run it again while one is open and the next session is a reader.</p>
-<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
-bash tools/start_agent.sh meta
-bash tools/start_agent.sh Hess_DH82_Neoantigen_2026 project_manager</code></pre>
+<ul class="copies"><li><button type="button" class="copy" data-copy="bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/start_agent.sh meta"><span class="what">This agent</span><code>bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/start_agent.sh meta</code></button></li><li><button type="button" class="copy" data-copy="bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/start_agent.sh Hess_DH82_Neoantigen_2026 project_manager"><span class="what">The Hess project manager</span><code>bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/start_agent.sh Hess_DH82_Neoantigen_2026 project_manager</code></button></li></ul>
+<p class="label">Open RStudio on an analysis</p>
+<p><strong>On a login node.</strong> The server is a Slurm job in the image that analysis pins, so its packages are the ones its results were computed with. It prints the <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="ssh -N -L">ssh -N -L</code> line to paste on your Mac, the address for the browser, and the <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="scancel">scancel</code> that ends it. Several at once is fine: each takes its own port, and the second tunnel needs a different first number and its own browser profile.</p>
+<ul class="copies"><li><button type="button" class="copy" data-copy="run_rserver_project hess -t 480"><span class="what">One analysis</span><code>run_rserver_project hess -t 480</code></button></li><li><button type="button" class="copy" data-copy="run_rserver_project"><span class="what">Which analyses there are</span><code>run_rserver_project</code></button></li><li><button type="button" class="copy" data-copy="run_rserver -i /proj/bgvincentlab/imgs/benjaminvincentlab-rserver-binfotron-4.4.1.05.img -t 480"><span class="what">A session in the lab&#x27;s own image, pinned to no analysis</span><code>run_rserver -i /proj/bgvincentlab/imgs/benjaminvincentlab-rserver-binfotron-4.4.1.05.img -t 480</code></button></li><li><button type="button" class="copy" data-copy="scancel JOBID"><span class="what">End one</span><code>scancel JOBID</code></button></li><li><button type="button" class="copy" data-copy="squeue -u $USER -n RS_$USER"><span class="what">The ones you have running</span><code>squeue -u $USER -n RS_$USER</code></button></li></ul>
 <p class="label">Reach an agent without starting one</p>
 <p><strong>On a login node.</strong> A note is something you thought of while the agent was busy; it deals with it when free.</p>
-<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
-python3 tools/note.py meta &quot;what you thought of&quot;
-python3 tools/note.py --list</code></pre>
+<ul class="copies"><li><button type="button" class="copy" data-copy="python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/note.py meta &quot;what you thought of&quot;"><span class="what">Leave this agent a note</span><code>python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/note.py meta &quot;what you thought of&quot;</code></button></li><li><button type="button" class="copy" data-copy="python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/note.py --list"><span class="what">Every note still waiting</span><code>python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/note.py --list</code></button></li></ul>
 <p class="label">See the queue and the asks</p>
 <p class="label">On a login node.</p>
-<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
-python3 agent_def/shared_resources/jobs/jobs.py status
-python3 tools/asks.py</code></pre>
+<ul class="copies"><li><button type="button" class="copy" data-copy="python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs/jobs.py status"><span class="what">What is running and what is waiting</span><code>python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs/jobs.py status</code></button></li><li><button type="button" class="copy" data-copy="python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/asks.py"><span class="what">Rewrite your asks page</span><code>python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/asks.py</code></button></li></ul>
 <p class="label">Run an agent unattended, which does its inbox and stops</p>
 <p><strong>On a login node.</strong> The host program starts it as a Slurm job named after it.</p>
-<pre><code>cd /proj/bgvincentlab/users/dbortone/agent_work/meta
-python3 agent_def/shared_resources/jobs/tools/session.py hess-pm</code></pre></div></details>
-<details open data-key="Key concepts and workflow"><summary>Key concepts and workflow</summary><div class="body"><p class="label">The words this system uses</p>
-<ul>
-<li><strong>An ask and a note</strong>: an ask is an agent&#x27;s question for you, collected on one page; a note is yours for an agent, dealt with when it is next free. Neither stops the other&#x27;s work.
-</li>
-<li><strong>An inbox item and an outbox item</strong>: an item in an agent&#x27;s inbox is an instruction whose decisions are already made, printed when that agent next starts. Its outbox is how it reports what only you or this agent can change.
-</li>
-<li><strong>A rule tier</strong>: four files an agent reads in order, the more general governing. The rules for every agent, then the type&#x27;s, then the domain&#x27;s, then the project&#x27;s.
-</li>
-<li><strong>A shared resource</strong>: the contract, the images, the job system, the R library and the skills. Each has a source folder here and released copies beside it; a project&#x27;s lock pins the ones that can change what its analysis generates.
-</li>
-<li><strong>The machines</strong>: <code>longleaf</code> is this one, <code>mac</code> is yours, <code>lineberger</code> is planned. No image carries ssh, so nothing pulls or pushes by itself and every exchange between them is yours.
-</li></ul>
-<p class="label">How work reaches an agent</p>
-<ol>
-<li>The decisions get made, here or by you.
-</li>
-<li>An item goes into that agent&#x27;s inbox, carrying every decision so the session never has to stop.
-</li>
-<li>A session of that agent runs, at the keyboard or as a job. An item nothing reads delivers nothing.
-</li>
-<li>The agent reports, commits its own folder, and writes anything outside its remit to its outbox.
-</li></ol>
-<p class="label">What this agent does not do</p>
-<ul>
-<li>No analysis, no audit, no rerun of production, no reinterpretation of a result.
-</li>
-<li>Nothing inside a project but its configuration and its manager&#x27;s inbox.
-</li></ul></div></details>
+<ul class="copies"><li><button type="button" class="copy" data-copy="python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs/tools/session.py hess-pm"><span class="what">The Hess project manager</span><code>python3 /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/jobs/tools/session.py hess-pm</code></button></li></ul></div></details>
 <details open data-key="Recent work"><summary>Recent work<span class="note">written 12 Nov 2026</span></summary><div class="body"><ul>
-<li>Every project now gets a cheatsheet like this one: the <code>project-cheatsheet</code> skill and its generator are in the shared collection, and four manager sessions are writing the first ones.
+<li>Every command on a cheatsheet copies itself when you click it, or when you click the words beside it, so no command here is selected with the mouse again.
 </li>
-<li>The folders you open have names now: <code>hess_pm</code> in a shell, <code>hess_pm()</code> in RStudio, <code>hess_raw</code> for a project&#x27;s delivered data. The shell ones come at your next login; RStudio waits on a line in your <code>~/.Rprofile</code>.
+<li>Every folder you open has a name: <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="hess_pm">hess_pm</code> for that manager&#x27;s folder, <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="hess_raw">hess_raw</code> for the data the Hess lab delivered, and <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="places">places</code> for the whole list of 54.
 </li>
-<li>The Hess manager&#x27;s fourteen outbox items are swept: eleven answered in its inbox, three left as asks because each is a lock or a permission.
+<li>All four projects have a cheatsheet like this one, so you can pick any of them up in a minute.
 </li>
-<li>The job system is at 0.2.102, which lets a manager commission a session from inside its own container and stops a commit splitting an artifact from its manifest.
-</li>
-<li>Five faults found while working on the other machine were written up here; three were fixed on this machine and the answer went back as an item addressed to <code>mac</code>.
+<li>The Hess manager&#x27;s fourteen open questions are down to three, and those three are yours because each is a lock or a permission.
 </li></ul></div></details>
 <details open data-key="Next steps"><summary>Next steps</summary><div class="body"><ul>
-<li>Add the line to <code>~/.Rprofile</code> that loads the folder names, and run the check in the RStudio console.
+<li>Start <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="brudno-pm">brudno-pm</code>, <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="dotti-pm">dotti-pm</code>, <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="hess-pm">hess-pm</code> and <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="binder-pm">binder-pm</code> once each, so every project&#x27;s sheet gains its RStudio line and the tools behind its key pipeline steps. Both items are in each manager&#x27;s inbox and nothing reads them until that agent runs.
 </li>
-<li>Read what the four manager sessions report, and fix what they could not do.
+<li>Answer the seven asks on your page: each is a lock, a permission, an image pin or a rerun, which is why each one waits for you.
 </li>
-<li>Answer the five asks on your page: the merge of the older layout&#x27;s agents, Heimdall&#x27;s improvement entries, the four projects&#x27; image pin, the Hess manager&#x27;s three read-only rows and the Hess lock&#x27;s workflow pin. Each is a lock or a permission, so each is yours.
-</li>
-<li>Add <code>machine: mac</code> to the Mac&#x27;s <code>system/config.yaml</code>, the one line that stops a session there reading every item addressed to this machine.
+<li>Add <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="machine: mac">machine: mac</code> to the Mac&#x27;s <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="system/config.yaml">system/config.yaml</code>, the one line that stops a session there reading every item addressed to this machine.
 </li>
 <li>Finish the pass over the rule files: the rewrap is done and the promotions are begun.
 </li>
 <li>Release the contract, which is holding 26 items.
 </li></ul></div></details>
 </main>
+<div id="said" role="status" aria-live="polite"></div>
 <script>
 // Remember which sections this reader left closed. Storage can be blocked or
 // empty, which is no reason for the page not to render, so every touch of it
@@ -231,6 +221,92 @@ python3 agent_def/shared_resources/jobs/tools/session.py hess-pm</code></pre></d
         }
       });
     });
+  });
+})();
+
+// Everything the reader can click to copy carries the command in a data-copy
+// attribute: a line of the quick reference, a line whose words sit beside one
+// command, the words above a fenced block, the block itself, and every command
+// written inside a line of prose. One handler on the page serves them all, so
+// a line the project writes tomorrow is clickable with no listener of its own.
+//
+// The modern clipboard call works where the browser calls the page secure,
+// which it does for a page served over https and, in some browsers, for one
+// opened from the disk; where it refuses, a hidden textarea copied inside the
+// click itself works in every browser this reader has. Where both refuse, the
+// command is selected and the reader presses the copy key.
+(function () {
+  var note = document.getElementById("said");
+  var holding;
+  function say(words) {
+    if (!note) { return; }
+    note.textContent = words;
+    note.className = "on";
+    clearTimeout(holding);
+    holding = setTimeout(function () {
+      note.className = "";
+      note.textContent = "";
+    }, 1800);
+  }
+  function fallback(text) {
+    var box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.top = "-1000px";
+    document.body.appendChild(box);
+    box.select();
+    box.setSelectionRange(0, text.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    document.body.removeChild(box);
+    return done;
+  }
+  function offer(line) {
+    var code = line.querySelector ? line.querySelector("code") : null;
+    if (!code) { code = line; }
+    if (!window.getSelection || !document.createRange) { return; }
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var picked = window.getSelection();
+    picked.removeAllRanges();
+    picked.addRange(range);
+  }
+  function tried(line, text) {
+    if (fallback(text)) { say("copied"); }
+    else { offer(line); say("selected: press the copy key"); }
+  }
+  function copy(line) {
+    var text = line.getAttribute("data-copy") || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { say("copied"); },
+        function () { tried(line, text); });
+      return;
+    }
+    tried(line, text);
+  }
+  function asked(event) {
+    var at = event.target;
+    if (!at || !at.closest) { return null; }
+    if (at.closest("a")) { return null; }   // a link is still a link
+    return at.closest("[data-copy]");
+  }
+  document.addEventListener("click", function (event) {
+    var line = asked(event);
+    if (!line) { return; }
+    // The reader is allowed to select words with the mouse as they always
+    // could: a click that ends a selection copies nothing.
+    var picked = window.getSelection ? String(window.getSelection()) : "";
+    if (picked && !event.target.closest("code")) { return; }
+    copy(line);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") { return; }
+    var line = asked(event);
+    if (!line || line.tagName === "BUTTON") { return; }
+    event.preventDefault();
+    copy(line);
   });
 })();
 
