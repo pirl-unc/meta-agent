@@ -142,6 +142,40 @@ if below_floor "$claude_code_version"; then
 fi
 claude --version
 
+# Codex CLI, the second harness. The story writer is run by it and not by Claude
+# Code, so one image carries both rather than a second image carrying one.
+#
+# It comes from npm at an exact version, as the node packages below do: the Rust
+# binary ships as a platform package of that same release and npm takes the one
+# this architecture needs, which is how one recipe serves an arm64 Mac and an
+# x86_64 cluster node. The package declares node >= 16 and the R base image
+# carries Node 12, where installing a newer Node would move the software record
+# and the harness must not (D-100). So the install is skipped where Node is too
+# old and the identity file then names no Codex: an image without it starts no
+# Codex session, rather than failing to build for an agent it never runs.
+#
+# Nothing of the Claude Code block above applies to it. The managed settings and
+# the deny hook are read by Claude Code alone, so a Codex session keeps the
+# binds and the mirror and not the second of the three boundaries
+# (ARC-PI13 to ARC-PI18); what a Codex session may write is the bind list its
+# run gives it, and `--sandbox workspace-write` inside that.
+codex_version="0.169.0"
+codex_source="none"
+codex_installed=""
+node_major="$(node --version 2>/dev/null | sed 's/^v//; s/\..*//')"
+if [ -n "$node_major" ] && [ "$node_major" -ge 16 ]; then
+    npm install -g "@openai/codex@${codex_version}"
+    codex_installed="$(codex --version | awk '{print $NF}')"
+    if [ "$codex_installed" != "$codex_version" ]; then
+        echo "ERROR: Codex ${codex_installed} was installed where ${codex_version} is pinned." >&2
+        exit 1
+    fi
+    codex_source="npm"
+    codex --version
+else
+    echo "Codex is not installed: node ${node_major:-none} is below the 16 its package requires."
+fi
+
 # Presentation and diagram tooling: PptxGenJS writes decks, python-pptx and
 # LibreOffice render and check them, Graphviz draws architecture diagrams.
 #
@@ -216,6 +250,8 @@ built_at: "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 claude_code: "${claude_code_version}"
 claude_code_source: "${claude_code_source}"
 claude_code_package: "$(dpkg-query -W -f='${Version}' claude-code 2>/dev/null)"
+codex_cli: "${codex_installed}"
+codex_cli_source: "${codex_source}"
 EOY
 
 install -m 0755 /opt/agent/agent_guard.sh /usr/local/bin/agent-guard

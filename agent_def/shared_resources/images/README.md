@@ -168,6 +168,8 @@ the image is read-only:
   `unlink(`, `file.remove(`, and the like). Claude Code runs it before any rule
   or prompt. The check is textual, so a quoted mention is refused too.
 
+Neither file reaches a session this image starts under Codex rather than under Claude Code: Claude Code is what reads the managed settings and runs the hook, and Codex reads neither. A Codex session keeps the binds, which the kernel enforces, and the mirror, which is outside every container; inside a writable bind it is held by what `codex exec` was started with, which is `--sandbox workspace-write` and the folders that run names. The architecture says the image's denies catch accidents and that nothing depends on them stopping a determined agent (`ARC-PI24`), and that is what a Codex session leans on. The run script that starts one states its binds, as every other run does.
+
 An agent that must remove something moves it into `.trash/` in its workspace,
 and the user empties it. What the text check cannot see, a script already on
 disk that deletes when run, is limited by the binds alone. `tests/test_deny_hook.sh`
@@ -325,6 +327,10 @@ run command reads `image.path` from the lock, and the guard checks name and
 version at startup.
 
 ## Changelog
+
+- **Unreleased.** Codex CLI in the shared layer, so one image runs either harness.
+
+  `agent_layer.sh` installs `@openai/codex` at an exact version with npm, which takes the platform package that release ships and so serves an arm64 Mac and an x86_64 cluster node from one line. The package declares node 16 or newer; the R base image carries Node 12 and a newer Node there would move the software record, so the install is skipped where node is too old and `/etc/agent_image.yaml` then names no Codex. The record at `/etc/agent_software.yaml` reads `/opt/agent/node` alone, so a globally installed harness changes no reproducibility identity, which is how Claude Code is treated too. `tests/image_test.sh` checks the binary against the version the identity file names, and skips the check in an image that names none. What a Codex session does not get is the second boundary: the managed settings and the deny hook are Claude Code's, and the section above says what holds it instead. Files changed: `agent_layer.sh`, `tests/image_test.sh`, the write-boundary section above, this note.
 
 - **Unreleased.** `agent_layer.sh` makes five mount points fewer: `/managed/projects`, `/managed/auditing_agents`, `/managed/loki`, `/managed/heimdall` and `/managed/scientific_context`. No registry row and no role of the job system binds any of them, so they were empty in every running container.
 

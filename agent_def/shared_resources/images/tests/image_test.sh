@@ -54,6 +54,18 @@ for cmd in claude python3 node npm git rg dot libreoffice pdftoppm mountpoint fi
     command -v "$cmd" >/dev/null || { echo "missing $cmd" >&2; exit 1; }
 done
 claude --version
+# Codex, in the image that carries it. The identity file names the version installed,
+# and the binary has to be that version; an image whose node was too old for the package
+# names none and is not checked for one.
+codex_named="$(sed -n 's/^codex_cli: "\(.*\)"$/\1/p' /etc/agent_image.yaml)"
+if [ -n "$codex_named" ]; then
+    command -v codex >/dev/null \
+        || { echo "the identity file names Codex ${codex_named} and this image has no codex" >&2; exit 1; }
+    codex_found="$(codex --version | awk '{print $NF}')"
+    [ "$codex_found" = "$codex_named" ] \
+        || { echo "codex ${codex_found} is installed where the identity file names ${codex_named}" >&2; exit 1; }
+    codex --version
+fi
 # Relative worktree links, which every versioned shared resource depends on. Its own
 # packaged script, because the capability has to be exercised rather than looked for in
 # a usage message: the line that grepped `git worktree -h` for the flag never found it,

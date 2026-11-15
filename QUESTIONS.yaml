@@ -2856,3 +2856,35 @@ questions:
     the session reading the page is the one that wrote the domain. Consequences: the page
     is now read the same way on either machine, and the run script of a domain with no
     registry is where its binds are read and checked.
+
+- id: MQ140
+  question: May an agent be run by a harness other than Claude Code, and what holds the
+    write boundary when it is?
+  state: decided
+  decision: >-
+    Yes, and the shared image carries both harnesses rather than a second image carrying
+    one. `agent_layer.sh` installs the Codex CLI at a pinned version from npm beside
+    Claude Code, skipping it where the base image's node is too old for the package,
+    which is the R image; `/etc/agent_image.yaml` names the version installed and
+    `tests/image_test.sh` checks the binary against it. What changes is the second of the
+    three boundaries: the managed settings and the deny hook are read by Claude Code
+    alone, so a session under the other harness is held by the binds, by the mirror, and
+    by what its run started it with, which is `--sandbox workspace-write` and the folders
+    that run names. The four rule layers reach such a session as one assembled rule file
+    rather than as imports, because only Claude Code expands an `@` line.
+  decided_by: the user
+  date: '2026-11-15'
+  note: >-
+    What prompted it: the story writer has been a person outside the system, handed the
+    register and the manuscript through a chat application, and the user asked for it to
+    become an agent of the story run by that same account. Why this way: the writer needs
+    to read around the passage it is changing, which one request with the text pasted in
+    cannot do, and an agent with a folder, an inbox and a change list is the shape every
+    other agent in the system already has. What it costs: the shared layer gains about a
+    hundred megabytes, both images rebuild, and a session under the second harness runs
+    without the deny hook that refuses a destructive command in every spelling. The
+    architecture already says that boundary catches accidents and that nothing depends on
+    it stopping a determined agent (`ARC-PI24`). Consequences: the image's version line
+    is raised and released on the machine that releases images (`META-V11`), the Mac
+    builds its own Docker image from the same layer, and the story domain's own records
+    hold what the writer may read and write.
