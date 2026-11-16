@@ -4,12 +4,13 @@ One page for this agent's next session, rewritten at each sleep from the digests
 
 ## Before stating that something is true, or needed
 
-- Read the current thing through before speaking about it: the live state at the moment of writing, not as read earlier in the session, and an item to its end before putting it to the user as open. [2026-10-20_cd43137c t027], [2026-10-20_cd43137c t051]
+- Read the current thing through before speaking about it: the live state at the moment of writing, not as read earlier in the session, and an item to its end before putting it to the user as open. A count of unpushed commits given from earlier in the session was two too many, the user having pushed meanwhile. [2026-10-20_cd43137c t027], [2026-10-20_cd43137c t051], [2026-11-16_90dd9c47 t018]
 - Read when a snapshot was taken before treating it as the state. [2026-10-28_afaba8b3 t002], [2026-10-28_afaba8b3 t020]
 - Run the thing before telling the user what blocks it. [2026-11-05_5e36aef7 t002], the Bill slot
 - Read a mechanism's current implementation before explaining a failure by it. [2026-11-05_29a553ee t026], [2026-11-05_29a553ee t032]
 - Read why the last attempt failed before recommending the same command again. [2026-11-05_406e0add t009], the Mario slot
 - Measure every row of a list drawn earlier before acting on it, and say which rows should not be cleared. [2026-11-05_82eb3b08 t005], the Will slot
+- Check what this machine does before repeating a requirement as a fact about it: the specification puts the Git mirror where no container binds it, and this agent's own row bound that folder read-write, so a talk's bullets and the reply under them both described a boundary the machine did not have. [2026-11-16_90dd9c47 t010], [2026-11-16_90dd9c47 t013]
 - Treat nothing a container cannot see as evidence about where a thing is. [2026-10-31_64a304a4 t004]
 - Count a thing by the mechanism that makes it true, not by a word that names it. [2026-11-05_0b0edea6 t025], the Bill slot
 - Never take a pipe's exit code for the command's: a state check read through a pipe reported success twice, so the conclusion held and the reason given for it did not. [2026-11-04_0821d664 t088]
@@ -32,6 +33,8 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - Before removing what a round produced, read Heimdall's record of what was found wrong in an auditor and keep every run whose findings are not fixed, because the fix is written and checked against that run's own auditor output. [2026-11-05_99f5f78a t010], the Bill slot
 - Before proposing a mechanism for every agent of several types, read how each type commits and which paths it binds. [2026-11-05_78bedef9 t012], the Mario slot
 - Before saying a feature of the tooling replaces something built here, and before designing a launcher, a slot or a bind for a need it may already serve, ask what it holds and across what boundary, and name that comparison in the decision record. [2026-11-05_d5b1d833 t006], the Bill slot, [2026-10-20_ab3c162f t006], the Bill slot
+- Narrow a bind by naming the paths the agent writes, not the folder that holds them, and search for every read of each path being dropped before dropping it. [2026-11-16_90dd9c47 t016]
+- Where a program in the pinned image exits the moment it starts, read what it writes at startup before anything about ports or proxies: RStudio Server was creating its cookie key in a cache the image mounts read-only. [2026-11-12_9db91624 t023]
 - Build the inventory before the pass that changes what it inventories. [2026-11-05_0b0edea6 t013], the Bill slot
 - Search for the mechanism before writing a second one that does the same job: a script to copy the hook tools into every agent was written while the staged reinstall already did it. [2026-11-10_aaab4d42 t006]
 - Where the user's words leave two readings and one contains the other, build the wider one and say which was read. [2026-11-05_0b0edea6 t021], the Bill slot
@@ -47,6 +50,7 @@ One page for this agent's next session, rewritten at each sleep from the digests
 
 ## Handing work on
 
+- Look for uncommitted work left by sessions that have ended, at the start of a session: no host program commits this repository, and 43 paths from two ended sessions sat for up to eight days, one group of them a skill with its tests. [2026-11-13_027c3119 t008]
 - Read the managers' own outboxes at every session: this agent is their only reader, and 29 items were sitting there, 15 of them six days old, each one a rule, a tool or an interface and so this agent's. [2026-11-05_29a553ee t082]
 - Install a fix to a tool the sleep itself runs before running the sleep that will use it on every undigested session. [2026-11-05_647e7975 t001], the Will slot
 - Write the inbox item and send no message to a running session. [2026-11-05_d5b1d833 t010], the Bill slot
@@ -75,7 +79,7 @@ One page for this agent's next session, rewritten at each sleep from the digests
 
 ## Open
 
-- This page is still over the two pages `SDG-R09` asks for, and what holds it there is the open list below, which no session on this machine can close. Nine sessions were digested at the sleep of 2026-11-12 and four instructions came out of them; nothing settled was dropped. The sleep of 2026-11-09 before it had brought the page to 13.6 KB from 21.4 KB at the sleep of 2026-11-05, nineteen settled points going and the rest cut to the instruction, with each incident left in its digest. [2026-11-07_c749e87b t229], [2026-11-12_fdb949c1 t056]
+- This page is still over the two pages `SDG-R09` asks for, and what holds it there is the open list below, which no session on this machine can close. The sleep of 2026-11-16 digested three sessions, two of them never digested because they ran out of context, and four instructions came out of them; nothing settled was dropped. [2026-11-07_c749e87b t229], [2026-11-16_90dd9c47 t025]
 - The cluster has not answered: six items are addressed to it, and the newest asks for one item back, which is what proves the channel runs both ways. [2026-11-07_c749e87b t197]
 - Eleven pages drawn from data files wait on the next round writing the files; the rules now let an auditor keep them. [2026-11-07_c749e87b t225]
 - The boundary that keeps a domain's own subject matter out of the shared repository is a rule and nothing checks it; a tool that reads the repository for a domain's vocabulary is the cheapest of the three weaknesses to close. [2026-11-07_c749e87b t246]
@@ -99,7 +103,7 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - The rule-file pass stands at two families done and 36 left: eight of the survey's first section, 24 of the second, four disagreements and eight rules too specific for their tier. [2026-11-05_29a553ee t053]
 - The contract's next release carries what is held under `Unreleased`, and `VERSION` names 0.1.68 for it. [2026-11-05_5c40deaf t020]
 - Nothing runs image 0.1.21 yet: the four locks and both project-less agents name older versions, so the guard's warning continues until the pins move. [2026-11-05_37c23cf1 t022]
-- The digest check refuses 27 of the 205 digests, because commits and paths they name are outside this repository since the fold and the move; every digest written at the sleep of 2026-11-12 passes it. [2026-11-05_647e7975 t001], the Will slot, [2026-11-12_fdb949c1 t056]
+- The digest check refuses 31 of the 212 digests, because commits and paths they name are outside this repository since the fold and the move; every digest written at the sleeps of 2026-11-12 and 2026-11-16 passes it. [2026-11-05_647e7975 t001], the Will slot, [2026-11-16_90dd9c47 t025]
 - The first held-out Loki round in the current layout, which no round has measured: all five that exist were against the older layout. [2026-10-30_16c32700 t026]
 - A finished job still reads as pending in its request record: an agent-writable end record must trigger a fresh read of Slurm rather than be believed. [2026-10-28_afaba8b3 t016]
 - The broker writes its heartbeat before the slow work rather than around it, so an ordinary mirror window reads as a dead broker. [2026-10-26_059f9c6b t010]
@@ -111,5 +115,7 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - Whether the tooling's own telemetry exporter replaces this agent's two transcript walkers, which would give exact turn counts, token use and cost. [2026-11-05_d5b1d833 t012], the Bill slot
 - The Resource Audit's plots of what the system redoes, which the user asked for when the rule-cost measurement was built. [2026-10-29_1c35bded t033]
 - 720 sessions of the other agents have no digest, 1.18 GB of transcript, with only the Hess manager and the rationale auditor kept up. [2026-10-28_ca407eeb t029]
+- Waiting on the user: who the audience is and how long the talk runs, for the outline of the architecture bullets written for it. [2026-11-16_90dd9c47 t010]
+- The job system's README now states the mirror boundary as what is enforced; the change is committed in the source folder with no version line, so the next release ships it and must name it in that release's entry. [2026-11-16_90dd9c47 t020]
 - No repository of this system has an off-host copy: the bundles and the mirror store are on the same filesystem. [2026-10-20_501d1f90 t014], the Bill slot
 
