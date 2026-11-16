@@ -103,6 +103,12 @@ Done on 2026-11-09 and left here for the two rows it does not cover. Everything 
 * **The stale mirror clones, 4.4 GB, wait on a decision nobody has put to the user.** 58 of 64 clones name a path `mirror.yaml` no longer lists; 20 of them are the only surviving history of agents retired in the move, which the bundles do not cover, and two are 4.05 GB of pre-move Brudno history. Bundling keeps roughly half the bytes. The question is whether that history is kept at all.
 * **The 15 contract releases no project pins, 6.5 MB.** The item recommends dropping the row rather than clearing it: they are the text each audit was evaluated under, the repository holds every one, and the space is nothing.
 
+## The mirror is out of this agent's reach to write, and still inside the tree it reads
+
+The user approved narrowing this agent's row in `agent_registry.yaml` on 2026-11-16 (`MQ148`): the read-write bind of the machine's `system/` folder is gone and only `system/homes` is writable here, so the Git mirrors, the secrets, the stored logins and the archive are read-only to this agent. It takes effect at the next session start.
+
+* **The strict wording of the mirror boundary is still unmet.** The specification asks for a folder no container binds (`ARC-PI18`), and the mirrors sit under `{root}/system`, which this agent binds read-only as part of the tree. Closing it means moving the mirror store outside `agent_work/` and pointing the job system's `mirror.yaml` at the new place: that file is the job system's, so the change goes to the host at a release, and the move itself is the user's to run. The alternative is to state the requirement as what is now enforced, that no container may write the mirror, which is the weaker claim.
+
 ## The image release that drops five unbound mount points
 
 Committed in the source of `agent_layer.sh` with its entry under Unreleased in the images README, and not released. The user runs the release on the cluster, and a rebuild is what takes it into a running container (META-S01). Run the filesystem map's measuring check first, because the analysis domain's registry could not be read when the line was changed.

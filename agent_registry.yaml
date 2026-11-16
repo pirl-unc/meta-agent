@@ -196,7 +196,13 @@ agents:
   # channel is read-only: what a project's own agents must change reaches them through
   # their manager, and an agent's own THIS_AGENTS_RULES.md stays that agent's (META-R06).
   - {at: "{root}/analysis_agent_def",                   from: "{root}/analysis_agent_def",                                 mode: rw}   # the analysis domain's definitions, this agent's to write
-  - {at: "{root}/system",                               from: "{root}/system",                                             mode: rw}   # the machine's homes and config
+  # The machine's own folder is not writable here: the Git mirror of every repository is
+  # inside it, and a mirror an agent can rewrite protects nothing (ARC-PI18, ARC-PI24).
+  # Everything under it stays readable through the read-only bind of the tree above, so
+  # only what this agent writes is named: the Claude homes, where it pushes settings and
+  # prunes transcripts (META-M24). The secrets, the stored logins, the mirrors, the
+  # archive and the inbox copy taken before a pull are read-only here as a result.
+  - {at: "{root}/system/homes",                         from: "{root}/system/homes",                                       mode: rw}   # every agent's Claude home: settings and transcript pruning
   - {at: "{root}/system/tools",                         from: "{root}/system/tools",                                       mode: ro}   # the frozen tool store, read-only as every consumer binds it (ARC-CS09, ARC-CS14)
   - {at: "{root}/adversarial_runs",                     from: "{root}/adversarial_runs",                                   mode: rw}   # a held-out run's folder
   - {at: "{general}/resource_audit/comms/inbox",           from: "{general}/resource_audit/comms/inbox",                         mode: rw}

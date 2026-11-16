@@ -3050,3 +3050,30 @@ questions:
   note: >-
     The summary states the question the project answers, and the user asked for what comes
     before the question: why anyone is asking it.
+
+- id: MQ148
+  question: What of the machine's own folder may this agent write?
+  state: decided
+  decision: >-
+    Only `system/homes`, where this agent pushes every agent's settings and prunes their
+    transcripts. The read-write bind of the whole of `system/` is gone from this agent's
+    row in `agent_registry.yaml`; the tool store keeps its read-only bind, and the Git
+    mirrors, the secrets, the stored logins, the archive and the copy of the inbox taken
+    before a pull are reachable only through the read-only bind of the tree above them.
+  decided_by: the user
+  date: 2026-11-16
+  note: >-
+    The mirror of every repository is the third boundary of `ARC-PI12` to `ARC-PI18`: a
+    host program fetches each repository without force into a folder the specification
+    says no container binds, so a rewritten history is refused and a wiped working tree
+    can be restored. On this machine that folder sits inside `system/`, which this agent
+    bound read-write, so this session could have deleted every mirror, the stored logins
+    and the secrets; `ARC-PI24` requires the boundaries to hold against an agent that
+    tries to get around them, and this one did not. Found while checking, for a talk the
+    user is giving, whether the mirror still runs: it does, 63 bare clones with the last
+    pass at 10:10 am Eastern that day. Nothing in this repository writes the five folders
+    now left read-only, and the launcher creates the marker file each read-write bind
+    needs, so the narrower row costs no setup. What the literal wording of `ARC-PI18`
+    still asks for, a folder no container binds at all, is not met while the mirrors sit
+    inside the tree this agent reads; moving them out is a change to the job system's
+    `mirror.yaml` and a host-side move, left open.
