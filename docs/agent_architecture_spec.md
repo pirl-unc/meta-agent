@@ -719,7 +719,7 @@ moment the round is dispatched, rather than when someone notices it ended.
 * ARC-PI15: The image registers a hook that refuses the same in any spelling before any rule or prompt, with one exception, narrow and deliberate: the hook directs an agent to move what it would delete into its workspace's own `.trash/`, so an agent may empty that one directory and nothing else, a boundary enforced by containment rather than by pattern.
 * ARC-PI16: The image's managed settings keep every session out of bypass mode.
 * ARC-PI17: An unattended session runs in a mode that denies, rather than asks about, anything outside its allow list.
-* ARC-PI18: A mirror is the third: the host program fetches every repository the system keeps, without force, into a directory no container binds, so what is written in text survives a wiped workspace or a rewritten history, and what is computed regenerates from the data and the scripts.
+* ARC-PI18: A mirror is the third: the host program fetches every repository the system keeps, without force, into a bare clone store that no container may write, so what is written in text survives a wiped workspace or a rewritten history, and what is computed regenerates from the data and the scripts.
 * ARC-PI19: An instruction arriving through an inbox item, a Remote Control device or the keyboard meets the same three.
 * ARC-PI24: The binds and the mirror must hold against an agent that tries to get around them, whether by mistake, by persistence in finishing a task, or because text it read steered it. The image's denies and hook are required only to catch accidents; nothing depends on them stopping a determined agent.
 * ARC-PI25: An agent takes instructions from three sources only: the user, its own rule file and skills, and its inbox.

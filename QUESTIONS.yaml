@@ -3077,3 +3077,21 @@ questions:
     still asks for, a folder no container binds at all, is not met while the mirrors sit
     inside the tree this agent reads; moving them out is a change to the job system's
     `mirror.yaml` and a host-side move, left open.
+
+- id: MQ149
+  question: How is the mirror's boundary stated, now that a container reads the folder it sits in?
+  state: decided
+  decision: >-
+    As what is enforced: the host program fetches every repository into a bare clone store
+    that no container may write (`ARC-PI18`), rather than into a directory no container
+    binds. The job system's README says the same of the directory `mirror.yaml` names. The
+    mirror store stays where it is, under `agent_work/`, which this agent binds read-only.
+  decided_by: the user
+  date: 2026-11-16
+  note: >-
+    Completes the narrowing of this agent's bind of the machine folder (`MQ148`), which left
+    the mirrors readable here and no longer writable. The stricter wording would have meant
+    moving the store outside `agent_work/` and changing the job system's `mirror.yaml`, which
+    reaches the host only at a release, for no gain that was measured: a bare clone holds the
+    same text as the working tree an agent already reads, so what the boundary is worth is
+    that nothing inside a container can change it.

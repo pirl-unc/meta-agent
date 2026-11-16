@@ -107,7 +107,7 @@ Done on 2026-11-09 and left here for the two rows it does not cover. Everything 
 
 The user approved narrowing this agent's row in `agent_registry.yaml` on 2026-11-16 (`MQ148`): the read-write bind of the machine's `system/` folder is gone and only `system/homes` is writable here, so the Git mirrors, the secrets, the stored logins and the archive are read-only to this agent. It takes effect at the next session start.
 
-* **The strict wording of the mirror boundary is still unmet.** The specification asks for a folder no container binds (`ARC-PI18`), and the mirrors sit under `{root}/system`, which this agent binds read-only as part of the tree. Closing it means moving the mirror store outside `agent_work/` and pointing the job system's `mirror.yaml` at the new place: that file is the job system's, so the change goes to the host at a release, and the move itself is the user's to run. The alternative is to state the requirement as what is now enforced, that no container may write the mirror, which is the weaker claim.
+* **The mirror requirement now states what is enforced, and nothing is left owed here.** On the user's decision of 2026-11-16 (`MQ149`), the specification asks for a bare clone store no container may write (`ARC-PI18`) rather than a folder no container binds, and the job system's README says the same. The store stays under `agent_work/`, read-only to this agent. The next job-system release must name that README change in its entry (`META-V08d`); no version line was touched, so nothing releases on its own.
 
 ## The image release that drops five unbound mount points
 

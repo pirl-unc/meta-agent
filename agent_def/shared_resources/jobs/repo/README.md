@@ -695,7 +695,7 @@ every commit nobody asked for.
 
 `mirror.yaml` in the job system's folder (not committed; `mirror.example.yaml` is the
 template; the Meta-Agent edits it in the source folder and a release installs it) lists every agent repository and a directory that no container
-binds. Every pass, at most once per `every_seconds`, `broker.py` fetches each
+may write. Every pass, at most once per `every_seconds`, `broker.py` fetches each
 repository's branches and tags into a bare mirror there, without force: a
 rewritten history is rejected and logged, never mirrored over, and a deleted
 branch stays. So the scripts, rule files, claims, decisions and manifests
