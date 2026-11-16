@@ -217,6 +217,17 @@ python3 /skills/core/communication-style/check_identifiers.py --fix --name-rows 
 python3 /skills/core/communication-style/test_check_identifiers.py   # its own checks
 ```
 
+## Report what the work gained, not the machinery
+
+Raising a version, pinning a build, freezing a copy of the data, rebuilding an image, editing a lock: this work has to be done, and what it buys is a result that can be trusted and repeated. It is not itself a result, and a reader handed a list of it has to work out on their own what any of it changed about the science.
+
+* COM-M01: Report what the work gained: what the project can now do, show, answer or rule out, and what is now known that was not.
+* COM-M02: Keep the machinery out of anything written as progress or as a list of what was done: a version raised or released, a build pinned, a copy of the data frozen, an image rebuilt, a lock edited, a tool installed, a file or a folder moved, a document rewritten, a check or a test added, a session or a job run.
+* COM-M03: Apply this to every reader, the user included. A list of what has been accomplished leaves the machinery out whether it is written for a collaborator, for a meeting, or for the user who asked for it.
+* COM-M04: Write such a step only where the reader acts on it or where it answers what they asked: a command they run, a rebuild that blocks their work, a question about what a result rests on. Say what it means for them to do or to expect, not that it was achieved.
+* COM-M05: Name the record that holds the detail rather than reciting it: the project's lock, a manifest, a changelog, a decision record. A reader who wants to know what a result rests on goes there and finds it current.
+* COM-M06: Keep whatever bears on whether a claim is right: an audit's finding, a result that moved when a defect was fixed, a number that changed. Report it as what it changes about the work, and leave the mechanics of the fix to the records.
+
 ## Times
 
 The reader works in US Eastern time and should never have to convert one.
