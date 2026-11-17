@@ -77,6 +77,8 @@ Done on 2026-11-09 and left here for the two rows it does not cover. Everything 
 
 Committed in the source of `agent_layer.sh` with its entry under Unreleased in the images README, and not released. The user runs the release on the cluster, and a rebuild is what takes it into a running container (META-S01). Run the filesystem map's measuring check first, because the analysis domain's registry could not be read when the line was changed.
 
+One line goes into the same release, unwritten so far: `agent_guard.sh` warns that a working tree holding no `CLAUDE.md` has no specification, and a session run by another harness keeps its rules in `AGENTS.md`, so every writer run of the story domain prints a warning about a file that harness never reads. The warning stops nothing. Accept either name there, and say in the message which two were looked for.
+
 ## Two questions about this agent's own rules and its readers
 
 Both come from a reader session's survey after the fold, in `comms/inbox/2026-11-05_the_reader_session_rules_after_the_fold_three_fixes_drafted_.md`, and one answer settles both.
