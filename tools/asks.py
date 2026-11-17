@@ -118,7 +118,18 @@ def known_agents() -> dict:
     override = os.environ.get("ASKS_COMPONENTS")
     if override:
         note.COMPONENTS = pathlib.Path(override)
-    return note.agents()
+        return note.agents()
+    out = note.agents()
+    # The agent whose session is running. `components.yaml` resolves its folder only on
+    # a machine that holds the tree that file describes, so on a machine holding another
+    # tree every row resolves to nothing and this agent's own asks reach no page although
+    # its folder is right here. A run that names its own components file decides for
+    # itself and gets no such addition.
+    here = this_agent()
+    if asks_dir(here).is_dir() and not any(
+            pathlib.Path(ws) == here for ws in out.values()):
+        out[this_short_name(here)] = str(here)
+    return out
 
 
 def asks_dir(ws) -> pathlib.Path:
