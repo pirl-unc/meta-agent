@@ -80,20 +80,30 @@ IMAGE="${APPTAINER_CONTAINER:-${SINGULARITY_CONTAINER:-unknown}}"
     echo "  - cp binaries/* <this directory>/bin/"
     echo "files:"
     TOTAL=0
-    for f in bin/*; do
-        [ -f "$DEST/$f" ] || continue
-        S=$(stat -c %s "$DEST/$f")
+    for f in "$DEST"/bin/*; do
+        [ -f "$f" ] || continue
+        S=$(stat -c %s "$f")
         TOTAL=$((TOTAL + S))
-        echo "  - name: $f"
-        echo "    sha256: $(cd "$DEST" && sha256sum "$f" | cut -d' ' -f1)"
+        echo "  - name: bin/$(basename "$f")"
+        echo "    sha256: $(sha256sum "$f" | cut -d' ' -f1)"
         echo "    size_bytes: $S"
     done
     echo "total_size_bytes: $TOTAL"
     echo "checked_in_image: $IMAGE"
 } > "$DEST/BUILD.yaml"
 
-python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$DEST/BUILD.yaml"
-echo "wrote $DEST/BUILD.yaml, and it parses"
+# The record is read back before the recipe says it is done: a record the store's index
+# cannot load, or one that lists no file, is a tool nothing can be pinned to.
+python3 - "$DEST/BUILD.yaml" <<'CHECK'
+import sys
+import yaml
+record = yaml.safe_load(open(sys.argv[1]))
+assert record["files"], "the record lists no file"
+total = sum(f["size_bytes"] for f in record["files"])
+assert record["total_size_bytes"] == total, f"total_size_bytes is not {total}"
+print(f"{len(record['files'])} file(s) recorded, {total} bytes")
+CHECK
+echo "wrote $DEST/BUILD.yaml, and it reads back"
 "$DEST/bin/hmmbuild" -h | head -2
 "$DEST/bin/hmmalign" -h | head -2
 "$DEST/bin/esl-reformat" -h | head -2

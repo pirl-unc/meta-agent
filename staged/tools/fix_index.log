@@ -1,0 +1,7 @@
+== the HMMER record, written as a block so that it parses
+the record now says what it said, as a block scalar
+it parses
+== the recipe beside it, so the store's copy reads its own record back
+== index.tsv
+  - hmmer/versions/v3.1b2/BUILD.yaml: no files
+1 problem(s) in /proj/bgvincentlab/users/dbortone/agent_work/system/tools; index.tsv not written
