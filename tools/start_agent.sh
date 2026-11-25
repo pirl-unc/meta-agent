@@ -103,7 +103,7 @@ part = slurm.get("interactive_partition") or "interact"
 batch = slurm.get("batch_partition") or "general"
 # How many processors this user has on the interactive partition in all, and where a
 # session that does not fit in what is left starts instead.
-limit = slurm.get("interactive_cpus") or 8
+limit = slurm.get("interactive_cpu_limit") or 8
 fallback = slurm.get("interactive_fallback_partition") or batch
 if not project:
     # An agent that works on the whole system: its own entry, and no project in its name.
@@ -314,13 +314,13 @@ fi
 # counted first, pending requests included, because a request already queued is itself
 # waiting on the same processors; a session that does not fit starts on the batch
 # partition instead, which is slower to start and not capped at eight (the user,
-# 2026-11-25). `interactive_cpus` and `interactive_fallback_partition` in the machine
+# 2026-11-25). `interactive_cpu_limit` and `interactive_fallback_partition` in the machine
 # config's slurm block set the number and where it falls back to; a fallback equal to
 # the interactive partition turns the move off and leaves the start where it was.
 PART_FROM=""
 case "$ILIMIT" in ''|*[!0-9]*|0) ILIMIT=0 ;; esac
 if [ "$ILIMIT" != 0 ] && [ "$IFALLBACK" != "$PARTITION" ] && command -v squeue >/dev/null 2>&1; then
-    HELD="$(squeue -h -u "$WHO" -p "$PARTITION" -t R,PD -o '%C' 2>/dev/null |
+    HELD="$({ squeue -h -u "$WHO" -p "$PARTITION" -t R,PD -o '%C' 2>/dev/null || true; } |
         awk '{ n += $1 } END { print n + 0 }')"
     case "$HELD" in ''|*[!0-9]*) HELD=0 ;; esac
     if [ "$((HELD + CPUS))" -gt "$ILIMIT" ]; then
