@@ -326,9 +326,13 @@ version at startup.
 
 ## Changelog
 
-- **Unreleased.** `agent_layer.sh` makes five mount points fewer: `/managed/projects`, `/managed/auditing_agents`, `/managed/loki`, `/managed/heimdall` and `/managed/scientific_context`. No registry row and no role of the job system binds any of them, so they were empty in every running container.
+- **v0.1.22** (proposed 2026-11-25). The R image reads a phylogeny, the whole-image checks become one copy that a failing check stops, and five empty mount points go.
 
-- **Unreleased.** A Docker recipe beside the Apptainer one, for a machine with no Apptainer.
+  The R image installs `ape`, which reads the Newick tree FastTree writes and gives the branch distances a phylogeny's sequences are grouped by. The three programs that build the alignment and infer the phylogeny are versioned tools in the shared store instead, so this one package is the whole of what the image carries for that chain (`MQ162`). Files changed: `agent_r.def`, this note, `VERSION`.
+
+  `agent_layer.sh` makes five mount points fewer: `/managed/projects`, `/managed/auditing_agents`, `/managed/loki`, `/managed/heimdall` and `/managed/scientific_context`. No registry row and no role of the job system binds any of them, so they were empty in every running container. Files changed: `agent_layer.sh`.
+
+  A Docker recipe beside the Apptainer one, for a machine with no Apptainer.
 
   `Dockerfile` builds the same image from the same `agent_layer.sh` and the same files `agent_base.def` lists, with its %environment lines as ENV and its %runscript as ENTRYPOINT. Apptainer runs %test as the last step of a build and Docker has no such step, so the whole-image checks moved into `tests/image_test.sh`, which the Dockerfile runs as a build layer; `agent_base.def` still carries its own copy of them in %test, and a release that makes it call the script instead would stop the two drifting. Nothing about the Apptainer build or any released version changes. Files changed: `Dockerfile`, `tests/image_test.sh`, this note.
 
