@@ -9,7 +9,7 @@ login and in RStudio at your next start, with nothing edited here.
 
     python3 tools/places.py                 # the folder names, with their paths
     python3 tools/places.py --places        # the same, as name<TAB>path<TAB>what, for a program
-    python3 tools/places.py --agents        # the agent rows, as name<TAB>project<TAB>agent<TAB>phone<TAB>run
+    python3 tools/places.py --agents        # the agent rows: name, project, agent, phone, run, jobs
     python3 tools/places.py --both          # both, under a `#agents` and a `#places` line
 
 Two readers:
@@ -56,15 +56,22 @@ def _yaml(path):
 
 
 def projects(tree):
-    """Every project of this tree whose registry the job system reads, in name order:
-    (project folder, short name, the registry)."""
+    """Every project of this tree that has a registry naming agents, in name order:
+    (project folder, short name, the registry).
+
+    Whether the job system holds entries for the project is a separate matter, carried
+    on each agent row: a folder is one you can go to and an agent is one you can start
+    at the keyboard before any job of it can be submitted. A project being stood up
+    records `job_system: false` in its registry, and gating this list on that field left
+    it with no folder names and no start names at all.
+    """
     found = []
     for project_dir in sorted(d for d in (tree / "analyses").glob("*") if d.is_dir()):
         reg_file = project_file(project_dir, "agent_registry.yaml")
         if not reg_file.is_file():
             continue
         reg = _yaml(reg_file)
-        if not reg.get("job_system"):
+        if not (reg.get("agents") or []):
             continue
         short = reg.get("short") or project_dir.name.split("_")[0].lower()
         found.append((project_dir, short, reg))
@@ -82,20 +89,28 @@ def unattached(tree):
 def agent_rows(tree):
     """One row per agent you can start: the name you type, the project folder, the
     agent's name in that registry, the name it answers to on the phone when a person
-    drives it (`-` when none), and whether it works on one adversarial run."""
+    drives it (`-` when none), whether it works on one adversarial run, and whether the
+    job system holds entries for its project (`jobs`, or `-`).
+
+    The last column is what the shell defines the `-job` name from: a project whose
+    registry says `job_system: false` has no request the broker would accept, so that
+    name would fail wherever it was typed, while the plain name starts the agent through
+    the tree's launcher and works.
+    """
     free = unattached(tree)
     rows = []
     for project_dir, short, reg in projects(tree):
         entries = list(reg.get("agents") or [])
         if reg.get("auditors_tested"):
             entries += [a for a in (free.get("loki"), free.get("heimdall")) if a]
+        jobs = "jobs" if reg.get("job_system") else "-"
         for a in entries:
             name = a.get("name")
             kind = a.get("type") or name
             word = DRIVEN.get(kind)
             rows.append((f"{short}-{a.get('short') or name}", project_dir.name, name,
                          f"{short.capitalize()}-{word}-job" if word else "-",
-                         "run" if a.get("needs_run") else "-"))
+                         "run" if a.get("needs_run") else "-", jobs))
     return rows
 
 

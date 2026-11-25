@@ -100,7 +100,7 @@ expect(len(by_name) == len(rows), "no two folders answer to one name")
 # ------------------------------------------------ the agent names the shell defines
 
 agents = places.agent_rows(root)
-expect(("fix-pm", "Fixture_Project", "project_manager", "Fix-PM-job", "-") in agents,
+expect(("fix-pm", "Fixture_Project", "project_manager", "Fix-PM-job", "-", "jobs") in agents,
        "the manager's shell name carries the name it answers to on the phone")
 expect(any(r[0] == "fix-stats" and r[3] == "-" for r in agents),
        "an audit has no phone name, because nobody sits with it")
@@ -120,6 +120,23 @@ expect(scorer and scorer[0][4] == "run",
        "an agent that works on one adversarial run is marked, so its name asks for the run")
 expect(scorer and scorer[0][3] == "Fix-Heimdall-job",
        "it answers to a name on the phone, because a person sits with it")
+
+# ------------------------------- a project the job system has no entries for yet
+
+standing_up = fixture()
+reg = standing_up / "analyses" / "Fixture_Project" / "meta_data" / "agent_registry.yaml"
+reg.write_text(REGISTRY.replace("job_system: true", "job_system: false"), encoding="utf-8")
+being_stood_up = places.place_rows(standing_up)
+expect("fix_pm" in names(being_stood_up) and "fix_raw" in names(being_stood_up),
+       "a project being stood up names its folders and its delivered data, which is "
+       "what you type to go and look at what is there")
+rows_now = places.agent_rows(standing_up)
+expect(any(r[0] == "fix-pm" for r in rows_now),
+       "its agents keep the name that starts one at the keyboard, which needs no job")
+expect(all(r[5] == "-" for r in rows_now),
+       "and every row says the job system holds no entry, so no -job name is defined")
+expect(all(r[5] == "jobs" for r in places.agent_rows(root)),
+       "a registered project's rows say the opposite")
 
 # ------------------------------------------------- a registry that has not moved yet
 

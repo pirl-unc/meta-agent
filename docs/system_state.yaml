@@ -1,4 +1,4 @@
-generated_at: 2026-11-25T13:03:00+0000
+generated_at: 2026-11-25T14:33:09+0000
 checksums: false
 resources:
   contract:
@@ -573,7 +573,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 70
+      heartbeat_age_s: 41
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -696,7 +696,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
         registered: true
-        heartbeat_age_s: 73
+        heartbeat_age_s: 44
         by_state:
           COMPLETED: 43
           FAILED: 7
@@ -772,7 +772,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
         registered: true
-        heartbeat_age_s: 73
+        heartbeat_age_s: 45
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -856,7 +856,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
         registered: true
-        heartbeat_age_s: 73
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 2
         failed_last_day: []
@@ -1027,7 +1027,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
         registered: true
-        heartbeat_age_s: 74
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -1132,7 +1132,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
         registered: true
-        heartbeat_age_s: 74
+        heartbeat_age_s: 45
         by_state:
           COMPLETED: 7
           FAILED: 1
@@ -1220,7 +1220,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
         registered: true
-        heartbeat_age_s: 74
+        heartbeat_age_s: 46
         by_state:
           COMPLETED: 5
         failed_last_day: []
@@ -1305,7 +1305,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
         registered: true
-        heartbeat_age_s: 74
+        heartbeat_age_s: 46
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1396,7 +1396,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
         registered: true
-        heartbeat_age_s: 75
+        heartbeat_age_s: 46
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -1480,7 +1480,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
         registered: true
-        heartbeat_age_s: 75
+        heartbeat_age_s: 46
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1568,7 +1568,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
         registered: true
-        heartbeat_age_s: 75
+        heartbeat_age_s: 46
         by_state:
           COMPLETED: 91
           FAILED: 4
@@ -5696,7 +5696,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 47
+      heartbeat_age_s: 16
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5815,7 +5815,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
         registered: true
-        heartbeat_age_s: 47
+        heartbeat_age_s: 16
         by_state:
           FAILED: 2
         failed_last_day: []
@@ -5889,7 +5889,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
         registered: true
-        heartbeat_age_s: 47
+        heartbeat_age_s: 16
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5984,7 +5984,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
         registered: true
-        heartbeat_age_s: 47
+        heartbeat_age_s: 16
         by_state:
           CANCELLED: 1
           COMPLETED: 3
@@ -6070,7 +6070,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
         registered: true
-        heartbeat_age_s: 47
+        heartbeat_age_s: 17
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6154,7 +6154,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
         registered: true
-        heartbeat_age_s: 48
+        heartbeat_age_s: 17
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6238,7 +6238,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
         registered: true
-        heartbeat_age_s: 48
+        heartbeat_age_s: 17
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6322,7 +6322,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
         registered: true
-        heartbeat_age_s: 48
+        heartbeat_age_s: 17
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6655,7 +6655,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 50
+      heartbeat_age_s: 20
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6777,7 +6777,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
         registered: true
-        heartbeat_age_s: 51
+        heartbeat_age_s: 21
         by_state:
           FAILED: 9
           CANCELLED: 22
@@ -6855,7 +6855,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
         registered: true
-        heartbeat_age_s: 51
+        heartbeat_age_s: 21
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6942,7 +6942,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
         registered: true
-        heartbeat_age_s: 52
+        heartbeat_age_s: 21
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7042,7 +7042,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
         registered: true
-        heartbeat_age_s: 52
+        heartbeat_age_s: 22
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7144,7 +7144,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
         registered: true
-        heartbeat_age_s: 52
+        heartbeat_age_s: 22
         by_state:
           FAILED: 1
           COMPLETED: 4
@@ -7248,7 +7248,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
         registered: true
-        heartbeat_age_s: 52
+        heartbeat_age_s: 22
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7335,7 +7335,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
         registered: true
-        heartbeat_age_s: 52
+        heartbeat_age_s: 22
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7421,7 +7421,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
         registered: true
-        heartbeat_age_s: 53
+        heartbeat_age_s: 23
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7506,7 +7506,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
         registered: true
-        heartbeat_age_s: 53
+        heartbeat_age_s: 23
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7593,7 +7593,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
         registered: true
-        heartbeat_age_s: 53
+        heartbeat_age_s: 23
         by_state:
           COMPLETED: 30
           FAILED: 1
@@ -10740,7 +10740,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 14
+      heartbeat_age_s: 63
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10853,7 +10853,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
         registered: true
-        heartbeat_age_s: 14
+        heartbeat_age_s: 64
         by_state:
           FAILED: 20
           COMPLETED: 77
@@ -10932,7 +10932,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
         registered: true
-        heartbeat_age_s: 14
+        heartbeat_age_s: 64
         by_state:
           COMPLETED: 6
           CANCELLED: 1
@@ -11024,7 +11024,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
         registered: true
-        heartbeat_age_s: 14
+        heartbeat_age_s: 64
         by_state:
           CANCELLED: 2
           COMPLETED: 9
@@ -11131,7 +11131,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
         registered: true
-        heartbeat_age_s: 15
+        heartbeat_age_s: 65
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11241,7 +11241,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
         registered: true
-        heartbeat_age_s: 15
+        heartbeat_age_s: 65
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -11343,7 +11343,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
         registered: true
-        heartbeat_age_s: 15
+        heartbeat_age_s: 65
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11430,7 +11430,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
         registered: true
-        heartbeat_age_s: 15
+        heartbeat_age_s: 65
         by_state:
           COMPLETED: 9
           CANCELLED: 1
@@ -11520,7 +11520,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
         registered: true
-        heartbeat_age_s: 16
+        heartbeat_age_s: 66
         by_state:
           COMPLETED: 16
           FAILED: 2
@@ -11612,7 +11612,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
         registered: true
-        heartbeat_age_s: 16
+        heartbeat_age_s: 66
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11697,7 +11697,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
         registered: true
-        heartbeat_age_s: 16
+        heartbeat_age_s: 66
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11786,7 +11786,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
         registered: true
-        heartbeat_age_s: 16
+        heartbeat_age_s: 66
         by_state:
           COMPLETED: 82
           FAILED: 9
@@ -13333,7 +13333,10 @@ projects:
       inbox_open: []
       outbox_open:
       - 2026-11-24_scores_item_and_shared_helper.md
+      - 2026-11-25_correlation_figures_drawn_on_the_users_word.md
+      - 2026-11-25_cox_models_done_and_faults_in_the_cox_script.md
       - 2026-11-25_gene_set_file_and_large_input_sizes.md
+      - 2026-11-25_hazard_ratio_figures_and_faults_in_the_plotting_code.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -14048,39 +14051,71 @@ projects:
   session: null
   workspace:
     artifacts:
+      manifests: 9
+      generated_in:
+        agent_r v0.1.21: 9
+      software_records:
+        agent_r v0.1.21:
+        - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
+    figures:
       manifests: 6
       generated_in:
         agent_r v0.1.21: 6
       software_records:
         agent_r v0.1.21:
         - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
-    figures:
-      manifests: 0
-      generated_in: {}
-      software_records: {}
-      manifest_sha256: {}
+      manifest_sha256:
+        F001: d94bc92acab90737b3555eb661d408ae25586b484700ce267d87736c1c027de0
+        F002: bcb6caf389e978f24e3e746f50f31c3188ae5d6aa489e41319d223dbb00572ee
+        F003: 97a073d38e66a03fe75c11371baedfb29d6012900e889a6d85d8610f928cb55c
+        F004: 39d1aef82d8fb0b435cefacd44442fc9bed8ed7de8254105f442cf0b8c6f363c
+        F005: 58890b06c8914680d624eeafcff729846ee08fd37bd7032c21f1db79c7f1e575
+        F006: 36271f107d5d930aa320c0d12dfb1e46e958442aef2f6889776652471990ef32
   claims:
     present: true
-    claims: 1
-    sha256: b69ad9ee764bd8bf8969d160f0fc112c3fd6db56b51fa573211e2b1f3674744f
+    claims: 3
+    sha256: 5ac75def56a4980bb4da880fadf52e21d2ba62f05160243a14c87f9b3c24ed5a
     by_kind:
-      descriptive: 1
+      descriptive: 2
+      inferential: 1
     by_status:
-      stated: 1
+      stated: 3
     by_importance:
-      supporting: 1
+      supporting: 3
     ids:
     - C001
+    - C002
+    - C003
     stated_ids:
     - C001
+    - C002
+    - C003
   audit_view:
     available: true
     tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
     claims_by_overall:
-      not audited: 1
+      not audited: 3
     stale_results: []
     claims:
     - claim_id: C001
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C002
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C003
       importance: supporting
       overall: not audited
       audits:
@@ -14289,10 +14324,7 @@ projects:
         lists_outboxes: false
       inbox_open: []
       outbox_open:
-      - 2026-11-25_mount_BCR_and_PanImmune_Trees.md
-      - 2026-11-25_mount_the_scratch_folder_itself.md
-      - 2026-11-25_programs_missing_for_the_chain.md
-      - 2026-11-25_project_rules_that_do_not_match_the_files.md
+      - 2026-11-25_what_the_analysis_agent_needs_to_write_the_first_steps.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -14642,10 +14674,11 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open:
-      - 2026-11-25_the_analysis_agent_now_binds_the_whole_scratch_folder_not_ju.md
-      - 2026-11-25_the_chain_s_programs_are_settled_and_the_rooting_tool_s_publ.md
-      outbox_open: []
+      inbox_open: []
+      outbox_open:
+      - 2026-11-25_easel_with_hmmer.md
+      - 2026-11-25_from_analysis_grouping_script_found.md
+      - 2026-11-25_from_analysis_rooting_choice_and_needs.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -15006,22 +15039,147 @@ projects:
   session: null
   workspace:
     artifacts:
-      manifests: 0
-      generated_in: {}
-      software_records: {}
+      manifests: 3
+      generated_in:
+        agent_r v0.1.21: 3
+      software_records:
+        agent_r v0.1.21:
+        - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
     figures:
       manifests: 0
       generated_in: {}
       software_records: {}
       manifest_sha256: {}
   claims:
-    present: false
+    present: true
+    claims: 10
+    sha256: 7d1dfe21de374ba1394a31a28da1f26cbe5f6684cdcfdc12a20a35c41a693085
+    by_kind:
+      descriptive: 10
+    by_status:
+      stated: 10
+    by_importance:
+      main: 1
+      supporting: 9
+    ids:
+    - C001
+    - C002
+    - C003
+    - C004
+    - C005
+    - C006
+    - C007
+    - C008
+    - C009
+    - C010
+    stated_ids:
+    - C001
+    - C002
+    - C003
+    - C004
+    - C005
+    - C006
+    - C007
+    - C008
+    - C009
+    - C010
   audit_view:
     available: true
     tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
-    claims_by_overall: {}
+    claims_by_overall:
+      not audited: 10
     stale_results: []
-    claims: []
+    claims:
+    - claim_id: C001
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C002
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C003
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C004
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C005
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C006
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C007
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C008
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C009
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C010
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
   presentations:
     present: true
     decks: []
@@ -15255,7 +15413,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 30
+      heartbeat_age_s: 2
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -15372,7 +15530,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 31
+      heartbeat_age_s: 2
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -15492,7 +15650,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 32
+      heartbeat_age_s: 3
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -15612,7 +15770,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 36
+      heartbeat_age_s: 8
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -15731,7 +15889,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 37
+      heartbeat_age_s: 10
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -16048,7 +16206,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 38
+      heartbeat_age_s: 11
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -16263,7 +16421,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 41423.2
+    minutes_ago: 41513.3
     live: false
     status: busy
     session: 6e55f2ab
@@ -16369,7 +16527,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 38
+      heartbeat_age_s: 11
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -16454,7 +16612,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 38
+      heartbeat_age_s: 11
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -16622,11 +16780,11 @@ components:
       own_repository: true
       holder: null
       folder: null
-      commit: 8112e619de758db22261e89b2c8e0c8f48dafae3
-      describe: jobs-v0.2.104
-      committed_at: '2026-11-25T07:56:12-05:00'
-      subject: The spelling is American, and the CDR3 chain's tools are staged
-      uncommitted_changes: 15
+      commit: 2b3ae04c09e7d3c8f0bc8af878edc609829a469b
+      describe: jobs-v0.2.104-4-g2b3ae04
+      committed_at: '2026-11-25T09:30:34-05:00'
+      subject: Digest the nine undigested sessions and rewrite the roll-up
+      uncommitted_changes: 11
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
@@ -16704,7 +16862,7 @@ components:
 sessions:
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 41423.2
+  minutes_ago: 41513.3
   live: false
   status: busy
   session: 6e55f2ab
@@ -16903,7 +17061,7 @@ findings:
 - 'project SITC: lock pins no jobs'
 - 'project SITC: skills linked not selected: reader-clone, session-checkouts, session-digest'
 - 'project SITC, its analysis agent: missing rules/PROJECT_RULES.md'
-- 'project SITC, its analysis agent: 2 open outbox item(s)'
+- 'project SITC, its analysis agent: 5 open outbox item(s)'
 - 'project SITC, its communicator agent: missing THIS_AGENTS_RULES.md'
 - 'project SITC, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project SITC, its figure_fidelity agent: missing THIS_AGENTS_RULES.md'
@@ -16928,13 +17086,13 @@ findings:
 - 'project CDR3_Motif_Signatures: lock pins no jobs'
 - 'project CDR3_Motif_Signatures: skills linked not selected: reader-clone, session-checkouts, session-digest'
 - 'project CDR3_Motif_Signatures, its analysis agent: missing rules/PROJECT_RULES.md'
-- 'project CDR3_Motif_Signatures, its analysis agent: 4 open outbox item(s)'
+- 'project CDR3_Motif_Signatures, its analysis agent: 1 open outbox item(s)'
 - 'project CDR3_Motif_Signatures, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its gamer agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project CDR3_Motif_Signatures, its project_manager agent: 2 open inbox item(s)'
+- 'project CDR3_Motif_Signatures, its project_manager agent: 3 open outbox item(s)'
 - 'project CDR3_Motif_Signatures, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its reproducibility agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its science_context agent: missing rules/PROJECT_RULES.md'
@@ -16969,6 +17127,6 @@ findings:
 - 'RAFT Assistant Agent: 6 uncommitted change(s)'
 - 'RAFT Assistant Agent: 6 open inbox item(s)'
 - 'Resource Audit: 1 open outbox item(s)'
-- 'Project Meta-Agent: 15 uncommitted change(s)'
+- 'Project Meta-Agent: 11 uncommitted change(s)'
 - 'Project Meta-Agent: 6 open inbox item(s)'
 ready: []

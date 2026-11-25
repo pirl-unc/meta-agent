@@ -83,13 +83,37 @@ done
 # the state this returns to; read-write is reported as the open window, because a case that
 # simply expected rw would fail from inside a live session, where --print-binds returns a
 # reader's list and every row of it is read-only.
-out="$(python3 "$TOOL" meta --print-binds 2>&1)"
+# The primary's list, because this suite runs inside a session of this agent and the
+# plain listing is then the next slot's, where a clone holds none of the rows below
+# read-write and the shape cannot be read at all.
+out="$(python3 "$TOOL" meta --print-binds --primary 2>&1)"
 root_row="$(printf '%s\n' "$out" | grep -n "^  $TREE:$TREE:ro$" | cut -d: -f1)"
 [ -n "$root_row" ] && ok "meta: the whole tree is bound read-only" || fail "meta: no read-only row for the tree"
+# A project being stood up is the exception the user granted per project (MQ152, MQ156):
+# none of its content exists yet and this agent writes the first of it, so its whole
+# folder is one read-write row. The names are in this agent's own registry, under
+# standing_up, so the exception is written down where the binds are and expires when the
+# name goes.
+STANDING_UP="$(python3 -c "import yaml,sys;print(' '.join(yaml.safe_load(open(sys.argv[1])).get('standing_up') or []))" "$TREE/meta/agent_registry.yaml")"
+for pr in $STANDING_UP; do
+    [ -d "$TREE/analyses/$pr" ] && ok "meta: $pr, named as being stood up, is a project of this tree" \
+        || fail "meta: standing_up names $pr, which is no project of this tree" "$(ls "$TREE/analyses")"
+done
 for pr in $(ls "$TREE/analyses"); do
-    rows="$(printf '%s\n' "$out" | grep -n "^  $TREE/analyses/$pr/.*:rw$")"
-    stray="$(printf '%s\n' "$rows" | grep -v -E "/analyses/$pr/(agent_registry.yaml|contract.lock.yaml|PROJECT_RULES.md|meta_data|project_manager/comms/inbox):" )"
+    rows="$(printf '%s\n' "$out" | grep -n "^  $TREE/analyses/$pr\(/.*\)\?:.*:rw$")"
     first="$(printf '%s\n' "$rows" | head -1 | cut -d: -f1)"
+    case " $STANDING_UP " in
+        *" $pr "*)
+            whole="$(printf '%s\n' "$rows" | grep -c "^[0-9]*:  $TREE/analyses/$pr:")"
+            if [ "$(printf '%s\n' "$rows" | grep -c .)" = 1 ] && [ "$whole" = 1 ] \
+               && [ -n "$root_row" ] && [ "$first" -gt "$root_row" ]; then
+                ok "meta: $pr is being stood up, so its whole folder is one writable row after the tree row"
+            else
+                fail "meta: $pr is being stood up, so it takes one writable row for the whole folder" "${rows:-no writable rows found}"
+            fi
+            continue ;;
+    esac
+    stray="$(printf '%s\n' "$rows" | grep -v -E "/analyses/$pr/(agent_registry.yaml|contract.lock.yaml|PROJECT_RULES.md|meta_data|project_manager/comms/inbox):" )"
     if [ -n "$rows" ] && [ -z "$stray" ] && [ -n "$root_row" ] && [ "$first" -gt "$root_row" ]; then
         ok "meta: $pr is writable only in its configuration and its manager's inbox, after the tree row"
     else
@@ -543,7 +567,15 @@ PATH="$T/bin3:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=brudno-pm
     FAKE_TMUX_LOG="$L3" bash "$S" meta >/dev/null 2>&1
 log="$(cat "$L3")"
 has "start_agent: the new window is opened" "$log" "new-session -d -s meta-"
-has "start_agent: the allocation is typed into it" "$log" "send-keys -t meta-"
+# The allocation is the window's own process, not keys typed into a shell that may
+# still be reading its startup files, and the window outlives it so a refusal can be
+# read (2026-11-24).
+has "start_agent: the allocation is the window's own process" "$log" "new-session -d -s meta-1 srun --pty"
+has "start_agent: and the window stays open after it, whatever it did" "$log" "exec bash"
+case "$log" in
+    *send-keys*) fail "start_agent: the allocation is still typed into the window" "$log" ;;
+    *) ok "start_agent: nothing is typed into the window, so no keys can be lost" ;;
+esac
 has "start_agent: the client is moved to it" "$log" "switch-client -t meta-"
 has "start_agent: the window left behind is killed" "$log" "kill-session -t brudno-pm-1"
 ord3="$(printf '%s\n' "$log" | grep -n -e switch-client -e kill-session | cut -d: -f1 | tr '\n' ' ')"
@@ -610,8 +642,20 @@ out="$(sj --job)"; st=$?
 has "--job: and the refusal says how to sign that home in" "$out" "--sign-in"
 [ ! -e "$SB" ] && ok "--job: and nothing was submitted" || fail "--job: sbatch was called for a home with no login"
 
+# The interactive route does not refuse a home with no login: it signs in and starts
+# again. What it must say, above the session rather than after it, is that this first
+# session reaches no phone (2026-11-24).
+out="$(sj --dry-run)"
+has "a home with no login: the first session is named as the sign-in, which reaches no phone" "$out" "reaches no phone"
+has "a home with no login: and the session starts again once it is signed in" "$out" "starting the session again"
+
 mkdir -p "$home/.claude"
 echo '{"token": "x"}' > "$home/.claude/.credentials.json"
+out="$(sj --dry-run)"
+case "$out" in
+    *"reaches no phone"*) fail "a signed-in home: the sign-in warning is printed anyway" "$out" ;;
+    *) ok "a signed-in home: no sign-in warning, because Remote Control opens at this start" ;;
+esac
 out="$(FAKE_SQUEUE_OUT="$(printf '5151 bigq RUNNING\n')" sj --job)"; st=$?
 [ $st -ne 0 ] && has "--job: a session of the agent already open is refused, and the row is shown" "$out" "5151 bigq RUNNING" \
     || fail "--job: a second session was submitted" "$out"

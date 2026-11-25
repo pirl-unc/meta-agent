@@ -302,14 +302,29 @@ EOF
 fi
 
 INNER="$START; echo; echo \"the session ended; exit this shell to release the allocation\"; exec bash"
+# A first session in a home with no login is the sign-in, and Remote Control is decided
+# before it starts, so that session reaches no phone whatever the sign-in does. The line
+# below says so where the person is looking, above the session rather than after it: on
+# 2026-11-24 three sessions of two agents were worked in for an afternoon and none of
+# them was in the app, because the note the launcher prints had scrolled past. No
+# apostrophe in it: the whole command is passed to bash -lc inside single quotes.
 if [ "$SIGNED" = 0 ] && [ "$SIGN_IN" != 1 ]; then
-    INNER="$START; echo; echo \"signed in; starting the session again, because Remote Control opens only at a start whose home already has a login\"; $INNER"
+    INNER="echo \"this slot has a Claude home with no login, so this first session is the sign-in and reaches no phone: end it as soon as you are signed in, and the next session starts here by itself with Remote Control open\"; echo; $START; echo; echo \"signed in; starting the session again, because Remote Control opens only at a start whose home already has a login\"; $INNER"
 fi
 if [ "$SIGN_IN" = 1 ]; then
     # No shell after it: the allocation is released the moment the sign-in session ends.
     INNER="$START; echo \"signed in; the allocation is released\""
 fi
 ALLOC="srun --pty -p $PARTITION -t 8:00:00 --job-name=$NAME --cpus-per-task=$CPUS --mem=16g bash -lc '$INNER'"
+# What the window runs, rather than what is typed into it. A window opened empty runs
+# the login shell, and keys sent while that shell is still reading its startup files are
+# read by nothing and lost: the window then sits at a prompt with the start never made,
+# which is what it did on 2026-11-24 once the tree held enough registries to make that
+# shell slow. As the window's own process there is no shell to race.
+#
+# The tail keeps the window open whatever happens, so a refusal from Slurm is on the
+# screen to read instead of closing the window as it is printed.
+WINDOW="$ALLOC; echo; echo \"the allocation ended or was refused; the lines above say which, and this window stays so you can read them\"; exec bash"
 # The window this start was typed in, which it leaves behind. Typing the next agent's
 # name in the window the last one ran in used to leave that window open for good: a
 # login shell, a dead allocation and a screen nobody attaches to again. So the window
@@ -344,8 +359,7 @@ fi
 
 echo "tmux session: $NAME"
 echo "allocation:   $PARTITION, $CPUS cpus, 16g, 8:00:00 ($CPUS_FROM)"
-echo "+ tmux new-session -d -s $NAME"
-echo "+ tmux send-keys -t $NAME \"$ALLOC\" C-m"
+echo "+ tmux new-session -d -s $NAME \"$WINDOW\""
 echo "+ tmux attach -t $NAME"
 [ -z "$LEAVING" ] || echo "+ tmux kill-session -t $LEAVING  (the window this was typed in)"
 [ -z "$LEAVING_STAYS" ] || echo "$LEAVING_STAYS"
@@ -371,8 +385,7 @@ fi
 if tmux has-session -t "$NAME" 2>/dev/null; then
     echo "$NAME is already running: attaching to it"
 else
-    tmux new-session -d -s "$NAME"
-    tmux send-keys -t "$NAME" "$ALLOC" C-m
+    tmux new-session -d -s "$NAME" "$WINDOW"
 fi
 # The client moves to the new window first, and the window it came from is killed after
 # that: the kill ends every process in it, this script among them, so nothing of this

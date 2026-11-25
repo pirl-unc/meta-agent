@@ -24,8 +24,10 @@
 #
 # The `-job` name asks the broker instead: no allocation of yours and no tmux. For the
 # agents a person drives it comes up on a compute node waiting for you, under the name it
-# answers to on the phone; an audit does its inbox and stops. Every agent in the tree has
-# a `-job` name.
+# answers to on the phone; an audit does its inbox and stops. Every agent of a project
+# the job system holds entries for has a `-job` name. A project being stood up has none,
+# and its agents have the plain name alone until it is registered, because a request the
+# broker cannot place is a name that fails wherever it is typed.
 #
 # Arguments go to the launcher, not to claude: --dry-run prints the commands and starts
 # nothing, --cpus N and --sign-in for an interactive start, --time HH:MM:SS for a job.
@@ -96,9 +98,10 @@ _tree_job_run() {                # <name> [--run <run id>] [flags]
 #
 # The agent rows carry the name you type, the project folder, the agent's name in that
 # registry, the name it answers to on the phone when it is one a person drives (`-` when
-# it is not), and whether it works on one adversarial run. Loki and Heimdall belong to no
-# project and are started for one whose registry says its auditors are tested. The folder
-# rows carry a name, its path and what it is.
+# it is not), whether it works on one adversarial run, and whether the job system holds
+# entries for its project. Loki and Heimdall belong to no project and are started for one
+# whose registry says its auditors are tested. The folder rows carry a name, its path and
+# what it is.
 #
 # tools/places.py is where RStudio reads the folder rows too, so one word means one thing
 # wherever it is typed: hess-pm starts that agent, hess_pm goes to its folder here, and
@@ -122,18 +125,25 @@ elif ! _both_tables="$(_name_tables 2>&1)" || [ -z "$_both_tables" ]; then
 else
     _agent_table="$(printf '%s\n' "$_both_tables" | sed -n '/^#agents$/,/^#places$/p' | grep -v '^#')"
     _place_table="$(printf '%s\n' "$_both_tables" | sed -n '/^#places$/,$p' | grep -v '^#')"
-    while IFS=$'\t' read -r _cmd _project _agent _phone _run; do
+    while IFS=$'\t' read -r _cmd _project _agent _phone _run _jobs; do
         [ -n "$_cmd" ] || continue
         _job=_tree_job; [ "$_run" = "run" ] && _job=_tree_job_run
         if [ "$_phone" != "-" ]; then
             eval "${_cmd}() { _tree_start ${_project} ${_agent} \"\$@\"; }"
-            eval "${_cmd}-job() { ${_job} ${_cmd} --remote-control ${_phone} \"\$@\"; }"
-        else
-            eval "${_cmd}-job() { ${_job} ${_cmd} \"\$@\"; }"
+        fi
+        # The job name only where the job system holds entries for the project. A
+        # project being stood up has none, so the request would be refused wherever
+        # the name was typed, while the plain name above starts the agent here.
+        if [ "$_jobs" = "jobs" ]; then
+            if [ "$_phone" != "-" ]; then
+                eval "${_cmd}-job() { ${_job} ${_cmd} --remote-control ${_phone} \"\$@\"; }"
+            else
+                eval "${_cmd}-job() { ${_job} ${_cmd} \"\$@\"; }"
+            fi
         fi
     done <<< "$_agent_table"
 fi
-unset _both_tables _agent_table _cmd _project _agent _phone _run _job
+unset _both_tables _agent_table _cmd _project _agent _phone _run _jobs _job
 
 # The Meta-Agent, which belongs to no project and so is started by its name alone. It
 # lives in the tree, so both of its names go through the tree's launcher, which is the

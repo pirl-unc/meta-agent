@@ -272,7 +272,16 @@ def load_whole_system(config, agent_name):
     binds = []
     for b in agent["binds"]:
         where = f"{agent_name}'s bind at {b['at']}"
-        binds.append((fill(b["from"], names, where), fill(b["at"], names, where), b["mode"]))
+        host = fill(b["from"], names, where)
+        # An optional row is left out when its source is not there, as it is for an agent
+        # started with a project: these two agents read folders that belong to one machine
+        # (a user's home, a scratch filesystem), and a row kept here stops the start with
+        # Apptainer's own message about a missing source instead (the user, 2026-11-12,
+        # MQ144).
+        if b.get("optional") and not pathlib.Path(host).exists():
+            print(f"launch_agent: {where} is left out: {host} is not there", file=sys.stderr)
+            continue
+        binds.append((host, fill(b["at"], names, where), b["mode"]))
     version = str(agent.get("image_version") or "")
     if not version:
         fail(66, f"{agent_name} names no image_version, and with no project there is no lock "

@@ -1,6 +1,6 @@
 # Setting up a new agent
 
-For the Meta-Agent session that has to stand one up inside a domain that already exists. Standing up a whole domain is `setting_up_a_domain.md` beside this page, whose sections on registering a component and on creating each new agent folder's channels and hooks are the same work this page states in full. Every mechanism named here is in force today and was read from the files when this page was written (2026-11-05); the page that owns each fact is named so that this one can be checked rather than believed.
+For the Meta-Agent session that has to stand one up inside a domain that already exists. Standing up a whole domain is `setting_up_a_domain.md` beside this page, whose sections on registering a component and on creating each new agent folder's channels and hooks are the same work this page states in full. Every mechanism named here is read from the files it describes, and the page that owns each fact is named, so this one can be checked rather than believed.
 
 ## Before anything: is it an agent at all
 
@@ -38,6 +38,8 @@ Each of these is a decision no agent takes alone (`GEN-Q04`) or a change to prop
 
 Write no claim into it that the agent's code has not demonstrated in the image it will run in (`META-M12`).
 
+Where the agent's work is mostly writing code, which is the analysis agent and a web application agent of either half, two requirements the user has already decided go into that file: the code is the shortest that does the work and stays readable, so that ten lines are not written as a hundred, and the independent pieces of a step run in parallel across the cores its job holds rather than one at a time, with the worker count read from the job's allocation and never from the node's core count (`MQ150`, `MQ151`). An agent that writes code only as part of another question is not held to them.
+
 ### 2. The folder the agent works in
 
 For an agent of a project, the folder in that project, with `output/` shaped as the contract names it for that kind of agent, `lib/` for code it reuses, and `scratch/`. For an agent with no project, the folder outside one. The agent writes its own `THIS_AGENTS_RULES.md`; this agent does not write it for it (`META-R06`).
@@ -48,7 +50,9 @@ In the project's `meta_data/agent_registry.yaml`, or in `meta/agent_registry.yam
 
 ### 4. The channels
 
-`python3 tools/inbox.py <workspace> --install` creates `comms/inbox/done/`, `comms/outbox/resolved/` and `comms/clones/`, writes the `SessionStart` hook that prints the inbox, and links the four skills every agent gets. Pass `--no-outbox` only for the Meta-Agent's own workspace, which has no reader above it.
+`python3 tools/inbox.py <workspace> --install` creates `comms/inbox/done/`, `comms/outbox/resolved/` and `comms/clones/`, and writes the `SessionStart` hook that prints the inbox. Pass `--no-outbox` only for the Meta-Agent's own workspace, which has no reader above it.
+
+It adds the four skills every agent gets only to a folder whose `.claude/skills/` already holds one link into the collection, because that link is how it finds the collection's root. A folder made from nothing has none, so it reports that it linked no skill and the links are made from the agent of the same type in another project, each one a symlink to `/skills/core/<name>` or `/skills/<collection>/<name>`: a container path, resolved inside that agent's own container. An agent whose skills are not linked loads none of them, and a `CLAUDE.md` line importing one reaches nothing.
 
 ### 5. The hooks and the skill links
 

@@ -37,6 +37,14 @@ projects:
     mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     status: active
+  - name: SITC
+    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    status: active
+  - name: CDR3_Motif_Signatures
+    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    status: active
 
 # The folders of the older layout are gone, deleted once their RAFT runs moved into the
 # projects that read them and the held-out results of every adversarial round moved into

@@ -86,6 +86,20 @@ else
     echo "ok   an audit has no interactive name, only fix-stats-job"
 fi
 
+# 3b. A project the job system has no entries for yet: the plain name starts its agent
+#     here, and there is no job name, because the broker would refuse the request. A
+#     project being stood up had no name at all, of either kind, and no folder name.
+t="$(fixture meta_data/agent_registry.yaml)"
+sed -i 's/^job_system: true$/job_system: false/' "$t/analyses/Fixture_Project/meta_data/agent_registry.yaml"
+check "a project being stood up still has its start name and its folder names" "$t" \
+      fix-analyst fix_analyst fix fix_raw
+if defined "$t" fix-analyst-job; then
+    echo "FAIL a project with no job-system entry defines fix-analyst-job"
+    fails=$((fails + 1))
+else
+    echo "ok   and no job name, which the broker would refuse"
+fi
+
 # 4. The listing, under both of its names: the agent names and one example of the job
 #    form, and none of the other commands this file defines. A listing that printed every
 #    agent twice and four commands beside them ran to 72 lines and was not read.
