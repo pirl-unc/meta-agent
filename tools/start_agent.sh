@@ -24,6 +24,9 @@
 # are left alone: one that still holds an allocation of its own name, because something
 # is running in it, and one not named as this script names an agent's window, which is
 # a session of your own and may hold work in its other windows.
+# Where the interactive partition already holds this user's processors and this session
+# would not fit, it starts on the batch partition instead and says so, rather than
+# queueing behind the cap with nothing on the screen saying why.
 # --dry-run prints what it would run and starts nothing, on any node, and names what
 # would refuse the start: another session of the agent open, a home with no login.
 # --sign-in is for the first start of an agent whose Claude home has never been signed
@@ -88,7 +91,7 @@ fi
 
 # The session's name: the project's short name from the machine config's project
 # entry, or the registry's, and the agent's short name, as the job system names it.
-read -r NAME PARTITION BATCH < <(python3 - "$TREE" "$PROJECT" "$AGENT" <<'PY'
+read -r NAME PARTITION BATCH ILIMIT IFALLBACK < <(python3 - "$TREE" "$PROJECT" "$AGENT" <<'PY'
 import sys, yaml, pathlib
 tree, project, agent = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 config = yaml.safe_load((tree / "system" / "config.yaml").read_text()) or {}
@@ -98,6 +101,10 @@ slurm = ((config.get("jobs") or {}).get("slurm") or {})
 part = slurm.get("interactive_partition") or "interact"
 # Where a job of this session runs, for --job; the interactive partition is for a person.
 batch = slurm.get("batch_partition") or "general"
+# How many processors this user has on the interactive partition in all, and where a
+# session that does not fit in what is left starts instead.
+limit = slurm.get("interactive_cpus") or 8
+fallback = slurm.get("interactive_fallback_partition") or batch
 if not project:
     # An agent that works on the whole system: its own entry, and no project in its name.
     entry = next((a for a in whole if a.get("name") == agent and a.get("needs_project") is False), None)
@@ -105,7 +112,7 @@ if not project:
         named = [a["name"] for a in whole if a.get("needs_project") is False]
         sys.exit(f"start_agent: {agent} is not an agent started without a project; "
                  f"those are {', '.join(named) or 'none'}")
-    print(f"{entry.get('short') or agent} {part} {batch}")
+    print(f"{entry.get('short') or agent} {part} {batch} {limit} {fallback}")
     raise SystemExit(0)
 # The project's own configuration, in meta_data/ once its manager has moved it there
 # (MQ53), as tools/project_files.py resolves it.
@@ -126,7 +133,7 @@ if not entry:
                  f"project: `start_agent.sh {agent}`")
     sys.exit(f"start_agent: {reg_file} has no agent {agent}")
 short = reg.get("short") or project.split("_")[0].lower()
-print(f"{short}-{entry.get('short') or agent} {part} {batch}")
+print(f"{short}-{entry.get('short') or agent} {part} {batch} {limit} {fallback}")
 PY
 )
 
@@ -301,6 +308,26 @@ EOF
     exit 0
 fi
 
+# The interactive partition gives this user a fixed number of processors in all, and a
+# start that asks for more than is left is not refused: srun queues, the window sits
+# there, and nothing on the screen says why. So what this user already holds there is
+# counted first, pending requests included, because a request already queued is itself
+# waiting on the same processors; a session that does not fit starts on the batch
+# partition instead, which is slower to start and not capped at eight (the user,
+# 2026-11-25). `interactive_cpus` and `interactive_fallback_partition` in the machine
+# config's slurm block set the number and where it falls back to; a fallback equal to
+# the interactive partition turns the move off and leaves the start where it was.
+PART_FROM=""
+case "$ILIMIT" in ''|*[!0-9]*|0) ILIMIT=0 ;; esac
+if [ "$ILIMIT" != 0 ] && [ "$IFALLBACK" != "$PARTITION" ] && command -v squeue >/dev/null 2>&1; then
+    HELD="$(squeue -h -u "$WHO" -p "$PARTITION" -t R,PD -o '%C' 2>/dev/null |
+        awk '{ n += $1 } END { print n + 0 }')"
+    case "$HELD" in ''|*[!0-9]*) HELD=0 ;; esac
+    if [ "$((HELD + CPUS))" -gt "$ILIMIT" ]; then
+        PART_FROM="$PARTITION already holds $HELD of your $ILIMIT processors and this session wants $CPUS"
+        PARTITION="$IFALLBACK"
+    fi
+fi
 INNER="$START; echo; echo \"the session ended; exit this shell to release the allocation\"; exec bash"
 # A first session in a home with no login is the sign-in, and Remote Control is decided
 # before it starts, so that session reaches no phone whatever the sign-in does. The line
@@ -359,6 +386,7 @@ fi
 
 echo "tmux session: $NAME"
 echo "allocation:   $PARTITION, $CPUS cpus, 16g, 8:00:00 ($CPUS_FROM)"
+[ -z "$PART_FROM" ] || echo "              $PART_FROM, so this session starts on $PARTITION"
 echo "+ tmux new-session -d -s $NAME \"$WINDOW\""
 echo "+ tmux attach -t $NAME"
 [ -z "$LEAVING" ] || echo "+ tmux kill-session -t $LEAVING  (the window this was typed in)"

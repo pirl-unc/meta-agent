@@ -516,7 +516,13 @@ exit 0
 SH
 cat > "$T/bin3/squeue" <<'SH'
 #!/usr/bin/env bash
-printf '%s' "${FAKE_SQUEUE_OUT:-}"
+# Two questions are asked of squeue here, and this answers each: how many processors
+# this user holds on a partition (-o %C, one line per job), and what a tmux window's
+# own name still holds (-o %i).
+case "$*" in
+    *%C*) printf '%s' "${FAKE_INTERACT_CPUS:-}" ;;
+    *)    printf '%s' "${FAKE_SQUEUE_OUT:-}" ;;
+esac
 SH
 cat > "$T/bin3/srun" <<'SH'
 #!/usr/bin/env bash
@@ -525,6 +531,31 @@ SH
 chmod +x "$T/bin3/tmux" "$T/bin3/squeue" "$T/bin3/srun"
 inside() { PATH="$T/bin3:$PATH" TMUX="${TMUX_SET-/tmp/tmux-1000/default,1,0}" \
     FAKE_TMUX_SESSION="$1" FAKE_SQUEUE_OUT="${2:-}" bash "$S" meta --dry-run 2>&1; }
+
+
+# --- start_agent.sh and a full interactive partition ------------------------------
+# The Meta-Agent's session asks for two processors, and the interactive partition gives
+# this user eight in all. What it already holds is counted from squeue, pending requests
+# included, and a session that does not fit starts on the batch partition instead of
+# queueing with nothing on the screen saying why.
+full() { PATH="$T/bin3:$PATH" TMUX= FAKE_INTERACT_CPUS="$1" bash "$S" meta --dry-run 2>&1; }
+out="$(full "$(printf '2\n2\n2\n1\n')")"
+has "start_agent: a session that does not fit starts on the batch partition" "$out" \
+    "allocation:   general,"
+has "start_agent: and says how many of the interactive processors are held" "$out" \
+    "interact already holds 7 of your 8 processors and this session wants 2"
+out="$(full "$(printf '2\n2\n2\n')")"
+has "start_agent: a session that fits exactly, to the last processor, stays on the interactive partition" "$out" \
+    "allocation:   interact,"
+hasnt "start_agent: and nothing is said about moving it" "$out" "already holds"
+out="$(full "")"
+has "start_agent: an empty interactive partition keeps the interactive one" "$out" \
+    "allocation:   interact,"
+# A sign-in asks for one processor, so it still fits where a two-processor session does not.
+out="$(PATH="$T/bin3:$PATH" TMUX= FAKE_INTERACT_CPUS="$(printf '2\n2\n2\n1\n')" \
+    bash "$S" meta --sign-in --dry-run 2>&1)"
+has "start_agent: a one-processor sign-in fits in the one processor left" "$out" \
+    "allocation:   interact,"
 
 out="$(inside brudno-pm-1)"
 has "start_agent: the window the start was typed in is closed as the new one opens" "$out" \
