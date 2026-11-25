@@ -71,7 +71,8 @@ IMAGE="${APPTAINER_CONTAINER:-${SINGULARITY_CONTAINER:-unknown}}"
     echo "    (CDR-P01, MQ162). 3.1b2 is the version the earlier work used."
     echo "source: $URL"
     echo "source_sha256: $GOT"
-    echo "built_in: not built: the publisher's prebuilt linux-intel-x86_64 binaries"
+    echo "built_in: >-"
+    echo "    not built: the publisher's prebuilt linux-intel-x86_64 binaries"
     echo "runs_with: >-"
     echo "    any image on this architecture: these are the publisher's static builds,"
     echo "    and the check below ran them in the image named at the end of this file."
@@ -91,7 +92,8 @@ IMAGE="${APPTAINER_CONTAINER:-${SINGULARITY_CONTAINER:-unknown}}"
     echo "checked_in_image: $IMAGE"
 } > "$DEST/BUILD.yaml"
 
-echo "wrote $DEST/BUILD.yaml"
+python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$DEST/BUILD.yaml"
+echo "wrote $DEST/BUILD.yaml, and it parses"
 "$DEST/bin/hmmbuild" -h | head -2
 "$DEST/bin/hmmalign" -h | head -2
 "$DEST/bin/esl-reformat" -h | head -2

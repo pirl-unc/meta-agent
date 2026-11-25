@@ -97,7 +97,8 @@ IMAGE="${APPTAINER_CONTAINER:-${SINGULARITY_CONTAINER:-unknown}}"
     echo "total_size_bytes: $TOTAL"
 } > "$DEST/BUILD.yaml"
 
-echo "wrote $DEST/BUILD.yaml"
+python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$DEST/BUILD.yaml"
+echo "wrote $DEST/BUILD.yaml, and it parses"
 "$DEST/bin/FastTree" -expert 2>&1 | head -2
 "$DEST/bin/fasttreeMP" -expert 2>&1 | head -2
 echo
