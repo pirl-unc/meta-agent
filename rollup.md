@@ -4,118 +4,84 @@ One page for this agent's next session, rewritten at each sleep from the digests
 
 ## Before stating that something is true, or needed
 
-- Read the current thing through before speaking about it: the live state at the moment of writing, not as read earlier in the session, and an item to its end before putting it to the user as open. A count of unpushed commits given from earlier in the session was two too many, the user having pushed meanwhile. [2026-10-20_cd43137c t027], [2026-10-20_cd43137c t051], [2026-11-16_90dd9c47 t018]
-- Read when a snapshot was taken before treating it as the state. [2026-10-28_afaba8b3 t002], [2026-10-28_afaba8b3 t020]
-- Run the thing before telling the user what blocks it. [2026-11-05_5e36aef7 t002], the Bill slot
-- Read a mechanism's current implementation before explaining a failure by it. [2026-11-05_29a553ee t026], [2026-11-05_29a553ee t032]
-- Read why the last attempt failed before recommending the same command again. [2026-11-05_406e0add t009], the Mario slot
+- Read the current thing through before speaking about it: the live state at the moment of writing, not as read earlier in the session, and an item to its end before putting it to the user as open. [2026-10-20_cd43137c t027], [2026-11-16_90dd9c47 t018]
+- Read when a snapshot was taken before treating it as the state, and read a mechanism's current implementation before explaining a failure by it. [2026-10-28_afaba8b3 t002], [2026-11-05_29a553ee t026]
+- Run the thing before telling the user what blocks it, and read why the last attempt failed before recommending the same command again. [2026-11-05_5e36aef7 t002], the Bill slot, [2026-11-05_406e0add t009], the Mario slot
+- Check what this machine does before repeating a requirement as a fact about it: a talk's bullets described a Git mirror boundary this machine did not have. [2026-11-16_90dd9c47 t010]
+- Treat nothing a container cannot see as evidence about where a thing is, and count a thing by the mechanism that makes it true rather than by a word that names it. [2026-10-31_64a304a4 t004], [2026-11-05_0b0edea6 t025], the Bill slot
+- A copy that keeps symbolic links brings no data: count the real files and the dangling links before treating a delivered dataset as present. Every result file of a project's first delivery was a link into storage this cluster does not mount. [2026-11-23_b15c621b t002]
+- Assert in a rule only what a session has read. A rule saying what a folder holds, where no session can read that folder, is a claim with no evidence: write it to tell each step to read the folder as it stands and record which file it used. [2026-11-25_2ff50b77 t009, Bill]
+- Numbers written into something the user sends outside the system, a CV section or a talk slide, are read as checked. Check them in the session that writes them, or say they come from the records. [2026-11-23_d1aa8c16 t002, Bill]
+- Never take a pipe's exit code for the command's. [2026-11-04_0821d664 t088]
 - Measure every row of a list drawn earlier before acting on it, and say which rows should not be cleared. [2026-11-05_82eb3b08 t005], the Will slot
-- Check what this machine does before repeating a requirement as a fact about it: the specification puts the Git mirror where no container binds it, and this agent's own row bound that folder read-write, so a talk's bullets and the reply under them both described a boundary the machine did not have. [2026-11-16_90dd9c47 t010], [2026-11-16_90dd9c47 t013]
-- Treat nothing a container cannot see as evidence about where a thing is. [2026-10-31_64a304a4 t004]
-- Count a thing by the mechanism that makes it true, not by a word that names it. [2026-11-05_0b0edea6 t025], the Bill slot
-- Never take a pipe's exit code for the command's: a state check read through a pipe reported success twice, so the conclusion held and the reason given for it did not. [2026-11-04_0821d664 t088]
-- Look at what another agent's own records already hold before carrying raw material across. [2026-11-04_0821d664 t074]
 
 ## When a check passes, or a tool reports nothing
 
-- Name the case that would have made it fail before trusting it, and run a tool that reports a hole against a case that has the hole. [2026-10-16_5f3d87c4 t149], [2026-10-20_cd43137c t023], [2026-10-18_85bab9e8 t009], [2026-10-20_4391bc91 t032]
-- A check that a file exists is not a check that it works: the launcher warned when a credentials file was missing or empty and said nothing about an expired token, so a start came up, made its first request and died, and two sessions were submitted against that home before anyone read the file. [2026-11-05_29a553ee t063]
-- A job that reads RUNNING is not a job that is working: an unattended session parked at Claude Code's trust dialog held two processors and 8 GB from 1:48 pm until its eight-hour limit, and the job system cannot see that as a failure. [2026-11-05_29a553ee t032]
-- Run a suite after changing what it pins, in the same pass, and read its count: cases appended below a file's own `sys.exit` ran at all. [2026-10-30_16c32700 t075], [2026-11-12_11fc9b68 t010]
-- Make a new test fail against the code as it is before making it pass: one written to prove a fix passed without the fix, because the fixture avoided the line it was meant to exercise. [2026-11-12_11fc9b68 t010]
+- Name the case that would have made it fail before trusting it, and run a tool that reports a hole against a case that has the hole. [2026-10-16_5f3d87c4 t149], [2026-10-20_4391bc91 t032]
+- A check that a file exists is not a check that it works: the launcher warned about a missing credentials file and said nothing about an expired token, so a start came up, made its first request and died. [2026-11-05_29a553ee t063]
+- A job that reads RUNNING is not a job that is working: a session parked at a trust dialog held two processors for eight hours and the job system cannot see that as a failure. [2026-11-05_29a553ee t032]
+- Run a suite after changing what it pins, in the same pass, and read its count; make a new test fail against the code as it is before making it pass. [2026-10-30_16c32700 t075], [2026-11-12_11fc9b68 t010]
+- Where a start leaves nothing on disk, the launcher never ran: read the slot claim, the per-session folder and the Claude home to place the failure before changing anything about the project. Three reports of a start that would not run were a command typed into a freshly opened tmux window whose shell was still reading its startup files. [2026-11-24_5031c3b4 t029], [2026-11-24_5031c3b4 t036]
 
-## Before building or ruling
+## Before changing or building something
 
-- Where the user names a form they can open, change the agent that produces it, not the output afterwards. [2026-11-05_99f5f78a t033], the Bill slot
+- Ask what reads it and what the change would silently alter in something computed; where the user names a form they can open, change the agent that produces it rather than the output. [2026-11-05_99f5f78a t004], the Bill slot, [2026-11-05_99f5f78a t033], the Bill slot
+- Count what reads a name and what a start would bind before promising a rename or a move, and after a field or a folder level goes, search every repository for every read of it in the same pass. [2026-11-05_29a553ee t048], [2026-11-05_5e36aef7 t005], the Bill slot
+- Search for the mechanism before writing a second one that does the same job. [2026-11-10_aaab4d42 t006]
+- Narrow a bind by naming the paths the agent writes, not the folder that holds them. A bind of one subfolder also leaves its siblings invisible, so where the user adds folders to a place an agent reads, bind the folder (`MQ164`). [2026-11-16_90dd9c47 t016], [2026-11-25_2ff50b77 t006, Bill]
+- A read-only row whose source is absent stops every start of the agent carrying it, so mark a row optional while the data is still arriving, and keep it required where a wrong path should stop the start rather than hand over a session with no data. [2026-11-24_b3823f3d t012], [2026-11-23_4f633197 t006]
+- Ask what a feature of the tooling already holds, and across what boundary, before designing a launcher, a slot or a bind for it; name that comparison in the decision record. [2026-11-05_d5b1d833 t006], the Bill slot
+- Where a program in the pinned image exits the moment it starts, read what it writes at startup before anything about ports or proxies. [2026-11-12_9db91624 t023]
+- Build the inventory before the pass that changes what it inventories, and verify a release by running the released copy's own suite in its version folder. [2026-11-05_0b0edea6 t013], the Bill slot, [2026-11-05_37e0bd71 t018], the Bill slot
+- Pull before deciding anything the other machine may have decided already, and check that every path in a command exists on the machine it runs on before handing it over. [2026-11-07_c749e87b t207], [2026-11-07_c749e87b t203]
+- Push back once with the cost, then do what was asked. [2026-10-30_16c32700 t077]
 
-- Before changing something, ask what reads it and what the change would silently alter in something computed. [2026-11-05_99f5f78a t004], the Bill slot
-- Before promising a rename or a move, count what reads the name and what a start would bind, not only what this repository records. [2026-11-05_29a553ee t048], [2026-10-30_16c32700 t047]
-- Before removing what a round produced, read Heimdall's record of what was found wrong in an auditor and keep every run whose findings are not fixed, because the fix is written and checked against that run's own auditor output. [2026-11-05_99f5f78a t010], the Bill slot
-- Before proposing a mechanism for every agent of several types, read how each type commits and which paths it binds. [2026-11-05_78bedef9 t012], the Mario slot
-- Before saying a feature of the tooling replaces something built here, and before designing a launcher, a slot or a bind for a need it may already serve, ask what it holds and across what boundary, and name that comparison in the decision record. [2026-11-05_d5b1d833 t006], the Bill slot, [2026-10-20_ab3c162f t006], the Bill slot
-- Narrow a bind by naming the paths the agent writes, not the folder that holds them, and search for every read of each path being dropped before dropping it. [2026-11-16_90dd9c47 t016]
-- Where a program in the pinned image exits the moment it starts, read what it writes at startup before anything about ports or proxies: RStudio Server was creating its cookie key in a cache the image mounts read-only. [2026-11-12_9db91624 t023]
-- Build the inventory before the pass that changes what it inventories. [2026-11-05_0b0edea6 t013], the Bill slot
-- Search for the mechanism before writing a second one that does the same job: a script to copy the hook tools into every agent was written while the staged reinstall already did it. [2026-11-10_aaab4d42 t006]
-- Where the user's words leave two readings and one contains the other, build the wider one and say which was read. [2026-11-05_0b0edea6 t021], the Bill slot
-- After a field is removed from a shared file, or a folder level is flattened away, search every repository for every read of it in the same pass, by its name and not by which agent reported a failure, and run the host scripts among them. [2026-11-05_5e36aef7 t005], the Bill slot
-- Verify a release by running the released copy's own suite inside its version folder, not the source folder's, so what an agent executes is what was tested. [2026-11-05_37e0bd71 t018], the Bill slot
-- Pull before deciding anything the other machine may have decided already. [2026-11-07_c749e87b t207]
-- Grep for a file's name before deleting it: two hand-off files still named a plan that had just gone. [2026-11-07_c749e87b t201]
-- Check that every path in a command exists on the machine it runs on before handing it over. [2026-11-07_c749e87b t203]
-- Write to the other machine only where it has to do something or has to know something to avoid being wrong, and put a courtesy in the commit message, which travels for free: after one real answer, two more round trips carried a field name and a comment line and cost the user a push and a pull each. [2026-11-07_c749e87b t242]
-- Check a merge rather than trusting it, and say what was checked: the identifiers carried twice, the rules each side added, the records check and every suite over the merged tools. [2026-11-07_c749e87b t236]
-- Push back once with the cost and then do what was asked. [2026-10-30_16c32700 t077]
-- Name the other machine only for the files its clone also writes; work that walks this machine's own projects is this machine's alone, and saying otherwise reads as a claim that the other machine is blocked. [2026-11-10_aaab4d42 t004]
+## When the user gives you their own material, or states a rule
+
+- Where the user supplies their own structure, change only what they asked to change. Three corrections in one session were the same fault: a talk outline came back as slide designs, then as headings of the session's own, then with summaries long enough to need splitting. [2026-11-16_c79092cd t008, Bill], [2026-11-16_c79092cd t012, Bill]
+- Take the principle and apply it to every case it reaches, not only to the one that prompted it, and record what the user rules out as well as what they rule in. [2026-10-19_cf36fb4a t041], [2026-11-02_45d2693e t018]
+- Write the decision record and the item in the turn the user agrees, not at the end of the work. [2026-11-10_5609b4b3 t009]
+- Answer the question that was asked; start again from the idea rather than rewording the paragraph that failed; use no word of this system's machinery without saying what it means. [2026-11-02_45d2693e t027], [2026-11-04_0821d664 t017], [2026-11-04_0821d664 t005]
+- Name the things, with their sizes, rather than the category they fall in, and write about the work in the work's own words. [2026-10-31_9071a5d0 t012], [2026-11-07_c749e87b t191]
 
 ## Handing work on
 
-- Look for uncommitted work left by sessions that have ended, at the start of a session: no host program commits this repository, and 43 paths from two ended sessions sat for up to eight days, one group of them a skill with its tests. [2026-11-13_027c3119 t008]
-- Read the managers' own outboxes at every session: this agent is their only reader, and 29 items were sitting there, 15 of them six days old, each one a rule, a tool or an interface and so this agent's. [2026-11-05_29a553ee t082]
-- Install a fix to a tool the sleep itself runs before running the sleep that will use it on every undigested session. [2026-11-05_647e7975 t001], the Will slot
+- Look for uncommitted work left by ended sessions at the start of a session: 43 paths from two ended sessions sat for up to eight days, one group of them a skill with its tests. [2026-11-13_027c3119 t008]
+- Read the managers' own outboxes at every session: this agent is their only reader. [2026-11-05_29a553ee t082]
 - Write the inbox item and send no message to a running session. [2026-11-05_d5b1d833 t010], the Bill slot
+- The check-out hook reports the host broker's own writes as files no session holds, which is the job queue, its audit marker and its log: do not check them out and do not put them back. [2026-11-24_a5a965e4 t018]
+- Draft in a reader's own workspace and hand the primary a copy to install: the harness refuses a reader session's write anywhere inside `/workspace`, even with the path checked out. [2026-11-25_2ff50b77 t006, Bill]
+- Install a fix to a tool the sleep itself runs before running the sleep that uses it. [2026-11-05_647e7975 t001], the Will slot
+- Write to the other machine only where it has to act or would otherwise be wrong, and put a courtesy in the commit message, which travels for free. [2026-11-07_c749e87b t242]
 
-## When the user states a rule
+## Sessions, logins and the phone
 
-- Take the principle and apply it to every case it reaches, not only to the one that prompted it. [2026-10-19_cf36fb4a t041], [2026-10-30_16c32700 t071]
-- Record what the user rules out as well as what they rule in, where a later session would otherwise redo it. [2026-11-02_45d2693e t018]
-- Write the decision record and the item in the turn the user agrees, not at the end of the work: a session interrupted after "okay let's do a" left the agreement in the conversation and nowhere else. [2026-11-10_5609b4b3 t009]
-
-## When the user cannot follow what was written
-
-- Name the things, with their sizes, rather than the category they fall in. [2026-10-31_9071a5d0 t012]
-- Answer the question that was asked. "which ones don't have their own home?" was answered with the ones that do, and the user asked again in capitals. [2026-11-02_45d2693e t027]
-- Start again from the idea rather than rewording the paragraph that failed. [2026-11-04_0821d664 t017]
-- Use no word of this system's own machinery to the user without saying what it means: "repoint" had to be explained after it was used. [2026-11-04_0821d664 t005]
-- Write up the user's own points, in the user's own order, when that is what was asked. [2026-11-04_5a4ebbd9 t007], the Bill slot
-
-- Write about the work in the work's own words, and keep every name of this system's machinery out of a reply whose subject is the work. [2026-11-07_c749e87b t191]
-- Give the words alone where the user asks for something to hand to someone else, and cut a reply that has failed to one line rather than rewording it. [2026-11-07_c749e87b t219], [2026-11-07_c749e87b t221]
-
-## Logins
-
-- Check that an agent's home is signed in before wanting a session there, and before telling the user a session will reach them. [2026-11-03_f0c5c06e t024]
-- A dead refresh token cannot be refreshed and copying another home's file does not fix it. [2026-11-05_29a553ee t063]
+- Check that an agent's home is signed in before wanting a session there. Remote Control opens only at a start whose home already has a login, so the start that signs a home in reaches no phone and has to be ended and started again; a running session cannot gain the bridge. [2026-11-03_f0c5c06e t024], [2026-11-24_5031c3b4 t018]
+- A dead refresh token cannot be refreshed, and copying another home's credentials file does not fix it: a refresh rotates the token and the home it came from stops working. [2026-11-05_29a553ee t063]
+- A new Claude home comes up with push settings off, so every push from that agent reaches nothing until they are turned on. [2026-11-24_5031c3b4 t018]
 
 ## Open
 
-- This page is still over the two pages `SDG-R09` asks for, and what holds it there is the open list below, which no session on this machine can close. The sleep of 2026-11-16 digested three sessions, two of them never digested because they ran out of context, and four instructions came out of them; nothing settled was dropped. [2026-11-07_c749e87b t229], [2026-11-16_90dd9c47 t025]
-- The cluster has not answered: six items are addressed to it, and the newest asks for one item back, which is what proves the channel runs both ways. [2026-11-07_c749e87b t197]
-- Eleven pages drawn from data files wait on the next round writing the files; the rules now let an auditor keep them. [2026-11-07_c749e87b t225]
-- The boundary that keeps a domain's own subject matter out of the shared repository is a rule and nothing checks it; a tool that reads the repository for a domain's vocabulary is the cheapest of the three weaknesses to close. [2026-11-07_c749e87b t246]
-- Two plans in the other domain are still owed a passage from its outside writer, which is the user's hand-off to make. [2026-11-07_c749e87b t232]
-- The starting kit for a second story of that domain, held by the user until there is one. [2026-11-07_c749e87b t195]
-- The user chose to remove the `repo/` level rather than rename it, and twelve of the fourteen folders are flat; `skills/` waits on every live session ending and `jobs/` on five name collisions with its own live config. [2026-11-05_29a553ee t040]
-- The Resource Audit's tuning pass completed in 19 minutes and is committed; what it asked back for is in its inbox, and the one recommendation that is its own to make is the rule counting three runs by distinct input. [2026-11-05_29a553ee t036]
-
-- Waiting on the next session here: the item asking for the RStudio folder names to load from the user's own startup scripts repository, which this session could not do because binds are set before a session starts. [2026-11-12_fdb949c1 t052]
-- Waiting on the user: the one line that loads the folder names into RStudio, which `tools/add_rstudio_names.sh` writes, and the two ignore-file lines per project that let a project's cheatsheet sources into Git. [2026-11-12_fdb949c1 t029], [2026-11-12_fdb949c1 t012]
-- Four project manager sessions were started to write their projects' cheatsheets and no session has read back what each wrote. [2026-11-12_fdb949c1 t018]
-- Waiting on the user: whether to work the 29 items in the managers' outboxes now, which the primary offered and which is the oldest unworked thing in the system. [2026-11-05_29a553ee t082]
-- Waiting on the user: new private remotes (`MQ99`). [2026-11-05_5c40deaf t022], [2026-11-05_29a553ee t071]
-- Waiting on the user: the two commands that reclaim 9.1 GB of unpinned built images and empty the thirteen trash folders. [2026-11-05_82eb3b08 t005], the Will slot
-- Waiting on the user: the 44 mirror clones no bundle holds, 4.4 GB, of which 4.05 GB is two pre-move copies of the Brudno project repository whose history no bundle carries. [2026-11-05_82eb3b08 t005], the Will slot
-- Waiting on the user: whether a project's repository tracks the code its agents write (`MQ106`), which three of the Dotti manager's outbox items are. [2026-11-04_f204d35c t017], the Will slot
-- Waiting on the user, both drafted and neither installable before they are answered. [2026-11-05_647e7975 t001], the Will slot
-- Waiting on the user: whether the Brudno transformation auditor may read the dataset directory, asked twice. [2026-10-30_16c32700 t057]
-- An unattended session is parked at Claude Code's trust dialog, holding a node until its limit; making a new home accept that dialog before its first request is this agent's. [2026-11-05_29a553ee t032]
-- Eleven agent entries in the job system name a project lock under a folder the fold deleted; clearing them is this agent's. [2026-11-05_29a553ee t036]
-- The rule-file pass stands at two families done and 36 left: eight of the survey's first section, 24 of the second, four disagreements and eight rules too specific for their tier. [2026-11-05_29a553ee t053]
-- The contract's next release carries what is held under `Unreleased`, and `VERSION` names 0.1.68 for it. [2026-11-05_5c40deaf t020]
-- Nothing runs image 0.1.21 yet: the four locks and both project-less agents name older versions, so the guard's warning continues until the pins move. [2026-11-05_37c23cf1 t022]
-- The digest check refuses 31 of the 212 digests, because commits and paths they name are outside this repository since the fold and the move; every digest written at the sleeps of 2026-11-12 and 2026-11-16 passes it. [2026-11-05_647e7975 t001], the Will slot, [2026-11-16_90dd9c47 t025]
+- Waiting on the user, this machine: the job that installs the two tools of the CDR3 chain into the shared store, and then the image release that carries the Newick reader for R. Nothing of that chain can be written until the first has run. [2026-11-25_c8a6ca04 t022]
+- Waiting on the user: whether the CDR3 project's rule that records six cohorts as data that did not arrive is corrected, those six holding 1,568 sample folders with clone tables (`meta-13`). [2026-11-25_c8a6ca04 t007]
+- Waiting on the user: the Git repository and remote for each of the two new projects, SITC and the CDR3 motif signatures, without which nothing their agents write is committed or mirrored. [2026-11-24_a5a965e4 t018], [2026-11-25_c8a6ca04 t007]
+- Waiting on the user: copying the script that groups a phylogeny's clusters into the signature set, which the recipe folder's README names on the old lab cluster. [2026-11-25_c8a6ca04 t017]
+- Waiting on the user: restarting the CDR3 analysis session, so the scratch-folder bind reaches that agent. [2026-11-25_2ff50b77 t009, Bill]
+- Waiting on the user: the three SITC sessions have to be ended and started again before any phone can reach them. [2026-11-24_5031c3b4 t018]
+- This agent's, not yet due: registering SITC in the job system, which the differential-expression derivation needs for batch compute; the manager raises it when its plan reaches that family and the release is the user's. [2026-11-24_a5a965e4 t022]
+- This agent's: whether the two code requirements go into the general rules for all 42 agents, whether the five audit types carry the three code rules, and the size and duplication report offered in place of a code auditor. [2026-11-19_93f7b00e t003], [2026-11-19_93f7b00e t016]
+- Waiting on the user: how far the outline preference should narrow, and whether the claims section is added to their own talk point list, which is written in the Bill slot's workspace. [2026-11-16_c79092cd t009, Bill], [2026-11-16_c79092cd t011, Bill]
+- Waiting on the user: the preprint outline on the adversarial scoring work, which is what they said would carry architecture credibility, and the start month and title for the CV section. [2026-11-23_d1aa8c16 t009, Bill], [2026-11-23_d1aa8c16 t002, Bill]
+- Waiting on the next session here: the item asking for the RStudio folder names to load from the user's own startup scripts repository, which binds set before a session starts prevented. [2026-11-12_fdb949c1 t052]
+- Waiting on the user: the one line that loads the folder names into RStudio, and the two ignore-file lines per project that let a project's cheatsheet sources into Git. [2026-11-12_fdb949c1 t029]
+- Waiting on the user: whether to work the 29 items in the managers' outboxes now, which is the oldest unworked thing in the system. [2026-11-05_29a553ee t082]
+- Waiting on the user: new private remotes (`MQ99`); the two commands that reclaim 9.1 GB of unpinned built images and empty the thirteen trash folders; the 44 mirror clones no bundle holds; whether a project's repository tracks the code its agents write (`MQ106`); whether the Brudno transformation auditor may read the dataset directory. [2026-11-05_5c40deaf t022], [2026-11-05_82eb3b08 t005], the Will slot, [2026-11-04_f204d35c t017], the Will slot, [2026-10-30_16c32700 t057]
+- Four project manager sessions wrote their projects' cheatsheets and no session has read back what each wrote. [2026-11-12_fdb949c1 t018]
+- The cluster the other clone runs on has not answered: six items are addressed to it, the newest asking for one item back, which is what proves the channel runs both ways. [2026-11-07_c749e87b t197]
+- The state generator reports a missing project rules file inside each agent's folder, which this layout keeps once at the project root: about 55 noise lines across the projects. [2026-11-24_a5a965e4 t018]
+- The committed state reads stale seconds after it is written, because it records its own generation time and three elapsed ages. [2026-10-31_e98927d8 t009]
+- A finished job still reads as pending in its request record, and the broker writes its heartbeat before the slow work rather than around it, so an ordinary mirror window reads as a dead broker. [2026-10-28_afaba8b3 t016], [2026-10-26_059f9c6b t010]
+- The digest check refuses 34 of 223 digests, because commits and paths they name are outside this repository since the fold and the move, or because a clone slot's conversations are in that slot's own Claude home. [2026-11-05_647e7975 t001], the Will slot
 - The first held-out Loki round in the current layout, which no round has measured: all five that exist were against the older layout. [2026-10-30_16c32700 t026]
-- A finished job still reads as pending in its request record: an agent-writable end record must trigger a fresh read of Slurm rather than be believed. [2026-10-28_afaba8b3 t016]
-- The broker writes its heartbeat before the slow work rather than around it, so an ordinary mirror window reads as a dead broker. [2026-10-26_059f9c6b t010]
-- The committed state reads stale seconds after it is written, because it records its own generation time, this repository's last commit and three elapsed ages. [2026-10-31_e98927d8 t009], [2026-11-04_0821d664 t096]
-- Every verification spec that judges a figure legend needs one line per entry before its script runs again, which is work inside each project. [2026-11-03_f0c5c06e t039]
-- Two R suites are written and unrun, because this agent's image has no R: each project's transformation and figure auditors run their own at their next sessions. [2026-11-03_a4f91f5f t015]
-- Whether a figure legend becomes required of every figure that exists or only of figures drawn from now on. [2026-10-28_903bc916 t032]
-- Whether an unattended session may write a skill file into its own skills folder at all. [2026-10-28_18fb873b t010]
-- Whether the tooling's own telemetry exporter replaces this agent's two transcript walkers, which would give exact turn counts, token use and cost. [2026-11-05_d5b1d833 t012], the Bill slot
-- The Resource Audit's plots of what the system redoes, which the user asked for when the rule-cost measurement was built. [2026-10-29_1c35bded t033]
 - 720 sessions of the other agents have no digest, 1.18 GB of transcript, with only the Hess manager and the rationale auditor kept up. [2026-10-28_ca407eeb t029]
-- Waiting on the user: who the audience is and how long the talk runs, for the outline of the architecture bullets written for it. [2026-11-16_90dd9c47 t010]
-- The job system's README now states the mirror boundary as what is enforced; the change is committed in the source folder with no version line, so the next release ships it and must name it in that release's entry. [2026-11-16_90dd9c47 t020]
 - No repository of this system has an off-host copy: the bundles and the mirror store are on the same filesystem. [2026-10-20_501d1f90 t014], the Bill slot
-
