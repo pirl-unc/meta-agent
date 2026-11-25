@@ -25,7 +25,7 @@ failure named in the supporting prose actually happened.
 * GAN-S06: Write the schedule as YAML, at `schedule/SCHEDULE.yaml`. A step is a mapping, its parts are keys and what it waits for is a list, so a name holding a comma, a line that wraps onto bold markup and an absent date column are ordinary rather than cases a parser must survive. Each of those three was a defect in one week of the Markdown form, and one of them lost a step's numbers without a word.
 * GAN-S07: Convert an existing Markdown schedule with `migrate_schedule.py`, and existing questions and decisions with `migrate_docs.py`. Each parses both forms and proves the conversion before writing: every field read back, and for the documents every non-blank line of the source carried. Do not retype one, and do not edit the YAML by hand to make a conversion pass.
 * GAN-S12: Keep the Markdown as the generated view when a document is cited by path. The YAML is where questions and decisions are written; `migrate_docs.py --render` writes the Markdown from it, and the file keeps its name, so the 1,681 places one project cites `DECISIONS.md` keep resolving. Regenerate it after every edit to the YAML, as the chart is regenerated after every edit to the schedule.
-* GAN-S13: Prove a conversion by rendering the source back from it and comparing. It is stronger than checking that the fields read back, because it catches the shapes a narrow schema drops in silence: a decision entry carrying a fifth labelled paragraph, or a date separated from its title with a dash where another project uses a full stop.
+* GAN-S13: Prove a conversion by rendering the source back from it and comparing. It is stronger than checking that the fields read back, because it catches the shapes a narrow schema drops in silence: a decision entry carrying a fifth labeled paragraph, or a date separated from its title with a dash where another project uses a full stop.
 * GAN-S11: A converter that refuses is doing its job. It says what it cannot read rather than writing something that loses what the source carried.
 * GAN-S22: Read a questions document whose entries are grouped under topic headings: `### Qn.` under `## Topic`, as well as `## Qn.` in one list. Carry the topic on each question and write the Markdown view back grouped, at the heading level it came in. Reading only the flat shape returns no questions at all for such a project, and then nothing can warn that its open questions are carried by no blocker.
 * GAN-S23: Key a decision by the id its own project cites it by: an `id` field, or a `D-204.` at the front of its title. Number by position only where an entry has neither, because numbering by position gives a project that writes its own ids the panel of an unrelated entry.
@@ -33,7 +33,7 @@ failure named in the supporting prose actually happened.
 * GAN-S08: Give every row a name no other row uses. Two rows sharing a name merge their descriptions and their parts into one.
 * GAN-S03: Regenerate the chart after any change to the document. Both forms of it: the generator writes the page beside the PDF every time, because the two are one chart and a stale page is worse than no page.
 * GAN-S14: Carry everything the document says, not only what the schema models. A section the schema has no field for is kept whole, in order, under `prose`. A converter refuses unless every line of the source is carried: it checks the lines, not the headings, because a heading the schema knows is no evidence that anything under it was read. Checking the headings alone passed `## How the order is computed` while its four bullets went nowhere, and passed the whole RAFT section, which the schema had no field for at all. Where the document itself splits a line into a label and its text, each part is looked for where the YAML keeps it.
-* GAN-S15: Read the critical chain wherever the document states it, and warn when a document states none. Reading it only under a heading that promises a projection forced a dateless schedule to keep a heading it could not honour.
+* GAN-S15: Read the critical chain wherever the document states it, and warn when a document states none. Reading it only under a heading that promises a projection forced a dateless schedule to keep a heading it could not honor.
 * GAN-S16: Check the marked critical chain against the order the document states, and warn when the chain's head waits on an unfinished step the chain leaves out, or when the marked steps form more than one run. The mark is authored, so nothing else compares it with the dependencies: one chart marked twelve steps from the step after the one the whole project was waiting on.
 * GAN-S17: Never empty a document to write it. A converter writes the new text to a temporary file beside the target and moves it into place, so a failure part way through leaves the document as it was. One crash between the emptying and the writing destroyed a live `QUESTIONS.yaml`.
 * GAN-S18: Refuse to render a document's view from a source that carries no entries. Rendering from an emptied file spread one lost document to the second.
@@ -121,11 +121,11 @@ ran, it is not the problem.
 * GAN-N01: Put the project's inputs on the chart: what it was given, and what it is still waiting to be given.
 * GAN-N02: Draw an input in a form that is neither a task's nor a blocker's, so three kinds read as three kinds.
 * GAN-N03: Name, for each input, the steps that read it. Put a mark for the input on the row of each step that reads it, with a short arrow from that mark into the step, rather than an arrow running from the input's own row across the chart. Those long arrows crossed every row between and made the picture unreadable.
-* GAN-N06: Give each input its own colour, and let that colour identify it on a step's row. The list of what the project was given carries the same colours, so nothing needs a second key. The input's id is not one of the chart's marks: it stays off the row and keys the page's hover panel, because fourteen ids printed in the column every other row gives its blockers are a second key by another name.
+* GAN-N06: Give each input its own color, and let that color identify it on a step's row. The list of what the project was given carries the same colors, so nothing needs a second key. The input's id is not one of the chart's marks: it stays off the row and keys the page's hover panel, because fourteen ids printed in the column every other row gives its blockers are a second key by another name.
 * GAN-N08: Let both lists fold away where the page can respond: each on its own and the whole column at once, with the choice remembered. The chart is what the width is for, and a reader who knows the lists does not need them taking a column of it.
 * GAN-N10: Open the page with both lists closed, and open one only because this reader opened it before. The chart is what the page was opened for; the lists are what the reader goes to once the chart raises a question.
 * GAN-N09: Redraw the arrows whenever folding moves the layout. They are measured from the rendered marks (`GAN-A04`), so a layout that moves without a redraw leaves a picture that no longer matches the chart.
-* GAN-N07: Draw the given-list beside the chart, above what is blocking us, one line per input: its colour, its name, where it came from, and when it arrived or what holds it. An input is not a step and takes no column of the order, and the reader looks for what the project is waiting on in one place. This replaces the earlier form of this requirement, which put an input's blockers in the column a step's blockers use while the inputs were still rows of the chart.
+* GAN-N07: Draw the given-list beside the chart, above what is blocking us, one line per input: its color, its name, where it came from, and when it arrived or what holds it. An input is not a step and takes no column of the order, and the reader looks for what the project is waiting on in one place. This replaces the earlier form of this requirement, which put an input's blockers in the column a step's blockers use while the inputs were still rows of the chart.
 * GAN-N04: Show an input that has not arrived in the same list as the rest, with the blocker that is holding it named on it, so an input and the thing that holds it are never two different stories.
 * GAN-N05: Say where each input came from and when it arrived.
 
@@ -144,11 +144,11 @@ that were on no row at all.
 * GAN-A12: Write a step that every step feeds as `after_all: true`, naming none of them. It takes the column past all of them and draws no arrows, and its section heading opens with "All steps" so the reader is told what reaches it. An arrow from every row would bury the chain the chart is for.
 * GAN-A13: Draw in front of that step's block the words for what every step sends it, with one arrow into the block: `after_all: Performance data` draws "Performance data from all steps", and `after_all: true` draws "All steps". The section heading above a group of rows is not where a reader looks when reading one block, and that block is the only one on the chart whose input no arrow states.
 * GAN-A06: Write a feed that is read but not waited for as `~Name`. The arrow is drawn and the order is left alone, so reading something a later step produced does not pretend to come after it.
-* GAN-A07: Draw a feed that runs backwards from an edge to an edge: it leaves the top or the bottom of one block and enters the top or the bottom of the other, each at the centre of that edge, and touches neither side. Which pair of edges it takes is `GAN-A15`, not a free choice. Two blocks on one row both use their bottom, and the curve dips under the row between them. A forward feed is the other way round: it leaves the right side of one block and enters the left side of the next. Never drop it: the arrow that will not go forwards is usually the one the reader most needs. A feed looped under both rows enters a block from the side, where every forward arrow enters, and is read as one.
+* GAN-A07: Draw a feed that runs backwards from an edge to an edge: it leaves the top or the bottom of one block and enters the top or the bottom of the other, each at the center of that edge, and touches neither side. Which pair of edges it takes is `GAN-A15`, not a free choice. Two blocks on one row both use their bottom, and the curve dips under the row between them. A forward feed is the other way round: it leaves the right side of one block and enters the left side of the next. Never drop it: the arrow that will not go forwards is usually the one the reader most needs. A feed looped under both rows enters a block from the side, where every forward arrow enters, and is read as one.
 * GAN-A16: Finish all of an arrow's vertical movement within the span of one step, and run it level from there to its target, however many columns away that is. The climb or the drop happens as the arrow leaves, inside one step's width; nothing of it is left for the middle of the chart, and the arrow arrives flat. Two arrows that cross the same ground then lie parallel, each at its own target's height, instead of crossing each other wherever their slopes happen to meet. An arrow that is steep at both ends dives into its target and reads as coming from below it. (Until that date this rule set the slope in proportion to how far the arrow reached, which took the drop early but spread it over the whole run, so arrows between the same pair of columns still crossed.)
 * GAN-A15: Route a backwards arrow round the outside, not through the rows between, and round whichever edge of the chart is nearer the two blocks: over the top when they sit near the top, under the foot when they sit near the foot. It leaves its own top or bottom and comes down into that block's own top, or up into its own bottom. The way between two blocks runs through every row and every arrow between them; the way round the outside crosses neither, and an arrow that crosses nothing can be followed. Taking the nearer edge keeps a short feed near the foot of the chart from being drawn the whole way over the top of it. Two blocks on one row are the exception: the curve dips under the row between them.
 * GAN-A14: Make a backwards arrow tell itself apart from the forward ones by where it lands, not by its opacity alone. Every forward arrow enters a block from the left, so one arriving at the top or the bottom is read as going back before the reader has traced it.
-* GAN-A08: Leave and arrive at the centre of the mark the arrow joins, taken from the same measurement the mark is drawn from, so changing a mark's size moves its arrows with it. A backwards arrow takes the centre of the edge it joins, by the same measurement.
+* GAN-A08: Leave and arrive at the center of the mark the arrow joins, taken from the same measurement the mark is drawn from, so changing a mark's size moves its arrows with it. A backwards arrow takes the center of the edge it joins, by the same measurement.
 * GAN-A09: Let a reader trace one arrow where the page can respond: pointing at it lights that arrow, dims the others, and marks the two steps it joins. At the density these charts reach, the eye cannot follow one line out of a bundle unaided.
 * GAN-A10: Give the pointer something wide enough to catch. An arrow drawn a point wide cannot be pointed at, so carry an invisible stroke over it.
 * GAN-A11: Name, where the arrow can be pointed at, the two steps it joins, so tracing it says what it is as well as where it goes. Say it where the highlight is, in the same panel every other mark uses, not in a second place the reader has to find.
@@ -164,7 +164,7 @@ reading the arrows the same hour they were drawn.
 * GAN-B01: Treat a blocker and a task as different kinds. A blocker is an answer, a decision, an approval or a fix that is waited on; a task is work that runs.
 * GAN-B02: Do not draw a blocker in the same form as a task.
 * GAN-B03: Show a blocker on the task it holds, so the reader sees the hold where it bites.
-* GAN-B06: Put what holds a step in the column beside the step's name, and spend no column on who runs it. The legend already says who runs what, by the colour of the mark, and what is holding a step is the thing a reader scans the column for.
+* GAN-B06: Put what holds a step in the column beside the step's name, and spend no column on who runs it. The legend already says who runs what, by the color of the mark, and what is holding a step is the thing a reader scans the column for.
 * GAN-B04: Give a blocker a short label for the chart and a full sentence in the key or the entries list.
 * GAN-B05: Keep the key to one line per blocker, so a complete list stays on the page rather than running off it.
 
@@ -182,32 +182,32 @@ never the list.
 * GAN-E07: Do not add a second mark for a state that a mark's fill already carries.
 
 Fill once carried who performed a task, an outline carried the critical path,
-and a marker's colour carried whose blocker it was. The reader asked what the
+and a marker's color carried whose blocker it was. The reader asked what the
 red and green arrows meant. Three meanings on three marks is two too many.
 
-## Colour
+## Color
 
-* GAN-C01: Assign categorical colours in a fixed order and never cycle them.
+* GAN-C01: Assign categorical colors in a fixed order and never cycle them.
 * GAN-C02: Validate a categorical palette with a tool before shipping it; do not judge separation by eye.
 * GAN-C03: Check the pairs that sit next to each other in the rendering, not only the pairs adjacent in the palette's own order.
-* GAN-C04: Label every mark in text as well as in colour, so identity never rests on colour alone.
+* GAN-C04: Label every mark in text as well as in color, so identity never rests on color alone.
 * GAN-C12: Keep the ink in order of what carries meaning: an arrow is darker than the rules it crosses, a section's divider is the lightest line on the page, and a box holding other marks is drawn part transparent so what is inside it stays the thing the reader sees. A rule drawn as strongly as an arrow competes with it, and the arrow is the part that cannot be guessed.
 * GAN-C11: Give the legend a line for a mark the chart actually draws, and no line for one it does not. A key to inputs on a chart with no input, or to held steps where nothing is held, sends the reader hunting for a mark that is not there (`COM-Q02`).
 * GAN-C13: Draw every state these rules name in both outputs the tool produces, the page and the printed chart, and give each one's legend its line. A state drawn in one and not the other makes two documents of one schedule: three steps held on purpose drew faded and tagged on the printed chart and as ordinary rows in the page, which reads as a project working on them (the Hess project manager).
 * GAN-C10: Keep the arrows out of the legend. An arrow from one step to another needs no key, and explaining it spends a line of the legend on the one mark a reader never has to be told.
 * GAN-C05: Reserve no categorical hue for an emphasis; draw an emphasis in ink or drop it.
-* GAN-C06: When a state such as done or settled is shown in colour, take that hue out of the categorical set so it can mean only the state, and re-deal the categories that used it.
-* GAN-C07: Give a state shown in colour a second signal that is not colour, so it reads where the hue is not separable from a category's.
+* GAN-C06: When a state such as done or settled is shown in color, take that hue out of the categorical set so it can mean only the state, and re-deal the categories that used it.
+* GAN-C07: Give a state shown in color a second signal that is not color, so it reads where the hue is not separable from a category's.
 * GAN-C08: Draw the critical chain as a rule beside its steps, in a hue no category uses, rather than describing it in a sentence. A sentence about which work is on the chain cannot be checked against the dependencies, and one in a real schedule was wrong about the second-heaviest blocker the project had.
 * GAN-C09: When a hue is taken for a state or an emphasis, remove it from the categorical set, replace it, and re-validate the whole set. Red left the categorical set to mean the critical chain, and the eight that remain are further apart than the eight that included it.
 
-A palette picked by eye put two outside parties at a normal-vision colour
-distance of 4.7, which a reader with full colour vision cannot separate. The
+A palette picked by eye put two outside parties at a normal-vision color
+distance of 4.7, which a reader with full color vision cannot separate. The
 validator caught it in one run.
 
-Asking a status colour to also be a category is the same mistake in a different
-place. When green was made to mean "taken care of", it was still the colour of
-one of the performers, and it stayed within colour-blind reach of two others;
+Asking a status color to also be a category is the same mistake in a different
+place. When green was made to mean "taken care of", it was still the color of
+one of the performers, and it stayed within color-blind reach of two others;
 re-dealing the categories fixed the first, and a check mark on the settled
 marks fixed the second.
 
@@ -228,7 +228,7 @@ An optional arm was recorded as a dependency of an output on the critical path.
 Nothing was late, but the chart said an optional thing gated the finish. The
 correction was to the dependency; the finish date did not move.
 
-## Organise for the reader
+## Organize for the reader
 
 * GAN-F01: Group tasks by the outputs the project delivers, not by phase or by activity.
 * GAN-F02: Name a group for what it produces.

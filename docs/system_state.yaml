@@ -1,4 +1,4 @@
-generated_at: 2026-11-16T15:45:14+0000
+generated_at: 2026-11-25T12:54:42+0000
 checksums: false
 resources:
   contract:
@@ -223,7 +223,7 @@ resources:
       describe: null
       committed_at: '2026-11-16T07:57:04-05:00'
       subject: Report what the work gained, not the version and pinning work
-      uncommitted_changes: 0
+      uncommitted_changes: 13
       VERSION: null
     versions: {}
     unreleased: []
@@ -239,8 +239,8 @@ resources:
       describe: null
       committed_at: '2026-11-07T10:30:48-05:00'
       subject: The state check stops going stale on a project's commit, and five mount points go
-      uncommitted_changes: 0
-      VERSION: 0.1.21
+      uncommitted_changes: 2
+      VERSION: 0.1.22
     versions:
       v0.1.1:
         repository: true
@@ -398,7 +398,9 @@ resources:
         subject: null
         uncommitted_changes: null
         VERSION: 0.1.21
-        pinned_by: []
+        pinned_by:
+        - SITC
+        - CDR3_Motif_Signatures
         built:
           agent_base.sif:
             size_bytes: 612798464
@@ -428,6 +430,7 @@ resources:
     - .dockerignore
     - Dockerfile
     - README.md
+    - VERSION
     - agent_base.def
     - agent_image-8211053.log
     - agent_image-8211054.log
@@ -445,12 +448,12 @@ resources:
       own_repository: false
       holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/shared_resources/jobs/repo
-      commit: 9dab58881214c7cfb19ac6fbdf643e9c565b3029
+      commit: 6bf2b1ce12d96fecf2c9de0f039675b97b4c9394
       describe: null
-      committed_at: '2026-11-12T14:44:19-05:00'
-      subject: Release even when the registry does not load
-      uncommitted_changes: 1
-      VERSION: 0.2.103
+      committed_at: '2026-11-16T10:45:23-05:00'
+      subject: State the mirror boundary as a store no container may write
+      uncommitted_changes: 5
+      VERSION: 0.2.104
     versions:
       v0.2.102:
         repository: true
@@ -474,7 +477,11 @@ resources:
     source_differs:
     - CHANGELOG.md
     - README.md
+    - VERSION
     - broker.py
+    - tests/test_images_release.py
+    - tools/images_release.sh
+    - tools/images_release_host.sh
   software/agent_analysis_r:
     path: /managed/agent_resources/agent_analysis_r
     mounted: true
@@ -573,7 +580,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 30
+      heartbeat_age_s: 10
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -696,7 +703,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
         registered: true
-        heartbeat_age_s: 33
+        heartbeat_age_s: 13
         by_state:
           COMPLETED: 43
           FAILED: 7
@@ -772,7 +779,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
         registered: true
-        heartbeat_age_s: 33
+        heartbeat_age_s: 14
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -856,7 +863,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
         registered: true
-        heartbeat_age_s: 33
+        heartbeat_age_s: 14
         by_state:
           COMPLETED: 2
         failed_last_day: []
@@ -1027,7 +1034,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
         registered: true
-        heartbeat_age_s: 34
+        heartbeat_age_s: 14
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -1110,7 +1117,8 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open: []
+      inbox_open:
+      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
       outbox_open:
       - 2026-10-30_forwarded_audit_view_stops_on_a_transformation_result_being_written.md
       - 2026-10-30_forwarded_batch_job_command_form_in_the_type_rules.md
@@ -1131,7 +1139,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
         registered: true
-        heartbeat_age_s: 34
+        heartbeat_age_s: 15
         by_state:
           COMPLETED: 7
           FAILED: 1
@@ -1219,7 +1227,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
         registered: true
-        heartbeat_age_s: 34
+        heartbeat_age_s: 15
         by_state:
           COMPLETED: 5
         failed_last_day: []
@@ -1304,7 +1312,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
         registered: true
-        heartbeat_age_s: 34
+        heartbeat_age_s: 15
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1395,7 +1403,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
         registered: true
-        heartbeat_age_s: 34
+        heartbeat_age_s: 15
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -1479,7 +1487,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
         registered: true
-        heartbeat_age_s: 35
+        heartbeat_age_s: 15
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1567,7 +1575,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
         registered: true
-        heartbeat_age_s: 35
+        heartbeat_age_s: 16
         by_state:
           COMPLETED: 91
           FAILED: 4
@@ -3730,14 +3738,14 @@ projects:
       present: true
       index: true
       subjects: 67
-      status_counts: &id017
+      status_counts: &id021
         PASS: 67
-      status_counts_closed: &id018 {}
+      status_counts_closed: &id022 {}
       last_evaluated: 2026-10-31T02:48:12+0000
-      evaluator_commits: &id019
+      evaluator_commits: &id023
       - 1d32f427d426ef90ffc6edd5eeccf4b2497ec741
       - bf160526f18f8105f12bafcd1af83fa250a733b2
-      contract_versions: &id020
+      contract_versions: &id024
       - v0.1.66
       wrong_audit_type: []
       results:
@@ -4281,15 +4289,15 @@ projects:
       present: true
       index: true
       subjects: 66
-      status_counts: &id033
+      status_counts: &id041
         PASS: 66
-      status_counts_closed: &id034 {}
+      status_counts_closed: &id042 {}
       last_evaluated: 2026-11-05T18:35:00+0000
-      evaluator_commits: &id035
+      evaluator_commits: &id043
       - 17196d9923f3c1d8306c305b72071876fc240b5c
       - c41ae0f0a7b623a75ef2e661fd636946bb0359e0
       - eded03902d433ee3ee8e50e3668af997c6338b3a
-      contract_versions: &id036
+      contract_versions: &id044
       - v0.1.66
       - v0.1.67
       wrong_audit_type: []
@@ -4826,17 +4834,17 @@ projects:
       present: true
       index: true
       subjects: 46
-      status_counts: &id049
+      status_counts: &id061
         PASS: 44
         FAIL: 2
-      status_counts_closed: &id050 {}
+      status_counts_closed: &id062 {}
       last_evaluated: 2026-10-30T18:12:58+0000
-      evaluator_commits: &id051
+      evaluator_commits: &id063
       - 29ee85ff5a96a2f46f36ea4c6cd35a711b953017
       - 570aeeb809422fafa09f7a1cf01ad923dbf054cd
       - 5b3b6df11b9fa30583828544ad67f8d2deae0892
       - 71eb51fbb22f6652522c47c4b64971fc3d66b9ef
-      contract_versions: &id052
+      contract_versions: &id064
       - v0.1.38
       - v0.1.48
       - v0.1.55
@@ -5215,15 +5223,15 @@ projects:
       present: true
       index: true
       subjects: 32
-      status_counts: &id065
+      status_counts: &id081
         PASS: 29
         WARN: 3
-      status_counts_closed: &id066
+      status_counts_closed: &id082
         WARN: 2
       last_evaluated: 2026-10-30T19:43:53+0000
-      evaluator_commits: &id067
+      evaluator_commits: &id083
       - 898aa51dd98ddf4241b676c964b67fe1b649d81f
-      contract_versions: &id068
+      contract_versions: &id084
       - v0.1.66
       wrong_audit_type: []
       results:
@@ -5487,7 +5495,7 @@ projects:
       present: true
       index: true
       subjects: 46
-      status_counts: &id077
+      status_counts: &id097
         extends: 12
         unclear: 8
         consistent: 25
@@ -5495,9 +5503,9 @@ projects:
       statements_moved: []
       claims_gone: []
       last_evaluated: 2026-10-14T20:11:06+0000
-      evaluator_commits: &id078
+      evaluator_commits: &id098
       - 6bb428eda155950fe8b82eac50438a3289fb09d0
-      contract_versions: &id079
+      contract_versions: &id099
       - v0.1.55
       wrong_audit_type: []
       results:
@@ -5597,22 +5605,22 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id083 {}
-      status_counts_closed: &id084 {}
+      status_counts: &id106 {}
+      status_counts_closed: &id107 {}
       last_evaluated: null
-      evaluator_commits: &id085 []
-      contract_versions: &id086 []
+      evaluator_commits: &id108 []
+      contract_versions: &id109 []
       wrong_audit_type: []
       results: []
     Scientific Presenter Agent:
       present: true
       index: false
       subjects: 0
-      status_counts: &id099 {}
-      status_counts_closed: &id100 {}
+      status_counts: &id130 {}
+      status_counts_closed: &id131 {}
       last_evaluated: null
-      evaluator_commits: &id101 []
-      contract_versions: &id102 []
+      evaluator_commits: &id132 []
+      contract_versions: &id133 []
       wrong_audit_type: []
       results: []
 - name: Binder_Selection_Model
@@ -5695,7 +5703,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 19
+      heartbeat_age_s: 67
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5814,7 +5822,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
         registered: true
-        heartbeat_age_s: 19
+        heartbeat_age_s: 67
         by_state:
           FAILED: 2
         failed_last_day: []
@@ -5888,7 +5896,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
         registered: true
-        heartbeat_age_s: 19
+        heartbeat_age_s: 67
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5983,7 +5991,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
         registered: true
-        heartbeat_age_s: 20
+        heartbeat_age_s: 67
         by_state:
           CANCELLED: 1
           COMPLETED: 3
@@ -6069,7 +6077,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
         registered: true
-        heartbeat_age_s: 20
+        heartbeat_age_s: 67
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6153,7 +6161,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
         registered: true
-        heartbeat_age_s: 20
+        heartbeat_age_s: 67
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6237,7 +6245,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
         registered: true
-        heartbeat_age_s: 20
+        heartbeat_age_s: 67
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6321,7 +6329,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
         registered: true
-        heartbeat_age_s: 20
+        heartbeat_age_s: 68
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6439,13 +6447,13 @@ projects:
       present: true
       index: true
       subjects: 4
-      status_counts: &id021
+      status_counts: &id025
         WARN: 4
-      status_counts_closed: &id022 {}
+      status_counts_closed: &id026 {}
       last_evaluated: 2026-10-15T18:13:05+0000
-      evaluator_commits: &id023
+      evaluator_commits: &id027
       - f6016e3ddc078c93a9dc469a70974097416eb2bc
-      contract_versions: &id024
+      contract_versions: &id028
       - v0.1.56
       wrong_audit_type: []
       results:
@@ -6485,15 +6493,15 @@ projects:
       present: true
       index: true
       subjects: 3
-      status_counts: &id037
+      status_counts: &id045
         PASS: 1
         FAIL: 1
         WARN: 1
-      status_counts_closed: &id038 {}
+      status_counts_closed: &id046 {}
       last_evaluated: 2026-10-15T18:10:09+0000
-      evaluator_commits: &id039
+      evaluator_commits: &id047
       - b4cf9ff11b51b5fb4b4bcb8984cac42ef5251de9
-      contract_versions: &id040
+      contract_versions: &id048
       - v0.1.56
       wrong_audit_type: []
       results:
@@ -6525,13 +6533,13 @@ projects:
       present: true
       index: true
       subjects: 2
-      status_counts: &id053
+      status_counts: &id065
         PASS: 2
-      status_counts_closed: &id054 {}
+      status_counts_closed: &id066 {}
       last_evaluated: 2026-10-15T17:50:00+0000
-      evaluator_commits: &id055
+      evaluator_commits: &id067
       - 5b3b6df11b9fa30583828544ad67f8d2deae0892
-      contract_versions: &id056
+      contract_versions: &id068
       - v0.1.56
       wrong_audit_type: []
       results:
@@ -6567,11 +6575,11 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id087 {}
-      status_counts_closed: &id088 {}
+      status_counts: &id110 {}
+      status_counts_closed: &id111 {}
       last_evaluated: null
-      evaluator_commits: &id089 []
-      contract_versions: &id090 []
+      evaluator_commits: &id112 []
+      contract_versions: &id113 []
       wrong_audit_type: []
       results: []
     Scientific Presenter Agent:
@@ -6617,10 +6625,10 @@ projects:
       own_repository: true
       holder: null
       folder: null
-      commit: 69df897375ab1e9edd572915ee89895a9c12c39c
-      describe: 69df897
-      committed_at: '2026-11-13T17:12:45-05:00'
-      subject: 'hess-raft: 1 file(s) under raft_run_designer'
+      commit: 550de97b9e3814e62ca3314fb8c6e34c18c6343d
+      describe: 550de97
+      committed_at: '2026-11-19T18:56:27-05:00'
+      subject: 'hess-analyst: 9 file(s) under analysis'
       uncommitted_changes: 1
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     files:
@@ -6654,7 +6662,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 23
+      heartbeat_age_s: 71
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6674,10 +6682,10 @@ projects:
         own_repository: false
         holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: analysis
-        commit: 78c458ab872dda19b70d2664631388368004cf95
+        commit: 550de97b9e3814e62ca3314fb8c6e34c18c6343d
         describe: null
-        committed_at: '2026-11-13T15:36:57-05:00'
-        subject: 'hess-analyst: 8 file(s) under analysis'
+        committed_at: '2026-11-19T18:56:27-05:00'
+        subject: 'hess-analyst: 9 file(s) under analysis'
         uncommitted_changes: 0
       workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/analysis
       files:
@@ -6766,6 +6774,7 @@ projects:
       - 2026-11-12_validate_project_resolves_sources_yaml_against_the_working_directory.md
       - 2026-11-13_licensed_netmhcpan_and_netchop_installs_so_the_dog_data_can_test_them.md
       - 2026-11-13_the_mhcflurry_install_and_every_lock_reading_step_broke_when_the_tool_store_moved.md
+      - 2026-11-19_the_mhcflurry_repair_is_still_wanted_and_the_scan_now_runs_round_the_broken_shebang.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -6775,12 +6784,13 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
         registered: true
-        heartbeat_age_s: 24
+        heartbeat_age_s: 72
         by_state:
-          FAILED: 7
-          CANCELLED: 3
-          COMPLETED: 51
+          FAILED: 9
+          CANCELLED: 22
+          COMPLETED: 76
           TIMEOUT: 1
+          OUT_OF_MEMORY: 1
         failed_last_day: []
         failed_by_cause: {}
         settings: false
@@ -6852,7 +6862,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
         registered: true
-        heartbeat_age_s: 24
+        heartbeat_age_s: 72
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6939,7 +6949,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
         registered: true
-        heartbeat_age_s: 24
+        heartbeat_age_s: 73
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7039,7 +7049,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
         registered: true
-        heartbeat_age_s: 25
+        heartbeat_age_s: 73
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7121,7 +7131,8 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open: []
+      inbox_open:
+      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
       outbox_open:
       - 2026-10-30_a_declared_input_has_no_way_to_be_marked_project_context_so_editing_a_document_fails_an_audit.md
       - 2026-10-30_nine_steps_currency_cannot_be_read_here_for_want_of_two_binds.md
@@ -7140,7 +7151,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
         registered: true
-        heartbeat_age_s: 25
+        heartbeat_age_s: 73
         by_state:
           FAILED: 1
           COMPLETED: 4
@@ -7244,7 +7255,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
         registered: true
-        heartbeat_age_s: 25
+        heartbeat_age_s: 73
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7331,7 +7342,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
         registered: true
-        heartbeat_age_s: 25
+        heartbeat_age_s: 74
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7417,7 +7428,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
         registered: true
-        heartbeat_age_s: 25
+        heartbeat_age_s: 74
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7502,7 +7513,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
         registered: true
-        heartbeat_age_s: 26
+        heartbeat_age_s: 74
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7589,7 +7600,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
         registered: true
-        heartbeat_age_s: 26
+        heartbeat_age_s: 74
         by_state:
           COMPLETED: 30
           FAILED: 1
@@ -7599,10 +7610,10 @@ projects:
   session: null
   workspace:
     artifacts:
-      manifests: 47
+      manifests: 48
       generated_in:
-        agent_r 0.1.17: 31
-        agent_r 0.1.14: 16
+        agent_r 0.1.17: 34
+        agent_r 0.1.14: 14
       software_records:
         agent_r 0.1.17:
         - 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
@@ -7611,8 +7622,8 @@ projects:
     figures:
       manifests: 7
       generated_in:
-        agent_r 0.1.14: 6
-        agent_r 0.1.17: 1
+        agent_r 0.1.14: 4
+        agent_r 0.1.17: 3
       software_records:
         agent_r 0.1.14:
         - 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
@@ -7621,23 +7632,23 @@ projects:
       manifest_sha256:
         F001: c9bc8b95fcffc785996fa1d369285145d07abf50239874ebc124e7a8a85caebf
         F002: 754a5e77a36fb634adae4f9ffc0460e84ffe2ee6d928b00b53833284bc185306
-        F003: ec3b66110a642096fac5aac20f01b814796e55d524added79f950f45eec7cafe
-        F004: 0f4ffb324af8fbba96f2b4cda8e7e0591b062d0f5396b1892638c36c14eea960
+        F003: 6a55d50098cd7bef3c665d3c620d41577084b55022e27c59d77e3b74a8ba054d
+        F004: 8b9984e7652413cc68890ca9e9f4b1859a4d55bcf51ac6dfe756f961ccffe559
         F005: 536420723be8131db3ad09aa3317b5c20edad0a50c7275098529d80f8e9a3d89
         F006: 6c72bbcc9ad1d4205f52feb135e3622d9432f86c6a3d8d54fa758d66a28d0023
-        F007: 43485b88569c1bd68d849fb25795dc25e4380860d78a32e584d677e8c1053b13
+        F007: f914e73c9fabe5c0d976783d603dd1357d9ccdaeb294af1b35d2d0b8336e5558
   claims:
     present: true
-    claims: 86
-    sha256: db9e0e9d7d3a3218d205fdec31d6d250ca912d575339980b88eb64fec14a2cf6
+    claims: 89
+    sha256: 076678cca3aa3773b5263fe565fd3a0f696e4f634a8eca750ac4468a818de2a1
     by_kind:
-      descriptive: 86
+      descriptive: 89
     by_status:
-      stated: 83
+      stated: 86
       superseded: 3
     by_importance:
       main: 49
-      supporting: 37
+      supporting: 40
     ids:
     - C001
     - C002
@@ -7725,6 +7736,9 @@ projects:
     - C084
     - C085
     - C086
+    - C087
+    - C088
+    - C089
     stated_ids:
     - C001
     - C002
@@ -7809,16 +7823,19 @@ projects:
     - C084
     - C085
     - C086
+    - C087
+    - C088
+    - C089
   audit_view:
     available: true
     tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
     claims_by_overall:
-      STALE: 35
+      STALE: 45
       FAIL: 19
-      WARN: 26
+      WARN: 18
       PASS: 4
       NOT_RUN: 1
-      not audited: 1
+      not audited: 2
     stale_results:
     - A001 (rationale)
     - A001 (reproducibility)
@@ -7892,6 +7909,8 @@ projects:
     - A029 (reproducibility)
     - A030 (rationale)
     - A030 (reproducibility)
+    - A032 (rationale)
+    - A032 (reproducibility)
     - A033 (rationale)
     - A033 (reproducibility)
     - A034 (rationale)
@@ -7902,6 +7921,9 @@ projects:
     - A042 (reproducibility)
     - A043 (rationale)
     - A044 (rationale)
+    - A044 (reproducibility)
+    - A045 (rationale)
+    - A045 (transformation)
     - A046 (rationale)
     - A046 (transformation)
     - F001 (figure)
@@ -7910,12 +7932,17 @@ projects:
     - F002 (rationale)
     - F003 (figure)
     - F003 (rationale)
+    - F003 (reproducibility)
     - F004 (figure)
     - F004 (rationale)
+    - F004 (reproducibility)
     - F005 (figure)
     - F005 (rationale)
     - F006 (figure)
     - F006 (rationale)
+    - F007 (figure)
+    - F007 (rationale)
+    - F007 (transformation)
     claims:
     - claim_id: C001
       importance: supporting
@@ -8423,19 +8450,19 @@ projects:
         figure: null
     - claim_id: C057
       importance: main
-      overall: WARN
+      overall: STALE
       audits:
-        rationale: PASS
-        reproducibility: WARN
+        rationale: STALE
+        reproducibility: STALE
         transformation: null
-        statistics: PASS
+        statistics: STALE
         figure: null
     - claim_id: C058
       importance: main
-      overall: WARN
+      overall: STALE
       audits:
         rationale: STALE
-        reproducibility: WARN
+        reproducibility: STALE
         transformation: null
         statistics: STALE
         figure: STALE
@@ -8477,10 +8504,10 @@ projects:
         figure: null
     - claim_id: C063
       importance: supporting
-      overall: WARN
+      overall: STALE
       audits:
         rationale: STALE
-        reproducibility: WARN
+        reproducibility: STALE
         transformation: null
         statistics: STALE
         figure: STALE
@@ -8626,53 +8653,53 @@ projects:
         rationale: STALE
         reproducibility: WARN
         transformation: null
-        statistics: PASS
+        statistics: STALE
         figure: null
     - claim_id: C080
       importance: supporting
-      overall: WARN
+      overall: STALE
       audits:
         rationale: STALE
-        reproducibility: WARN
+        reproducibility: STALE
         transformation: null
         statistics: null
         figure: null
     - claim_id: C081
       importance: supporting
-      overall: WARN
+      overall: STALE
       audits:
-        rationale: WARN
+        rationale: STALE
         reproducibility: null
-        transformation: WARN
-        statistics: PASS
-        figure: WARN
+        transformation: STALE
+        statistics: STALE
+        figure: STALE
     - claim_id: C082
       importance: supporting
-      overall: WARN
+      overall: STALE
       audits:
-        rationale: WARN
+        rationale: STALE
         reproducibility: null
-        transformation: WARN
-        statistics: PASS
-        figure: WARN
+        transformation: STALE
+        statistics: STALE
+        figure: STALE
     - claim_id: C083
       importance: supporting
-      overall: WARN
+      overall: STALE
       audits:
-        rationale: WARN
+        rationale: STALE
         reproducibility: null
-        transformation: WARN
-        statistics: PASS
-        figure: WARN
+        transformation: STALE
+        statistics: STALE
+        figure: STALE
     - claim_id: C084
       importance: supporting
-      overall: WARN
+      overall: STALE
       audits:
-        rationale: WARN
+        rationale: STALE
         reproducibility: null
-        transformation: WARN
-        statistics: PASS
-        figure: WARN
+        transformation: STALE
+        statistics: STALE
+        figure: STALE
     - claim_id: C085
       importance: supporting
       overall: STALE
@@ -8691,10 +8718,37 @@ projects:
         transformation: null
         statistics: null
         figure: null
+    - claim_id: C087
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C088
+      importance: supporting
+      overall: STALE
+      audits:
+        rationale: STALE
+        reproducibility: STALE
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C089
+      importance: supporting
+      overall: STALE
+      audits:
+        rationale: STALE
+        reproducibility: STALE
+        transformation: null
+        statistics: null
+        figure: STALE
   presentations:
     present: true
     decks: []
-  results_changed_at: '2026-11-13T15:36:57-05:00'
+  results_changed_at: '2026-11-19T18:56:27-05:00'
   skills_linked_not_selected:
   - analysis-methods
   - reader-clone
@@ -9147,16 +9201,16 @@ projects:
       present: true
       index: true
       subjects: 51
-      status_counts: &id025
+      status_counts: &id029
         FAIL: 4
         PASS: 13
         WARN: 34
-      status_counts_closed: &id026
+      status_counts_closed: &id030
         WARN: 2
       last_evaluated: 2026-10-23T16:05:48+0000
-      evaluator_commits: &id027
+      evaluator_commits: &id031
       - da58b7056641230992693c74ebcb3fd698033bb6
-      contract_versions: &id028
+      contract_versions: &id032
       - v0.1.58
       wrong_audit_type: []
       results:
@@ -9572,17 +9626,17 @@ projects:
       present: true
       index: true
       subjects: 31
-      status_counts: &id041
+      status_counts: &id049
         FAIL: 15
         PASS: 11
         WARN: 5
-      status_counts_closed: &id042 {}
+      status_counts_closed: &id050 {}
       last_evaluated: 2026-11-12T04:15:13+0000
-      evaluator_commits: &id043
+      evaluator_commits: &id051
       - b4cf9ff11b51b5fb4b4bcb8984cac42ef5251de9
       - eded03902d433ee3ee8e50e3668af997c6338b3a
       - fef2c76d8939cf0fc4d5266e4c3f682a9a41da90
-      contract_versions: &id044
+      contract_versions: &id052
       - v0.1.56
       - v0.1.58
       - v0.1.67
@@ -9840,19 +9894,19 @@ projects:
       present: true
       index: true
       subjects: 81
-      status_counts: &id057
+      status_counts: &id069
         PASS: 63
         FAIL: 15
         WARN: 2
         NOT_RUN: 1
-      status_counts_closed: &id058 {}
+      status_counts_closed: &id070 {}
       last_evaluated: 2026-11-12T04:08:04+0000
-      evaluator_commits: &id059
+      evaluator_commits: &id071
       - 48a47b58d427f7740a2667719ed1ca40de4f5b2c
       - 5b3b6df11b9fa30583828544ad67f8d2deae0892
       - 6526d5cf3f3744d36fc48396edf0c297c3a2a0b2
       - b2c3e2f1720efa46c178265e5da8927e5ce38d99
-      contract_versions: &id060
+      contract_versions: &id072
       - v0.1.56
       - v0.1.58
       - v0.1.67
@@ -10510,15 +10564,15 @@ projects:
       present: true
       index: true
       subjects: 7
-      status_counts: &id069
+      status_counts: &id085
         PASS: 6
         WARN: 1
-      status_counts_closed: &id070 {}
+      status_counts_closed: &id086 {}
       last_evaluated: 2026-11-12T04:08:11+0000
-      evaluator_commits: &id071
+      evaluator_commits: &id087
       - 9972a0763931aae3909adaed784982258c1bb7b9
       - c38ffc08841fec02e22a9fce06b4977694bd0dbd
-      contract_versions: &id072
+      contract_versions: &id088
       - v0.1.58
       - v0.1.67
       wrong_audit_type: []
@@ -10593,22 +10647,22 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id091 {}
-      status_counts_closed: &id092 {}
+      status_counts: &id114 {}
+      status_counts_closed: &id115 {}
       last_evaluated: null
-      evaluator_commits: &id093 []
-      contract_versions: &id094 []
+      evaluator_commits: &id116 []
+      contract_versions: &id117 []
       wrong_audit_type: []
       results: []
     Scientific Presenter Agent:
       present: true
       index: false
       subjects: 0
-      status_counts: &id103 {}
-      status_counts_closed: &id104 {}
+      status_counts: &id134 {}
+      status_counts_closed: &id135 {}
       last_evaluated: null
-      evaluator_commits: &id105 []
-      contract_versions: &id106 []
+      evaluator_commits: &id136 []
+      contract_versions: &id137 []
       wrong_audit_type: []
       results: []
 - name: Dotti_B7H3CART_2026
@@ -10693,7 +10747,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 61
+      heartbeat_age_s: 33
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10806,7 +10860,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
         registered: true
-        heartbeat_age_s: 61
+        heartbeat_age_s: 33
         by_state:
           FAILED: 20
           COMPLETED: 77
@@ -10885,7 +10939,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 34
         by_state:
           COMPLETED: 6
           CANCELLED: 1
@@ -10977,7 +11031,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 34
         by_state:
           CANCELLED: 2
           COMPLETED: 9
@@ -11084,7 +11138,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 34
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11169,7 +11223,8 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open: []
+      inbox_open:
+      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
       outbox_open:
       - 2026-11-04_forwarded_figure_fidelity_auditor_library_has_no_git_history.md
       - 2026-11-04_forwarded_rationale_this_agents_library_is_in_no_git_history.md
@@ -11193,7 +11248,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
         registered: true
-        heartbeat_age_s: 62
+        heartbeat_age_s: 34
         by_state:
           COMPLETED: 3
         failed_last_day: []
@@ -11295,7 +11350,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
         registered: true
-        heartbeat_age_s: 63
+        heartbeat_age_s: 35
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11382,7 +11437,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
         registered: true
-        heartbeat_age_s: 63
+        heartbeat_age_s: 35
         by_state:
           COMPLETED: 9
           CANCELLED: 1
@@ -11472,7 +11527,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
         registered: true
-        heartbeat_age_s: 63
+        heartbeat_age_s: 35
         by_state:
           COMPLETED: 16
           FAILED: 2
@@ -11564,7 +11619,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
         registered: true
-        heartbeat_age_s: 63
+        heartbeat_age_s: 35
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11649,7 +11704,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
         registered: true
-        heartbeat_age_s: 64
+        heartbeat_age_s: 36
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11738,7 +11793,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
         registered: true
-        heartbeat_age_s: 64
+        heartbeat_age_s: 36
         by_state:
           COMPLETED: 82
           FAILED: 9
@@ -12451,17 +12506,17 @@ projects:
       present: true
       index: true
       subjects: 24
-      status_counts: &id029
+      status_counts: &id033
         PASS: 6
         WARN: 18
-      status_counts_closed: &id030 {}
+      status_counts_closed: &id034 {}
       last_evaluated: 2026-11-04T18:25:37+0000
-      evaluator_commits: &id031
+      evaluator_commits: &id035
       - 13eba04df4440b95001952f3fd261225ea0882c5
       - 773f072d599125e5464ab19832240dcb373dade0
       - 9c16ab872e008ae86ae1d41a6a3da07f85946e03
       - bf160526f18f8105f12bafcd1af83fa250a733b2
-      contract_versions: &id032
+      contract_versions: &id036
       - v0.1.61
       - v0.1.67
       wrong_audit_type: []
@@ -12662,18 +12717,18 @@ projects:
       present: true
       index: true
       subjects: 23
-      status_counts: &id045
+      status_counts: &id053
         PASS: 13
         WARN: 10
-      status_counts_closed: &id046 {}
+      status_counts_closed: &id054 {}
       last_evaluated: 2026-11-04T18:24:32+0000
-      evaluator_commits: &id047
+      evaluator_commits: &id055
       - 17196d9923f3c1d8306c305b72071876fc240b5c
       - 5d6af88ec409440fbed4149c9fd150c9155a92f9
       - 773f072d599125e5464ab19832240dcb373dade0
       - 784bf6f13a46d4aa77a7cb106f9510cd8b2cf838
       - 7a3a07e964dd2189511adb5fd8183fc2e5038086
-      contract_versions: &id048
+      contract_versions: &id056
       - v0.1.61
       - v0.1.67
       wrong_audit_type: []
@@ -12866,15 +12921,15 @@ projects:
       present: true
       index: true
       subjects: 13
-      status_counts: &id061
+      status_counts: &id073
         PASS: 12
         WARN: 1
-      status_counts_closed: &id062 {}
+      status_counts_closed: &id074 {}
       last_evaluated: 2026-11-04T18:20:56+0000
-      evaluator_commits: &id063
+      evaluator_commits: &id075
       - 773f072d599125e5464ab19832240dcb373dade0
       - caaa698bbc6340cb182eb64f869f9c56ed9d14f6
-      contract_versions: &id064
+      contract_versions: &id076
       - v0.1.67
       wrong_audit_type: []
       results:
@@ -12986,15 +13041,15 @@ projects:
       present: true
       index: true
       subjects: 8
-      status_counts: &id073
+      status_counts: &id089
         WARN: 7
         PASS: 1
-      status_counts_closed: &id074 {}
+      status_counts_closed: &id090 {}
       last_evaluated: 2026-11-04T18:22:29+0000
-      evaluator_commits: &id075
+      evaluator_commits: &id091
       - 773f072d599125e5464ab19832240dcb373dade0
       - e9615aa7891bcca02cd9c9ea5eefc30bd6d292ef
-      contract_versions: &id076
+      contract_versions: &id092
       - v0.1.67
       wrong_audit_type: []
       results:
@@ -13066,7 +13121,7 @@ projects:
       present: true
       index: true
       subjects: 9
-      status_counts: &id080
+      status_counts: &id100
         inconsistent: 1
         consistent: 4
         unclear: 4
@@ -13080,9 +13135,9 @@ projects:
       - C009
       claims_gone: []
       last_evaluated: 2026-10-29T02:40:47+0000
-      evaluator_commits: &id081
+      evaluator_commits: &id101
       - 3c54aafefd4f0982691b00f521dd8722cf3b67e0
-      contract_versions: &id082
+      contract_versions: &id102
       - v0.1.61
       wrong_audit_type: []
       results:
@@ -13108,22 +13163,1943 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id095 {}
-      status_counts_closed: &id096 {}
+      status_counts: &id118 {}
+      status_counts_closed: &id119 {}
       last_evaluated: null
-      evaluator_commits: &id097 []
-      contract_versions: &id098 []
+      evaluator_commits: &id120 []
+      contract_versions: &id121 []
       wrong_audit_type: []
       results: []
     Scientific Presenter Agent:
       present: true
       index: false
       subjects: 0
-      status_counts: &id107 {}
-      status_counts_closed: &id108 {}
+      status_counts: &id138 {}
+      status_counts_closed: &id139 {}
       last_evaluated: null
-      evaluator_commits: &id109 []
-      contract_versions: &id110 []
+      evaluator_commits: &id140 []
+      contract_versions: &id141 []
+      wrong_audit_type: []
+      results: []
+- name: SITC
+  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+  status: active
+  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+  mounted: true
+  audits_held: true
+  lock:
+    contract:
+      pinned: false
+      reads_newest_release: true
+      version: v0.1.67
+    image:
+      pinned: true
+      version: v0.1.21
+      commit: null
+      worktree_present: true
+      commit_matches_worktree: null
+      name: agent_r
+      file: agent_r.sif
+      software_sha256: 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
+      built: true
+    jobs:
+      pinned: false
+    skills:
+      selected:
+      - update-changelog
+      - update-readme
+      - write-commit-message
+      - scientific-slide-refinement
+      - communication-style
+      - scientific-writing
+      - instruction-file-maintenance
+      - download-provenance
+  shape: one-folder-per-agent
+  setup:
+    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    exists: true
+    empty: false
+    git:
+      repository: false
+    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    files:
+      .allow_agent_work: true
+      README.md: true
+      .gitignore: true
+      agent_registry.yaml: true
+    gitignore_missing: []
+    rule_file: false
+    skill_imports:
+      imports: []
+      imports_by_path: []
+      broken: []
+      style_skill: false
+      rule_tiers: []
+      style_skill_linked: false
+      style_skill_reached: false
+    skills: {}
+    session_start_hook:
+      present: false
+      reads_inbox: false
+      lists_outboxes: false
+    inbox_open: []
+    outbox_open: []
+    inbox_present: null
+    outbox_present: null
+    prompt_suggestions_on: []
+    guard_warnings: []
+    guard_warnings_at: null
+    jobs:
+      present: false
+  agents:
+    analysis:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - scientific-writing
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        download-provenance:
+          present: true
+          link: true
+          target: /skills/core/download-provenance
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-slide-refinement:
+          present: true
+          link: true
+          target: /skills/presentation/scientific-slide-refinement
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        update-changelog:
+          present: true
+          link: true
+          target: /skills/core/update-changelog
+          resolves: true
+        update-readme:
+          present: true
+          link: true
+          target: /skills/core/update-readme
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open:
+      - 2026-11-25_standard_signatures_second_step_the_twenty_standard_scores.md
+      outbox_open:
+      - 2026-11-24_scores_item_and_shared_helper.md
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    communicator:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    figure_fidelity:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    gamer:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    presenter:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - scientific-writing
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        presentation-citations:
+          present: true
+          link: true
+          target: /skills/presentation/presentation-citations
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-figure-assembly:
+          present: true
+          link: true
+          target: /skills/presentation/scientific-figure-assembly
+          resolves: true
+        scientific-presentation:
+          present: true
+          link: true
+          target: /skills/presentation/scientific-presentation
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    project_manager:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        project-cheatsheet:
+          present: true
+          link: true
+          target: /skills/core/project-cheatsheet
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        schedule-gantt-chart:
+          present: true
+          link: true
+          target: /skills/core/schedule-gantt-chart
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open:
+      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      outbox_open:
+      - 2026-11-24_register_sitc_in_the_job_system_for_the_second_family.md
+      - 2026-11-25_no_shared_contract_helper_for_the_analysis_agent.md
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    rationale:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    reproducibility:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    science_context:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    statistics:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    transformation_fidelity:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: false
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+  session: null
+  workspace:
+    artifacts:
+      manifests: 6
+      generated_in:
+        agent_r v0.1.21: 6
+      software_records:
+        agent_r v0.1.21:
+        - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
+    figures:
+      manifests: 0
+      generated_in: {}
+      software_records: {}
+      manifest_sha256: {}
+  claims:
+    present: false
+  audit_view:
+    available: true
+    tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
+    claims_by_overall: {}
+    stale_results: []
+    claims: []
+  presentations:
+    present: false
+  results_changed_at: null
+  skills_linked_not_selected:
+  - reader-clone
+  - session-checkouts
+  - session-digest
+  skills_selected_not_linked: []
+  audits:
+    Rationale Audit:
+      present: false
+    Reproducibility Audit:
+      present: false
+    Transformation Fidelity Audit:
+      present: false
+    Statistical Validation Audit:
+      present: false
+    Figure Fidelity Audit:
+      present: false
+    Scientific Context Review:
+      present: false
+      subjects: 0
+      status_counts: {}
+      last_evaluated: null
+      unreadable: null
+      evaluator_commits: []
+      contract_versions: []
+      wrong_audit_type: []
+      results: []
+    Project Manager Agent:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id122 {}
+      status_counts_closed: &id123 {}
+      last_evaluated: null
+      evaluator_commits: &id124 []
+      contract_versions: &id125 []
+      wrong_audit_type: []
+      results: []
+    Scientific Presenter Agent:
+      present: false
+- name: CDR3_Motif_Signatures
+  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+  status: active
+  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+  mounted: true
+  audits_held: true
+  lock:
+    contract:
+      pinned: false
+      reads_newest_release: true
+      version: v0.1.67
+    image:
+      pinned: true
+      version: v0.1.21
+      commit: null
+      worktree_present: true
+      commit_matches_worktree: null
+      name: agent_r
+      file: agent_r.sif
+      software_sha256: 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
+      built: true
+    jobs:
+      pinned: false
+    skills:
+      selected:
+      - update-changelog
+      - update-readme
+      - write-commit-message
+      - scientific-slide-refinement
+      - communication-style
+      - scientific-writing
+      - instruction-file-maintenance
+      - download-provenance
+  shape: one-folder-per-agent
+  setup:
+    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    exists: true
+    empty: false
+    git:
+      repository: false
+    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    files:
+      .allow_agent_work: true
+      README.md: true
+      .gitignore: true
+      agent_registry.yaml: true
+    gitignore_missing: []
+    rule_file: false
+    skill_imports:
+      imports: []
+      imports_by_path: []
+      broken: []
+      style_skill: false
+      rule_tiers: []
+      style_skill_linked: false
+      style_skill_reached: false
+    skills: {}
+    session_start_hook:
+      present: false
+      reads_inbox: false
+      lists_outboxes: false
+    inbox_open: []
+    outbox_open: []
+    inbox_present: null
+    outbox_present: null
+    prompt_suggestions_on: []
+    guard_warnings: []
+    guard_warnings_at: null
+    jobs:
+      present: false
+  agents:
+    analysis:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - scientific-writing
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        download-provenance:
+          present: true
+          link: true
+          target: /skills/core/download-provenance
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-slide-refinement:
+          present: true
+          link: true
+          target: /skills/presentation/scientific-slide-refinement
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        update-changelog:
+          present: true
+          link: true
+          target: /skills/core/update-changelog
+          resolves: true
+        update-readme:
+          present: true
+          link: true
+          target: /skills/core/update-readme
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open:
+      - 2026-11-25_answer_cdr3-4_keep_every_clone.md
+      outbox_open:
+      - 2026-11-25_mount_BCR_and_PanImmune_Trees.md
+      - 2026-11-25_programs_missing_for_the_chain.md
+      - 2026-11-25_project_rules_that_do_not_match_the_files.md
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    communicator:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    figure_fidelity:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    gamer:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    presenter:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - scientific-writing
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        presentation-citations:
+          present: true
+          link: true
+          target: /skills/presentation/presentation-citations
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-figure-assembly:
+          present: true
+          link: true
+          target: /skills/presentation/scientific-figure-assembly
+          resolves: true
+        scientific-presentation:
+          present: true
+          link: true
+          target: /skills/presentation/scientific-presentation
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    project_manager:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        project-cheatsheet:
+          present: true
+          link: true
+          target: /skills/core/project-cheatsheet
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        schedule-gantt-chart:
+          present: true
+          link: true
+          target: /skills/core/schedule-gantt-chart
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    rationale:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    reproducibility:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    science_context:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    statistics:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    transformation_fidelity:
+      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
+      exists: true
+      empty: false
+      git:
+        repository: false
+      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - evaluator-conventions
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        evaluator-conventions:
+          present: true
+          link: true
+          target: /skills/core/evaluator-conventions
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+  session: null
+  workspace:
+    artifacts:
+      manifests: 0
+      generated_in: {}
+      software_records: {}
+    figures:
+      manifests: 0
+      generated_in: {}
+      software_records: {}
+      manifest_sha256: {}
+  claims:
+    present: false
+  audit_view:
+    available: true
+    tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
+    claims_by_overall: {}
+    stale_results: []
+    claims: []
+  presentations:
+    present: true
+    decks: []
+  results_changed_at: null
+  skills_linked_not_selected:
+  - reader-clone
+  - session-checkouts
+  - session-digest
+  skills_selected_not_linked: []
+  audits:
+    Rationale Audit:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id017 {}
+      status_counts_closed: &id018 {}
+      last_evaluated: null
+      evaluator_commits: &id019 []
+      contract_versions: &id020 []
+      wrong_audit_type: []
+      results: []
+    Reproducibility Audit:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id037 {}
+      status_counts_closed: &id038 {}
+      last_evaluated: null
+      evaluator_commits: &id039 []
+      contract_versions: &id040 []
+      wrong_audit_type: []
+      results: []
+    Transformation Fidelity Audit:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id057 {}
+      status_counts_closed: &id058 {}
+      last_evaluated: null
+      evaluator_commits: &id059 []
+      contract_versions: &id060 []
+      wrong_audit_type: []
+      results: []
+    Statistical Validation Audit:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id077 {}
+      status_counts_closed: &id078 {}
+      last_evaluated: null
+      evaluator_commits: &id079 []
+      contract_versions: &id080 []
+      wrong_audit_type: []
+      results: []
+    Figure Fidelity Audit:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id093 {}
+      status_counts_closed: &id094 {}
+      last_evaluated: null
+      evaluator_commits: &id095 []
+      contract_versions: &id096 []
+      wrong_audit_type: []
+      results: []
+    Scientific Context Review:
+      present: true
+      subjects: 0
+      status_counts: &id103 {}
+      last_evaluated: null
+      unreadable: null
+      evaluator_commits: &id104 []
+      contract_versions: &id105 []
+      wrong_audit_type: []
+      results: []
+    Project Manager Agent:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id126 {}
+      status_counts_closed: &id127 {}
+      last_evaluated: null
+      evaluator_commits: &id128 []
+      contract_versions: &id129 []
+      wrong_audit_type: []
+      results: []
+    Scientific Presenter Agent:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id142 {}
+      status_counts_closed: &id143 {}
+      last_evaluated: null
+      evaluator_commits: &id144 []
+      contract_versions: &id145 []
       wrong_audit_type: []
       results: []
 loki_copies: []
@@ -13144,6 +15120,12 @@ components:
   - project: Dotti_B7H3CART_2026
     mounted: true
     exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
+    mounted: true
+    exists: true
   in_tree: true
   setup:
     path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis
@@ -13154,11 +15136,10 @@ components:
       own_repository: false
       holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: analysis
-      commit: 48b1574bb5976140560c30c09f3487fc93a6eb7d
+      commit: 5b8d50020c5a0d5dc12c8af323372e466754ae4d
       describe: null
-      committed_at: '2026-11-11T20:08:00-05:00'
-      subject: A deliberately unpinned resource is not a version mismatch, and a batch step names its script from the agent's
-        folder
+      committed_at: '2026-11-19T11:41:01-05:00'
+      subject: The analysis agent writes the shortest code that does the work, and runs a step's independent pieces in parallel
       uncommitted_changes: 0
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis
     files:
@@ -13206,6 +15187,12 @@ components:
   - project: Dotti_B7H3CART_2026
     mounted: true
     exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
+    mounted: true
+    exists: true
   in_tree: true
   setup:
     path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/rationale
@@ -13251,7 +15238,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 1
+      heartbeat_age_s: 50
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -13293,6 +15280,14 @@ components:
       evaluator_commits: *id015
       contract_versions: *id016
       at_current_commit: false
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id017
+      status_counts_closed: *id018
+      last_evaluated: null
+      evaluator_commits: *id019
+      contract_versions: *id020
+      at_current_commit: null
 - name: Reproducibility Audit
   kind: audit
   agent: reproducibility
@@ -13307,6 +15302,12 @@ components:
     mounted: true
     exists: true
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13354,7 +15355,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 2
+      heartbeat_age_s: 50
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -13369,36 +15370,44 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 67
-      status_counts: *id017
-      status_counts_closed: *id018
-      last_evaluated: 2026-10-31T02:48:12+0000
-      evaluator_commits: *id019
-      contract_versions: *id020
-      at_current_commit: false
-    Binder_Selection_Model:
-      subjects: 4
       status_counts: *id021
       status_counts_closed: *id022
-      last_evaluated: 2026-10-15T18:13:05+0000
+      last_evaluated: 2026-10-31T02:48:12+0000
       evaluator_commits: *id023
       contract_versions: *id024
       at_current_commit: false
-    Hess_DH82_Neoantigen_2026:
-      subjects: 51
+    Binder_Selection_Model:
+      subjects: 4
       status_counts: *id025
       status_counts_closed: *id026
-      last_evaluated: 2026-10-23T16:05:48+0000
+      last_evaluated: 2026-10-15T18:13:05+0000
       evaluator_commits: *id027
       contract_versions: *id028
       at_current_commit: false
-    Dotti_B7H3CART_2026:
-      subjects: 24
+    Hess_DH82_Neoantigen_2026:
+      subjects: 51
       status_counts: *id029
       status_counts_closed: *id030
-      last_evaluated: 2026-11-04T18:25:37+0000
+      last_evaluated: 2026-10-23T16:05:48+0000
       evaluator_commits: *id031
       contract_versions: *id032
       at_current_commit: false
+    Dotti_B7H3CART_2026:
+      subjects: 24
+      status_counts: *id033
+      status_counts_closed: *id034
+      last_evaluated: 2026-11-04T18:25:37+0000
+      evaluator_commits: *id035
+      contract_versions: *id036
+      at_current_commit: false
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id037
+      status_counts_closed: *id038
+      last_evaluated: null
+      evaluator_commits: *id039
+      contract_versions: *id040
+      at_current_commit: null
 - name: Transformation Fidelity Audit
   kind: audit
   agent: transformation_fidelity
@@ -13413,6 +15422,12 @@ components:
     mounted: true
     exists: true
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13460,7 +15475,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 3
+      heartbeat_age_s: 52
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -13475,36 +15490,44 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 66
-      status_counts: *id033
-      status_counts_closed: *id034
-      last_evaluated: 2026-11-05T18:35:00+0000
-      evaluator_commits: *id035
-      contract_versions: *id036
-      at_current_commit: false
-    Binder_Selection_Model:
-      subjects: 3
-      status_counts: *id037
-      status_counts_closed: *id038
-      last_evaluated: 2026-10-15T18:10:09+0000
-      evaluator_commits: *id039
-      contract_versions: *id040
-      at_current_commit: false
-    Hess_DH82_Neoantigen_2026:
-      subjects: 31
       status_counts: *id041
       status_counts_closed: *id042
-      last_evaluated: 2026-11-12T04:15:13+0000
+      last_evaluated: 2026-11-05T18:35:00+0000
       evaluator_commits: *id043
       contract_versions: *id044
       at_current_commit: false
-    Dotti_B7H3CART_2026:
-      subjects: 23
+    Binder_Selection_Model:
+      subjects: 3
       status_counts: *id045
       status_counts_closed: *id046
-      last_evaluated: 2026-11-04T18:24:32+0000
+      last_evaluated: 2026-10-15T18:10:09+0000
       evaluator_commits: *id047
       contract_versions: *id048
       at_current_commit: false
+    Hess_DH82_Neoantigen_2026:
+      subjects: 31
+      status_counts: *id049
+      status_counts_closed: *id050
+      last_evaluated: 2026-11-12T04:15:13+0000
+      evaluator_commits: *id051
+      contract_versions: *id052
+      at_current_commit: false
+    Dotti_B7H3CART_2026:
+      subjects: 23
+      status_counts: *id053
+      status_counts_closed: *id054
+      last_evaluated: 2026-11-04T18:24:32+0000
+      evaluator_commits: *id055
+      contract_versions: *id056
+      at_current_commit: false
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id057
+      status_counts_closed: *id058
+      last_evaluated: null
+      evaluator_commits: *id059
+      contract_versions: *id060
+      at_current_commit: null
 - name: Statistical Validation Audit
   kind: audit
   agent: statistics
@@ -13519,6 +15542,12 @@ components:
     mounted: true
     exists: true
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13566,7 +15595,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 8
+      heartbeat_age_s: 57
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -13580,36 +15609,44 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 46
-      status_counts: *id049
-      status_counts_closed: *id050
-      last_evaluated: 2026-10-30T18:12:58+0000
-      evaluator_commits: *id051
-      contract_versions: *id052
-      at_current_commit: false
-    Binder_Selection_Model:
-      subjects: 2
-      status_counts: *id053
-      status_counts_closed: *id054
-      last_evaluated: 2026-10-15T17:50:00+0000
-      evaluator_commits: *id055
-      contract_versions: *id056
-      at_current_commit: false
-    Hess_DH82_Neoantigen_2026:
-      subjects: 81
-      status_counts: *id057
-      status_counts_closed: *id058
-      last_evaluated: 2026-11-12T04:08:04+0000
-      evaluator_commits: *id059
-      contract_versions: *id060
-      at_current_commit: false
-    Dotti_B7H3CART_2026:
-      subjects: 13
       status_counts: *id061
       status_counts_closed: *id062
-      last_evaluated: 2026-11-04T18:20:56+0000
+      last_evaluated: 2026-10-30T18:12:58+0000
       evaluator_commits: *id063
       contract_versions: *id064
       at_current_commit: false
+    Binder_Selection_Model:
+      subjects: 2
+      status_counts: *id065
+      status_counts_closed: *id066
+      last_evaluated: 2026-10-15T17:50:00+0000
+      evaluator_commits: *id067
+      contract_versions: *id068
+      at_current_commit: false
+    Hess_DH82_Neoantigen_2026:
+      subjects: 81
+      status_counts: *id069
+      status_counts_closed: *id070
+      last_evaluated: 2026-11-12T04:08:04+0000
+      evaluator_commits: *id071
+      contract_versions: *id072
+      at_current_commit: false
+    Dotti_B7H3CART_2026:
+      subjects: 13
+      status_counts: *id073
+      status_counts_closed: *id074
+      last_evaluated: 2026-11-04T18:20:56+0000
+      evaluator_commits: *id075
+      contract_versions: *id076
+      at_current_commit: false
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id077
+      status_counts_closed: *id078
+      last_evaluated: null
+      evaluator_commits: *id079
+      contract_versions: *id080
+      at_current_commit: null
 - name: Figure Fidelity Audit
   kind: audit
   agent: figure_fidelity
@@ -13624,6 +15661,12 @@ components:
     mounted: true
     exists: true
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13671,7 +15714,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 10
+      heartbeat_age_s: 59
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -13683,28 +15726,36 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 32
-      status_counts: *id065
-      status_counts_closed: *id066
+      status_counts: *id081
+      status_counts_closed: *id082
       last_evaluated: 2026-10-30T19:43:53+0000
-      evaluator_commits: *id067
-      contract_versions: *id068
+      evaluator_commits: *id083
+      contract_versions: *id084
       at_current_commit: false
     Hess_DH82_Neoantigen_2026:
       subjects: 7
-      status_counts: *id069
-      status_counts_closed: *id070
+      status_counts: *id085
+      status_counts_closed: *id086
       last_evaluated: 2026-11-12T04:08:11+0000
-      evaluator_commits: *id071
-      contract_versions: *id072
+      evaluator_commits: *id087
+      contract_versions: *id088
       at_current_commit: false
     Dotti_B7H3CART_2026:
       subjects: 8
-      status_counts: *id073
-      status_counts_closed: *id074
+      status_counts: *id089
+      status_counts_closed: *id090
       last_evaluated: 2026-11-04T18:22:29+0000
-      evaluator_commits: *id075
-      contract_versions: *id076
+      evaluator_commits: *id091
+      contract_versions: *id092
       at_current_commit: false
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id093
+      status_counts_closed: *id094
+      last_evaluated: null
+      evaluator_commits: *id095
+      contract_versions: *id096
+      at_current_commit: null
 - name: Scientific Context Review
   kind: review
   agent: science_context
@@ -13719,6 +15770,12 @@ components:
     mounted: true
     exists: false
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13769,20 +15826,28 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 46
-      status_counts: *id077
+      status_counts: *id097
       status_counts_closed: null
       last_evaluated: 2026-10-14T20:11:06+0000
-      evaluator_commits: *id078
-      contract_versions: *id079
+      evaluator_commits: *id098
+      contract_versions: *id099
       at_current_commit: false
     Dotti_B7H3CART_2026:
       subjects: 9
-      status_counts: *id080
+      status_counts: *id100
       status_counts_closed: null
       last_evaluated: 2026-10-29T02:40:47+0000
-      evaluator_commits: *id081
-      contract_versions: *id082
+      evaluator_commits: *id101
+      contract_versions: *id102
       at_current_commit: false
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id103
+      status_counts_closed: null
+      last_evaluated: null
+      evaluator_commits: *id104
+      contract_versions: *id105
+      at_current_commit: null
 - name: Project Manager Agent
   kind: management
   agent: project_manager
@@ -13797,6 +15862,12 @@ components:
     mounted: true
     exists: true
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13847,35 +15918,51 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 0
-      status_counts: *id083
-      status_counts_closed: *id084
+      status_counts: *id106
+      status_counts_closed: *id107
       last_evaluated: null
-      evaluator_commits: *id085
-      contract_versions: *id086
+      evaluator_commits: *id108
+      contract_versions: *id109
       at_current_commit: null
     Binder_Selection_Model:
       subjects: 0
-      status_counts: *id087
-      status_counts_closed: *id088
+      status_counts: *id110
+      status_counts_closed: *id111
       last_evaluated: null
-      evaluator_commits: *id089
-      contract_versions: *id090
+      evaluator_commits: *id112
+      contract_versions: *id113
       at_current_commit: null
     Hess_DH82_Neoantigen_2026:
       subjects: 0
-      status_counts: *id091
-      status_counts_closed: *id092
+      status_counts: *id114
+      status_counts_closed: *id115
       last_evaluated: null
-      evaluator_commits: *id093
-      contract_versions: *id094
+      evaluator_commits: *id116
+      contract_versions: *id117
       at_current_commit: null
     Dotti_B7H3CART_2026:
       subjects: 0
-      status_counts: *id095
-      status_counts_closed: *id096
+      status_counts: *id118
+      status_counts_closed: *id119
       last_evaluated: null
-      evaluator_commits: *id097
-      contract_versions: *id098
+      evaluator_commits: *id120
+      contract_versions: *id121
+      at_current_commit: null
+    SITC:
+      subjects: 0
+      status_counts: *id122
+      status_counts_closed: *id123
+      last_evaluated: null
+      evaluator_commits: *id124
+      contract_versions: *id125
+      at_current_commit: null
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id126
+      status_counts_closed: *id127
+      last_evaluated: null
+      evaluator_commits: *id128
+      contract_versions: *id129
       at_current_commit: null
 - name: Scientific Presenter Agent
   kind: presentation
@@ -13891,6 +15978,12 @@ components:
     mounted: true
     exists: true
   - project: Dotti_B7H3CART_2026
+    mounted: true
+    exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
     mounted: true
     exists: true
   in_tree: true
@@ -13938,7 +16031,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 10
+      heartbeat_age_s: 60
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -13951,27 +16044,35 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 0
-      status_counts: *id099
-      status_counts_closed: *id100
+      status_counts: *id130
+      status_counts_closed: *id131
       last_evaluated: null
-      evaluator_commits: *id101
-      contract_versions: *id102
+      evaluator_commits: *id132
+      contract_versions: *id133
       at_current_commit: null
     Hess_DH82_Neoantigen_2026:
       subjects: 0
-      status_counts: *id103
-      status_counts_closed: *id104
+      status_counts: *id134
+      status_counts_closed: *id135
       last_evaluated: null
-      evaluator_commits: *id105
-      contract_versions: *id106
+      evaluator_commits: *id136
+      contract_versions: *id137
       at_current_commit: null
     Dotti_B7H3CART_2026:
       subjects: 0
-      status_counts: *id107
-      status_counts_closed: *id108
+      status_counts: *id138
+      status_counts_closed: *id139
       last_evaluated: null
-      evaluator_commits: *id109
-      contract_versions: *id110
+      evaluator_commits: *id140
+      contract_versions: *id141
+      at_current_commit: null
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id142
+      status_counts_closed: *id143
+      last_evaluated: null
+      evaluator_commits: *id144
+      contract_versions: *id145
       at_current_commit: null
 - name: RAFT Run Designer
   kind: workflow
@@ -13989,6 +16090,12 @@ components:
   - project: Dotti_B7H3CART_2026
     mounted: true
     exists: true
+  - project: SITC
+    mounted: true
+    exists: false
+  - project: CDR3_Motif_Signatures
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/raft_run_designer
@@ -14139,7 +16246,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 28625.4
+    minutes_ago: 41414.9
     live: false
     status: busy
     session: 6e55f2ab
@@ -14159,6 +16266,12 @@ components:
   - project: Dotti_B7H3CART_2026
     mounted: true
     exists: false
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
+    mounted: true
+    exists: true
   exists: true
 - name: Loki
   kind: adversarial
@@ -14239,7 +16352,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 10
+      heartbeat_age_s: 60
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -14324,7 +16437,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 12
+      heartbeat_age_s: 61
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -14429,6 +16542,12 @@ components:
   - project: Dotti_B7H3CART_2026
     mounted: true
     exists: true
+  - project: SITC
+    mounted: true
+    exists: true
+  - project: CDR3_Motif_Signatures
+    mounted: true
+    exists: true
   in_tree: true
   setup:
     path: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/communicator
@@ -14486,11 +16605,11 @@ components:
       own_repository: true
       holder: null
       folder: null
-      commit: dc62c179af1f116be88b69fa37570043d3a919b2
-      describe: jobs-v0.2.103-15-gdc62c17
-      committed_at: '2026-11-16T10:25:21-05:00'
-      subject: Regenerate the state after narrowing the machine-folder bind
-      uncommitted_changes: 4
+      commit: b0b6b31f3b833a7f2d8ce5624be7f3d3462f19e4
+      describe: jobs-v0.2.103-18-gb0b6b31
+      committed_at: '2026-11-16T10:54:27-05:00'
+      subject: Digest the two undigested sessions and this one
+      uncommitted_changes: 46
     workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
@@ -14554,6 +16673,7 @@ components:
     - 2026-11-12_the_cheatsheet_the_mac_writes_is_a_web_page_not_a_pdf.md
     - 2026-11-12_the_gamer_s_rule_file_names_a_folder_it_does_not_have_and_no.md
     - 2026-11-12_write_this_machine_s_meta_agent_cheatsheet_the_page_the_user.md
+    - 2026-11-16_save_the_outline_format_preference_as_a_memory.md
     outbox_open: []
     inbox_present: null
     outbox_present: null
@@ -14567,7 +16687,7 @@ components:
 sessions:
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 28625.4
+  minutes_ago: 41414.9
   live: false
   status: busy
   session: 6e55f2ab
@@ -14657,9 +16777,10 @@ findings:
   An input declared so that a folder is inventoried completely, rather than because a computation read it'
 - 'contract: 22 file(s) in the source folder that release v0.1.67 does not carry: .allow_agent_work, .copied_from, .gitignore,
   CHANGELOG.md, README.md, and 17 more'
-- 'image: 14 file(s) in the source folder that release v0.1.21 does not carry: .allow_agent_work, .copied_from, .dockerignore,
-  Dockerfile, README.md, and 9 more'
-- 'jobs: 3 file(s) in the source folder that release v0.2.103 does not carry: CHANGELOG.md, README.md, broker.py'
+- 'image: 15 file(s) in the source folder that release v0.1.21 does not carry: .allow_agent_work, .copied_from, .dockerignore,
+  Dockerfile, README.md, and 10 more'
+- 'jobs: 7 file(s) in the source folder that release v0.2.103 does not carry: CHANGELOG.md, README.md, VERSION, broker.py,
+  tests/test_images_release.py, and 2 more'
 - 'jobs v0.2.102: 642 uncommitted change(s) in a versioned worktree'
 - 'jobs v0.2.103: 667 uncommitted change(s) in a versioned worktree'
 - 'software/agent_analysis_r: 1 item(s) held for the next release, in repo/CHANGELOG.md under Unreleased: Every number this
@@ -14682,6 +16803,7 @@ findings:
 - 'project Brudno_InVivoCART_2026, its presenter agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its presenter agent: 2 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project Brudno_InVivoCART_2026, its project_manager agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 10 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its rationale agent: 2 open outbox item(s)'
@@ -14707,16 +16829,17 @@ findings:
 - 'project Binder_Selection_Model, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026: lock pins no jobs'
 - 'project Hess_DH82_Neoantigen_2026: skills linked not selected: analysis-methods, reader-clone, session-checkouts, session-digest'
-- 'project Hess_DH82_Neoantigen_2026: 96 audit result(s) would be STALE; the audit round is held until the analysis is final,
+- 'project Hess_DH82_Neoantigen_2026: 106 audit result(s) would be STALE; the audit round is held until the analysis is final,
   by the user''s decision of 2026-10-17 (D-275), so none of it is work owed now'
 - 'project Hess_DH82_Neoantigen_2026: 1 uncommitted change(s)'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: missing rules/PROJECT_RULES.md'
-- 'project Hess_DH82_Neoantigen_2026, its analysis agent: 13 open outbox item(s)'
+- 'project Hess_DH82_Neoantigen_2026, its analysis agent: 14 open outbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its figure_fidelity agent: 3 open outbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 1 open inbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 8 open outbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: 1 open outbox item(s)'
@@ -14750,6 +16873,7 @@ findings:
 - 'project Dotti_B7H3CART_2026, its presenter agent: 1 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its presenter agent: 5 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project Dotti_B7H3CART_2026, its project_manager agent: 1 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: 13 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
@@ -14761,6 +16885,47 @@ findings:
 - 'project Dotti_B7H3CART_2026, its statistics agent: 1 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its transformation_fidelity agent: 3 open outbox item(s)'
+- 'project SITC: lock pins no jobs'
+- 'project SITC: skills linked not selected: reader-clone, session-checkouts, session-digest'
+- 'project SITC, its analysis agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its analysis agent: 1 open inbox item(s)'
+- 'project SITC, its analysis agent: 1 open outbox item(s)'
+- 'project SITC, its communicator agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its communicator agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its figure_fidelity agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its gamer agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its gamer agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its presenter agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its presenter agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its project_manager agent: 1 open inbox item(s)'
+- 'project SITC, its project_manager agent: 2 open outbox item(s)'
+- 'project SITC, its rationale agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its rationale agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its reproducibility agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its reproducibility agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its science_context agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its science_context agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its statistics agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its statistics agent: missing rules/PROJECT_RULES.md'
+- 'project SITC, its transformation_fidelity agent: missing THIS_AGENTS_RULES.md'
+- 'project SITC, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures: lock pins no jobs'
+- 'project CDR3_Motif_Signatures: skills linked not selected: reader-clone, session-checkouts, session-digest'
+- 'project CDR3_Motif_Signatures, its analysis agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its analysis agent: 1 open inbox item(s)'
+- 'project CDR3_Motif_Signatures, its analysis agent: 3 open outbox item(s)'
+- 'project CDR3_Motif_Signatures, its communicator agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its gamer agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its presenter agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its rationale agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its reproducibility agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its science_context agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its statistics agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'Rationale Audit: results in Brudno_InVivoCART_2026 come from commit(s) 29ee85f, bf16052, not HEAD'
 - 'Rationale Audit: results in Binder_Selection_Model come from commit(s) f28f1a4, not HEAD'
 - 'Rationale Audit: results in Hess_DH82_Neoantigen_2026 come from commit(s) 48a47b5, 880c419, not HEAD'
@@ -14790,6 +16955,6 @@ findings:
 - 'RAFT Assistant Agent: 6 uncommitted change(s)'
 - 'RAFT Assistant Agent: 6 open inbox item(s)'
 - 'Resource Audit: 1 open outbox item(s)'
-- 'Project Meta-Agent: 4 uncommitted change(s)'
-- 'Project Meta-Agent: 5 open inbox item(s)'
+- 'Project Meta-Agent: 46 uncommitted change(s)'
+- 'Project Meta-Agent: 6 open inbox item(s)'
 ready: []

@@ -3095,3 +3095,305 @@ questions:
     reaches the host only at a release, for no gain that was measured: a bare clone holds the
     same text as the working tree an agent already reads, so what the boundary is worth is
     that nothing inside a container can change it.
+
+- id: MQ150
+  question: What must the rules of an agent whose work is writing code require of that code?
+  state: decided
+  decision: >-
+    Two things, written into that type's rules when such an agent is first stood up: code
+    no longer than the work needs, so that ten lines are not written as a hundred; and work
+    divided across cores or processes wherever the work divides, rather than run one item
+    at a time.
+  decided_by: the user
+  date: 2026-11-19
+  note: >-
+    No agent of that kind exists yet: the types this system defines are the project manager,
+    the communicator, the presenter, the analysis agent, the five auditors, the RAFT
+    assistant, the gamer, Loki, Heimdall and the Resource Audit, and every one of them writes
+    code only as part of its own question. The user stated the requirement while no such
+    agent existed, so it is recorded here and read again by the session that stands one up
+    (`docs/setting_up_an_agent.md`, "The type folder and its rules"). Whether the same two
+    requirements belong in `ALL_AGENT_RULES.md`, where they would reach every agent that
+    writes code in its own `lib/` today, is open and is the user's to decide.
+
+- id: MQ151
+  question: Which agents' rules carry the two code requirements, and where does a new agent's setup read them?
+  state: decided
+  decision: >-
+    The page that states how a new agent is built carries them, `docs/setting_up_an_agent.md`,
+    so the session standing one up reads them with the rest of the type's rules; and they go
+    into the rules of every agent whose work is mostly writing code. That is the analysis
+    agent today, and a front-end or a back-end web application agent when either is stood up.
+    They do not go into `ALL_AGENT_RULES.md`, so an agent that writes code only as part of
+    another question is not held to them.
+  decided_by: the user
+  date: 2026-11-19
+  note: >-
+    Settles what the coding agent's code requirements (`MQ150`) left open. The analysis agent's
+    type rules now hold three: the shortest code that does the work and stays readable
+    (`ANA-W13`), the independent pieces of a step run in parallel across the cores its job holds
+    (`ANA-J08`), and the worker count taken from the job's allocation rather than the node's core
+    count (`ANA-J09`), which keeps a step from oversubscribing a shared node. Still open: whether
+    the five audit types, whose verification scripts are code but whose question is auditing,
+    carry the same three.
+
+- id: MQ152
+  question: What does this agent bind for the SITC analysis while that project is being stood up?
+  state: decided
+  decision: >-
+    Two rows in this agent's registry entry: the source data at
+    /proj/bgvincentlab/datasets/SITC read-only, as every other project's source data is
+    bound, and the project folder at analyses/SITC read-write as a whole. The whole folder
+    rather than the three rows every established project gets, because none of the project
+    exists yet and this agent writes the first of it: meta_data/agent_registry.yaml, the
+    lock, PROJECT_RULES.md and each agent's folder skeleton. It narrows to meta_data,
+    PROJECT_RULES.md and the project manager's inbox once the project's own agents hold
+    their folders, which is what META-M03c leaves this agent inside a project.
+  decided_by: the user
+  date: 2026-11-23
+  note: >-
+    The user asked for the two binds in those words, source read-only and destination
+    read-write, and for a restart to pick them up. The destination folder existed and was
+    empty when the rows were written; the source folder is not visible from inside a
+    session, because this container mounts the dataset store one dataset at a time, so
+    whether it exists is tested on a login node and tools/check_restart.py reports it
+    missing from in here either way. What the analysis is, which agents it needs and what
+    its data holds are open and are the user's, and are asked after the restart that
+    mounts the data.
+
+- id: MQ153
+  question: What does the SITC project reproduce, and what counts as finished?
+  state: decided
+  decision: >-
+    It reproduces the existing SITC analysis under this architecture, one step at a time,
+    as far as the predictive and prognostic evaluation of four families of gene signature:
+    the standard signatures, the signatures derived by differential expression, the
+    consensus signatures, and the signatures derived with a contrastive loss. The
+    signatures are derived again rather than taken from the earlier run's outputs, and
+    each reproduced step is reviewed by this system as it is written. Where the
+    reproduction holds, the project builds on it. The work is finished when it is polished
+    enough to put forward for publication.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user asked for it in those terms on 2026-11-24, with the source data in place that
+    day. The analysis runs as scripts over the outputs the earlier RAFT pipeline already
+    produced, so no RAFT agent is involved (`MQ154`). The earlier derivation of the
+    signatures is not among those outputs: nothing under the dataset's `outputs/analyses`
+    holds the DESeq2 or CoxPH consensus sets the workflow's own README inventories, so the
+    new derivation has no previous version to be checked against. The workflow's
+    `nextflow.config` names the RAFT project `VL340_SITC_2020`, which is where to look for
+    that baseline if the comparison is wanted.
+
+- id: MQ154
+  question: Which agents does the SITC project get?
+  state: decided
+  decision: >-
+    Every agent of the analysis domain except the two RAFT ones: the project manager, the
+    analysis agent, the five audits (rationale, reproducibility, transformation fidelity,
+    statistical validation, figure fidelity), the Scientific Context Review, the
+    communicator, the presenter and the gamer. The analysis is run as scripts over the
+    earlier RAFT pipeline's outputs, so the project has no RAFT run designer and reaches
+    no RAFT assistant.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The same eleven agents the Brudno project holds, which is the one existing project with
+    no RAFT folder, so its registry is what this project's was written from. Three of the
+    eleven take a Claude home of their own for each project (the analysis agent, the
+    manager and the gamer) and each of those homes needs its own sign-in, which is the
+    user's to do once and cannot be copied from another home, because a refresh rotates
+    the token and the home it was copied from stops working.
+
+- id: MQ155
+  question: When do the SITC project's audits run?
+  state: decided
+  decision: >-
+    At the end of the work rather than as each step is written. It is recorded as
+    `audits: when_final` in the project's own `meta_data/agent_registry.yaml`, which is
+    where a hold on a project's audit rounds is written, is the one copy the project
+    manager's session can read, and is what the generated state reads to report the hold.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    Decided with the project's agent set, before any step of the analysis was written, so
+    the manager's plan is built with the audits at the end from the start. The Hess project
+    carries the same field, so nothing new had to be built for it.
+
+- id: MQ156
+  question: Where does the CDR3 motif signatures analysis live, and what does this agent bind for it while it is stood up?
+  state: decided
+  decision: >-
+    At analyses/CDR3_Motif_Signatures in the work tree, beside the other five projects,
+    bound into this agent's entry as the whole project folder read-write while it is being
+    stood up, which is the shape `MQ152` settled for SITC: none of the project exists yet
+    and this agent writes the first of it, and the row narrows to meta_data,
+    PROJECT_RULES.md and the project manager's inbox once the project's own agents hold
+    their folders. The earlier code the project is written around stays read-only, at
+    scratch/hmmer_fasttree.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user named the folder on 2026-11-24, having created it empty that day; the bind
+    shape is SITC's of the day before. The folder was visible but read-only from inside
+    this session, so nothing of the project could be written until the row was added and
+    the session restarted. What the project reproduces, which agents it gets, when its
+    audits run and where its sequence data lives are open and are the user's: the earlier
+    work's own inputs are the IMGT IGHV and IGHJ reference sequences and a per-cohort
+    amino-acid FASTA of rearranged sequences, and no dataset store on this machine holds
+    such a FASTA, so the data question is asked before the restart rather than after it,
+    so that one restart picks up both rows.
+
+- id: MQ157
+  question: Where does the CDR3 motif signatures analysis read its sequences from?
+  state: decided
+  decision: >-
+    From the MiXCR results under /proj/bgvincentlab/datasets/TCGA/herv_mixcr, whose
+    sample_results/ holds one result per sample. This agent binds that folder read-only
+    and marked optional, because the user was still copying it in when the row was
+    written and a read-only row whose source is absent stops every start of this agent,
+    while an optional one is left out of the start instead. The project's own agents will
+    read it as `{data}`, from projects.CDR3_Motif_Signatures.data in this machine's
+    system/config.yaml, which staged/add_cdr3_to_config.sh adds.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user named the path on 2026-11-24 and said the copy was not finished. The folder
+    the pipeline wrote is bound rather than sample_results/ alone, so that whatever
+    records how the sequences were produced is readable beside them: the earlier work's
+    recipe begins from a FASTA of rearranged amino-acid sequences, and which tool and
+    which parameters produced them is what a claim about a CDR3 motif rests on. It
+    narrows to sample_results/ on the user's word. The dataset store is mounted one
+    dataset at a time, so no session can test that the path exists; a login node can,
+    and tools/check_restart.py reports it untested from in here.
+
+- id: MQ158
+  question: What does the CDR3 motif signatures project reproduce, and what counts as finished?
+  state: decided
+  decision: >-
+    It reproduces the earlier CDR3 chain under this architecture: a phylogeny built from
+    the rearranged receptor sequences of a cohort's samples, those sequences grouped by how
+    close their branches sit, a gene signature made from the CDR3 sequences of each group,
+    and a score per sample for each signature. The first goal is that chain running end to
+    end on a small subset, one cancer cohort, rather than on all of them. What counts as
+    finished beyond that first run is not decided: whether it then covers every cohort, and
+    whether it is taken as far as publication, is asked once the chain runs.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user asked for it in those terms on 2026-11-24, naming one cancer type as the
+    subset. What the source data carries bears on the first step: each sample's clone table
+    holds the CDR3 nucleotide and amino-acid sequence and the best V, D and J gene call,
+    and not the rearranged amino-acid sequence the earlier work's seed alignment is built
+    to align, so the sequence that goes into the alignment has to be assembled rather than
+    read. Which cohort, which receptor chain and which sequence is open and is the user's,
+    with the diffuse large B-cell lymphoma cohort recommended for its size and its
+    immunoglobulin content: 48 samples, every one of them with clones, 2,495 heavy-chain
+    clones and 13,958 kappa-chain clones.
+
+- id: MQ159
+  question: Which agents does the CDR3 motif signatures project get?
+  state: decided
+  decision: >-
+    Every agent of the analysis domain except the two RAFT ones, which is the same eleven
+    the SITC project gets (`MQ154`): the project manager, the analysis agent, the five
+    audits (rationale, reproducibility, transformation fidelity, statistical validation,
+    figure fidelity), the Scientific Context Review, the communicator, the presenter and
+    the gamer. The analysis runs as scripts over MiXCR results another pipeline already
+    produced, so the project has no RAFT run designer and reaches no RAFT assistant.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user said "all analysis agents except the raft ones" on 2026-11-24, with the first
+    goal of the work (`MQ158`). Three of the eleven take a Claude home of their own for
+    each project, the analysis agent, the manager and the gamer, and each of those homes
+    needs its own sign-in, which is the user's to do once and cannot be copied from another
+    home, because a refresh rotates the token and the home it came from stops working.
+
+- id: MQ160
+  question: What is the CDR3 motif signatures project's first run built from?
+  state: decided
+  decision: >-
+    The diffuse large B-cell lymphoma cohort (`DLBC`), the immunoglobulin heavy chain, and
+    an alignment input assembled as the IMGT V reference segment the clone names, then the
+    CDR3 amino acids, then the J segment: the sequence the earlier recipe's seed alignment
+    of IGHV and IGHJ products is built to align.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    Recommended with the measurements behind it and taken on 2026-11-24. That cohort is
+    one of the two smallest with data, 48 samples and every one of them with clones, and a
+    lymphoma of B cells is where heavy-chain rearrangements are richest: across those
+    samples there are 2,495 heavy-chain clones, 13,958 kappa, 7,528 lambda, 5,401 T-cell
+    beta and 5,319 T-cell alpha. The alternative weighed was aligning the CDR3 amino-acid
+    sequences alone against a seed made for them, which skips the assembly and gives the
+    phylogeny a short, hypervariable sequence to work from, so branch closeness would rest
+    on much less.
+
+- id: MQ161
+  question: Which agent of the CDR3 motif signatures project reads the earlier recipe, and how?
+  state: decided
+  decision: >-
+    The analysis agent, read-only, at the recipe's own host path under the user's scratch
+    folder, written as a row in the project's own registry. The audits that recompute a
+    step are not given it now: that row is asked for when the audits run, rather than
+    written ahead of them.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The folder holds the IMGT IGHV and IGHJ reference sequences, the seed FASTA built from
+    them and the R script that turns a phylogeny's clusters into a signature set, so
+    reproducing the chain starts there. Until this row, the folder was bound to the
+    Meta-Agent alone (`MQ156`) and no agent of the project could read any of it.
+
+- id: MQ162
+  question: How do HMMER, FastTree, newick-utils and a Newick reader for R reach the CDR3 analysis agent?
+  state: decided
+  decision: >-
+    The three executables enter the shared tool store, each as its own versioned folder with
+    the recipe that fetched it and a `BUILD.yaml`, bound read-only at its own host path and
+    named in the project's lock; the R package `ape` goes into the next `agent_r` release,
+    because a language package is built against the interpreter its image ships
+    (`ARC-CS11`). This project pins HMMER 3.1b2, the version the earlier work used, rather
+    than handing that version to every project through the image.
+  decided_by: the user
+  date: 2026-11-25
+  note: >-
+    What prompted it: the CDR3 analysis agent planned the alignment, the phylogeny, the
+    rooting and the grouping and could write none of them, because none of the four
+    programs is in agent image v0.1.21. The store had been closed since the fold: it takes
+    no new tool, and a tool a project newly needs is run by the workflow layer in a
+    container that layer fetches (`ARC-CS13`, `ARC-CS14`). This project runs no workflow of
+    its own (`MQ159`), so its canonical scripts have to call these tools themselves, which
+    is the case `ARC-CS15` leaves to the user to decide before a tool is built. That rule
+    and the store's README now say that a new tool enters only on such a decision, with the
+    record that carries it. The alternative weighed was all four in one `agent_r` release,
+    which costs one build and no new store but reverses the decision of 2026-10-02 to keep
+    scientific tools out of the agent image, and puts a 2015 HMMER into the image every
+    project runs.
+
+- id: MQ163
+  question: Which spelling do the projects and this repository write, and how far back is it applied?
+  state: decided
+  decision: >-
+    American, everywhere the words are ours: replies, documents, reports, claims, figure
+    captions, slides and commit messages (`COM-V15`). Every project rewrites the text it
+    already holds, claim text and figure captions included, which means a figure whose
+    caption changes is drawn again and the audits that brings round are its project
+    manager's to schedule. Words that are not ours keep the spelling their source gave them
+    (`COM-V16`): an identifier, a column, a parameter, a file name, a value a tool writes
+    such as LENS's `unresolved_tumour_only`, a package's own argument, a title quoted from a
+    paper, and a collaborator's words quoted as theirs. A record that is kept as it was
+    issued keeps its words: a session digest, a superseded artifact version, a log, an audit
+    result already reported, and a decision record.
+  decided_by: the user
+  date: 2026-11-25
+  note: >-
+    What prompted it: the user found the British spelling of tumor across every project and
+    expected it had come from the Dotti project. It had spread instead through the shared
+    skills every agent reads at the start of every session, and nothing in the rules said
+    which form to write. Counted on 2026-11-25: 328 files in the Dotti project, 176 in the
+    Hess project, 27 in Brudno, 9 in SITC, none in Binder or CDR3, and 43 lines of this
+    repository's own rules, design pages and skills. The style check the stop hook runs on
+    every message reports a British spelling from a list of the forms whose American
+    spelling differs and whose British one cannot be the right word.

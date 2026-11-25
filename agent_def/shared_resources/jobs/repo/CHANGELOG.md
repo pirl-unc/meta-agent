@@ -10,9 +10,12 @@ Nothing held.
 
 ## 0.2.104
 
-The release pass runs even when the registry does not load, which is the one case that needs it.
+The release pass runs even when the registry does not load, and an image release reads the definitions where the fold left them.
 
 - `repo/broker.py`: a registry that cannot be read used to end the pass before the step that installs a new version, so the reader that refuses the registry could not be replaced by the broker that reads it: submissions stopped for every agent until someone ran the release by hand. The release now runs in that branch too, under the same guard that keeps a release problem from stopping the jobs.
+- `repo/tools/images_release.sh`, `repo/tools/images_release_host.sh`: an image release refused every image folder on this machine. Both scripts looked for the definitions under `source/` or `repo/`, and the fold of the nested repositories left them in the images folder itself with `VERSION` beside them, so `bash release` stopped at "no image definitions" and no image version could be cut at all. Each now takes that folder as the source where it holds a `VERSION`, and the export is what Git tracks there, so `versions/`, `proposed/`, the `release` symlink and the built images stay out of the released copy as before.
+- `repo/tests/test_images_release.py`: a second scenario releases from the flat folder, from a repository ignoring what the machine ignores, and holds four statements: the release succeeds, the copy carries the definitions, the tag names the resource and the version, and the untracked `versions/` is not in the copy.
+- `repo/README.md`: the mirror store is stated as a directory no container may write, rather than one no container binds, which is what the bind that narrowed on 2026-11-24 left true.
 
 ## 0.2.103
 

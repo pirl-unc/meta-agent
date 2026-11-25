@@ -60,6 +60,10 @@ A rule goes in the widest layer where it stays true after a copy, so nothing tha
 
 `docs/projects.yaml` (its mount, its host path, its status), the project's own repository, its `meta_data/agent_registry.yaml` with `domain: <domain>` and a row per agent, its `PROJECT_RULES.md`, and its lock. `tools/pins.py` reads every project listed here, so a project that exists and is not listed makes every version look unpinned.
 
+The copy of each image recipe beside that lock is written by `python3 tools/image_recipe.py <project>` and by nothing else. It copies the `.def` and the files that recipe installs from the release the lock names, and leaves `<image>.sif` as a link into that release. Copying another project's `meta_data/image/` folder instead duplicates the built image, 3.3 GB a project, because an ordinary copy follows that link, and `check_image_recipe.py` then reports the copy at every start of every agent of the project.
+
+Two of its parts are the user's and stop every session of the project until they are done. The machine's `system/config.yaml` has to name the project's data under `projects.<project>.data`, because that is where every bind written as `{data}` is filled from and that file is read-only to this agent; a start with it missing fails at container creation with Apptainer's own message about a bind source. And each Claude home the project's registry names for the first time needs signing in once inside it: a home with no login brings its session up at a sign-in screen, and the login cannot be copied from another home, because a refresh rotates the token and the home it came from stops working.
+
 ### 8. Check it before handing it over
 
 Three tools read `docs/components.yaml` and one measures the pages, so between them they check the registration and the rule layers. Their self-tests come first (`GEN-K06`), and the state is regenerated last because `components.yaml` and `projects.yaml` are two of its sources (`META-D07`).

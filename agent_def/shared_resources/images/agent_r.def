@@ -45,8 +45,12 @@ From: /proj/bgvincentlab/imgs/benjaminvincentlab-rserver-binfotron-4.4.1.05.img
     # iNEXT compares repertoires at equal sample coverage rather than at equal sample
     # size, under Hill numbers, with confidence intervals: the Dotti project's request of
     # 2026-10-28, which nothing in the image does (vegan rarefies by sample size).
+    # ape reads the Newick tree FastTree writes and gives the branch distances the
+    # grouping step cuts into clusters: the CDR3 motif signatures project's request of
+    # 2026-11-25 (MQ162), and a language package stays in the image because it is built
+    # against this R (ARC-CS11).
     Rscript -e "options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/${CRAN_SNAPSHOT}')); \
-        install.packages(c('Seurat', 'qs2', 'harmony', 'msigdbr', 'iNEXT'), Ncpus = 4)"
+        install.packages(c('Seurat', 'qs2', 'harmony', 'msigdbr', 'iNEXT', 'ape'), Ncpus = 4)"
     Rscript -e "BiocManager::install(c( \
             'SingleCellExperiment', 'scater', 'scran', 'scuttle', 'scDblFinder', \
             'UCell', 'BiocNeighbors', 'BiocParallel', 'bluster', 'edgeR', 'limma', \

@@ -114,6 +114,39 @@ FORMULAIC = re.compile(r"""\b(
 # "the Git working tree" and "the directory tree under output/" pass.
 VAGUE_TREE = re.compile(r"\b(?:the|this|that|our|its)\s+tree(?:s|'s)?\b", re.I)
 
+# British spellings, where the reader asked for the American form (`COM-V15`).
+# Only the forms whose American spelling differs and whose British one cannot be
+# the right word: "analyses" is the plural noun in both, so the verb forms alone
+# are here, and "emphasis" and "hypothesis" are the nouns. Words left out on
+# purpose: "cancelled", which is how Slurm names a job state, and "grey", which
+# is a colour R itself defines. An identifier, a value a tool writes or a title
+# quoted from a paper keeps its own spelling (`COM-V16`), and those sit in
+# backticks, a fenced block, a table row or a quoted line, which this skips.
+BRITISH = re.compile(r"""\b(
+      tumour(?:s|al)?
+    | behaviour(?:s|al|ally)?
+    | colour(?:s|ed|ing|less|ful|fully)?
+    | favour(?:s|ed|ing|able|ably|ite|ites)?
+    | neighbour(?:s|ing|hood|hoods)?
+    | labour(?:s|ed|ing)?
+    | flavour(?:s|ed|ing)?
+    | rigour | vigour | odour(?:s)? | honour(?:s|ed|able)?
+    | humour | armour | endeavour(?:s|ed|ing)?
+    | centre(?:s|d)? | fibre(?:s)? | litre(?:s)? | metre(?:s)? | theatre(?:s)?
+    | modelling | modelled | labelling | labelled | signalling | signalled
+    | travelling | travelled | totalled | fuelled
+    | enrolment(?:s)? | instalment(?:s)? | skilful(?:ly)?
+    | fulfil | fulfils | fulfilment
+    | defence | offence(?:s)? | pretence | licence(?:s)?
+    | analys(?:e|ed|ing) | catalys(?:e|ed|ing) | paralys(?:e|ed|ing)
+    | normalis\w* | standardis\w* | summaris\w* | characteris\w*
+    | recognis\w* | organis\w* | prioritis\w* | visualis\w*
+    | minimis\w* | maximis\w* | optimis\w*
+    | emphasis(?:e|ed|es|ing) | hypothesis(?:e|ed|es|ing)
+    | haem(?!ophilus)\w* | oesophag\w* | leukaem\w* | anaem\w*
+    | paediatr\w* | foet\w* | oestr\w* | sulph\w* | ageing
+    )\b""", re.X | re.I)
+
 # A number that points into a list somewhere else.
 POSITION = re.compile(r"""\b(requirement|change|item|condition|decision|question
     |step|point|rule|check|option|finding|claim|shortfall|fault|gap|blocker
@@ -535,6 +568,11 @@ def check(text, message=True, names=None, repairs=None):
                 continue      # a path or a quotation keeps its own words
             findings.append((n, "a thing called a tree: say which one",
                              m.group(0).strip(), line.strip()))
+        for m in BRITISH.finditer(line):
+            if exempt(m.start()) or any(a <= m.start() < b for a, b in code):
+                continue      # an identifier or a quotation keeps its spelling
+            findings.append((n, "a British spelling, where the reader asked for "
+                             "the American one", m.group(1).strip(), line.strip()))
         for m in ID.finditer(line):
             if exempt(m.start()):
                 continue

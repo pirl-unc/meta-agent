@@ -141,8 +141,60 @@ def main():
         expect(r.returncode == 0 and not (images / "versions" / "v0.0.2").exists(), "a removal answered yes removes the version")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    flat_layout()
     print(f"{len(FAILED)} expectation(s) failed")
     return 1 if FAILED else 0
+
+
+def flat_layout():
+    """The images folder holding the definitions itself, with VERSION beside them and no
+    level between: what the fold left on the machine, where the release first refused to
+    read any definitions at all."""
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        top = tmp / "top"; res = top / "agent_def" / "shared_resources"
+        jobs = res / "jobs"; images = res / "images"
+        (jobs / "repo" / "tools").mkdir(parents=True); (jobs / "versions").mkdir()
+        for f in ("images_release_host.sh", "images_release.sh"):
+            shutil.copy2(HERE / "tools" / f, jobs / "repo" / "tools" / f)
+        trusted = images / "versions" / "v0.0.0" / "agent_base.sif"
+        trusted.parent.mkdir(parents=True); trusted.write_text("a stand-in image\n")
+        (jobs / "repo" / "release_image.yaml").write_text(
+            f"version: v0.0.0\nfile: agent_base.sif\nsha256: {hashlib.sha256(trusted.read_bytes()).hexdigest()}\n")
+
+        (images / "tools").mkdir(parents=True)
+        (images / "VERSION").write_text("0.0.1\n")
+        (images / "agent_base.def").write_text("Bootstrap: docker\n%post\n  echo base\n")
+        (images / "agent_r.def").write_text("Bootstrap: docker\n%post\n  echo r\n")
+        (images / "tools" / "build.sbatch").write_text("#!/bin/bash\necho build\n")
+        # The machine ignores the release symlink and the built images, so neither is in the
+        # export and neither makes the folder dirty.
+        (images / ".gitignore").write_text("versions/\nrelease\n*.sif\n")
+        git(tmp, "init", "-q", str(top)); git(top, "config", "user.email", "t@t"); git(top, "config", "user.name", "t")
+        git(top, "add", "-A"); git(top, "commit", "-qm", "the definitions in the images folder itself")
+        os.symlink("../jobs/repo/tools/images_release_host.sh", images / "release")
+
+        fakebin = tmp / "bin"; fakebin.mkdir()
+        (fakebin / "apptainer").write_text(
+            '#!/usr/bin/env bash\nshift\nwhile [ "${1:-}" = --bind ]; do shift 2; done\nshift\nexec "$@"\n')
+        (fakebin / "sbatch").write_text('#!/usr/bin/env bash\necho "Submitted batch job 1"\n')
+        for f in fakebin.iterdir():
+            f.chmod(0o755)
+        env = {**os.environ, "PATH": f"{fakebin}:{os.environ['PATH']}"}
+
+        r = subprocess.run(["bash", "release", "--yes"], cwd=images, env=env,
+                           input="n\n", capture_output=True, text=True)
+        expect(r.returncode == 0 and (images / "versions" / "v0.0.1").is_dir(),
+               "the definitions in the images folder itself are released, with no source level"
+               + ("" if r.returncode == 0 else f"  [{r.stderr.strip()[:200]}]"))
+        expect((images / "versions" / "v0.0.1" / "agent_r.def").is_file(),
+               "and the released copy holds the definitions that folder had committed")
+        expect("images-v0.0.1" in git(top, "tag", "--list"),
+               "and the tag names the resource and the version together")
+        expect(not (images / "versions" / "v0.0.1" / "versions").exists(),
+               "while versions/, which Git does not track, stays out of the released copy")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

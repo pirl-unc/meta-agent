@@ -2,8 +2,8 @@
 """Regenerate the shared tool store's index.tsv from its BUILD.yaml files.
 
 The store is `system/tools/`, and each tool in it is its own versioned
-resource: `<tool>/repo/` holds that tool's recipes, `<tool>/versions/<version>/`
-holds a built tree and its `BUILD.yaml` (D-131, D-132). The store's README says
+resource: `<tool>/v<version>.sh` is that tool's recipe for one version and
+`<tool>/versions/<version>/` holds the built tree and its `BUILD.yaml`. The store's README says
 index.tsv is generated and never edited, and this is the generator, so the column
 set is fixed here rather than chosen again by whoever installs the next tool.
 

@@ -445,6 +445,23 @@ expect(not [f for f in ci.check(_fixed) if f[2] in ("A035", "C049")],
 expect(ci.names_from_rows("artifact\tA035\tthe frozen search package\n") == NAMES_ONE,
        "the words come from the same kind, id and name rows --names reads")
 
+# The American spelling the reader asked for, and the places a British one is
+# the right word because it is not ours to write.
+caught("Each library is one tumour variant at a timepoint.",
+       "a British spelling in prose is reported")
+caught("The counts were normalised against the spike-in.",
+       "so is one whose British form is a verb")
+passed("Each library is one tumor variant at a timepoint.",
+       "the American spelling passes")
+passed("LENS writes `unresolved_tumour_only` into the candidate table.",
+       "a value a tool writes keeps its spelling inside backticks")
+passed("> a shared region is two tumour-only calls agreeing",
+       "and so does a line quoted as someone else's words")
+passed("The analyses of the three arms disagree.",
+       "the plural noun is not the British verb")
+passed("Haemophilus influenzae is the genus, spelled as the genus is.",
+       "a genus name is not a British spelling")
+
 _said = ci.requirement_texts([str(pathlib.Path(ci.__file__).with_name("SKILL.md"))])
 expect(_said.get("COM-L06", "").startswith("Write what an identifier says"),
        f"a requirement's own first sentence is read from the skill it lives in: "
