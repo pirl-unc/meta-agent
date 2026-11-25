@@ -3397,3 +3397,24 @@ questions:
     repository's own rules, design pages and skills. The style check the stop hook runs on
     every message reports a British spelling from a list of the forms whose American
     spelling differs and whose British one cannot be the right word.
+
+- id: MQ164
+  question: Does an agent that reads the earlier CDR3 work bind the user's scratch folder, or a row per subfolder of it?
+  state: decided
+  decision: >-
+    The folder itself, `/proj/bgvincentlab/users/dbortone/scratch`, read-only and at its
+    own host path, in the CDR3 analysis agent's row and in the Meta-Agent's own. A folder
+    the user adds to it reaches those agents at their next start with no registry edit.
+  decided_by: the user
+  date: 2026-11-25
+  note: >-
+    What prompted it: the user asked for the CDR3 analysis agent to have every binding it
+    needs in their scratch folder, naming `BCR_CRSV892`. A row per subfolder costs one
+    registry edit and one restart of the session for each folder the user adds, and a
+    read-only row whose source is absent stops every start of the agent that carries it,
+    so each name has to be right before the folder exists. The Meta-Agent's own row widens
+    with it because a bind of one subfolder leaves the siblings invisible, and this agent
+    writes the rows that reach them: it cannot name a folder it cannot see. What it gives
+    up: the registry no longer lists each folder of the earlier work, and the analysis
+    agent can read anything the user later puts in that folder. It is the user's own
+    folder, read-only, and the project's input data is bound separately.

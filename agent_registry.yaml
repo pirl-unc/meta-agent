@@ -18,6 +18,17 @@
 # Written 2026-10-29 by the reader session Bill when Loki and Heimdall moved into the
 # one-folder-per-agent layout.
 
+# The projects whose folder this agent binds read-write as a whole because they are
+# being stood up and none of their content exists yet (the user, MQ152 for SITC and
+# MQ156 for the CDR3 motif signatures project). Every other project is writable here
+# only in its own configuration and its manager's inbox (META-M03c), and
+# tools/test_launch_agent.sh holds the printed binds to that shape. A name goes from
+# this list when that project's agents hold their folders and the row narrows, which is
+# what turns the narrow shape back into a requirement for it.
+standing_up:
+- SITC
+- CDR3_Motif_Signatures
+
 agents:
 
 - name: loki
@@ -182,12 +193,30 @@ agents:
   # is in this machine's home, which no other machine holding this registry has, and the
   # row is left out where it is not there (the user, 2026-11-12, MQ144).
   - {at: /nas/longleaf/home/dbortone/startup_scripts, from: /nas/longleaf/home/dbortone/startup_scripts, mode: rw, optional: true}
-  # The source data of the two projects whose declared inputs this agent checks, and the
-  # earlier analysis one of them reuses. Read-only: no agent writes source data.
+  # The source data of the projects whose declared inputs this agent checks, the earlier
+  # analysis one of them reuses, and the data SITC is being stood up on. Read-only: no
+  # agent writes source data.
   - {at: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, from: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, mode: ro}
   - {at: /proj/bgvincentlab/datasets/Hess_LINE1_2026,           from: /proj/bgvincentlab/datasets/Hess_LINE1_2026,           mode: ro}
   - {at: /proj/bgvincentlab/users/dbortone/archive/Hess_LINE1_2026, from: /proj/bgvincentlab/users/dbortone/archive/Hess_LINE1_2026, mode: ro}
   - {at: /proj/bgvincentlab/datasets/Dotti_B7H3CART_2026,       from: /proj/bgvincentlab/datasets/Dotti_B7H3CART_2026,       mode: ro}
+  - {at: /proj/bgvincentlab/datasets/SITC,                      from: /proj/bgvincentlab/datasets/SITC,                      mode: ro}
+  # The MiXCR results the CDR3 motif signatures analysis reads, per sample under
+  # sample_results/. The folder the pipeline wrote rather than that one subfolder, so
+  # whatever records how the sequences were produced is readable beside them. Optional
+  # while the user is still copying it in: a read-only row whose source is absent stops
+  # every start of this agent, and an optional one is left out of that start instead
+  # (the user, 2026-11-24, `MQ157`).
+  - {at: /proj/bgvincentlab/datasets/TCGA/herv_mixcr, from: /proj/bgvincentlab/datasets/TCGA/herv_mixcr, mode: ro, optional: true}
+  # The user's own scratch folder, read-only: it holds the earlier CDR3 phylogeny code
+  # and whatever else the user puts there for a project being written around it. The
+  # folder itself rather than one of its subfolders, because a bind of one subfolder
+  # leaves its siblings invisible, and this agent is the one that writes the registry
+  # rows reaching them: it cannot name a folder it cannot see, and a row naming a folder
+  # that is not there stops every start of the agent that gets it (MQ164). Optional: it is
+  # one user's scratch folder on this machine and no other machine holding this registry
+  # has it, so a start where it is absent is not stopped.
+  - {at: /proj/bgvincentlab/users/dbortone/scratch, from: /proj/bgvincentlab/users/dbortone/scratch, mode: ro, optional: true}
   # Inside the tree this agent writes only these: a project's configuration, which is
   # its own (ARC-LK01, MQ15), each manager's inbox, which is the one channel into a
   # project, and the middle rule tier of an agent that belongs to no project, which this
@@ -219,6 +248,17 @@ agents:
   - {at: "{root}/analyses/Dotti_B7H3CART_2026/meta_data", from: "{root}/analyses/Dotti_B7H3CART_2026/meta_data", mode: rw}   # the project's lock and registry (MQ53)
   - {at: "{root}/analyses/Dotti_B7H3CART_2026/PROJECT_RULES.md", from: "{root}/analyses/Dotti_B7H3CART_2026/PROJECT_RULES.md",      mode: rw}
   - {at: "{root}/analyses/Dotti_B7H3CART_2026/project_manager/comms/inbox", from: "{root}/analyses/Dotti_B7H3CART_2026/project_manager/comms/inbox", mode: rw}
+  # SITC, while it is being stood up: the whole project folder, because none of it exists
+  # yet and this agent writes the first of it. It narrows to the three rows every other
+  # project has above, meta_data, PROJECT_RULES.md and the manager's inbox, once the
+  # project's own agents hold their folders (the user, 2026-11-23, MQ152).
+  - {at: "{root}/analyses/SITC", from: "{root}/analyses/SITC", mode: rw}
+  # CDR3 motif signatures, while that project is being stood up: the whole project
+  # folder, for the reason SITC's is whole (`MQ152`), and it narrows the same way once
+  # the project's own agents hold their folders. The earlier code the project is
+  # written around is the scratch folder bound read-only above, and no dataset store
+  # holds its sequence data yet (the user, 2026-11-24, `MQ156`).
+  - {at: "{root}/analyses/CDR3_Motif_Signatures", from: "{root}/analyses/CDR3_Motif_Signatures", mode: rw}
   open:
   - A second session of this agent is a reader, with its own folder and a read-only view
     of everything else. The slot system that decides which session is which, names it and
