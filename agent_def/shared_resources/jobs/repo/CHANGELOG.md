@@ -8,6 +8,13 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.105
+
+A start whose interactive partition is full goes to another one, and the allocation is the tmux window's own process.
+
+- `repo/tools/agent_host.sh`: the interactive partition gives this user a fixed number of cpus in all, and a start that asks for more than is left is not refused: srun queues, the window sits there, and nothing on the screen says why. The start now counts what that user already holds there, pending requests included, and starts the session on the fallback partition when it does not fit, printing how many cpus are held and where the session went. `interactive_cpu_limit` and `interactive_fallback_partition` in the tuning policy set the number and the partition, defaulting to eight and the policy's batch partition; a fallback equal to the interactive partition leaves every start where it was, and a squeue that refuses is counted as nothing rather than ending the start. The same file also passes the allocation to `tmux new-session` as the window's own process instead of typing it in with `send-keys`: keys sent while that window's login shell is still reading its startup files are read by nothing, which is how three starts of one agent left no trace at all on 2026-11-24, and the window now stays open after the allocation ends so a refusal from Slurm can be read.
+- `repo/tests/test_agent_host.sh`: four cases for the partition, that a session which does not fit starts on the fallback and says what is held, and that one which fits stays; the window cases now read the allocation on the `new-session` line and hold that nothing is typed into the window; a stand-in for squeue answers the cpu question alone.
+
 ## 0.2.104
 
 The release pass runs even when the registry does not load, and an image release reads the definitions where the fold left them.

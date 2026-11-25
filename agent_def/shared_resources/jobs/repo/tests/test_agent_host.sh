@@ -75,9 +75,33 @@ out="$(run probe)"; st=$?
 # a slot, so this session is the only one of it and the number is 1 (the user,
 # 2026-10-29). Where a run script does claim one, the prelude renames the job itself.
 has "an interactive start opens tmux first" "$out" "+ tmux new-session -d -s probe-1"
-has "and takes the allocation inside the tmux window" "$out" "send-keys -t probe-1 \"srun --pty"
+has "and takes the allocation as the window's own process" "$out" "new-session -d -s probe-1 \"srun --pty"
+hasnt "and types nothing into a shell that may still be starting" "$out" "send-keys"
 has "and runs the agent's own script in it" "$out" "bash $T/setup_probe/run_probe.sh"
 has "the allocation takes the tuning file's partition, memory and time" "$out" "debugq, 1 cpus, 16G, 04:00:00"
+
+# The interactive partition gives this user a fixed number of cpus, and a start that asks
+# for more than is left queues rather than refusing. What is held there is counted from
+# squeue, pending requests included, and a session that does not fit starts on the
+# fallback partition instead. The stand-in answers the cpu question from FAKE_HELD and
+# every other question with nothing.
+mkdir -p "$T/binq"
+cat > "$T/binq/squeue" <<'SQ'
+#!/usr/bin/env bash
+case "$*" in
+    *%C*) printf '%s' "${FAKE_HELD:-}" ;;
+    *)    printf '' ;;
+esac
+SQ
+chmod +x "$T/binq/squeue"
+held() { PATH="$T/binq:$PATH" FAKE_HELD="$1" bash "$TOOL" --jobs "$J" --dry-run probe 2>&1; }
+out="$(held "$(printf '4\n4\n')")"
+has "a session that does not fit starts on the fallback partition" "$out" "allocation:   general,"
+has "and says how many of the interactive cpus are held" "$out" \
+    "debugq already holds 8 of your 8 cpus and this session wants 1"
+out="$(held "$(printf '4\n3\n')")"
+has "a session that fits stays on the interactive partition" "$out" "allocation:   debugq,"
+hasnt "and nothing is said about moving it" "$out" "already holds"
 has "the Slurm job carries the agent's name" "$out" "--job-name=probe"
 [[ $st -eq 0 ]] && ok "an interactive dry run succeeds" || fail "an interactive dry run succeeds" "exit $st"
 
@@ -122,8 +146,7 @@ has "a second session is allowed where it claims one" "$out" "+ tmux new-session
 # With nothing of this agent running, --new starts the first session and it keeps the
 # plain name, so a shortcut can pass --new always. The suffixed name for a session that
 # would collide needs a running tmux, which no container has, so it is not pinned here.
-has "and with nothing running it is the plain name" "$out" "-s probe
-"
+has "and with nothing running it is the plain name" "$out" "-s probe \"srun"
 
 # An interactive allocation is one CPU, the primary and the reader alike (the user,
 # 2026-10-29): a session is a person typing, and the work that rises above a core runs as
@@ -190,8 +213,7 @@ has "a name matching several agents is refused" "$out" "names several agents"
 [[ $st -ne 0 ]] && ok "and the refusal is an error" || fail "and the refusal is an error" "exit $st"
 
 out="$(run probe)"
-has "an exact name wins over the agents it is part of" "$out" "+ tmux new-session -d -s probe
-"
+has "an exact name wins over the agents it is part of" "$out" "+ tmux new-session -d -s probe \"srun"
 out="$(run nothing_like_this)"; st=$?
 has "an unknown name is refused" "$out" "is not an agent"
 [[ $st -ne 0 ]] && ok "and that refusal is an error too" || fail "and that refusal is an error too" "exit $st"
@@ -301,8 +323,7 @@ has "the Meta-Agent still starts interactively" "$out" "+ tmux new-session -d -s
 # A short name a person types beats any partial match, and case does not matter: `pr`
 # would otherwise match both probes (the user, 2026-10-17).
 out="$(run pr)"
-has "a short name from the configuration names one agent" "$out" "+ tmux new-session -d -s probe
-"
+has "a short name from the configuration names one agent" "$out" "+ tmux new-session -d -s probe \"srun"
 out="$(run PM)"
 has "and it is case-insensitive" "$out" "run_probe.sh"
 out="$(bash "$TOOL" --jobs "$J" --list 2>&1)"
