@@ -606,7 +606,11 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
     q = shlex.quote
     out = []
     for path, how in plan.prepare:
-        out.append(f"mkdir -p {q(path)}" + (f" && touch {q(path + '/.allow_agent_work')}" if how == "sentinel" else ""))
+        # A bind target that is a file takes no folder and no sentinel: the guard
+        # accepts it through AGENT_WRITABLE_FILES instead, and an unguarded mkdir
+        # here failed loudly on every start once a registry bound one (2026-12-07).
+        line = f"mkdir -p {q(path)}" + (f" && touch {q(path + '/.allow_agent_work')}" if how == "sentinel" else "")
+        out.append(f"[ -f {q(path)} ] || {{ {line}; }}")
     if session:
         out.append(f"mkdir -p {q(plan.claude_home)}")
     else:
@@ -735,6 +739,16 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
             cmd += ["--bind", f'"{src}:{dst}:{mode}"']
         else:
             cmd += ["--bind", q(f"{src}:{dst}:{mode}")]
+    # A file bound read-write cannot carry the guard's sentinel, so the guard
+    # (image v0.1.21 and later) accepts it only when named here, exactly as the
+    # launcher names it (launch_agent.py). Left unnamed, the guard refuses the
+    # start, which stopped every manager session the day a registry first bound
+    # the project's handoff.md read-write (2026-12-07).
+    writable_files = ":".join(dst for src, dst, mode in plan.binds
+                              if mode == "rw" and not src.startswith("${")
+                              and Path(src).is_file())
+    if writable_files:
+        cmd += ["--env", q(f"AGENT_WRITABLE_FILES={writable_files}")]
     cmd.append(q(plan.image))
     if session:
         # A session the user drives from a phone (D-249, the user's decision of

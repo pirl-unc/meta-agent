@@ -22,28 +22,28 @@
 # folders the presenter and the manager own, in either shape (tools/project_paths.py).
 projects:
   - name: Brudno_InVivoCART_2026
-    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
-    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+    mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+    host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
     status: active
   - name: Binder_Selection_Model
-    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
-    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+    mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+    host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
     status: active
   - name: Hess_DH82_Neoantigen_2026
-    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
-    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+    mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+    host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     status: active
   - name: Dotti_B7H3CART_2026
-    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
-    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+    mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+    host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     status: active
   - name: SITC
-    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
-    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
     status: active
   - name: CDR3_Motif_Signatures
-    mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
-    host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
     status: active
 
 # The folders of the older layout are gone, deleted once their RAFT runs moved into the
@@ -57,4 +57,4 @@ projects:
 # them by globbing for claude_home/. tools/live_sessions.py reads them from here, which
 # is what META-V03 depends on before anything a container binds is changed.
 layout_homes:
-  - /proj/bgvincentlab/users/dbortone/agent_work/system/homes
+  - /vast/som/bgvincentlab/users/dbortone/agent_work/system/homes

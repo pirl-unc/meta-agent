@@ -142,8 +142,12 @@ def _lock_writer(project, lock_path, image, version, resources):
     def write():
         sif = resources / "images" / "versions" / version / image["file"]
         host_path = replace_version(image["path"], version)
-        subprocess.run([sys.executable,
-                        str(resources / "images" / "repo" / "tools" / "pin_image.py"),
+        # The images source held its code under repo/ until the nested repositories
+        # were folded flat; a clone that still has the old layout keeps working.
+        pin = resources / "images" / "tools" / "pin_image.py"
+        if not pin.is_file():
+            pin = resources / "images" / "repo" / "tools" / "pin_image.py"
+        subprocess.run([sys.executable, str(pin),
                         str(sif), str(lock_path), "--path", host_path], check=True)
         for line in image_recipe.install(project,
                                          release=resources / "images" / "versions" / version,

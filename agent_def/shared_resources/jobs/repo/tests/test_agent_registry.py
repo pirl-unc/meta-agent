@@ -150,6 +150,25 @@ def main():
                "the broker's script binds every row it was planned with")
         expect(f"AGENT_WORKDIR=/project/worker" in script, "and tells the guard where the agent works")
 
+    # A file bound read-write is named to the guard, and no folder or sentinel is
+    # forced over it: the guard before this refused every start the moment a
+    # registry bound one, which the project handoff.md's bind did first.
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td))
+        sys.path.insert(0, str(Path(reg_mod.__file__).parent))
+        import broker
+        handoff = Path(td) / "handoff.md"
+        handoff.write_text("x")
+        plan = reg.plan("p-worker", session=True)
+        plan.binds = plan.binds + [(str(handoff), "/project/handoff.md", "rw")]
+        plan.prepare = plan.prepare + [(str(handoff), "sentinel")]
+        script = broker.render_container(plan, {"kind": "agent_session"}, Path(td) / "jobdir3", True)
+        script = "\n".join(script) if isinstance(script, list) else str(script)
+        expect("AGENT_WRITABLE_FILES=/project/handoff.md" in script,
+               "a file bound read-write is named to the guard")
+        expect(f"[ -f {handoff} ] ||" in script,
+               "and the prepare step leaves an existing file alone")
+
     # The host commits what each agent wrote in its own folder, and nothing of another's.
     with tempfile.TemporaryDirectory() as td:
         reg_mod, reg, jobs, projl, root, res = build(Path(td))

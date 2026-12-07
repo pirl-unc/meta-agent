@@ -8,6 +8,14 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.106
+
+An unattended session survives a registry that binds a single file read-write, and the handoff export runs as a recurring pass.
+
+- `repo/broker.py`: the generated job script now names every read-write file bind to the image's guard through `AGENT_WRITABLE_FILES`, exactly as the launcher does, and its prepare step leaves an existing file alone instead of running `mkdir` over it. Before this, the guard refused every unattended start of an agent whose registry binds such a file, which every project manager's registry has done since the project handoff.md bind of 2026-12-07: all four manager sessions submitted that day failed at the guard. The guard side of the allowance is in image v0.1.21 and later, so an agent whose lock pins an older image still refuses.
+- `repo/tests/test_agent_registry.py`: two expectations pin it: the file bind is named to the guard, and the prepare step skips an existing file.
+- `repo/periodic.yaml`: the `handoff_export` pass, every quarter hour: it stages each project's non-empty `handoff.md` under the export folder and pushes it to the user's Dropbox once rclone and its `dropbox:` remote exist (the handoff-mirror decision, MQ168 in `meta/QUESTIONS.yaml`).
+
 ## 0.2.105
 
 A start whose interactive partition is full goes to another one, and the allocation is the tmux window's own process.
