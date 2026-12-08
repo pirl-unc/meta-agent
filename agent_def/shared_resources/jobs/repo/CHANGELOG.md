@@ -8,6 +8,14 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.110
+
+A project's registry row may name the project's further inputs by the names config.yaml gives them, and a folder beside agent_work as `{root}/../name`, which the launcher already filled; site.yaml stops repeating the projects' data and the references folder.
+
+- `repo/registry.py`: a registry row's names include its project's `inputs`, and a filled `{root}/../` path is normalized; a name neither the fixed list nor the project's inputs holds is refused as before.
+- `repo/tests/test_agent_registry.py`: three expectations: an input named in a row binds at its own path, a `{root}/../` row is normalized, and an input the project does not have is refused.
+- `site.yaml` (installed, not tracked): the projects' `data:` and `inputs:` and `paths.references` come from config.yaml, which 0.2.109's release container binds.
+
 ## 0.2.109
 
 site.yaml and mirror.yaml take the work area's location from the machine's system/config.yaml, so moving agent_work is one line there rather than 66 in these two files. Neither 0.2.107 nor 0.2.108 was installed. 0.2.107's release check ran in a container that binds the meta repository alone, so no config.yaml could be read and the registry did not load; 0.2.108 was refused because `broker.py` had an uncommitted change when the broker tried it.

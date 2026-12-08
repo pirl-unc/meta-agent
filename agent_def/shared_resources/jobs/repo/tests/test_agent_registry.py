@@ -372,6 +372,30 @@ def main():
             reg_mod.OWN_PROJECT = pathlib_Path("/project")
             moved.rename(projl)
 
+    # A project's further input, by the name config.yaml gives it, and a folder beside
+    # agent_work written {root}/../name: both filled the way the launcher fills them.
+    import copy
+    named = copy.deepcopy(REGISTRY)
+    named["agents"][0]["binds"] += [{"at": "{prior}", "from": "{prior}", "mode": "ro"},
+                                    {"at": "/sibling", "from": "{root}/../sibling", "mode": "ro"}]
+    def with_input(site):
+        site["layout_projects"]["P"]["inputs"] = {"prior": "/lab/prior_data"}
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), registry=named, site_edit=with_input)
+        binds = reg.plan("p-worker", session=True).binds
+        expect(("/lab/prior_data", "/lab/prior_data", "ro") in binds,
+               "a row may name a project's input by its name, and binds it at its own path")
+        expect((str(root.parent / "sibling"), "/sibling", "ro") in binds,
+               "a {root}/../ row is filled and normalized to the folder beside agent_work")
+    unnamed = copy.deepcopy(REGISTRY)
+    unnamed["agents"][0]["binds"].append({"at": "/x", "from": "{not_an_input}", "mode": "ro"})
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            build(Path(td), registry=unnamed)
+            expect(False, "a row naming an input its project does not have is refused")
+        except Exception as e:
+            expect("no machine fills" in str(e), "a row naming an input its project does not have is refused")
+
     print(f"\n{failed} expectation(s) failed")
     sys.exit(1 if failed else 0)
 

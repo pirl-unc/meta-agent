@@ -463,7 +463,8 @@ class Registry:
                     if set(b) - REGISTRY_BIND_KEYS or b.get("mode") not in ("ro", "rw"):
                         _fail(f"{what}: bind {b} is not at, from, mode ro|rw, jobs and optional")
                     for field in (b["at"], b["from"]):
-                        unknown = set(FIELD.findall(str(field))) - REGISTRY_NAMES
+                        unknown = (set(FIELD.findall(str(field))) - REGISTRY_NAMES
+                                   - set((self.layout_projects.get(pname) or {}).get("inputs") or {}))
                         if unknown:
                             _fail(f"{what}: bind {b} names {sorted(unknown)}, which no machine fills")
                 self._add_registry_agent(key, e, pname, f"{p['path']}/{e['name']}", kinds, ats, root,
@@ -641,6 +642,10 @@ class Registry:
                  "spool": f"{self.jobs_dir}/spool",
                  "lock_copy": LOCK_VAR, "empty": EMPTY_VAR, "data": p.get("data"),
                  "references": self.paths.get("references")}
+        # A project's further inputs, by the names config.yaml gives them under the
+        # project, which the launcher fills the same way (MQ173).
+        for k, v in (p.get("inputs") or {}).items():
+            names.setdefault(k, v)
         # The contract release is resolved only for a row that names it. It is the one
         # name here that is read off the filesystem, and the folder the releases sit in
         # is a host path no agent's container binds, so resolving it for every row
@@ -656,7 +661,9 @@ class Registry:
             if not v:
                 _fail(f"{name}: nothing on this machine fills {{{key}}} in {text}")
             return str(v)
-        return FIELD.sub(one, str(text))
+        filled = FIELD.sub(one, str(text))
+        # A folder beside agent_work is written {root}/../name, so it binds at its own path.
+        return os.path.normpath(filled) if filled.startswith("/") and "/.." in filled else filled
 
     def _registry_row(self, name, at, run=None):
         if at == "/rerun" and run:
