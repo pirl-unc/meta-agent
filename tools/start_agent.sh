@@ -241,6 +241,24 @@ if [ "$JOB" = 1 ]; then
 set -euo pipefail
 $TREE_ENV
 export RC_NAME=$RC
+# Some nodes of the batch partition cannot resolve names at all (b1003, b1009 and c0512 on
+# 2026-12-08), and a session there never reaches Anthropic: Remote Control says only
+# "Session creation failed". Give DNS a minute, then hand the session to another node,
+# leaving out every node already found dead, three times at most.
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    getent hosts api.anthropic.com >/dev/null && break
+    sleep 5
+done
+if ! getent hosts api.anthropic.com >/dev/null; then
+    dead="\${AGENT_DEAD_NODES:+\$AGENT_DEAD_NODES,}\$(hostname -s)"
+    echo "dns: \$(hostname -s) cannot resolve api.anthropic.com; dead so far: \$dead"
+    if [ "\$(echo "\$dead" | tr ',' '\n' | wc -l)" -gt 3 ]; then
+        echo "dns: four nodes without DNS; not resubmitting. Tell Research Computing: \$dead"
+        exit 1
+    fi
+    sbatch --exclude="\$dead" --open-mode=append --export=ALL,AGENT_DEAD_NODES="\$dead" "$script"
+    exit 0
+fi
 # Claude Code opens a Remote Control session only from a terminal, and a batch job has
 # none: without a pseudo-terminal it falls back to print mode and stops for want of a
 # prompt, which is how the first phone session died 17 seconds in. The job system's
