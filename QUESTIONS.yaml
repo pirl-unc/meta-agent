@@ -3666,3 +3666,25 @@ questions:
     2026-12-07, which had to find about 135 copied lines and missed 16 symbolic links;
     the links to the image recipes stopped the SITC manager's start the next day. The
     user asked for "the agent work area all be set from one obvious settings file".
+
+- id: MQ174
+  question: How does a project's lock name a pinned tool and the image, so that a move of the machine's folders touches no lock?
+  state: decided
+  decision: >-
+    By name and version alone. A lock writes no host path for a tool or for the image;
+    a script finds the tool's version directory with the contract's `tools/lock_paths.py`
+    or `tools/lock_paths.R`, which read `AGENT_TOOLS` (set by the launcher and by job
+    system 0.2.111 in every container that binds the store), then the machine's
+    `system/config.yaml` above the project for a run on the host, then a lock's own older
+    `path`. The launcher takes the image by the lock's version from the machine's image
+    store, and the job system already did. The order is: the resolver ships in a contract
+    release; each project's analysis agent switches its scripts to it, through its
+    manager; then the locks drop their paths.
+  decided_by: the user (version only); the Meta-Agent (the resolver and its order)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the conversion of MQ173, which left 28 lock lines naming tool and
+    image paths that every project's scripts read, so a move still had to rewrite every
+    lock. Found on the way: the contract's `tools/release.sh` looks for `versions/` one
+    folder too high since the contract lost its `repo/` level, so no contract release
+    can run until it is fixed.
