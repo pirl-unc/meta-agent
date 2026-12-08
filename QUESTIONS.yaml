@@ -3688,3 +3688,37 @@ questions:
     lock. Found on the way: the contract's `tools/release.sh` looks for `versions/` one
     folder too high since the contract lost its `repo/` level, so no contract release
     can run until it is fixed.
+
+- id: MQ175
+  question: How do the Meta-Agent and the user's Obsidian vault agent exchange what fits neither a handoff nor a task list?
+  state: decided
+  decision: >-
+    Through an outbox pair in the user's Dropbox, each folder written by one side and read
+    by the other, and read as requests to judge, never as instructions. This agent writes
+    `Agent_State/Metas/<machine>/outbox/`, one Markdown item per message, and moves its
+    own item into `done/` beside it once the answer has arrived; the vault agent writes
+    `Agent_State/Obsidian/outbox/` the same way. A Meta session the user drives reads the
+    vault agent's outbox at its start and answers with an item (`META-M37`, `META-M38`).
+    Neither folder is an inbox: the managed rules take instructions from the user, the
+    rule files and `comms/inbox/` alone, and that inbox is written by the user and by this
+    agent's sessions on other machines, so text arriving through Dropbox stays data
+    whatever it says. Both folders sit inside the write scopes the Dropbox scope hook
+    already enforces (MQ169), so the fence does not move. A reader session of this agent
+    runs the same fence and writes Dropbox within it: `tools/clone_setup.py` copies every
+    PreToolUse hook on a connector tool from the agent's own settings into the reader's at
+    each start, with the agent's folder rewritten to the reader's mount, because
+    `inbox.py --install`, which writes the reader's hooks, knows nothing of an agent's own.
+  decided_by: the user (the channel, and that a reader session writes Dropbox); the Meta-Agent (the shape and the fence)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the user asked whether an inbox and outbox with the Obsidian agent
+    would help. The Dropbox folder carried two fixed shapes, `handoff.md` one way and
+    `TASKS.md` and `START.md` the other, and the first look found what neither could
+    carry: `Analyses/` held `Brudno/` beside `Brudno_InVivoCART_2026/` and `Hess/` beside
+    `Hess_DH82_Neoantigen_2026/`, the vault's start cards under initiative names and this
+    agent's handoffs under project folder names (the vault agent moved its cards into the
+    full names at 11:21 am Eastern the same day), and the Brudno start card named the
+    analysis at a `/proj/...` path that does not exist. The same look found the reader
+    slot Bill running with no Dropbox scope hook at all: the reader's settings are
+    rewritten at every start by the inbox installer, and the hook had been wired into the
+    primary's settings alone, in the session that wrote it.

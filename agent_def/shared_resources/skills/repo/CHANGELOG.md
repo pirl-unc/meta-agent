@@ -5,6 +5,8 @@ collection is no longer released; later entries are headed by their date.
 
 ## 2026-12-08
 
+- `core/project-handoff`: three checks in `test_dropbox_scope.py` pin the outbox a Meta session keeps for the Obsidian vault agent under `Metas/<machine>/outbox/`: an item there is created, an item is moved into `done/` beside it, and the vault agent's own outbox under `Obsidian/` is refused. The hook itself is unchanged; the checks hold the folder the two agents now exchange items through (the user, 2026-12-08).
+
 - `core/project-handoff`: a manager in a session the user drives uploads its own handoff to Dropbox, behind the scope hook, and records the digest of what it uploaded; an unattended session uploads nothing and the Meta-Agent uploads it (`HND-U01` to `HND-U04`). The Dropbox scope hook moves here from the Meta-Agent's `.claude/hooks/` and gains `--project`, which limits writes to that project's folder and its `handoff.md`.
 
 ## 2026-12-08

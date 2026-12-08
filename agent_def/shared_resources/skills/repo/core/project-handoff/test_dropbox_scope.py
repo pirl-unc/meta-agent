@@ -84,6 +84,15 @@ expect("copy out of the write scope", "deny",
 expect("move whose source is outside the write scope", "deny",
        DBX + "move", {"from_path": ROOT + "/Stories/a.md",
                       "to_path": ROOT + "/Metas/Longleaf/a.md"})
+expect("an outbox item under Metas/Longleaf", "allow",
+       DBX + "create_file",
+       {"path": ROOT + "/Metas/Longleaf/outbox/Item.md", "content": "x"})
+expect("closing an outbox item into done beside it", "allow",
+       DBX + "move", {"from_path": ROOT + "/Metas/Longleaf/outbox/Item.md",
+                      "to_path": ROOT + "/Metas/Longleaf/outbox/done/Item.md"})
+expect("the vault agent's own outbox", "deny",
+       DBX + "create_file",
+       {"path": ROOT + "/Obsidian/outbox/Item.md", "content": "x"})
 expect("paper tools are not checkable", "deny",
        DBX + "paper_create_document", {"title": "t", "content": "c"})
 expect("shared link by URL", "deny",
