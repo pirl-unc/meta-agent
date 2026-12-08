@@ -39,7 +39,7 @@ has "the first message names the skill" "$out" "machine-setup"
 out="$(env -i $P BOOTSTRAP_RUNTIME=docker bash "$meta/tools/bootstrap.sh" --print 2>&1)"
 has "docker when asked for" "$out" "docker run"
 has "docker binds the parent the same way" "$out" "-v $parent:$parent:rw"
-has "the docker image is tagged with the version" "$out" "agent_base:v9.9.9"
+has "the docker image is tagged as the Mac launcher tags it, the VERSION file as it is" "$out" "agent_base:9.9.9"
 
 mkdir -p "$parent/agent_work/system"
 printf 'root: /old/place/agent_work\nmachine: box\n' > "$parent/agent_work/system/config.yaml"
