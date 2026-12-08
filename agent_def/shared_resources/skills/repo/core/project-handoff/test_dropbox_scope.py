@@ -13,13 +13,19 @@ ROOT = "/DSB_Notes/Arc/Claude_Work/Agent_State"
 failures = []
 
 
-def run(tool, tool_input, machine="longleaf"):
+# The Meta-Agent's project list is read from its working folder.
+META = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    *[".."] * 6))
+
+
+def run(tool, tool_input, machine="longleaf", args=()):
     env = dict(os.environ)
+    env["CLAUDE_PROJECT_DIR"] = META
     env.pop("AGENT_MACHINE", None)
     if machine is not None:
         env["AGENT_MACHINE"] = machine
     payload = json.dumps({"tool_name": tool, "tool_input": tool_input})
-    out = subprocess.run([sys.executable, HOOK], input=payload, env=env,
+    out = subprocess.run([sys.executable, HOOK, *args], input=payload, env=env,
                          capture_output=True, text=True)
     if out.returncode != 0:
         return "error", out.stderr
@@ -29,8 +35,8 @@ def run(tool, tool_input, machine="longleaf"):
     return decision["permissionDecision"], decision["permissionDecisionReason"]
 
 
-def expect(name, want, tool, tool_input, machine="longleaf"):
-    got, detail = run(tool, tool_input, machine)
+def expect(name, want, tool, tool_input, machine="longleaf", args=()):
+    got, detail = run(tool, tool_input, machine, args)
     if got != want:
         failures.append(f"{name}: wanted {want}, got {got} ({detail})")
 
@@ -109,6 +115,29 @@ expect("deleting a listed project's whole folder", "deny",
        DBX + "delete", {"path": A + "/SITC"})
 expect("the Analyses folder itself", "deny",
        DBX + "create_folder", {"path": A})
+
+# A project manager's session: --project names the one folder it writes.
+MGR = ("--project", "SITC")
+expect("manager writes its own handoff", "allow",
+       DBX + "create_file", {"path": f"{ROOT}/Analyses/SITC/handoff.md",
+                             "content": "x"}, machine=None, args=MGR)
+expect("manager creates its own folder", "allow",
+       DBX + "create_folder", {"path": f"{ROOT}/Analyses/SITC"},
+       machine=None, args=MGR)
+expect("manager deletes its own handoff to replace it", "allow",
+       DBX + "delete", {"entries": [{"source_path": f"{ROOT}/Analyses/SITC/handoff.md"}]},
+       machine=None, args=MGR)
+expect("manager writes another project's handoff", "deny",
+       DBX + "create_file", {"path": f"{ROOT}/Analyses/Brudno_InVivoCART_2026/handoff.md",
+                             "content": "x"}, machine=None, args=MGR)
+expect("manager writes into Metas", "deny",
+       DBX + "create_file", {"path": f"{ROOT}/Metas/Longleaf/x.md", "content": "x"},
+       args=MGR)
+expect("manager writes another file in its own folder", "deny",
+       DBX + "create_file", {"path": f"{ROOT}/Analyses/SITC/TASKS.md", "content": "x"},
+       machine=None, args=MGR)
+expect("manager reads outside Agent_State", "deny",
+       DBX + "fetch", {"id": "/DSB_Notes/private.md"}, args=MGR)
 
 if failures:
     print("\n".join(failures))

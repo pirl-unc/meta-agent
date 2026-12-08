@@ -52,6 +52,12 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("a changed handoff is pending again", names(), ["Full_2026"])
     expect("the notice names the pending project",
            "Full_2026" in s.notice(s.pending(listing, state)), True)
+    stamp = tmp / "Full_2026" / s.STAMP
+    stamp.parent.mkdir(parents=True)
+    stamp.write_text(s.digest(tmp / "Full_2026" / "handoff.md") + "  /project/handoff.md\n")
+    expect("a handoff its manager uploaded and stamped is not pending", names(), [])
+    (tmp / "Full_2026" / "handoff.md").write_text("done: a third step\n")
+    expect("a handoff changed after the manager's upload is pending", names(), ["Full_2026"])
 
 print(f"{FAILED} expectation(s) failed")
 sys.exit(1 if FAILED else 0)

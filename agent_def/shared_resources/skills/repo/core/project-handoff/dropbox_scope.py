@@ -11,6 +11,15 @@ Dropbox call that reaches outside
                   and, for each project docs/projects.yaml names, exactly
                   Agent_State/Analyses/<project> and its handoff.md
 
+With --project NAME, which is how a project manager runs it, the write scope
+is only Agent_State/Analyses/NAME and its handoff.md, and Metas is refused:
+
+    python3 /skills/core/project-handoff/dropbox_scope.py --project SITC
+
+Without it, the project list is read from docs/projects.yaml in the session's
+working folder ($CLAUDE_PROJECT_DIR, else /workspace), which is the
+Meta-Agent's.
+
 AGENT_MACHINE is set by the launcher from system/config.yaml, so each
 machine's sessions write their own subfolder. With it unset, reads still
 work and every write is refused.
@@ -97,10 +106,20 @@ def under(root, value):
     return v is not None and (v == root or v.startswith(root + "/"))
 
 
+def own_project():
+    """The project named by --project, lowercased, or None."""
+    args = sys.argv[1:]
+    if "--project" in args and args.index("--project") + 1 < len(args):
+        return args[args.index("--project") + 1].strip().lower()
+    return None
+
+
 def project_names():
-    """The lowercase project folder names docs/projects.yaml lists."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    listing = os.path.join(here, "..", "..", "docs", "projects.yaml")
+    """The lowercase project folder names this session may write a handoff for."""
+    if own_project():
+        return {own_project()}
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or "/workspace"
+    listing = os.path.join(root, "docs", "projects.yaml")
     try:
         with open(listing) as f:
             return {m.group(1).strip().lower()
@@ -166,6 +185,18 @@ def main():
             if not under(READ_ROOT, value):
                 deny(f"{key}={value!r} is outside the folder this agent "
                      f"reads, /DSB_Notes/Arc/Claude_Work/Agent_State.")
+        return
+
+    if tool in WRITE_TOOLS and own_project():
+        if not refs:
+            deny(f"{tool}: no path to check.")
+        for key, value in refs:
+            if tool in ("create_file", "create_folder", "delete") \
+                    and is_handoff_target(value, file_only=(tool == "delete")):
+                continue
+            deny(f"{key}={value!r}: this session writes only "
+                 f"/DSB_Notes/Arc/Claude_Work/Agent_State/Analyses/"
+                 f"{own_project()}/handoff.md and that folder.")
         return
 
     if tool in WRITE_TOOLS:

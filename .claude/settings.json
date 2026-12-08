@@ -104,7 +104,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-/workspace}/.claude/hooks/dropbox_scope.py\"",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-/workspace}/agent_def/shared_resources/skills/repo/core/project-handoff/dropbox_scope.py\"",
             "onFailure": "block"
           }
         ]

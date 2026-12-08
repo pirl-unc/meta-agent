@@ -11,7 +11,10 @@ last uploaded and says what changed since:
 
 A project is read from docs/projects.yaml; its handoff is <mount>/handoff.md,
 and an empty or missing one is never pending. The record is a machine-local
-file beside this repository's root, ignored by Git.
+file beside this repository's root, ignored by Git. A handoff its project
+manager uploaded itself, from a session the user drives, is not pending either:
+the manager writes the digest of what it uploaded to
+project_manager/comms/handoff_uploaded.sha256 (the project-handoff skill).
 """
 import argparse
 import hashlib
@@ -24,6 +27,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "docs" / "projects.yaml"
 STATE = ROOT / ".handoff_sync.json"
+STAMP = "project_manager/comms/handoff_uploaded.sha256"
 DROPBOX = "/DSB_Notes/Arc/Claude_Work/Agent_State/Analyses"
 
 
@@ -43,6 +47,15 @@ def digest(path):
     return hashlib.sha256(text.encode()).hexdigest() if text.strip() else None
 
 
+def stamp(handoff):
+    """The digest a project manager recorded when it uploaded this handoff itself,
+    from an interactive session (the project-handoff skill), or None."""
+    try:
+        return (handoff.parent / STAMP).read_text().split()[0]
+    except (OSError, IndexError):
+        return None
+
+
 def load(state=STATE):
     try:
         return json.loads(pathlib.Path(state).read_text())
@@ -56,7 +69,7 @@ def pending(listing=PROJECTS, state=STATE):
     out = []
     for name, path in projects(listing):
         h = digest(path)
-        if h and done.get(name) != h:
+        if h and done.get(name) != h and stamp(path) != h:
             out.append((name, path))
     return out
 
