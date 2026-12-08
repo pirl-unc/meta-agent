@@ -225,6 +225,9 @@ if [ "$JOB" = 1 ]; then
     [ -n "$PY3" ] || { echo "start_agent: no python3 on this node" >&2; exit 1; }
     # The tree this start was given, for a caller that named one; the launcher works it
     # out from its own location otherwise.
+    # The image the session runs in, for the DNS check below: Claude Code looks names up
+    # inside it, where the node's own lookup service is not used.
+    SIF="$("$PY3" "$LAUNCH" $LAUNCH_ARGS --dry-run 2>/dev/null | grep -o '/[^ ()]*\.sif' | head -1)"
     TREE_ENV="# the launcher reads the tree from its own location"
     [ -z "${AGENT_WORK_TREE:-}" ] || TREE_ENV="export AGENT_WORK_TREE=$AGENT_WORK_TREE"
     JOBSCRIPT="$(cat <<EOF
@@ -245,11 +248,14 @@ export RC_NAME=$RC
 # 2026-12-08), and a session there never reaches Anthropic: Remote Control says only
 # "Session creation failed". Give DNS a minute, then hand the session to another node,
 # leaving out every node already found dead, three times at most.
+# The lookup is made inside the image: on the node itself it can be answered by a lookup
+# service the container does not use, which passed a node whose DNS was dead.
+dns_ok() { if [ -n "$SIF" ]; then apptainer exec --containall "$SIF" getent hosts api.anthropic.com; else getent hosts api.anthropic.com; fi >/dev/null 2>&1; }
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    getent hosts api.anthropic.com >/dev/null && break
+    dns_ok && break
     sleep 5
 done
-if ! getent hosts api.anthropic.com >/dev/null; then
+if ! dns_ok; then
     dead="\${AGENT_DEAD_NODES:+\$AGENT_DEAD_NODES,}\$(hostname -s)"
     echo "dns: \$(hostname -s) cannot resolve api.anthropic.com; dead so far: \$dead"
     if [ "\$(echo "\$dead" | tr ',' '\n' | wc -l)" -gt 3 ]; then
