@@ -387,6 +387,24 @@ def main():
                "a row may name a project's input by its name, and binds it at its own path")
         expect((str(root.parent / "sibling"), "/sibling", "ro") in binds,
                "a {root}/../ row is filled and normalized to the folder beside agent_work")
+    # The tool store bound at its own path: the job is told where it is, as AGENT_TOOLS.
+    stored = copy.deepcopy(REGISTRY)
+    stored["agents"][0]["binds"].append({"at": "{root}/system/tools", "from": "{root}/system/tools", "mode": "ro"})
+    with tempfile.TemporaryDirectory() as td:
+        def with_store(site):
+            site["paths"]["tools"] = str(Path(td) / "agent_work" / "system" / "tools")
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), registry=stored, site_edit=with_store)
+        (root / "system" / "tools").mkdir(parents=True, exist_ok=True)
+        plan = reg.plan("p-worker", session=False)
+        expect(plan.tools == f"{root}/system/tools", "a plan that binds the tool store carries its path")
+        import broker
+        script = broker.render_container(plan, {"kind": "default", "argv": ["true"]}, Path(td) / "jobdir3", False)
+        script = "\n".join(script) if isinstance(script, list) else str(script)
+        expect(f"AGENT_TOOLS={root}/system/tools" in script, "and the job's container is given it as AGENT_TOOLS")
+        expect(reg.plan("p-check", session=True).tools is None and "AGENT_TOOLS" not in "\n".join(
+            broker.render_container(reg.plan("p-check", session=True), {"kind": "agent_session"}, Path(td) / "jobdir4", True)),
+               "an agent that does not bind the store is given no AGENT_TOOLS")
+
     unnamed = copy.deepcopy(REGISTRY)
     unnamed["agents"][0]["binds"].append({"at": "/x", "from": "{not_an_input}", "mode": "ro"})
     with tempfile.TemporaryDirectory() as td:

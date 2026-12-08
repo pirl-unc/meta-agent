@@ -249,7 +249,15 @@ def load(project_key, agent_name, lock_copy=None, run=None):
             print(f"launch_agent: {where} is left out: {host} is not there", file=sys.stderr)
             continue
         binds.append((host, fill(b["at"], names, where), b["mode"]))
+    # The image by the version the lock pins, in this machine's image store, so a lock
+    # needs no path that a move would leave stale; a lock's own path is the fallback.
     image = dotted(lock, "image.path")
+    version = dotted(lock, "image.version")
+    if version:
+        by_version = (f"{names['root']}/meta/agent_def/shared_resources/images/versions/"
+                      f"{version}/{agent.get('image') or dotted(lock, 'image.name') or 'agent_r'}.sif")
+        if pathlib.Path(by_version).exists() or not image:
+            image = by_version
     if agent.get("image") and image:
         image = str(pathlib.Path(image).with_name(f"{agent['image']}.sif"))
     return dict(config=config, lock=lock, lock_file=lock_file, agent=agent, names=names, image=image,
@@ -669,6 +677,11 @@ def command(s, session_tmp, threads, args):
     # at its own path, because no other container can read it.
     if any(h == c == str(TREE) for h, c, m in s["binds"]):
         cmd += ["--env", f"AGENT_WORK_TREE={TREE}"]
+    # Where the tool store is bound, for a lock that names a pinned tool by its version
+    # alone: the contract's resolver reads AGENT_TOOLS first (versioning.md).
+    store = f"{s['names']['root']}/system/tools"
+    if any(h == store for h, c, m in s["binds"]):
+        cmd += ["--env", f"AGENT_TOOLS={store}"]
     for host, container, mode in s["binds"]:
         cmd += ["--bind", f"{host}:{container}:{mode}"]
     # A file bound read-write cannot carry the guard's sentinel, so the guard accepts it

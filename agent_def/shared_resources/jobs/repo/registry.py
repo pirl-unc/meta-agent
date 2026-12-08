@@ -381,6 +381,7 @@ class Plan:
     context: dict = field(default_factory=dict)
     workdir: str = WORKSPACE_WORKDIR               # where the agent works, and what its guard checks
     data_link: str = DATA_LINK[False]              # where the data link goes inside the rerun clone
+    tools: str = None                              # the tool store's host path, where it is bound
 
 
 class Registry:
@@ -1023,6 +1024,15 @@ class Registry:
 
     # -- the plan --------------------------------------------------------------------
     def plan(self, name, session, project_key=None, home_key=None, rerun_key=None, job_home=None):
+        plan = self._plan(name, session, project_key, home_key, rerun_key, job_home)
+        # Where the tool store is, for a lock that names a tool by its version alone
+        # (versioning.md): the broker passes it into the container as AGENT_TOOLS.
+        store = self.paths.get("tools")
+        if store and any(src == store for src, _, _ in plan.binds):
+            plan.tools = store
+        return plan
+
+    def _plan(self, name, session, project_key=None, home_key=None, rerun_key=None, job_home=None):
         a, role = self.agent(name), self.role(name)
         if a.get("registry"):
             return self._registry_plan(name, session, project_key, home_key, rerun_key, job_home)

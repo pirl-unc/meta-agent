@@ -8,6 +8,14 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.111
+
+A job that binds the shared tool store is told where it is, so a project's lock can name a pinned tool by its version alone and the contract's resolver finds it.
+
+- `repo/registry.py`: a plan carries `tools`, the store's host path, when one of its binds is the store.
+- `repo/broker.py`: the job's container is given `AGENT_TOOLS` with that path.
+- `repo/tests/test_agent_registry.py`: three expectations: a plan that binds the store carries its path, the container is given `AGENT_TOOLS`, and an agent that does not bind it is given none.
+
 ## 0.2.110
 
 A project's registry row may name the project's further inputs by the names config.yaml gives them, and a folder beside agent_work as `{root}/../name`, which the launcher already filled; site.yaml stops repeating the projects' data and the references folder.

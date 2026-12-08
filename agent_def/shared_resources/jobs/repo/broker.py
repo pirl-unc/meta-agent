@@ -659,6 +659,10 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
         cmd.append('${TOKEN_ENV[@]+"${TOKEN_ENV[@]}"}')
     cmd += ["--containall", "--cleanenv", "--no-mount", "home,cwd,hostfs,bind-paths",
             "--pwd", plan.workdir]
+    # Where the tool store is bound, for a lock that names a pinned tool by its version
+    # alone: the contract's resolver reads AGENT_TOOLS first (versioning.md).
+    if plan.tools:
+        cmd += ["--env", q(f"AGENT_TOOLS={plan.tools}")]
     if plan.workdir != "/workspace":
         # A project with one folder per agent gives the agent a working tree of its own
         # inside the project. The image's guard reads it from AGENT_WORKDIR and refuses a
