@@ -1,4 +1,4 @@
-generated_at: 2026-11-25T16:44:04+0000
+generated_at: 2026-12-08T15:30:13+0000
 checksums: false
 resources:
   contract:
@@ -7,7 +7,7 @@ resources:
     repo:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: shared_resources/contracts
       commit: 9972a0763931aae3909adaed784982258c1bb7b9
       describe: null
@@ -217,13 +217,13 @@ resources:
     repo:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/shared_resources/skills/repo
-      commit: 8112e619de758db22261e89b2c8e0c8f48dafae3
+      commit: 615def7c0e746e4450194a12ff57ad85503e06f4
       describe: null
-      committed_at: '2026-11-25T07:56:12-05:00'
-      subject: The spelling is American, and the CDR3 chain's tools are staged
-      uncommitted_changes: 0
+      committed_at: '2026-12-08T10:23:47-05:00'
+      subject: Managers upload their own handoff to Dropbox when the user drives the session
+      uncommitted_changes: 5
       VERSION: null
     versions: {}
     unreleased: []
@@ -233,7 +233,7 @@ resources:
     repo:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/shared_resources/images
       commit: 38a744102bf4ccff0fd861f90df5522c41667c9f
       describe: null
@@ -314,8 +314,7 @@ resources:
         subject: null
         uncommitted_changes: null
         VERSION: 0.1.16
-        pinned_by:
-        - Brudno_InVivoCART_2026
+        pinned_by: []
         built:
           agent_base.sif:
             size_bytes: 612052992
@@ -331,10 +330,7 @@ resources:
         subject: null
         uncommitted_changes: null
         VERSION: 0.1.17
-        pinned_by:
-        - Binder_Selection_Model
-        - Hess_DH82_Neoantigen_2026
-        - Dotti_B7H3CART_2026
+        pinned_by: []
         built:
           agent_base.sif:
             size_bytes: 612052992
@@ -416,6 +412,10 @@ resources:
         uncommitted_changes: 706
         VERSION: 0.1.22
         pinned_by:
+        - Brudno_InVivoCART_2026
+        - Binder_Selection_Model
+        - Hess_DH82_Neoantigen_2026
+        - Dotti_B7H3CART_2026
         - CDR3_Motif_Signatures
         built:
           agent_base.sif:
@@ -454,24 +454,15 @@ resources:
     repo:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/shared_resources/jobs/repo
-      commit: 1cc00035a35763c25c3f4f5cdc4e6ce3e12a29da
+      commit: 40d0982d8aeece6b82a1e52aaf39b9df01636e66
       describe: null
-      committed_at: '2026-11-25T10:57:22-05:00'
-      subject: Job system 0.2.105
+      committed_at: '2026-12-07T17:31:08-05:00'
+      subject: 'Job system 0.2.106: an unattended session survives a file bound read-write'
       uncommitted_changes: 0
-      VERSION: 0.2.105
+      VERSION: 0.2.106
     versions:
-      v0.2.104:
-        repository: true
-        commit: 8112e619de758db22261e89b2c8e0c8f48dafae3
-        describe: jobs-v0.2.104
-        committed_at: '2026-11-25T07:56:12-05:00'
-        subject: The spelling is American, and the CDR3 chain's tools are staged
-        uncommitted_changes: 689
-        VERSION: 0.2.104
-        pinned_by: []
       v0.2.105:
         repository: true
         commit: 36ba9ba13f5dd2068aab9e1c45c4a90af37a0f8c
@@ -481,6 +472,15 @@ resources:
         uncommitted_changes: 708
         VERSION: 0.2.105
         pinned_by: []
+      v0.2.106:
+        repository: true
+        commit: 40d0982d8aeece6b82a1e52aaf39b9df01636e66
+        describe: jobs-v0.2.106
+        committed_at: '2026-12-07T17:31:08-05:00'
+        subject: 'Job system 0.2.106: an unattended session survives a file bound read-write'
+        uncommitted_changes: 710
+        VERSION: 0.2.106
+        pinned_by: []
     unreleased: []
     source_differs: []
   software/agent_analysis_r:
@@ -489,7 +489,7 @@ resources:
     repo:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: shared_resources/agent_analysis_r
       commit: bbfa63e02f44bc6a925aade18a6b4a999132bccd
       describe: null
@@ -502,9 +502,9 @@ resources:
     - Every number this library writes to YAML carries its digits.
 projects:
 - name: Brudno_InVivoCART_2026
-  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
   status: active
-  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
   mounted: true
   audits_held: false
   lock:
@@ -514,13 +514,13 @@ projects:
       version: v0.1.67
     image:
       pinned: true
-      version: v0.1.16
+      version: v0.1.22
       commit: null
       worktree_present: true
       commit_matches_worktree: null
       name: agent_r
       file: agent_r.sif
-      software_sha256: 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
+      software_sha256: 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
       built: true
     jobs:
       pinned: false
@@ -536,7 +536,7 @@ projects:
       - download-provenance
   shape: one-folder-per-agent
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
     exists: true
     empty: false
     git:
@@ -544,12 +544,12 @@ projects:
       own_repository: true
       holder: null
       folder: null
-      commit: 001fa36e6a31e514da6aa47ffb1524d2456695c2
-      describe: 001fa36
-      committed_at: '2026-11-12T18:37:33-05:00'
-      subject: 'Cheatsheet: Background, RStudio commands and Pipeline and tools sections'
-      uncommitted_changes: 1
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+      commit: 479c5db97e6749937e5a5ff69074a77d400acb46
+      describe: 479c5db
+      committed_at: '2026-12-08T09:49:26-05:00'
+      subject: Rewrite the presenter's own deck text and build comments in American spelling
+      uncommitted_changes: 24
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
     files:
       .allow_agent_work: true
       README.md: true
@@ -581,7 +581,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 78
+      heartbeat_age_s: 32
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -593,20 +593,20 @@ projects:
       settings: false
   agents:
     analysis:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: analysis
         commit: c6e199ae7fb32eee02ee03897590887cebd5f1f5
         describe: null
         committed_at: '2026-11-12T09:38:46-05:00'
         subject: The manifest check reads the contract from /contract only
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -704,7 +704,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
         registered: true
-        heartbeat_age_s: 1
+        heartbeat_age_s: 38
         by_state:
           COMPLETED: 43
           FAILED: 7
@@ -713,20 +713,20 @@ projects:
         failed_by_cause: {}
         settings: false
     communicator:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/communicator
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/communicator
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: communicator
         commit: b9ff9873dd69d5cd55d2d7dd5434d496920f5edc
         describe: null
         committed_at: '2026-11-03T20:23:24-05:00'
         subject: Brudno_InVivoCART_2026, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/communicator
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/communicator
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -780,26 +780,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
         registered: true
-        heartbeat_age_s: 1
+        heartbeat_age_s: 39
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     figure_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/figure_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/figure_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: figure_fidelity
         commit: d4031d6e7d61e2cd65a300f319d07340568d6a36
         describe: null
         committed_at: '2026-11-04T17:57:42-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/figure_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/figure_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -864,27 +864,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
         registered: true
-        heartbeat_age_s: 1
+        heartbeat_age_s: 39
         by_state:
           COMPLETED: 2
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     gamer:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/gamer
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/gamer
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: gamer
         commit: ''
         describe: null
         committed_at: ''
         subject: ''
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/gamer
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/gamer
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -939,20 +939,20 @@ projects:
       jobs:
         present: false
     presenter:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/presenter
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/presenter
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: presenter
-        commit: d4031d6e7d61e2cd65a300f319d07340568d6a36
+        commit: 479c5db97e6749937e5a5ff69074a77d400acb46
         describe: null
-        committed_at: '2026-11-04T17:57:42-05:00'
-        subject: Track the code agents wrote for this project
+        committed_at: '2026-12-08T09:49:26-05:00'
+        subject: Rewrite the presenter's own deck text and build comments in American spelling
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/presenter
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/presenter
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1022,10 +1022,9 @@ projects:
         reads_inbox: true
         lists_outboxes: false
       inbox_open:
-      - 2026-11-02_the_shared_presentation_library_builds_this_project_now.md
+      - 2026-12-08_american_spelling_in_the_deck_text.md
       outbox_open:
-      - 2026-10-30_deck_check_copy_for_one_folder_per_agent_now_in_my_lib.md
-      - 2026-10-30_shared_presentation_library_cannot_build_a_project_with_one_folder_per_agent.md
+      - 2026-12-08_my_deck_build_cannot_read_the_contract_version_from_the_lock.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -1035,27 +1034,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
         registered: true
-        heartbeat_age_s: 2
+        heartbeat_age_s: 40
         by_state:
-          COMPLETED: 3
+          COMPLETED: 4
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     project_manager:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/project_manager
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/project_manager
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: project_manager
-        commit: 001fa36e6a31e514da6aa47ffb1524d2456695c2
+        commit: ce5ef4633966c6688883626191ffb6a50ec6457e
         describe: null
-        committed_at: '2026-11-12T18:37:33-05:00'
-        subject: 'Cheatsheet: Background, RStudio commands and Pipeline and tools sections'
+        committed_at: '2026-12-08T09:42:51-05:00'
+        subject: Schedule the American-spelling rewrite and move the handoff paths to /vast
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/project_manager
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/project_manager
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1119,7 +1118,7 @@ projects:
         reads_inbox: true
         lists_outboxes: false
       inbox_open:
-      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      - 2026-12-08_upload_your_own_handoff_to_dropbox_when_the_user_is_driving_.md
       outbox_open:
       - 2026-10-30_forwarded_audit_view_stops_on_a_transformation_result_being_written.md
       - 2026-10-30_forwarded_batch_job_command_form_in_the_type_rules.md
@@ -1140,28 +1139,33 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
         registered: true
-        heartbeat_age_s: 2
+        heartbeat_age_s: 40
         by_state:
-          COMPLETED: 7
-          FAILED: 1
-        failed_last_day: []
-        failed_by_cause: {}
+          COMPLETED: 9
+          FAILED: 2
+        failed_last_day:
+        - 20261207_220936_session FAILED
+        failed_by_cause:
+          'FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it ':
+            count: 1
+            first: 20261207_220936_session
+            last: 20261207_220936_session
         settings: false
     rationale:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/rationale
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/rationale
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: rationale
         commit: d4031d6e7d61e2cd65a300f319d07340568d6a36
         describe: null
         committed_at: '2026-11-04T17:57:42-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/rationale
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/rationale
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1228,27 +1232,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
         registered: true
-        heartbeat_age_s: 2
+        heartbeat_age_s: 40
         by_state:
           COMPLETED: 5
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     reproducibility:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/reproducibility
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/reproducibility
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: reproducibility
         commit: d4031d6e7d61e2cd65a300f319d07340568d6a36
         describe: null
         committed_at: '2026-11-04T17:57:42-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/reproducibility
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/reproducibility
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1313,7 +1317,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
         registered: true
-        heartbeat_age_s: 2
+        heartbeat_age_s: 41
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1321,20 +1325,20 @@ projects:
         failed_by_cause: {}
         settings: false
     science_context:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/science_context
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/science_context
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: science_context
         commit: b9ff9873dd69d5cd55d2d7dd5434d496920f5edc
         describe: null
         committed_at: '2026-11-03T20:23:24-05:00'
         subject: Brudno_InVivoCART_2026, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/science_context
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/science_context
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1404,26 +1408,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
         registered: true
-        heartbeat_age_s: 3
-        by_state: {}
+        heartbeat_age_s: 41
+        by_state:
+          COMPLETED: 1
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     statistics:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/statistics
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/statistics
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: statistics
         commit: d4031d6e7d61e2cd65a300f319d07340568d6a36
         describe: null
         committed_at: '2026-11-04T17:57:42-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/statistics
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/statistics
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1488,27 +1493,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 42
         by_state:
           COMPLETED: 1
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     transformation_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/transformation_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/transformation_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
         folder: transformation_fidelity
         commit: d4031d6e7d61e2cd65a300f319d07340568d6a36
         describe: null
         committed_at: '2026-11-04T17:57:42-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/transformation_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/transformation_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -1576,7 +1581,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 42
         by_state:
           COMPLETED: 91
           FAILED: 4
@@ -5625,9 +5630,9 @@ projects:
       wrong_audit_type: []
       results: []
 - name: Binder_Selection_Model
-  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
   status: active
-  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
   mounted: true
   audits_held: false
   lock:
@@ -5637,13 +5642,13 @@ projects:
       version: v0.1.67
     image:
       pinned: true
-      version: v0.1.17
+      version: v0.1.22
       commit: null
       worktree_present: true
       commit_matches_worktree: null
       name: agent_r
       file: agent_r.sif
-      software_sha256: 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
+      software_sha256: 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
       built: true
     jobs:
       pinned: false
@@ -5659,7 +5664,7 @@ projects:
       - download-provenance
   shape: one-folder-per-agent
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
     exists: true
     empty: false
     git:
@@ -5671,8 +5676,8 @@ projects:
       describe: c979028
       committed_at: '2026-11-12T18:40:17-05:00'
       subject: 'binder-pm: the cheatsheet as a web page, with Background, Pipeline and tools and the RStudio lines'
-      uncommitted_changes: 3
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+      uncommitted_changes: 23
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
     files:
       .allow_agent_work: true
       README.md: true
@@ -5704,7 +5709,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 57
+      heartbeat_age_s: 97
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5713,20 +5718,20 @@ projects:
       settings: false
   agents:
     analysis:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/analysis
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/analysis
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: analysis
         commit: caf895870cdb03c549fed6cfa28319312bf9131e
         describe: null
         committed_at: '2026-11-03T20:10:50-05:00'
         subject: Binder_Selection_Model, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/analysis
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/analysis
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -5823,27 +5828,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
         registered: true
-        heartbeat_age_s: 58
+        heartbeat_age_s: 97
         by_state:
           FAILED: 2
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     communicator:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/communicator
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/communicator
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: communicator
         commit: caf895870cdb03c549fed6cfa28319312bf9131e
         describe: null
         committed_at: '2026-11-03T20:10:50-05:00'
         subject: Binder_Selection_Model, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/communicator
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/communicator
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -5897,26 +5902,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
         registered: true
-        heartbeat_age_s: 58
+        heartbeat_age_s: 97
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     project_manager:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/project_manager
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/project_manager
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: project_manager
         commit: c979028be374269ca7a578dacc33c115b4add712
         describe: null
         committed_at: '2026-11-12T18:40:17-05:00'
         subject: 'binder-pm: the cheatsheet as a web page, with Background, Pipeline and tools and the RStudio lines'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/project_manager
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/project_manager
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -5979,7 +5984,9 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open: []
+      inbox_open:
+      - 2026-12-07_your_handoff_s_paths_are_container_paths_and_its_rerun_block.md
+      - 2026-12-08_upload_your_own_handoff_to_dropbox_when_the_user_is_driving_.md
       outbox_open:
       - 2026-11-12_the_modelling_steps_tools_are_not_on_the_cheatsheet_because_no_record_names_them.md
       - 2026-11-12_the_oberath_bind_rows_can_go_back_into_this_projects_registry.md
@@ -5992,28 +5999,35 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
         registered: true
-        heartbeat_age_s: 58
+        heartbeat_age_s: 97
         by_state:
           CANCELLED: 1
-          COMPLETED: 3
-        failed_last_day: []
-        failed_by_cause: {}
+          COMPLETED: 5
+          FAILED: 2
+        failed_last_day:
+        - 20261207_214634_session FAILED
+        - 20261207_220938_session FAILED
+        failed_by_cause:
+          'FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it ':
+            count: 2
+            first: 20261207_214634_session
+            last: 20261207_220938_session
         settings: false
     rationale:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/rationale
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/rationale
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: rationale
         commit: 2e791f27adcf0515935b13f7a8d4ef531436cf39
         describe: null
         committed_at: '2026-11-04T17:57:58-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/rationale
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/rationale
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6078,26 +6092,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
         registered: true
-        heartbeat_age_s: 58
+        heartbeat_age_s: 98
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     reproducibility:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/reproducibility
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/reproducibility
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: reproducibility
         commit: 2e791f27adcf0515935b13f7a8d4ef531436cf39
         describe: null
         committed_at: '2026-11-04T17:57:58-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/reproducibility
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/reproducibility
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6162,26 +6176,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
         registered: true
-        heartbeat_age_s: 58
+        heartbeat_age_s: 98
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     statistics:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/statistics
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/statistics
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: statistics
         commit: 2e791f27adcf0515935b13f7a8d4ef531436cf39
         describe: null
         committed_at: '2026-11-04T17:57:58-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/statistics
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/statistics
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6246,26 +6260,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
         registered: true
-        heartbeat_age_s: 58
+        heartbeat_age_s: 98
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     transformation_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/transformation_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/transformation_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model
         folder: transformation_fidelity
         commit: 2e791f27adcf0515935b13f7a8d4ef531436cf39
         describe: null
         committed_at: '2026-11-04T17:57:58-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/transformation_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Binder_Selection_Model/transformation_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6330,7 +6344,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
         registered: true
-        heartbeat_age_s: 59
+        heartbeat_age_s: 98
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6586,9 +6600,9 @@ projects:
     Scientific Presenter Agent:
       present: false
 - name: Hess_DH82_Neoantigen_2026
-  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
   status: active
-  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
   mounted: true
   audits_held: true
   lock:
@@ -6598,13 +6612,13 @@ projects:
       version: v0.1.67
     image:
       pinned: true
-      version: v0.1.17
+      version: v0.1.22
       commit: null
       worktree_present: true
       commit_matches_worktree: null
       name: agent_r
       file: agent_r.sif
-      software_sha256: 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
+      software_sha256: 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
       built: true
     jobs:
       pinned: false
@@ -6618,7 +6632,7 @@ projects:
       - download-provenance
   shape: one-folder-per-agent
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     exists: true
     empty: false
     git:
@@ -6626,12 +6640,12 @@ projects:
       own_repository: true
       holder: null
       folder: null
-      commit: 550de97b9e3814e62ca3314fb8c6e34c18c6343d
-      describe: 550de97
-      committed_at: '2026-11-19T18:56:27-05:00'
-      subject: 'hess-analyst: 9 file(s) under analysis'
-      uncommitted_changes: 1
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+      commit: 3c833de7d073bea37c84d3430b4fe1a89cdbb3f7
+      describe: 3c833de
+      committed_at: '2026-12-08T09:49:17-05:00'
+      subject: 'hess-pm: 1 file(s) under project_manager'
+      uncommitted_changes: 22
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
     files:
       .allow_agent_work: true
       README.md: true
@@ -6663,7 +6677,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 62
+      heartbeat_age_s: 6
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6675,20 +6689,20 @@ projects:
       settings: false
   agents:
     analysis:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/analysis
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/analysis
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: analysis
         commit: 550de97b9e3814e62ca3314fb8c6e34c18c6343d
         describe: null
         committed_at: '2026-11-19T18:56:27-05:00'
         subject: 'hess-analyst: 9 file(s) under analysis'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/analysis
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/analysis
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6785,7 +6799,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
         registered: true
-        heartbeat_age_s: 64
+        heartbeat_age_s: 7
         by_state:
           FAILED: 9
           CANCELLED: 22
@@ -6796,20 +6810,20 @@ projects:
         failed_by_cause: {}
         settings: false
     communicator:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/communicator
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/communicator
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: communicator
         commit: 4bc1ee140e514b3a04512ecfd6b84d64c9e6e6f0
         describe: null
         committed_at: '2026-11-03T20:19:06-05:00'
         subject: Hess_DH82_Neoantigen_2026, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/communicator
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/communicator
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6863,26 +6877,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
         registered: true
-        heartbeat_age_s: 65
+        heartbeat_age_s: 8
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     figure_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/figure_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/figure_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: figure_fidelity
         commit: 25e8314790aa5ee6f0872e13c7e05dffd97a69ce
         describe: null
         committed_at: '2026-11-11T23:14:19-05:00'
         subject: 'hess-figure: 1 file(s) under figure_fidelity'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/figure_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/figure_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -6950,27 +6964,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
         registered: true
-        heartbeat_age_s: 65
+        heartbeat_age_s: 8
         by_state:
           COMPLETED: 4
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     presenter:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/presenter
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/presenter
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: presenter
         commit: 4bc1ee140e514b3a04512ecfd6b84d64c9e6e6f0
         describe: null
         committed_at: '2026-11-03T20:19:06-05:00'
         subject: Hess_DH82_Neoantigen_2026, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/presenter
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/presenter
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7050,26 +7064,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
         registered: true
-        heartbeat_age_s: 65
+        heartbeat_age_s: 9
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     project_manager:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/project_manager
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/project_manager
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: project_manager
-        commit: 1c1c2cf1d63a0cde51b852be38d67cf43430ba6f
+        commit: 3c833de7d073bea37c84d3430b4fe1a89cdbb3f7
         describe: null
-        committed_at: '2026-11-12T18:40:17-05:00'
-        subject: put the RStudio command and a Pipeline and tools section on the cheatsheet
+        committed_at: '2026-12-08T09:49:17-05:00'
+        subject: 'hess-pm: 1 file(s) under project_manager'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/project_manager
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/project_manager
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7133,7 +7147,7 @@ projects:
         reads_inbox: true
         lists_outboxes: false
       inbox_open:
-      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      - 2026-12-08_upload_your_own_handoff_to_dropbox_when_the_user_is_driving_.md
       outbox_open:
       - 2026-10-30_a_declared_input_has_no_way_to_be_marked_project_context_so_editing_a_document_fails_an_audit.md
       - 2026-10-30_nine_steps_currency_cannot_be_read_here_for_want_of_two_binds.md
@@ -7143,6 +7157,8 @@ projects:
       - 2026-11-12_the_key_term_row_warning_counts_each_term_three_times.md
       - 2026-11-12_the_root_gitignore_carries_changes_no_folder_commit_takes.md
       - 2026-11-12_what_the_users_own_edits_to_a_cheatsheet_ask_of_the_skill.md
+      - 2026-12-03_forwarded_licensed_netmhcpan_and_netchop_installs_for_the_canine_predictor_test.md
+      - 2026-12-03_forwarded_the_mhcflurry_install_still_fails_on_its_stale_shebang_after_the_tool_store_move.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -7152,28 +7168,33 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
         registered: true
-        heartbeat_age_s: 65
+        heartbeat_age_s: 9
         by_state:
-          FAILED: 1
-          COMPLETED: 4
-        failed_last_day: []
-        failed_by_cause: {}
+          FAILED: 2
+          COMPLETED: 6
+        failed_last_day:
+        - 20261207_220937_session FAILED
+        failed_by_cause:
+          'FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it ':
+            count: 1
+            first: 20261207_220937_session
+            last: 20261207_220937_session
         settings: false
     raft_run_designer:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/raft_run_designer
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/raft_run_designer
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: raft_run_designer
         commit: 69df897375ab1e9edd572915ee89895a9c12c39c
         describe: null
         committed_at: '2026-11-13T17:12:45-05:00'
         subject: 'hess-raft: 1 file(s) under raft_run_designer'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/raft_run_designer
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/raft_run_designer
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7256,26 +7277,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
         registered: true
-        heartbeat_age_s: 65
+        heartbeat_age_s: 9
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     rationale:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/rationale
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/rationale
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: rationale
         commit: ba6ee933239457eeff88e6089b6d452de114f856
         describe: null
         committed_at: '2026-11-11T23:17:59-05:00'
         subject: 'rationale: the three-panel overlap figure keeps a declaration of the row it dropped'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/rationale
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/rationale
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7343,27 +7364,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 10
         by_state:
           COMPLETED: 4
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     reproducibility:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/reproducibility
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/reproducibility
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: reproducibility
         commit: 8a7cd4f666f79b9e6910f67b1825eb30a47faa76
         describe: null
         committed_at: '2026-11-04T17:57:55-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/reproducibility
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/reproducibility
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7429,26 +7450,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 10
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     statistics:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/statistics
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/statistics
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: statistics
         commit: 0a1d249bb22a7066d40852b378dabb5c2d00cb99
         describe: null
         committed_at: '2026-11-11T23:10:49-05:00'
         subject: 'statistics: re-audit the five overlap claims after the self-filter panel was dropped'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/statistics
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/statistics
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7514,27 +7535,27 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
         registered: true
-        heartbeat_age_s: 66
+        heartbeat_age_s: 10
         by_state:
           COMPLETED: 4
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     transformation_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/transformation_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/transformation_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026
         folder: transformation_fidelity
         commit: 83ed92dfbc2318e6b89d640d6bc9392725a43870
         describe: null
         committed_at: '2026-11-11T23:21:48-05:00'
         subject: 'transformation-fidelity: audit the three-panel overlap figure and its two tables'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/transformation_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Hess_DH82_Neoantigen_2026/transformation_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -7601,7 +7622,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
         registered: true
-        heartbeat_age_s: 67
+        heartbeat_age_s: 11
         by_state:
           COMPLETED: 30
           FAILED: 1
@@ -10667,9 +10688,9 @@ projects:
       wrong_audit_type: []
       results: []
 - name: Dotti_B7H3CART_2026
-  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
   status: active
-  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
   mounted: true
   audits_held: false
   lock:
@@ -10679,13 +10700,13 @@ projects:
       version: v0.1.67
     image:
       pinned: true
-      version: v0.1.17
+      version: v0.1.22
       commit: null
       worktree_present: true
       commit_matches_worktree: null
       name: agent_r
       file: agent_r.sif
-      software_sha256: 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
+      software_sha256: 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
       built: true
     jobs:
       pinned: false
@@ -10702,7 +10723,7 @@ projects:
       - deck-input-files
   shape: one-folder-per-agent
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     exists: true
     empty: false
     git:
@@ -10715,8 +10736,8 @@ projects:
       committed_at: '2026-11-12T19:40:27-05:00'
       subject: The cheatsheet says the read QC table carries its own precision reason and that three audits owe a round over
         it
-      uncommitted_changes: 1
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+      uncommitted_changes: 22
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
     files:
       .allow_agent_work: true
       README.md: true
@@ -10748,7 +10769,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 11
+      heartbeat_age_s: 61
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10757,20 +10778,20 @@ projects:
       settings: false
   agents:
     analysis:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/analysis
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/analysis
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: analysis
         commit: fb1adc73d2f987fad814345aedb1ebd5ea104834
         describe: null
         committed_at: '2026-11-12T19:29:13-05:00'
         subject: 'dotti-analyst: 1 file(s) under analysis'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/analysis
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/analysis
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -10861,7 +10882,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
         registered: true
-        heartbeat_age_s: 10
+        heartbeat_age_s: 61
         by_state:
           FAILED: 20
           COMPLETED: 77
@@ -10871,20 +10892,20 @@ projects:
         failed_by_cause: {}
         settings: false
     communicator:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/communicator
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/communicator
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: communicator
         commit: beff0c97bacd1dea582fc182eb4c91726a34152b
         describe: null
         committed_at: '2026-11-04T14:51:35-05:00'
         subject: 'communicator: track lib code, refresh leads after the read QC re-audit'
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/communicator
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/communicator
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -10940,7 +10961,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 62
         by_state:
           COMPLETED: 6
           CANCELLED: 1
@@ -10948,20 +10969,20 @@ projects:
         failed_by_cause: {}
         settings: false
     figure_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/figure_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/figure_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: figure_fidelity
         commit: b2a02a547309136ebc5c189c56c734225bd84b7a
         describe: null
         committed_at: '2026-11-04T17:57:15-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/figure_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/figure_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11032,7 +11053,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 63
         by_state:
           CANCELLED: 2
           COMPLETED: 9
@@ -11040,20 +11061,20 @@ projects:
         failed_by_cause: {}
         settings: false
     presenter:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/presenter
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/presenter
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: presenter
         commit: 89ad907da56ee48d30e8865927e73fab8859d8fc
         describe: null
         committed_at: '2026-11-05T13:20:29-05:00'
         subject: Report how close each deck column is to the 10 pt floor
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/presenter
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/presenter
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11139,7 +11160,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 63
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11147,13 +11168,13 @@ projects:
         failed_by_cause: {}
         settings: false
     project_manager:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/project_manager
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/project_manager
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: project_manager
         commit: f7db80d5b696c40008d92e64cccf0275384f9029
         describe: null
@@ -11161,7 +11182,7 @@ projects:
         subject: The cheatsheet says the read QC table carries its own precision reason and that three audits owe a round
           over it
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/project_manager
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/project_manager
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11226,6 +11247,8 @@ projects:
         lists_outboxes: false
       inbox_open:
       - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      - 2026-12-07_the_tree_moved_to_vast_som_and_your_scripts_still_name_proj.md
+      - 2026-12-08_upload_your_own_handoff_to_dropbox_when_the_user_is_driving_.md
       outbox_open:
       - 2026-11-04_forwarded_figure_fidelity_auditor_library_has_no_git_history.md
       - 2026-11-04_forwarded_rationale_this_agents_library_is_in_no_git_history.md
@@ -11249,27 +11272,33 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
         registered: true
-        heartbeat_age_s: 12
+        heartbeat_age_s: 63
         by_state:
-          COMPLETED: 3
-        failed_last_day: []
-        failed_by_cause: {}
+          COMPLETED: 4
+          FAILED: 1
+        failed_last_day:
+        - 20261207_220937_session FAILED
+        failed_by_cause:
+          'FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it ':
+            count: 1
+            first: 20261207_220937_session
+            last: 20261207_220937_session
         settings: false
     raft_run_designer:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/raft_run_designer
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/raft_run_designer
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: raft_run_designer
         commit: b2a02a547309136ebc5c189c56c734225bd84b7a
         describe: null
         committed_at: '2026-11-04T17:57:15-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/raft_run_designer
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/raft_run_designer
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11351,26 +11380,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
         registered: true
-        heartbeat_age_s: 12
+        heartbeat_age_s: 63
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     rationale:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/rationale
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/rationale
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: rationale
         commit: b2a02a547309136ebc5c189c56c734225bd84b7a
         describe: null
         committed_at: '2026-11-04T17:57:15-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/rationale
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/rationale
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11438,7 +11467,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
         registered: true
-        heartbeat_age_s: 12
+        heartbeat_age_s: 63
         by_state:
           COMPLETED: 9
           CANCELLED: 1
@@ -11446,20 +11475,20 @@ projects:
         failed_by_cause: {}
         settings: false
     reproducibility:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/reproducibility
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/reproducibility
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: reproducibility
         commit: b2a02a547309136ebc5c189c56c734225bd84b7a
         describe: null
         committed_at: '2026-11-04T17:57:15-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/reproducibility
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/reproducibility
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11528,7 +11557,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
         registered: true
-        heartbeat_age_s: 12
+        heartbeat_age_s: 63
         by_state:
           COMPLETED: 16
           FAILED: 2
@@ -11537,20 +11566,20 @@ projects:
         failed_by_cause: {}
         settings: false
     science_context:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/science_context
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/science_context
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: science_context
         commit: 52782cd5efd54c092fe42b3819d8fed0e1e7aa7d
         describe: null
         committed_at: '2026-11-03T20:13:44-05:00'
         subject: Dotti_B7H3CART_2026, tracking what a rerun cannot reproduce
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/science_context
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/science_context
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11620,26 +11649,26 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
         registered: true
-        heartbeat_age_s: 13
+        heartbeat_age_s: 65
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
         settings: false
     statistics:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/statistics
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/statistics
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: statistics
         commit: b2a02a547309136ebc5c189c56c734225bd84b7a
         describe: null
         committed_at: '2026-11-04T17:57:15-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/statistics
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/statistics
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11705,7 +11734,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
         registered: true
-        heartbeat_age_s: 13
+        heartbeat_age_s: 64
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11713,20 +11742,20 @@ projects:
         failed_by_cause: {}
         settings: false
     transformation_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/transformation_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/transformation_fidelity
       exists: true
       empty: false
       git:
         repository: true
         own_repository: false
-        holder: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026
         folder: transformation_fidelity
         commit: b2a02a547309136ebc5c189c56c734225bd84b7a
         describe: null
         committed_at: '2026-11-04T17:57:15-05:00'
         subject: Track the code agents wrote for this project
         uncommitted_changes: 0
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/transformation_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Dotti_B7H3CART_2026/transformation_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -11794,7 +11823,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
         registered: true
-        heartbeat_age_s: 13
+        heartbeat_age_s: 64
         by_state:
           COMPLETED: 82
           FAILED: 9
@@ -13183,9 +13212,9 @@ projects:
       wrong_audit_type: []
       results: []
 - name: SITC
-  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
   status: active
-  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
   mounted: true
   audits_held: true
   lock:
@@ -13217,12 +13246,12 @@ projects:
       - download-provenance
   shape: one-folder-per-agent
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
     exists: true
     empty: false
     git:
       repository: false
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
     files:
       .allow_agent_work: true
       README.md: true
@@ -13254,12 +13283,12 @@ projects:
       present: false
   agents:
     analysis:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -13347,7 +13376,11 @@ projects:
       - 2026-11-25_gene_set_file_and_large_input_sizes.md
       - 2026-11-25_hazard_ratio_figures_and_faults_in_the_plotting_code.md
       - 2026-11-25_predictive_prognostic_evaluation_and_its_classification.md
+      - 2026-11-25_questions_renderer_refuses_an_empty_document.md
       - 2026-11-25_two_asks_open_and_the_analysis_documents_written.md
+      - 2026-12-04_contract_writer_names_characterization_as_an_artifact.md
+      - 2026-12-04_evaluation_now_covers_sixteen_scores.md
+      - 2026-12-04_folr2_cd8a_side_analysis_on_the_users_word.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -13356,12 +13389,12 @@ projects:
       jobs:
         present: false
     communicator:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13414,12 +13447,12 @@ projects:
       jobs:
         present: false
     figure_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13483,12 +13516,12 @@ projects:
       jobs:
         present: false
     gamer:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13545,12 +13578,12 @@ projects:
       jobs:
         present: false
     presenter:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13629,12 +13662,12 @@ projects:
       jobs:
         present: false
     project_manager:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -13698,10 +13731,15 @@ projects:
         reads_inbox: true
         lists_outboxes: false
       inbox_open:
-      - 2026-11-25_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      - 2026-12-07_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      - 2026-12-08_upload_your_own_handoff_to_dropbox_when_the_user_is_driving_.md
       outbox_open:
       - 2026-11-24_register_sitc_in_the_job_system_for_the_second_family.md
       - 2026-11-25_no_shared_contract_helper_for_the_analysis_agent.md
+      - 2026-12-03_a_british_spelling_is_left_in_this_agents_rule_file.md
+      - 2026-12-03_a_file_over_2_1_gb_loses_its_size_in_a_manifest.md
+      - 2026-12-03_the_chart_generator_draws_no_prose_section_of_a_schedule.md
+      - 2026-12-03_the_documents_renderer_cannot_write_an_empty_questions_file.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -13710,12 +13748,12 @@ projects:
       jobs:
         present: false
     rationale:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13779,12 +13817,12 @@ projects:
       jobs:
         present: false
     reproducibility:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13848,12 +13886,12 @@ projects:
       jobs:
         present: false
     science_context:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13922,12 +13960,12 @@ projects:
       jobs:
         present: false
     statistics:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -13991,12 +14029,12 @@ projects:
       jobs:
         present: false
     transformation_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: false
@@ -14062,59 +14100,62 @@ projects:
   session: null
   workspace:
     artifacts:
-      manifests: 12
+      manifests: 14
       generated_in:
-        agent_r v0.1.21: 12
+        agent_r v0.1.21: 14
       software_records:
         agent_r v0.1.21:
         - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
     figures:
-      manifests: 12
+      manifests: 13
       generated_in:
-        agent_r v0.1.21: 12
+        agent_r v0.1.21: 13
       software_records:
         agent_r v0.1.21:
         - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
       manifest_sha256:
-        F001: d94bc92acab90737b3555eb661d408ae25586b484700ce267d87736c1c027de0
-        F002: bcb6caf389e978f24e3e746f50f31c3188ae5d6aa489e41319d223dbb00572ee
-        F003: 97a073d38e66a03fe75c11371baedfb29d6012900e889a6d85d8610f928cb55c
-        F004: 39d1aef82d8fb0b435cefacd44442fc9bed8ed7de8254105f442cf0b8c6f363c
-        F005: 523a17b04c01e7f6ef647395e98a7beb99bda0a670f7d6843fc7aabb72ee8a8a
-        F006: 4975a7f3804ad1e9dd1b9062fbe25bb0c5eddab8d8402686d5f4a98586b24535
-        F007: 20de1e8c2d6d5618f0b9e257943cfbbcefa617b42b42e7ec52c1a6b73ed65a55
-        F008: 2698b524ead4b04b41cbb8b50712765d486c93634053269fd36c9e84502e2e6a
-        F009: 2c1c2917ae45c094503b801cb6cdd5c043a25b0bd88ca1be30961d4b654bfe2d
-        F010: fa6aec660dca3c679ef58c7997364a826825546c9726dd7ae04bb8dfc23dbf97
-        F011: eb70d5b3127132a1733d54fb1b1470ed85c7e8a6146faf12bcf9f6528432877c
-        F012: 85164e0ed64efcabc0ccd8fe307c01d527b060ad1860cc49ae7062a7c956ceaf
+        F001: cc04bd6f860e2df61b106a2b431c6e6f9517c82cf6f81450b48bad55cb50058c
+        F002: 1bffaf3a39ff6337000e14f75ef4f17337cfcdb18f48a8bd10aaf59fd6d8bf6e
+        F003: 3b3750e3c39d2268a65b159507907b8e747fe2e67dc4cc8ba2a222fda17fe3fd
+        F004: 12806dc271f7d41493d3ab681bfff1df119b873360969ef52cfe17f3728c7c3f
+        F005: eca30ac361dcb6ee26cb6de9cf159e17c75059ed44544f7da3bc108710900b73
+        F006: 60b45ea60b16c34302c6023e88a546ee0f363dff7ae394e9ad9663137ad75de0
+        F007: f0f9aef9845a02d909989601801605f6936033fd38b2bee6b1811d8524bcfbfd
+        F008: 8d420db72e0c82268887168a3387636beaed8104663fee5f828296cb42198717
+        F009: aed20f21481a08874c2efb93eaa5a6d1667c3be0fdeb20a72cf765314f722c99
+        F010: ab07da8e117726b8ebe9d815b774216094e502870625076aeed0572b73fe7d1c
+        F011: 0ce06671d58faf24df28c9cdeee9f871818308559274f6475006d53ed352e543
+        F012: 4d6392b36f86618f6a364844175f3cc1e36393a1ec7a33f6ce4b5873d3b0cf62
+        F013: 80b09c37583f60e2704fd70c93b7df53c38fc43cb779700176dad22d7965e3e0
   claims:
     present: true
-    claims: 4
-    sha256: 91fd0d629591fcfc55444ff21187debc05c8962d58d5bdaf23ba34990268408d
+    claims: 5
+    sha256: 32d8c0e4f53e11af4127660a5ba60d52271a484d37a849653101a0917f697a3f
     by_kind:
       descriptive: 2
-      inferential: 2
+      inferential: 3
     by_status:
-      stated: 4
+      stated: 5
     by_importance:
       main: 1
-      supporting: 3
+      supporting: 4
     ids:
     - C001
     - C002
     - C003
     - C004
+    - C005
     stated_ids:
     - C001
     - C002
     - C003
     - C004
+    - C005
   audit_view:
     available: true
     tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
     claims_by_overall:
-      not audited: 4
+      not audited: 5
     stale_results: []
     claims:
     - claim_id: C001
@@ -14146,6 +14187,15 @@ projects:
         figure: null
     - claim_id: C004
       importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C005
+      importance: supporting
       overall: not audited
       audits:
         rationale: null
@@ -14196,9 +14246,9 @@ projects:
     Scientific Presenter Agent:
       present: false
 - name: CDR3_Motif_Signatures
-  host: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
   status: active
-  mount: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
   mounted: true
   audits_held: true
   lock:
@@ -14230,12 +14280,12 @@ projects:
       - download-provenance
   shape: one-folder-per-agent
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
     exists: true
     empty: false
     git:
       repository: false
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
     files:
       .allow_agent_work: true
       README.md: true
@@ -14267,12 +14317,12 @@ projects:
       present: false
   agents:
     analysis:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14351,15 +14401,15 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open:
-      - 2026-11-25_your_three_outbox_items_and_the_review_question.md
+      inbox_open: []
       outbox_open:
-      - 2026-11-25_a_refused_check_out_does_not_stop_the_write.md
-      - 2026-11-25_hmmer_build_record_lists_no_executable_checksums.md
       - 2026-11-25_outcome_tables_for_the_responder_comparison_are_not_bound.md
-      - 2026-11-25_the_aligning_step_is_ready_for_review.md
+      - 2026-11-25_the_chain_runs_end_to_end_and_eight_steps_await_review.md
+      - 2026-11-25_the_immcantation_r_packages_for_clonal_grouping.md
       - 2026-11-25_the_lineage_tree_step_is_ready_for_review.md
-      - 2026-11-25_what_the_analysis_agent_needs_to_write_the_first_steps.md
+      - 2026-11-25_the_palette_validator_needs_a_newer_node_than_the_image_carries.md
+      - 2026-11-25_two_sessions_writing_an_ask_at_once_lose_one.md
+      - 2026-12-03_six_cohorts_the_rules_call_empty_hold_samples.md
       inbox_present: true
       outbox_present: true
       prompt_suggestions_on: []
@@ -14368,12 +14418,12 @@ projects:
       jobs:
         present: false
     communicator:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14426,12 +14476,12 @@ projects:
       jobs:
         present: false
     figure_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14495,12 +14545,12 @@ projects:
       jobs:
         present: false
     gamer:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14557,12 +14607,12 @@ projects:
       jobs:
         present: false
     presenter:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14641,12 +14691,12 @@ projects:
       jobs:
         present: false
     project_manager:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14709,7 +14759,10 @@ projects:
         present: true
         reads_inbox: true
         lists_outboxes: false
-      inbox_open: []
+      inbox_open:
+      - 2026-12-07_keep_handoff_md_at_the_project_root_the_users_one_view_betwe.md
+      - 2026-12-07_write_tumor_not_tumour_the_project_s_own_text_moves_to_ameri.md
+      - 2026-12-08_upload_your_own_handoff_to_dropbox_when_the_user_is_driving_.md
       outbox_open:
       - 2026-11-25_from_analysis_a_refused_check_out_does_not_stop_the_write.md
       - 2026-11-25_from_analysis_esl_reformat_and_fasttree_name.md
@@ -14724,12 +14777,12 @@ projects:
       jobs:
         present: false
     rationale:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14793,12 +14846,12 @@ projects:
       jobs:
         present: false
     reproducibility:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14862,12 +14915,12 @@ projects:
       jobs:
         present: false
     science_context:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -14936,12 +14989,12 @@ projects:
       jobs:
         present: false
     statistics:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -15005,12 +15058,12 @@ projects:
       jobs:
         present: false
     transformation_fidelity:
-      path: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
       exists: true
       empty: false
       git:
         repository: false
-      workspace: /proj/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
       files:
         CLAUDE.md: true
         THIS_AGENTS_RULES.md: true
@@ -15076,28 +15129,42 @@ projects:
   session: null
   workspace:
     artifacts:
-      manifests: 5
+      manifests: 14
       generated_in:
         agent_r v0.1.21: 5
+        agent_r v0.1.22: 9
       software_records:
         agent_r v0.1.21:
         - 6d05c28c0d7c9e0fa080ed49b444bdd955b3ba623307ff3b744f1d0bfc38cc3a
+        agent_r v0.1.22:
+        - 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
     figures:
-      manifests: 0
-      generated_in: {}
-      software_records: {}
-      manifest_sha256: {}
+      manifests: 6
+      generated_in:
+        agent_r v0.1.22: 6
+      software_records:
+        agent_r v0.1.22:
+        - 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
+      manifest_sha256:
+        F001: f86461a7ce8db6486f9eb4d5542de88107c50532cf00f137e5fad48a2e749447
+        F002: f176fca326235ff8ce6fb6e6644dca490d544aa5901ab4d92dacce39cef98c1f
+        F003: 628c1b3ea1fa9cf17b58f0d27a3a3a598bf9db1140bf1e5cd5c608baaf987385
+        F004: 2edc86c60e1399c92504c0ff9b55a0ad960eee46fbfd3de8fec1f6072407bc30
+        F005: a25660f30f6860155c1bf2c43699e56e9cbe38bdbe7b32b38e251f4ef657cd2e
+        F006: 0d8d162c7ea29278ed5bbe31f62a3f4289e81ea2956c0290f8b950d1b559cdd6
   claims:
     present: true
-    claims: 17
-    sha256: 7193baaf8429d91493de5e523183a475753be2c121b1c9afe285b7b4b407e3c6
+    claims: 43
+    sha256: b6891b1e6e0eb17d0edb8e5d4f565c35d07bc4932a0e4ebc8a7da4e1ef0bd37c
     by_kind:
-      descriptive: 17
+      descriptive: 42
+      inferential: 1
     by_status:
-      stated: 17
+      stated: 41
+      superseded: 2
     by_importance:
-      main: 4
-      supporting: 13
+      main: 18
+      supporting: 25
     ids:
     - C001
     - C002
@@ -15116,6 +15183,32 @@ projects:
     - C015
     - C016
     - C017
+    - C018
+    - C019
+    - C020
+    - C021
+    - C022
+    - C023
+    - C024
+    - C025
+    - C026
+    - C027
+    - C028
+    - C029
+    - C030
+    - C031
+    - C032
+    - C033
+    - C034
+    - C035
+    - C036
+    - C037
+    - C038
+    - C039
+    - C040
+    - C041
+    - C042
+    - C043
     stated_ids:
     - C001
     - C002
@@ -15134,11 +15227,36 @@ projects:
     - C015
     - C016
     - C017
+    - C018
+    - C019
+    - C020
+    - C021
+    - C022
+    - C023
+    - C024
+    - C025
+    - C026
+    - C027
+    - C028
+    - C031
+    - C032
+    - C033
+    - C034
+    - C035
+    - C036
+    - C037
+    - C038
+    - C039
+    - C040
+    - C041
+    - C042
+    - C043
   audit_view:
     available: true
     tool: /managed/agent_resources/contracts/versions/v0.1.67/tools/audit_view.py
     claims_by_overall:
-      not audited: 17
+      not audited: 41
+      n/a: 2
     stale_results: []
     claims:
     - claim_id: C001
@@ -15294,6 +15412,240 @@ projects:
         transformation: null
         statistics: null
         figure: null
+    - claim_id: C018
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C019
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C020
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C021
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C022
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C023
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C024
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C025
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C026
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C027
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C028
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C029
+      importance: main
+      overall: n/a
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: n/a
+        figure: null
+    - claim_id: C030
+      importance: main
+      overall: n/a
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: n/a
+        figure: null
+    - claim_id: C031
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C032
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C033
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C034
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C035
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C036
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C037
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C038
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C039
+      importance: main
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C040
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C041
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C042
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
+    - claim_id: C043
+      importance: supporting
+      overall: not audited
+      audits:
+        rationale: null
+        reproducibility: null
+        transformation: null
+        statistics: null
+        figure: null
   presentations:
     present: true
     decks: []
@@ -15417,20 +15769,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: analysis
       commit: 5b8d50020c5a0d5dc12c8af323372e466754ae4d
       describe: null
       committed_at: '2026-11-19T11:41:01-05:00'
       subject: The analysis agent writes the shortest code that does the work, and runs a step's independent pieces in parallel
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/analysis
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -15484,20 +15836,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/rationale
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/rationale
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: rationale
       commit: fe78130b98d72c27cf11076ac17d4b51a94535fd
       describe: null
       committed_at: '2026-11-05T14:37:16-05:00'
       subject: Six type files stop repeating where a new library check goes
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/rationale
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/rationale
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -15527,7 +15879,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 33
+      heartbeat_age_s: 90
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -15601,20 +15953,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/reproducibility
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/reproducibility
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: reproducibility
       commit: fe78130b98d72c27cf11076ac17d4b51a94535fd
       describe: null
       committed_at: '2026-11-05T14:37:16-05:00'
       subject: Six type files stop repeating where a new library check goes
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/reproducibility
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/reproducibility
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -15644,7 +15996,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 33
+      heartbeat_age_s: 91
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -15721,20 +16073,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/transformation_fidelity
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/transformation_fidelity
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: transformation_fidelity
       commit: fe78130b98d72c27cf11076ac17d4b51a94535fd
       describe: null
       committed_at: '2026-11-05T14:37:16-05:00'
       subject: Six type files stop repeating where a new library check goes
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/transformation_fidelity
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/transformation_fidelity
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -15764,7 +16116,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 35
+      heartbeat_age_s: 93
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -15841,20 +16193,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/statistics
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/statistics
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: statistics
       commit: fe78130b98d72c27cf11076ac17d4b51a94535fd
       describe: null
       committed_at: '2026-11-05T14:37:16-05:00'
       subject: Six type files stop repeating where a new library check goes
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/statistics
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/statistics
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -15884,7 +16236,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 42
+      heartbeat_age_s: 105
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -15960,20 +16312,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/figure_fidelity
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/figure_fidelity
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: figure_fidelity
       commit: 9972a0763931aae3909adaed784982258c1bb7b9
       describe: null
       committed_at: '2026-11-11T20:07:08-05:00'
       subject: The rendered image is named for its figure, and a relative source location resolves against the workspace
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/figure_fidelity
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/figure_fidelity
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16003,7 +16355,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 45
+      heartbeat_age_s: 108
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -16069,20 +16421,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/science_context
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/science_context
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: science_context
       commit: fe78130b98d72c27cf11076ac17d4b51a94535fd
       describe: null
       committed_at: '2026-11-05T14:37:16-05:00'
       subject: Six type files stop repeating where a new library check goes
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/science_context
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/science_context
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16161,20 +16513,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/project_manager
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/project_manager
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/project_manager
       commit: 758a8877456da3380a8d92079929118dd24dc917
       describe: null
       committed_at: '2026-11-05T13:25:45-05:00'
       subject: Every agent may raise a dead job's memory or time, not the manager alone
-      uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/project_manager
+      uncommitted_changes: 1
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/project_manager
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16277,20 +16629,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/presenter
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/presenter
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: presenter
       commit: f16555f1ca3e2b5fc74c115bf0b639a46862e29f
       describe: null
       committed_at: '2026-11-05T12:10:35-05:00'
       subject: Each requirement of every rule file is on one line
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/presenter
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/presenter
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16320,7 +16672,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 46
+      heartbeat_age_s: 110
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -16387,20 +16739,20 @@ components:
     exists: false
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/raft_run_designer
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/raft_run_designer
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
       folder: raft_run_designer
       commit: 441d31d9b526d81b5b7d7f8b05ab4017735b19c5
       describe: null
       committed_at: '2026-11-05T13:33:27-05:00'
       subject: Seven type files keep only the names of their own self-tests
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/raft_run_designer
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/raft_run_designer
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16524,6 +16876,7 @@ components:
     - 2026-11-04_the_reference_index_generator_now_has_a_tracked_source_in_yo.md
     - 2026-11-04_the_workflow_releases_moved_and_your_tools_and_tests_are_rep.md
     - 2026-11-04_two_reference_store_builders_are_now_in_your_tools_folder.md
+    - 2026-12-07_the_tree_moved_to_vast_som_and_your_scripts_still_name_proj.md
     outbox_open: []
     inbox_present: true
     outbox_present: true
@@ -16535,7 +16888,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 41644.2
+    minutes_ago: 60290.4
     live: false
     status: busy
     session: 6e55f2ab
@@ -16566,20 +16919,20 @@ components:
   kind: adversarial
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/loki
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/loki
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/loki
       commit: 80c7c20e1bc97bbe21040e5e98da150fd2326d13
       describe: null
       committed_at: '2026-11-10T12:18:55-05:00'
       subject: The inbox folders, the session hooks and the shared skills, installed by the Meta-Agent
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/loki
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/loki
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16641,7 +16994,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 47
+      heartbeat_age_s: 111
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -16653,20 +17006,20 @@ components:
   kind: evaluation
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/heimdall
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/heimdall
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/heimdall
       commit: 39dffb9fa81b9250da012e46bcfa329f90890f22
       describe: null
       committed_at: '2026-11-10T12:18:56-05:00'
       subject: The inbox folders, the session hooks and the shared skills, installed by the Meta-Agent
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/heimdall
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/heimdall
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16726,7 +17079,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 47
+      heartbeat_age_s: 112
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -16738,20 +17091,20 @@ components:
   kind: resources
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/resource_audit
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/resource_audit
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/resource_audit
       commit: e7121799f038ce3cabe7f1fefc8529ae035b361b
       describe: null
       committed_at: '2026-11-13T15:33:53-05:00'
       subject: Undo the lowered times of the 2026-11-05 pass and keep its charts
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/resource_audit
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/resource_audit
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16815,6 +17168,98 @@ components:
       present: false
   exists: true
   session: null
+- name: binfotron Maintainer Agent
+  kind: software
+  in_tree: true
+  setup:
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/binfotron
+    exists: true
+    empty: false
+    git:
+      repository: true
+      own_repository: false
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def
+      folder: binfotron
+      commit: 9cb0eab527119928035d8ac8c4a137caa61b34f3
+      describe: null
+      committed_at: '2026-12-04T08:57:34-05:00'
+      subject: 'The binfotron maintainer: its question, its boundaries and its channels'
+      uncommitted_changes: 0
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/binfotron
+    files:
+      README.md: true
+      rules/AGENT_TYPE_RULES.md: true
+    gitignore_missing: []
+    rule_file: true
+    skill_imports:
+      imports: []
+      imports_by_path: []
+      broken: []
+      style_skill: false
+      rule_tiers:
+      - /general_rules/ALL_AGENT_RULES.md
+      - THIS_AGENTS_RULES.md
+      - rules/AGENT_TYPE_RULES.md
+      style_skill_linked: true
+      style_skill_reached: true
+    skills:
+      communication-style:
+        present: true
+        link: true
+        target: /skills/core/communication-style
+        resolves: true
+      instruction-file-maintenance:
+        present: true
+        link: true
+        target: /skills/core/instruction-file-maintenance
+        resolves: true
+      reader-clone:
+        present: true
+        link: true
+        target: /skills/core/reader-clone
+        resolves: true
+      session-checkouts:
+        present: true
+        link: true
+        target: /skills/core/session-checkouts
+        resolves: true
+      session-digest:
+        present: true
+        link: true
+        target: /skills/core/session-digest
+        resolves: true
+      update-changelog:
+        present: true
+        link: true
+        target: /skills/core/update-changelog
+        resolves: true
+      update-readme:
+        present: true
+        link: true
+        target: /skills/core/update-readme
+        resolves: true
+      write-commit-message:
+        present: true
+        link: true
+        target: /skills/core/write-commit-message
+        resolves: true
+    session_start_hook:
+      present: true
+      reads_inbox: true
+      lists_outboxes: false
+    inbox_open:
+    - 2026-12-04_clone_binfotron_prove_it_installs_in_this_image_and_write_th.md
+    - 2026-12-07_keep_handoff_md_at_your_folders_root_the_users_one_view_betw.md
+    outbox_open: []
+    inbox_present: true
+    outbox_present: true
+    prompt_suggestions_on: []
+    guard_warnings: []
+    guard_warnings_at: null
+    jobs:
+      present: false
+  exists: true
+  session: null
 - name: Communicator
   kind: communication
   agent: communicator
@@ -16839,20 +17284,20 @@ components:
     exists: true
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/communicator
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/communicator
     exists: true
     empty: false
     git:
       repository: true
       own_repository: false
-      holder: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/communicator
       commit: 12aa6b29ec117243bc755bfdfc73084685f3c694
       describe: null
       committed_at: '2026-11-03T20:30:15-05:00'
       subject: The Meta-Agent and the agent types every domain uses
       uncommitted_changes: 0
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/communicator
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/communicator
     files:
       README.md: true
       rules/AGENT_TYPE_RULES.md: true
@@ -16886,7 +17331,7 @@ components:
   kind: architecture
   in_tree: true
   setup:
-    path: /proj/bgvincentlab/users/dbortone/agent_work/meta
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
     exists: true
     empty: false
     git:
@@ -16894,12 +17339,12 @@ components:
       own_repository: true
       holder: null
       folder: null
-      commit: 756fe5def9c37c94be3382626c9c4e96bed7ee34
-      describe: jobs-v0.2.105-1-g756fe5d
-      committed_at: '2026-11-25T10:59:40-05:00'
-      subject: Write the HMMER record from the binaries it installed
-      uncommitted_changes: 2
-    workspace: /proj/bgvincentlab/users/dbortone/agent_work/meta
+      commit: 615def7c0e746e4450194a12ff57ad85503e06f4
+      describe: jobs-v0.2.106-3-g615def7
+      committed_at: '2026-12-08T10:23:47-05:00'
+      subject: Managers upload their own handoff to Dropbox when the user drives the session
+      uncommitted_changes: 54
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
       CLAUDE.md: true
@@ -16932,6 +17377,11 @@ components:
         link: true
         target: /managed/agent_resources/skills/repo/core/instruction-file-maintenance
         resolves: true
+      machine-setup:
+        present: true
+        link: true
+        target: /managed/agent_resources/skills/repo/core/machine-setup
+        resolves: true
       project-cheatsheet:
         present: true
         link: true
@@ -16962,7 +17412,8 @@ components:
     - 2026-11-12_the_cheatsheet_the_mac_writes_is_a_web_page_not_a_pdf.md
     - 2026-11-12_the_gamer_s_rule_file_names_a_folder_it_does_not_have_and_no.md
     - 2026-11-12_write_this_machine_s_meta_agent_cheatsheet_the_page_the_user.md
-    - 2026-11-16_save_the_outline_format_preference_as_a_memory.md
+    - 2026-12-07_install_the_handoff_md_standing_instruction_in_the_story_wri.md
+    - 2026-12-07_mirror_the_story_domain_s_handoff_files_into_the_user_s_drop.md
     outbox_open: []
     inbox_present: null
     outbox_present: null
@@ -16976,7 +17427,7 @@ components:
 sessions:
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 41644.3
+  minutes_ago: 60290.4
   live: false
   status: busy
   session: 6e55f2ab
@@ -16985,7 +17436,7 @@ jobs_broker:
   mounted: true
   git:
     repository: false
-  released: v0.2.105
+  released: v0.2.106
   spools:
   - Binder_Selection_Model
   - Brudno_InVivoCART_2026
@@ -17069,17 +17520,19 @@ findings:
 - 'image: 7 file(s) in the source folder that release v0.1.22 does not carry: .allow_agent_work, .copied_from, agent_image-10781189.log,
   agent_image-10781190.log, agent_image-8211053.log, and 2 more'
 - 'image v0.1.22: 706 uncommitted change(s) in a versioned worktree'
-- 'jobs v0.2.104: 689 uncommitted change(s) in a versioned worktree'
 - 'jobs v0.2.105: 708 uncommitted change(s) in a versioned worktree'
+- 'jobs v0.2.106: 710 uncommitted change(s) in a versioned worktree'
 - 'software/agent_analysis_r: 1 item(s) held for the next release, in repo/CHANGELOG.md under Unreleased: Every number this
   library writes to YAML carries its digits.'
 - 'project Brudno_InVivoCART_2026: lock pins no jobs'
 - 'project Brudno_InVivoCART_2026: skills linked not selected: analysis-methods, reader-clone, session-checkouts, session-digest'
+- 'project Brudno_InVivoCART_2026: 34 artifacts manifest(s) record image ''agent_r 0.1.16'', lock pins ''agent_r 0.1.22'''
+- 'project Brudno_InVivoCART_2026: 32 figures manifest(s) record image ''agent_r 0.1.16'', lock pins ''agent_r 0.1.22'''
 - 'project Brudno_InVivoCART_2026: deck car_figures, built 2026-10-30T22:21:00Z, no longer says what the result says: C012
   read NOT_RUN on the slide and reads PASS now'
 - 'project Brudno_InVivoCART_2026: deck car_figures_collaborators, built 2026-10-30T22:22:47Z, no longer says what the result
   says: C012 read NOT_RUN on the slide and reads PASS now'
-- 'project Brudno_InVivoCART_2026: 1 uncommitted change(s)'
+- 'project Brudno_InVivoCART_2026: 24 uncommitted change(s)'
 - 'project Brudno_InVivoCART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its analysis agent: 5 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
@@ -17089,10 +17542,12 @@ findings:
 - 'project Brudno_InVivoCART_2026, its gamer agent: CLAUDE.md does not import the communication-style skill'
 - 'project Brudno_InVivoCART_2026, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its presenter agent: 1 open inbox item(s)'
-- 'project Brudno_InVivoCART_2026, its presenter agent: 2 open outbox item(s)'
+- 'project Brudno_InVivoCART_2026, its presenter agent: 1 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 10 open outbox item(s)'
+- 'project Brudno_InVivoCART_2026, its project_manager agent: 1 job(s) failed in the last day, 1 cause(s): 20261207_220936_session
+  FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it '
 - 'project Brudno_InVivoCART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its rationale agent: 2 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its reproducibility agent: missing rules/PROJECT_RULES.md'
@@ -17102,24 +17557,31 @@ findings:
 - 'project Brudno_InVivoCART_2026, its transformation_fidelity agent: 3 open outbox item(s)'
 - 'project Binder_Selection_Model: lock pins no jobs'
 - 'project Binder_Selection_Model: skills linked not selected: analysis-methods, reader-clone, session-checkouts, session-digest'
-- 'project Binder_Selection_Model: 3 artifacts manifest(s) record image ''agent_r 0.1.10'', lock pins ''agent_r 0.1.17'''
+- 'project Binder_Selection_Model: 3 artifacts manifest(s) record image ''agent_r 0.1.10'', lock pins ''agent_r 0.1.22'''
 - 'project Binder_Selection_Model: 6 audit result(s) STALE, subject regenerated after the audit: A02 (rationale), A02 (reproducibility),
   A02 (transformation), A11 (rationale), A11 (reproducibility), A11 (transformation)'
-- 'project Binder_Selection_Model: 3 uncommitted change(s)'
+- 'project Binder_Selection_Model: 23 uncommitted change(s)'
 - 'project Binder_Selection_Model, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its analysis agent: 4 open inbox item(s)'
 - 'project Binder_Selection_Model, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project Binder_Selection_Model, its project_manager agent: 2 open inbox item(s)'
 - 'project Binder_Selection_Model, its project_manager agent: 2 open outbox item(s)'
+- 'project Binder_Selection_Model, its project_manager agent: 2 job(s) failed in the last day, 1 cause(s): 2 (20261207_214634_session..20261207_220938_session)
+  FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it '
 - 'project Binder_Selection_Model, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its reproducibility agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its statistics agent: missing rules/PROJECT_RULES.md'
 - 'project Binder_Selection_Model, its transformation_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026: lock pins no jobs'
 - 'project Hess_DH82_Neoantigen_2026: skills linked not selected: analysis-methods, reader-clone, session-checkouts, session-digest'
+- 'project Hess_DH82_Neoantigen_2026: 34 artifacts manifest(s) record image ''agent_r 0.1.17'', lock pins ''agent_r 0.1.22'''
+- 'project Hess_DH82_Neoantigen_2026: 14 artifacts manifest(s) record image ''agent_r 0.1.14'', lock pins ''agent_r 0.1.22'''
+- 'project Hess_DH82_Neoantigen_2026: 4 figures manifest(s) record image ''agent_r 0.1.14'', lock pins ''agent_r 0.1.22'''
+- 'project Hess_DH82_Neoantigen_2026: 3 figures manifest(s) record image ''agent_r 0.1.17'', lock pins ''agent_r 0.1.22'''
 - 'project Hess_DH82_Neoantigen_2026: 106 audit result(s) would be STALE; the audit round is held until the analysis is final,
   by the user''s decision of 2026-10-17 (D-275), so none of it is work owed now'
-- 'project Hess_DH82_Neoantigen_2026: 1 uncommitted change(s)'
+- 'project Hess_DH82_Neoantigen_2026: 22 uncommitted change(s)'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its analysis agent: 14 open outbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its communicator agent: missing rules/PROJECT_RULES.md'
@@ -17128,7 +17590,9 @@ findings:
 - 'project Hess_DH82_Neoantigen_2026, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 1 open inbox item(s)'
-- 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 8 open outbox item(s)'
+- 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 10 open outbox item(s)'
+- 'project Hess_DH82_Neoantigen_2026, its project_manager agent: 1 job(s) failed in the last day, 1 cause(s): 20261207_220937_session
+  FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it '
 - 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'project Hess_DH82_Neoantigen_2026, its raft_run_designer agent: 1 open outbox item(s)'
 - 'project Hess_DH82_Neoantigen_2026, its rationale agent: missing rules/PROJECT_RULES.md'
@@ -17141,7 +17605,10 @@ findings:
 - 'project Hess_DH82_Neoantigen_2026, its transformation_fidelity agent: 2 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026: lock pins no jobs'
 - 'project Dotti_B7H3CART_2026: skills linked not selected: session-checkouts'
-- 'project Dotti_B7H3CART_2026: 7 figures manifest(s) record image ''? ?'', lock pins ''agent_r 0.1.17'''
+- 'project Dotti_B7H3CART_2026: 6 artifacts manifest(s) record image ''agent_r 0.1.17'', lock pins ''agent_r 0.1.22'''
+- 'project Dotti_B7H3CART_2026: 9 artifacts manifest(s) record image ''agent_r 0.1.14'', lock pins ''agent_r 0.1.22'''
+- 'project Dotti_B7H3CART_2026: 7 figures manifest(s) record image ''? ?'', lock pins ''agent_r 0.1.22'''
+- 'project Dotti_B7H3CART_2026: 1 figures manifest(s) record image ''agent_r 0.1.17'', lock pins ''agent_r 0.1.22'''
 - 'project Dotti_B7H3CART_2026: Scientific Context Review assessed 7 claim(s) whose statement has changed since: C002, C003,
   C005, C006, C007, C008, C009'
 - 'project Dotti_B7H3CART_2026: 3 audit result(s) STALE, subject regenerated after the audit: A002 (rationale), A002 (reproducibility),
@@ -17150,7 +17617,7 @@ findings:
   C001 read WARN on the slide and reads ACCEPTED now'
 - 'project Dotti_B7H3CART_2026: deck dotti_full, built 2026-11-05T18:15:33Z, no longer says what the result says: C001 read
   WARN on the slide and reads ACCEPTED now'
-- 'project Dotti_B7H3CART_2026: 1 uncommitted change(s)'
+- 'project Dotti_B7H3CART_2026: 22 uncommitted change(s)'
 - 'project Dotti_B7H3CART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its analysis agent: 6 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
@@ -17161,8 +17628,10 @@ findings:
 - 'project Dotti_B7H3CART_2026, its presenter agent: 1 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its presenter agent: 5 open outbox item(s)'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project Dotti_B7H3CART_2026, its project_manager agent: 1 open inbox item(s)'
+- 'project Dotti_B7H3CART_2026, its project_manager agent: 3 open inbox item(s)'
 - 'project Dotti_B7H3CART_2026, its project_manager agent: 13 open outbox item(s)'
+- 'project Dotti_B7H3CART_2026, its project_manager agent: 1 job(s) failed in the last day, 1 cause(s): 20261207_220937_session
+  FAILED: AGENT REFUSED TO START: /project/handoff.md is a file bound read-write; bind it '
 - 'project Dotti_B7H3CART_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project Dotti_B7H3CART_2026, its rationale agent: 3 open outbox item(s)'
@@ -17176,7 +17645,7 @@ findings:
 - 'project SITC: lock pins no jobs'
 - 'project SITC: skills linked not selected: reader-clone, session-checkouts, session-digest'
 - 'project SITC, its analysis agent: missing rules/PROJECT_RULES.md'
-- 'project SITC, its analysis agent: 8 open outbox item(s)'
+- 'project SITC, its analysis agent: 12 open outbox item(s)'
 - 'project SITC, its communicator agent: missing THIS_AGENTS_RULES.md'
 - 'project SITC, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project SITC, its figure_fidelity agent: missing THIS_AGENTS_RULES.md'
@@ -17186,8 +17655,8 @@ findings:
 - 'project SITC, its presenter agent: missing THIS_AGENTS_RULES.md'
 - 'project SITC, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project SITC, its project_manager agent: missing rules/PROJECT_RULES.md'
-- 'project SITC, its project_manager agent: 1 open inbox item(s)'
-- 'project SITC, its project_manager agent: 2 open outbox item(s)'
+- 'project SITC, its project_manager agent: 2 open inbox item(s)'
+- 'project SITC, its project_manager agent: 6 open outbox item(s)'
 - 'project SITC, its rationale agent: missing THIS_AGENTS_RULES.md'
 - 'project SITC, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project SITC, its reproducibility agent: missing THIS_AGENTS_RULES.md'
@@ -17202,13 +17671,13 @@ findings:
 - 'project CDR3_Motif_Signatures: skills linked not selected: reader-clone, session-checkouts, session-digest'
 - 'project CDR3_Motif_Signatures: 5 artifacts manifest(s) record image ''agent_r v0.1.21'', lock pins ''agent_r 0.1.22'''
 - 'project CDR3_Motif_Signatures, its analysis agent: missing rules/PROJECT_RULES.md'
-- 'project CDR3_Motif_Signatures, its analysis agent: 1 open inbox item(s)'
-- 'project CDR3_Motif_Signatures, its analysis agent: 6 open outbox item(s)'
+- 'project CDR3_Motif_Signatures, its analysis agent: 7 open outbox item(s)'
 - 'project CDR3_Motif_Signatures, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its gamer agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its presenter agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project CDR3_Motif_Signatures, its project_manager agent: 3 open inbox item(s)'
 - 'project CDR3_Motif_Signatures, its project_manager agent: 5 open outbox item(s)'
 - 'project CDR3_Motif_Signatures, its rationale agent: missing rules/PROJECT_RULES.md'
 - 'project CDR3_Motif_Signatures, its reproducibility agent: missing rules/PROJECT_RULES.md'
@@ -17240,10 +17709,12 @@ findings:
 - 'Figure Fidelity Audit: results in Dotti_B7H3CART_2026 come from commit(s) 773f072, e9615aa, not HEAD'
 - 'Scientific Context Review: results in Brudno_InVivoCART_2026 come from commit(s) 6bb428e, not HEAD'
 - 'Scientific Context Review: results in Dotti_B7H3CART_2026 come from commit(s) 3c54aaf, not HEAD'
+- 'Project Manager Agent: 1 uncommitted change(s)'
 - 'RAFT Assistant Agent: CLAUDE.md does not import the communication-style skill'
 - 'RAFT Assistant Agent: 6 uncommitted change(s)'
-- 'RAFT Assistant Agent: 6 open inbox item(s)'
+- 'RAFT Assistant Agent: 7 open inbox item(s)'
 - 'Resource Audit: 1 open outbox item(s)'
-- 'Project Meta-Agent: 2 uncommitted change(s)'
-- 'Project Meta-Agent: 6 open inbox item(s)'
+- 'binfotron Maintainer Agent: 2 open inbox item(s)'
+- 'Project Meta-Agent: 54 uncommitted change(s)'
+- 'Project Meta-Agent: 7 open inbox item(s)'
 ready: []

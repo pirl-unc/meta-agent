@@ -7,6 +7,67 @@ maintains; `docs/decisions.md` records why, one decision at a time;
 `docs/system_state.md` is the generated record of what exists
 (`python3 tools/system_state.py`); `diagrams/` draws it.
 
+## The first start on a new machine, and the start after a move
+
+One script reads nothing but its own location, so a move cannot leave it stale, and it binds one parent folder read-write: the folder that holds the agent definitions, the agents' work, the scratch space and the sign-ins, which is the folder two above this clone. The session it starts follows the `machine-setup` skill: it reads what the script found on the host, asks what the machine cannot tell it, writes `system/config.yaml` with `tools/setup_machine.py`, and ends by giving the ordinary start. On a moved machine the same session runs the repointing command over the whole folder. The parent's write sentinel goes when the script exits, so the broad bind is this one session's.
+
+**On a login node:** clone the repository as `meta` inside an empty `agent_work` folder of the parent you choose, build the image where none is, and start the bootstrap session. The first run under Slurm submits the image build as a batch job of about an hour and prints its job id; run the last line again when `agent_image-<job id>.log` beside the recipes ends with `Done:`. The session comes up with a first message naming the skill.
+
+```bash
+PARENT=/vast/som/bgvincentlab/users/dbortone
+mkdir -p $PARENT/agent_work && cd $PARENT/agent_work
+git clone git@github.com:pirl-unc/meta-agent.git meta
+bash meta/tools/bootstrap.sh
+```
+
+**On your Mac:** the same, with Docker Desktop running; the build runs in the foreground, since there is no scheduler, and the start is the same line. `--print` shows the command and runs nothing; `--check` runs the guard's checks; `--build` builds the image and stops.
+
+```bash
+cd ~/agent_work
+git clone git@github.com:pirl-unc/meta-agent.git meta
+bash meta/tools/bootstrap.sh
+```
+
+## If something will not start
+
+Every path here is a host path, typed outside any container, and `TREE` is where the
+tree sits now. The two rescue routes, for a broken launcher or a Claude home with no
+login, are at the end of this file.
+
+**On a login node:** start this agent. The first line defines the shell names and
+belongs in `~/.bashrc`; it reads the tree from its own location, so a move of the
+folder needs no edit.
+
+```bash
+TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
+. $TREE/meta/tools/bashrc_agents.sh
+meta
+```
+
+**On a login node:** after the tree has been moved, repoint every path a start reads,
+then ask whether every agent of every project would start. The first command prints
+what it would change and changes nothing; the last prints a bind source that is
+missing, and nothing when every one is there.
+
+```bash
+TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
+python3 $TREE/meta/tools/repoint_after_a_move.py
+python3 $TREE/meta/tools/repoint_after_a_move.py --rewrite
+python3 $TREE/meta/tools/check_bind_sources.py
+```
+
+**On a login node:** when no job runs and no unattended session starts, install the
+repaired machine config over the running release of the job system and start the
+broker again. It prints a job id, and `broker.log` beside the release fills within a
+minute.
+
+```bash
+TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
+J=$TREE/meta/agent_def/shared_resources/jobs
+cp $J/repo/site.yaml $J/versions/current/site.yaml
+sbatch --export=ALL,JOBS_DIR=$J $J/versions/current/broker.sbatch
+```
+
 ## Layout
 
 This folder is `meta/` at the top of the one-folder-per-agent tree, beside
@@ -95,7 +156,7 @@ What is kept is each chart's source and its generator; the HTML, PDF and SVG the
 
 ```bash
 G=/managed/agent_resources/skills/repo/core/schedule-gantt-chart/schedule_gantt.py
-D=/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/diagrams
+D=/vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/diagrams
 for c in adversarial_loop analysis; do U=${c^^}; python3 $G $D/$c --project "The agent architecture" -o $D/$c/$U.pdf --html $D/$c/$U.html; done
 python3 diagrams/context_ladder/draw_context_ladder.py
 ```
@@ -204,24 +265,24 @@ This is the ordinary start with the shell script taken out: the launcher still r
 ```bash
 tmux new-session -s meta-1
 srun --pty -p interact -t 8:00:00 --mem=16g --cpus-per-task=2 bash
-L=/proj/bgvincentlab/users/dbortone/agent_work/meta/tools/launch_agent.py
+L=/vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/launch_agent.py
 python3 "$L" meta
 ```
 
 ### The container by hand, with the stored token
 
-For when the launcher itself is broken, the machine config is unreadable, or the Claude home at `system/homes/meta` has no working login. It mounts the whole of `/proj/bgvincentlab/users/dbortone` read-write, signs in from the stored token instead of the home's login, and runs `claude` directly rather than through the image's guard, so no bind needs `.allow_agent_work` and nothing is checked before the session starts.
+For when the launcher itself is broken, the machine config is unreadable, or the Claude home at `system/homes/meta` has no working login. It mounts the whole of `/vast/som/bgvincentlab/users/dbortone` read-write, signs in from the stored token instead of the home's login, and runs `claude` directly rather than through the image's guard, so no bind needs `.allow_agent_work` and nothing is checked before the session starts.
 
 **In an interactive session:** the first two lines open the session and the allocation on the login node, and the rest starts the container; it ends at this agent's prompt. If the scheduler is what is broken, the `apptainer` line runs anywhere a container runtime does. Raise the version in `IMG` when the `meta` entry's `image_version` rises.
 
 ```bash
 tmux new-session -s meta-rescue
 srun --pty -p interact -t 8:00:00 --mem=16g --cpus-per-task=2 bash
-M=/proj/bgvincentlab/users/dbortone/agent_work/meta
-S=/proj/bgvincentlab/users/dbortone/agent_work/system
+M=/vast/som/bgvincentlab/users/dbortone/agent_work/meta
+S=/vast/som/bgvincentlab/users/dbortone/agent_work/system
 IMG=$M/agent_def/shared_resources/images/versions/v0.1.19/agent_base.sif
 export CLAUDE_CODE_OAUTH_TOKEN=$(tr -d '[:space:]' < $S/secrets/jrr.token)
-B="--bind /proj/bgvincentlab/users/dbortone --bind $M:/workspace"
+B="--bind /vast/som/bgvincentlab/users/dbortone --bind $M:/workspace"
 B="$B --bind $M/agent_def/shared_resources/skills:/managed/agent_resources/skills"
 apptainer exec $B --home $M/claude_home --pwd /workspace $IMG claude
 ```
@@ -234,4 +295,4 @@ What such a session does not have:
 * the read-only view of the analyses' outputs and the read-write boundary around them, since the whole user directory is mounted read-write and no guard ran;
 * the lab reference root, the projects' datasets and `/tree/config.yaml`, which sit outside the one directory this mounts.
 
-Point `--home` at `/proj/bgvincentlab/users/dbortone/agent_work/system/homes/meta` instead to get the memory and the roll-up back, and drop the `export` line when that home's login works.
+Point `--home` at `/vast/som/bgvincentlab/users/dbortone/agent_work/system/homes/meta` instead to get the memory and the roll-up back, and drop the `export` line when that home's login works.
