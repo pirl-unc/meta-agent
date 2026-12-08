@@ -3621,3 +3621,48 @@ questions:
     token could not sign in at all, because the manager's saved login had expired and
     cannot renew. Supersedes the push-on-write plan for managers in the worklist. The
     first sync uploaded the Brudno, Binder, Dotti and Hess handoffs the same evening.
+
+- id: MQ172
+  question: Who uploads a project's handoff to Dropbox, now that a manager's interactive session has the Dropbox connector and an unattended one does not?
+  state: decided
+  decision: >-
+    The manager, from a session the user drives: it uploads its `handoff.md` to
+    `Agent_State/Analyses/<project folder>/handoff.md` as soon as it writes it, behind the
+    Dropbox scope hook run with `--project <project folder>`, which refuses every other
+    write, and records the sha256 of what it uploaded in
+    `project_manager/comms/handoff_uploaded.sha256`. An unattended session uploads nothing
+    and writes no record; `tools/handoff_sync.py` lists a handoff whose digest matches
+    neither this machine's last upload nor the manager's record, and a Meta session the
+    user drives uploads it as MQ171 says. The rule is the `project-handoff` skill's
+    `HND-U01` to `HND-U04`; the hook lives in that skill's folder, which every manager
+    reads, and each manager installs it in its own settings. Narrows MQ171, which left
+    every upload to Meta.
+  decided_by: the user (who uploads); the Meta-Agent (the record and the hook's scope)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the first round of handoffs on 2026-12-08, where Meta uploaded
+    Brudno's and Hess's after their unattended sessions and SITC's manager wrote its own
+    at the keyboard with the connector in reach and no rule to use it.
+
+- id: MQ173
+  question: Where is the work area's location written, so that a move of agent_work is one edit?
+  state: decided
+  decision: >-
+    In `system/config.yaml`'s `root:` alone. Every other file this system keeps writes a
+    path inside or beside agent_work as `{root}/...` or `{root}/../...`, filled when the
+    file is read: the job system's `site.yaml` through its `sitefile.py` (job system
+    0.2.108), the Meta-Agent's `agent_registry.yaml` and `docs/projects.yaml` through
+    `tools/work_area.py` and the launcher. A project's delivered data and further inputs
+    are written once, in `config.yaml`, and site.yaml stops repeating them at the release
+    after the one whose release container can read config.yaml. Still to convert: the
+    mirror list, the six projects' registries and locks, and the symbolic links inside the
+    projects, which become relative or are made at start. This settles the open half of
+    MQ167: the launcher and the job system now fill `{root}` in the same files from the
+    same place.
+  decided_by: the user (one settings file); the Meta-Agent (the mechanism)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the move from /proj/bgvincentlab to /vast/som/bgvincentlab on
+    2026-12-07, which had to find about 135 copied lines and missed 16 symbolic links;
+    the links to the image recipes stopped the SITC manager's start the next day. The
+    user asked for "the agent work area all be set from one obvious settings file".
