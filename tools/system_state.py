@@ -56,6 +56,8 @@ import time
 from pathlib import Path
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml as read_work_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comms import inbox_dir, outbox_dir  # noqa: E402
@@ -226,7 +228,7 @@ def version_state(v, repo, holder=None):
 
 def read_yaml(path):
     try:
-        return yaml.safe_load(Path(path).read_text()) or {}
+        return read_work_yaml(path)
     except (OSError, yaml.YAMLError) as e:
         return {"error": f"{type(e).__name__}: {e}"}
 

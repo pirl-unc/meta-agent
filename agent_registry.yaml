@@ -132,6 +132,35 @@ agents:
   # of this tree's busy time is written outside its homes, this agent reports that time as
   # not in view.
 
+- name: binfotron
+  type: binfotron
+  image: agent_r                         # it installs and tests an R package against the R the analyses run
+  image_version: v0.1.22
+  short: binfo
+  kinds: [agent_session]
+  category: software
+  needs_project: false
+  output: system/tools/binfotron/versions/   # the released library; its tests live in its clone of the package
+  workdir: /binfotron
+  binds:
+  # Its own folder, writable for its clone of the package, its tests, its documents and
+  # its channels; its type rules are read-only to it, as every agent's are.
+  - {at: /binfotron,                 from: "{domain}/binfotron",               mode: rw}
+  - {at: /binfotron/rules,           from: "{domain}/binfotron/rules",         mode: ro}
+  - {at: /general_rules,             from: "{general}/shared_resources/rules", mode: ro}
+  - {at: /skills,                    from: "{general}/shared_resources/skills/repo", mode: ro}
+  - {at: /claude_home,               from: "{homes}/binfotron",                mode: rw}
+  # The contract owns the interfaces a shared implementation must meet (ARC-SW18).
+  - {at: /contract,                  from: "{contract}",                       mode: ro}
+  # The tool store read-only at its own host path, as every consumer binds it (ARC-CS09),
+  # with this package's own folder writable on top: where a release installs a new version
+  # directory. A released version is immutable once its BUILD.yaml is written (ARC-CS12).
+  - {at: '{root}/system/tools', from: '{root}/system/tools', mode: ro}
+  - {at: '{root}/system/tools/binfotron', from: '{root}/system/tools/binfotron', mode: rw}
+  # No project is bound: this agent reads no analysis, no claim and no data. Which
+  # functions the projects call reaches it through its inbox, and what a project must
+  # change leaves through its outbox (GEN-C02, GEN-C03).
+
 - name: meta
   type: meta
   image: agent_base                      # no R and no data: it reads and writes instructions, tools and state
@@ -183,10 +212,10 @@ agents:
   # are gone with them. What those copies pinned is no longer counted by tools/pins.py.
   # The two agents that have not moved into the tree, read-write, because this agent
   # still maintains their setups.
-  - {at: /raft_assistant_agent,                       from: /proj/bgvincentlab/users/dbortone/raft_assistant_agent,    mode: ro}
-  - {at: /raft_assistant_agent/meta_comms/inbox,      from: /proj/bgvincentlab/users/dbortone/raft_assistant_agent/meta_comms/inbox, mode: rw}   # its inbox: this agent belongs to no project
+  - {at: /raft_assistant_agent,                       from: '{root}/../raft_assistant_agent',    mode: ro}
+  - {at: /raft_assistant_agent/meta_comms/inbox,      from: '{root}/../raft_assistant_agent/meta_comms/inbox', mode: rw}   # its inbox: this agent belongs to no project
   # The lab reference root: its convention and index, which this agent keeps.
-  - {at: /references, from: /proj/bgvincentlab/references, mode: rw}
+  - {at: /references, from: '{references}', mode: rw}
   # The user's own startup scripts, which start RStudio on this machine, at their own
   # host path so a path written here is one their shell resolves. Read-write, because
   # what this agent is asked for there is a change to those scripts. Optional: the folder
@@ -196,18 +225,18 @@ agents:
   # The source data of the projects whose declared inputs this agent checks, the earlier
   # analysis one of them reuses, and the data SITC is being stood up on. Read-only: no
   # agent writes source data.
-  - {at: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, from: /proj/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, mode: ro}
-  - {at: /proj/bgvincentlab/datasets/Hess_LINE1_2026,           from: /proj/bgvincentlab/datasets/Hess_LINE1_2026,           mode: ro}
-  - {at: /proj/bgvincentlab/users/dbortone/archive/Hess_LINE1_2026, from: /proj/bgvincentlab/users/dbortone/archive/Hess_LINE1_2026, mode: ro}
-  - {at: /proj/bgvincentlab/datasets/Dotti_B7H3CART_2026,       from: /proj/bgvincentlab/datasets/Dotti_B7H3CART_2026,       mode: ro}
-  - {at: /proj/bgvincentlab/datasets/SITC,                      from: /proj/bgvincentlab/datasets/SITC,                      mode: ro}
+  - {at: /vast/som/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, from: /vast/som/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, mode: ro}
+  - {at: /vast/som/bgvincentlab/datasets/Hess_LINE1_2026,           from: /vast/som/bgvincentlab/datasets/Hess_LINE1_2026,           mode: ro}
+  - {at: '{root}/../archive/Hess_LINE1_2026', from: '{root}/../archive/Hess_LINE1_2026', mode: ro}
+  - {at: /vast/som/bgvincentlab/datasets/Dotti_B7H3CART_2026,       from: /vast/som/bgvincentlab/datasets/Dotti_B7H3CART_2026,       mode: ro}
+  - {at: /vast/som/bgvincentlab/datasets/SITC,                      from: /vast/som/bgvincentlab/datasets/SITC,                      mode: ro}
   # The MiXCR results the CDR3 motif signatures analysis reads, per sample under
   # sample_results/. The folder the pipeline wrote rather than that one subfolder, so
   # whatever records how the sequences were produced is readable beside them. Optional
   # while the user is still copying it in: a read-only row whose source is absent stops
   # every start of this agent, and an optional one is left out of that start instead
   # (the user, 2026-11-24, `MQ157`).
-  - {at: /proj/bgvincentlab/datasets/TCGA/herv_mixcr, from: /proj/bgvincentlab/datasets/TCGA/herv_mixcr, mode: ro, optional: true}
+  - {at: /vast/som/bgvincentlab/datasets/TCGA/herv_mixcr, from: /vast/som/bgvincentlab/datasets/TCGA/herv_mixcr, mode: ro, optional: true}
   # The user's own scratch folder, read-only: it holds the earlier CDR3 phylogeny code
   # and whatever else the user puts there for a project being written around it. The
   # folder itself rather than one of its subfolders, because a bind of one subfolder
@@ -216,7 +245,7 @@ agents:
   # that is not there stops every start of the agent that gets it (MQ164). Optional: it is
   # one user's scratch folder on this machine and no other machine holding this registry
   # has it, so a start where it is absent is not stopped.
-  - {at: /proj/bgvincentlab/users/dbortone/scratch, from: /proj/bgvincentlab/users/dbortone/scratch, mode: ro, optional: true}
+  - {at: '{root}/../scratch', from: '{root}/../scratch', mode: ro, optional: true}
   # Inside the tree this agent writes only these: a project's configuration, which is
   # its own (ARC-LK01, MQ15), each manager's inbox, which is the one channel into a
   # project, and the middle rule tier of an agent that belongs to no project, which this

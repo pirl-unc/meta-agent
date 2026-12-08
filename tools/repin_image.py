@@ -48,6 +48,8 @@ import sys
 from pathlib import Path
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_names  # noqa: E402
@@ -80,7 +82,7 @@ def plan(version, projects_yaml, resources, components, meta_root=ROOT,
     """[(kind, name, path, current version, image file, change function)] and the skipped."""
     changes, skipped = [], []
 
-    for project in yaml.safe_load(projects_yaml.read_text())["projects"]:
+    for project in read_yaml(projects_yaml)["projects"]:
         lock_path = project_file(project["mount"], "contract.lock.yaml")
         try:
             lock = yaml.safe_load(lock_path.read_text()) or {}
@@ -97,7 +99,7 @@ def plan(version, projects_yaml, resources, components, meta_root=ROOT,
                                      resources)))
 
     setups = setups_naming_a_version(meta_root, components, managed_root)
-    for project in yaml.safe_load(projects_yaml.read_text())["projects"]:
+    for project in read_yaml(projects_yaml)["projects"]:
         setups.setdefault(Path(project["mount"]), project["name"])
     for setup, name in setups.items():
         for path in image_names.files_naming_a_version(setup):

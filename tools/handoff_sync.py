@@ -23,6 +23,8 @@ import pathlib
 import sys
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "docs" / "projects.yaml"
@@ -33,7 +35,7 @@ DROPBOX = "/DSB_Notes/Arc/Claude_Work/Agent_State/Analyses"
 
 def projects(listing=PROJECTS):
     """[(name, handoff path)] for every project the listing names."""
-    doc = yaml.safe_load(pathlib.Path(listing).read_text()) or {}
+    doc = read_yaml(listing)
     return [(p["name"], pathlib.Path(p["mount"]) / "handoff.md")
             for p in doc.get("projects") or [] if p.get("name") and p.get("mount")]
 

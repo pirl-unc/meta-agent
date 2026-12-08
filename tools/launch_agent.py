@@ -163,9 +163,10 @@ def fill(text, names, where):
     for _ in range(5):          # a name's value can be written with another name
         new = re.sub(r"\{([a-z_]+)\}", one, text)
         if new == text:
-            return new
+            break
         text = new
-    return text
+    # A folder beside agent_work is written {root}/../name, so it binds at its own path.
+    return os.path.normpath(text) if text.startswith("/") and "/.." in text else text
 
 
 def whole_system_agents():
@@ -268,7 +269,13 @@ def load_whole_system(config, agent_name):
         fail(66, f"{agent_name} is not an agent of {TREE}/meta/agent_registry.yaml that is "
                  f"started without a project; those are "
                  f"{', '.join(whole_system_agents()) or 'none'}")
-    names = names_for(config, None, {}, None)
+    # An agent with no project may still belong to one domain, as the binfotron maintainer
+    # belongs to the analysis domain: its row names the domain, or the machine's config
+    # names the one its projects belong to, and {domain} in its binds resolves to that
+    # definition repository. An agent of no domain leaves both out and a bind of its own
+    # that used {domain} stops the start, as it does for one with no project.
+    names = names_for(config, None, {}, None,
+                      domain=agent.get("domain") or config.get("domain"))
     binds = []
     for b in agent["binds"]:
         where = f"{agent_name}'s bind at {b['at']}"
