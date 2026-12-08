@@ -51,6 +51,12 @@ has "the remote name leads with the machine" "$out" "box-Meta-setup"
 printf 'root: %s\n' "$parent/agent_work" > "$parent/agent_work/system/config.yaml"
 out="$(env -i $P bash "$meta/tools/bootstrap.sh" --print 2>&1)"
 has "a settings file naming this root is reported configured" "$out" "AGENT_BOOTSTRAP_STATE=configured"
+out="$(env -i $P bash "$meta/tools/bootstrap.sh" 2>&1)"
+has "a configured machine is refused a start, with the ordinary command" "$out" "Start the ordinary way"
+[ -e "$parent/.allow_agent_work" ] && fail "the refusal writes no sentinel" || ok "the refusal writes no sentinel"
+out="$(env -i $P bash "$meta/tools/bootstrap.sh" --force 2>&1)"
+hasnt "--force starts it anyway" "$out" "Start the ordinary way"
+[ -e "$parent/.allow_agent_work" ] && fail "the sentinel goes when the script exits" || ok "the sentinel goes when the script exits"
 
 out="$(env -i PATH=/usr/bin:/bin bash "$meta/tools/bootstrap.sh" --print 2>&1)"; rc=$?
 has "no runtime is a refusal naming both" "$out" "neither apptainer nor docker"

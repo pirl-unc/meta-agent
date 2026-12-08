@@ -11,6 +11,7 @@
 #     bash tools/bootstrap.sh --print    # print the start command, run nothing
 #     bash tools/bootstrap.sh --check    # run the guard's checks, start nothing
 #     bash tools/bootstrap.sh --build    # build the image and stop
+#     bash tools/bootstrap.sh --force    # start although the machine is configured
 #
 # The session it starts follows the `machine-setup` skill: it reads what this script
 # found on the host, asks what nothing on the machine can tell it, writes
@@ -40,11 +41,12 @@ TAG="v${VERSION#v}"
 HOME_DIR="${AGENT_HOME:-$ROOT/system/homes/meta}"
 CONFIG="$ROOT/system/config.yaml"
 
-mode=start
+mode=start; force=0
 case "${1:-}" in
     --print) mode=print; shift ;;
     --check) mode=check; shift ;;
     --build) mode=build; shift ;;
+    --force) force=1; shift ;;
 esac
 
 [[ "$PARENT" != / ]] || {
@@ -78,6 +80,17 @@ if [[ -f "$CONFIG" ]]; then
 fi
 machine="${AGENT_MACHINE:-}"
 [[ -n "$machine" || ! -f "$CONFIG" ]] || machine="$(sed -n 's/^machine: *//p' "$CONFIG" | head -1)"
+
+# A configured machine needs no bootstrap session, and one started here would write the
+# agent's folder beside the ordinary sessions without a slot of its own, so the start is
+# refused with the ordinary command; --force starts it anyway, --print and --check still
+# answer.
+if [[ "$mode" == start && "$state" == configured && $force -eq 0 ]]; then
+    echo "this machine is configured: $CONFIG names this root. Start the ordinary way:" >&2
+    echo "    . $HERE/tools/bashrc_agents.sh && meta" >&2
+    echo "bootstrap.sh --force starts the bootstrap session anyway." >&2
+    exit 0
+fi
 
 # The image, built where none is. Under Apptainer the version folder is exported from
 # the commit this clone is at, as a release exports it, so the ordinary start finds the
