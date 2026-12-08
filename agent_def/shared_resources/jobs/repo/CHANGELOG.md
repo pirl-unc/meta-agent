@@ -8,12 +8,13 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
-## 0.2.108
+## 0.2.109
 
-site.yaml takes the work area's location from the machine's system/config.yaml, so moving agent_work is one line there rather than 58 in this file. Version 0.2.107 carried the same change and was not installed: its release check ran in a container that binds the meta repository alone, so no config.yaml could be read and the registry did not load.
+site.yaml and mirror.yaml take the work area's location from the machine's system/config.yaml, so moving agent_work is one line there rather than 66 in these two files. Neither 0.2.107 nor 0.2.108 was installed. 0.2.107's release check ran in a container that binds the meta repository alone, so no config.yaml could be read and the registry did not load; 0.2.108 was refused because `broker.py` had an uncommitted change when the broker tried it.
 
 - `repo/sitefile.py`, new: reads site.yaml and fills `{root}` from config.yaml's `root:`, normalizing `{root}/../` for a folder beside agent_work; a project's `data:` and `inputs:` and `paths.references` that site.yaml leaves out are taken from config.yaml. It finds config.yaml under `AGENT_TREE` or `AGENT_WORK_TREE`, or by walking up from site.yaml's folder; where none can be read, root is the folder that holds `meta/agent_def`. A site.yaml with no `{root}` reads as before. The projects' data and the references folder stay written out in site.yaml for this release, because the running release's container cannot read config.yaml; the next release can take them out.
 - `repo/registry.py`: the registry and `site_doc` read site.yaml through it.
+- `repo/broker.py`: the mirror pass reads `mirror.yaml` through it, so the mirror list writes its repositories and its image as `{root}/...` too.
 - `repo/tools/agent_host.sh`: the launcher's four site.yaml readers read through it.
 - `repo/tools/finding_rounds.py`: the contract counter reads through it.
 - `repo/site.example.yaml`: the header says how a path is written against `{root}`.

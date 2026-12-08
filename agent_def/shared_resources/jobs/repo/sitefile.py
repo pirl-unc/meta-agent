@@ -75,11 +75,9 @@ def expand(site, config):
     if not root.startswith("/"):
         raise SiteError("system/config.yaml names no absolute root:")
     site = _fill(site, root)
-    paths = site.get("paths")
-    if paths is None:
-        paths = site["paths"] = {}
     outside = config.get("outside") or {}
-    if not paths.get("references") and outside.get("references"):
+    paths = site.get("paths")
+    if isinstance(paths, dict) and not paths.get("references") and outside.get("references"):
         paths["references"] = outside["references"]
     known = config.get("projects") or {}
     for section in ("projects", "layout_projects"):

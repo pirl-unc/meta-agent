@@ -45,6 +45,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from commit_audits import commit_quiet, commit_requests  # noqa: E402
+from sitefile import read_site  # noqa: E402
 import registry as registry_mod  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parent   # this code: a released version, read-only to every agent
@@ -1528,7 +1529,7 @@ def mirror_pass(root):
     conf_file = root / "mirror.yaml"
     if not conf_file.exists():
         return
-    conf = yaml.safe_load(conf_file.read_text()) or {}
+    conf = read_site(conf_file)          # '{root}' filled from system/config.yaml
     mirror_dir = Path(conf.get("dir") or "")
     repos = [Path(r) for r in conf.get("repos") or []]
     if not conf.get("dir") or not repos:
