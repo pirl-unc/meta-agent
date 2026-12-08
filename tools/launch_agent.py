@@ -161,7 +161,7 @@ def fill(text, names, where):
             fail(66, f"{where}: nothing on this machine fills {{{m.group(1)}}}")
         return str(value)
     for _ in range(5):          # a name's value can be written with another name
-        new = re.sub(r"\{([a-z_]+)\}", one, text)
+        new = re.sub(r"\{([a-z][a-z0-9_]*)\}", one, text)
         if new == text:
             break
         text = new
