@@ -60,7 +60,10 @@ def newest_contract():
     the pinning change took the contract block out of every lock the counter stopped
     resolving a single audit folder there (2026-11-05).
     """
-    site = read(Path(__file__).resolve().parent.parent / "site.yaml")
+    code = Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(code))
+    from sitefile import read_site
+    site = read_site(code / "site.yaml") if (code / "site.yaml").exists() else {}
     named = ((site.get("paths") or {}).get("contracts") or "").strip()
     if not named:
         return None

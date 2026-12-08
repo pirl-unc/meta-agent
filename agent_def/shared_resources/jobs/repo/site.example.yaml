@@ -3,6 +3,11 @@
 # Location content, never committed (gitignored in repo/): a release copies this file
 # into versions/vX.Y.Z/ beside agents.yaml, and the broker reads only that copy, so a
 # change here takes effect at the next release, after the user has read its diff.
+# A path inside or beside agent_work is written '{root}/...' or '{root}/../...', quoted,
+# and filled from root: in the machine's system/config.yaml when the file is read
+# (sitefile.py), so moving agent_work is one line there. A project's data and inputs
+# and paths.references are left out where config.yaml states them. The invented
+# absolute paths below read the same way they always did.
 paths:
   resources: /path/to/lab/agent_resources
   token: /path/to/lab/agent_resources/secrets/jrr.token

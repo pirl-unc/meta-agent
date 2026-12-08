@@ -4,7 +4,7 @@
 # One line in ~/.bashrc, or source tools/bashrc_agents.sh, which has it and gives each
 # agent its own name:
 #
-#   agent-job() { bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/agent_job.sh "$@"; }
+#   agent-job() { bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/agent_job.sh "$@"; }
 #
 # Then, from a login node:
 #
@@ -94,9 +94,11 @@ PY3=/usr/bin/python3
 # would be a second place to keep in step with it.
 fields() {
     "$PY3" - "$SITE" "$1" <<'PY'
-import sys, yaml, pathlib, shlex
+import os, sys, yaml, pathlib, shlex
 site, want = sys.argv[1], sys.argv[2]
-doc = yaml.safe_load(pathlib.Path(site).read_text()) or {}
+sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+from sitefile import read_site
+doc = read_site(site)
 agents = doc.get("agents") or {}
 host_only = {k: (v or "") for k, v in (doc.get("host_only_agents") or {}).items()}
 # An alias may name an agent, or an agent and the project it serves: the two agents

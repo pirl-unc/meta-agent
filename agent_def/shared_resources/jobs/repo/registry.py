@@ -29,6 +29,8 @@ from pathlib import Path
 import yaml
 
 CODE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(CODE_DIR))
+from sitefile import read_site  # noqa: E402  site.yaml's {root}, filled from system/config.yaml
 RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 VERSION = re.compile(r"^v\d+\.\d+\.\d+$")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -390,7 +392,9 @@ class Registry:
         self.doc = _read(self.code_dir / "agents.yaml")
         validate_roles(self.doc)
         self.roles = self.doc["roles"]
-        self.site = _read(self.code_dir / "site.yaml")
+        if not (self.code_dir / "site.yaml").exists():
+            _fail(f"{self.code_dir / 'site.yaml'} does not exist")
+        self.site = read_site(self.code_dir / "site.yaml")
         validate_site(self.site, self.roles)
         self.paths = self.site["paths"]
         self.agents = self.site["agents"]
@@ -1239,7 +1243,7 @@ def tuning_dir(code_dir, jobs_dir=None):
 def site_doc(code_dir):
     """site.yaml beside this copy of the code, or nothing when there is none (a test)."""
     p = Path(code_dir) / "site.yaml"
-    return (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
+    return read_site(p) if p.exists() else {}
 
 
 def default_jobs_dir(code_dir):

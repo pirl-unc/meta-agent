@@ -8,6 +8,19 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.107
+
+site.yaml takes the work area's location from the machine's system/config.yaml, so moving agent_work is one line there rather than 58 in this file.
+
+- `repo/sitefile.py`, new: reads site.yaml and fills `{root}` from config.yaml's `root:`, normalizing `{root}/../` for a folder beside agent_work; a project's `data:` and `inputs:` and `paths.references` that site.yaml leaves out are taken from config.yaml. It finds config.yaml under `AGENT_TREE` or `AGENT_WORK_TREE`, or by walking up from site.yaml's folder; a site.yaml with no `{root}` reads as before.
+- `repo/registry.py`: the registry and `site_doc` read site.yaml through it.
+- `repo/tools/agent_host.sh`: the launcher's four site.yaml readers read through it.
+- `repo/tools/finding_rounds.py`: the contract counter reads through it.
+- `repo/site.example.yaml`: the header says how a path is written against `{root}`.
+- `repo/tests/test_sitefile.py`, new: twelve expectations, among them that moving `root:` moves every path and that `{root}` with no config.yaml to read is refused.
+- `repo/tests/test_jobs.py`: the fixture copies `sitefile.py` beside the registry.
+- `repo/tests/test_periodic_passes.py`: expects the five passes `periodic.yaml` carries since 0.2.106, `handoff_export` among them.
+
 ## 0.2.106
 
 An unattended session survives a registry that binds a single file read-write, and the handoff export runs as a recurring pass.

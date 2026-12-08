@@ -80,8 +80,10 @@ fi
 # repositories moved into the Resource Audit's own output folder (MQ96); without that key,
 # or when the folder it names is not there, they are tuning/ beside spool/.
 TUNING="$(python3 - "$SITE" <<'TUNEPY'
-import pathlib, sys, yaml
-doc = yaml.safe_load(pathlib.Path(sys.argv[1]).read_text()) or {}
+import os, pathlib, sys, yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[1])))
+from sitefile import read_site
+doc = read_site(sys.argv[1])
 named = (doc.get("paths") or {}).get("tuning") or ""
 print(named if named and pathlib.Path(named).is_dir() else "")
 TUNEPY
@@ -103,7 +105,10 @@ site, policy, want = sys.argv[1], sys.argv[2], sys.argv[3]
 def out(key, value):
     # eval reads these, so every value is quoted: an agent list is one word per agent.
     print("%s=%s" % (key, shlex.quote(str(value))))
-doc = yaml.safe_load(pathlib.Path(site).read_text()) or {}
+import os
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+from sitefile import read_site
+doc = read_site(site)
 agents = doc.get("agents") or {}
 host_only = {k: (v or "") for k, v in (doc.get("host_only_agents") or {}).items()}
 # Short names a person types, case-insensitive and tried before any partial match, so
@@ -225,7 +230,9 @@ resolve_project() {
     python3 - "$SITE" "$1" <<'PY_PROJECT'
 import sys, yaml
 site, want = sys.argv[1], sys.argv[2]
-doc = yaml.safe_load(open(site)) or {}
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+from sitefile import read_site
+doc = read_site(site)
 projects = doc.get("projects") or {}
 aliases = {str(k).lower(): str(v) for k, v in (doc.get("project_aliases") or {}).items()}
 want = aliases.get(want.lower(), want)
@@ -256,7 +263,9 @@ session_name() {
     python3 - "$SITE" "$1" "${2:-}" <<'PY_NAME'
 import sys, yaml
 site, agent, project = sys.argv[1], sys.argv[2], sys.argv[3]
-doc = yaml.safe_load(open(site)) or {}
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+from sitefile import read_site
+doc = read_site(site)
 pal = {str(k): str(v) for k, v in (doc.get("project_aliases") or {}).items()}
 def named(v):
     return str(v.get("agent") or "") if isinstance(v, dict) else str(v)

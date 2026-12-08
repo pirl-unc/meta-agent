@@ -110,7 +110,7 @@ def layout(tmp):
     jobs = tmp / "jobs"
     code = jobs / "versions" / "vtest"
     (code / "tools").mkdir(parents=True)
-    for f in ("broker.py", "jobs.py", "registry.py"):
+    for f in ("broker.py", "jobs.py", "registry.py", "sitefile.py"):
         shutil.copy(HERE / f, code / f)
     for f in (HERE / "tools").glob("*.py"):
         shutil.copy(f, code / "tools" / f.name)
