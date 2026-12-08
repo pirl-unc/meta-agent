@@ -76,5 +76,14 @@ with tempfile.TemporaryDirectory() as tmp:
     except sitefile.SiteError:
         expect("{root} with no config.yaml above is refused", "refused", "refused")
 
+    # A release container binds meta/ alone: root comes from the layout.
+    bare = Path(tmp) / "bare" / "agent_work"
+    vdir = bare / "meta" / "agent_def" / "shared_resources" / "jobs" / "versions" / "v2"
+    vdir.mkdir(parents=True)
+    (vdir / "site.yaml").write_text("paths:\n  resources: '{root}/meta/agent_def/shared_resources'\n")
+    expect("with no config.yaml, root is the folder that holds meta/agent_def",
+           sitefile.read_site(vdir / "site.yaml")["paths"]["resources"],
+           f"{bare}/meta/agent_def/shared_resources")
+
 print(f"{FAILED} expectation(s) failed")
 sys.exit(1 if FAILED else 0)

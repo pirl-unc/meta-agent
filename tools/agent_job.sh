@@ -97,7 +97,10 @@ fields() {
 import os, sys, yaml, pathlib, shlex
 site, want = sys.argv[1], sys.argv[2]
 sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
-from sitefile import read_site
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
 doc = read_site(site)
 agents = doc.get("agents") or {}
 host_only = {k: (v or "") for k, v in (doc.get("host_only_agents") or {}).items()}

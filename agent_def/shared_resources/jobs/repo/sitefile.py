@@ -17,7 +17,9 @@ A site.yaml that writes no `{root}` and leaves out no project's data is read as 
 which is what the self-tests' fixtures are. config.yaml is found under $AGENT_TREE (the
 host shell's, from bashrc_agents.sh) or $AGENT_WORK_TREE (a container's, from the
 launcher), and otherwise by walking up from site.yaml's own folder to the first one
-holding system/config.yaml, which is how the broker finds it on the host.
+holding system/config.yaml, which is how the broker finds it on the host. Where none
+can be read, as in the release's container, root is the folder that holds the
+meta/agent_def this file sits under, and the projects' data stays unfilled.
 """
 import os
 from pathlib import Path
@@ -29,6 +31,18 @@ FIELD = "{root}"
 
 class SiteError(Exception):
     pass
+
+
+def tree_of(start):
+    """The work area a file at `start` sits in, from the layout alone: the folder that
+    holds meta/agent_def, which is where the job system lives (<root>/meta/agent_def/
+    shared_resources/jobs). It is what a release container reads, which binds the meta
+    repository at its host path and not system/."""
+    here = Path(start).resolve()
+    for d in here.parents:
+        if (d / "meta" / "agent_def").is_dir() and d / "meta" in [here, *here.parents]:
+            return d
+    return None
 
 
 def find_config(start):
@@ -94,9 +108,12 @@ def read_site(path):
     if not writes_root and not _leaves_data_out(site):
         return site
     config = find_config(path.parent)
-    if config is None:
-        if writes_root:
-            raise SiteError(f"{path} writes {FIELD} but no system/config.yaml is above it "
-                            f"and AGENT_TREE names none")
-        return site
-    return expand(site, yaml.safe_load(config.read_text()) or {})
+    if config is not None:
+        return expand(site, yaml.safe_load(config.read_text()) or {})
+    tree = tree_of(path.parent)
+    if writes_root and tree is not None:
+        return expand(site, {"root": str(tree)})
+    if writes_root:
+        raise SiteError(f"{path} writes {FIELD} but no system/config.yaml is above it, "
+                        f"AGENT_TREE names none, and it is not inside a meta/agent_def")
+    return site

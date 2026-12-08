@@ -82,7 +82,10 @@ fi
 TUNING="$(python3 - "$SITE" <<'TUNEPY'
 import os, pathlib, sys, yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[1])))
-from sitefile import read_site
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
 doc = read_site(sys.argv[1])
 named = (doc.get("paths") or {}).get("tuning") or ""
 print(named if named and pathlib.Path(named).is_dir() else "")
@@ -107,7 +110,10 @@ def out(key, value):
     print("%s=%s" % (key, shlex.quote(str(value))))
 import os
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
-from sitefile import read_site
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
 doc = read_site(site)
 agents = doc.get("agents") or {}
 host_only = {k: (v or "") for k, v in (doc.get("host_only_agents") or {}).items()}
@@ -231,7 +237,10 @@ resolve_project() {
 import sys, yaml
 site, want = sys.argv[1], sys.argv[2]
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
-from sitefile import read_site
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
 doc = read_site(site)
 projects = doc.get("projects") or {}
 aliases = {str(k).lower(): str(v) for k, v in (doc.get("project_aliases") or {}).items()}
@@ -264,7 +273,10 @@ session_name() {
 import sys, yaml
 site, agent, project = sys.argv[1], sys.argv[2], sys.argv[3]
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
-from sitefile import read_site
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
 doc = read_site(site)
 pal = {str(k): str(v) for k, v in (doc.get("project_aliases") or {}).items()}
 def named(v):
