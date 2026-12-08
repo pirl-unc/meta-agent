@@ -35,6 +35,8 @@ PARENT="$(dirname "$ROOT")"
 IMAGES="$HERE/agent_def/shared_resources/images"
 SKILLS="$HERE/agent_def/shared_resources/skills"
 VERSION="$(tr -d '[:space:]' < "$IMAGES/VERSION")"
+# A release names its folder with a leading v and the VERSION file carries none.
+TAG="v${VERSION#v}"
 HOME_DIR="${AGENT_HOME:-$ROOT/system/homes/meta}"
 CONFIG="$ROOT/system/config.yaml"
 
@@ -81,7 +83,7 @@ machine="${AGENT_MACHINE:-}"
 # the commit this clone is at, as a release exports it, so the ordinary start finds the
 # image at the path its registry row names.
 if [[ "$runtime" == apptainer ]]; then
-    image="$IMAGES/versions/$VERSION/agent_base.sif"
+    image="$IMAGES/versions/$TAG/agent_base.sif"
     image_dir="$(dirname "$image")"
     build() {
         if [[ ! -f "$image_dir/agent_base.def" ]]; then
