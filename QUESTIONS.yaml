@@ -3418,3 +3418,206 @@ questions:
     up: the registry no longer lists each folder of the earlier work, and the analysis
     agent can read anything the user later puts in that folder. It is the user's own
     folder, read-only, and the project's input data is bound separately.
+
+- id: MQ165
+  question: How does the binfotron package reach the analyses, and who maintains it?
+  state: decided
+  decision: >-
+    An agent of the analysis domain maintains it, `binfotron` in that domain's
+    definitions, belonging to no project and reached through its own inbox. The source
+    stays the user's GitHub repository, which the user alone pushes and tags; the agent
+    works in a clone, commits there, and leaves the push. A version reaches the analyses
+    as a release into the shared tool store rather than through an image: one directory
+    per version holding the installed library, with a `BUILD.yaml` naming the tag, the
+    commit, the R version and the image it was installed under, and each project's lock
+    names the version it used under `tools:` as it names every other shared tool. The
+    rule that a language package stays in the image is narrowed to a package that
+    compiles something, and a package that compiles nothing, which for an R package is
+    `NeedsCompilation: no` and no `src/` directory, is released into the store instead
+    (`ARC-CS11`, `ARC-CS16`, `ARC-CS17`). The agent's first long job is tests under the
+    behavior the 115 functions already have, in the order the projects call them, and a
+    function whose result looks wrong is reported rather than corrected. It is not folded
+    into the shared R library: that library is installed into an image only when every
+    one of its files is validated, which untested legacy code would block indefinitely.
+  decided_by: the user
+  date: 2026-12-04
+  note: >-
+    What prompted it: the user asked what agent architecture would take over maintaining
+    and extending binfotron, then put the case that the package's original reasons for
+    standing alone are gone now that the agents write the code and reproducers rerun the
+    agents' scripts, and that keeping images and pins current costs over an hour a build.
+    Measured against that: folding the package into the shared R library saves no rebuild,
+    because that library is installed by the image too, so the hour is the price of R code
+    reaching an analysis through an image and not of the package having its own repository.
+    What the standalone package still buys is the user's own RStudio sessions and any other
+    lab member's, which run the lab's rserver-binfotron image and hold nothing of the agent
+    definitions, and a one-line install for an outsider reproducing a script. binfotron
+    declares `NeedsCompilation: no` and has no `src/`, so the store route costs nothing in
+    provenance: a result names an exact version in the lock instead of in the image. What it
+    gives up: an R release now has two destinations to keep straight, and a library installed
+    under one R has to be installed again if an image moves to a later R. The functions three
+    live projects call are calculate_gene_signatures, import_gmt_as_list, dXX_index, chao1,
+    shannon_entropy, inv_simpson, evenness, normalize_rows_by_quartile, log_transform_plus,
+    has_sufficient_abundance_for_entropy and predict_true_entropy_from_diversity, which is
+    eleven of the 115 and the order the tests go in.
+
+- id: MQ166
+  question: What names a host path, now that the people who run the filesystem can move the tree out from under it?
+  state: decided
+  decision: >-
+    One definition per machine, and everything else derived from it. A shell script reads
+    the tree from its own location, which a move cannot leave stale, and
+    `tools/bashrc_agents.sh`, `tools/repair_mirror.sh` and the staged host scripts now do.
+    A registry row writes a name the launcher fills from `system/config.yaml` rather than a
+    path: the tool store is `{root}/system/tools` and a project's further inputs are the
+    names that machine's config gives them, such as the Hess project's earlier LINE-1 data
+    and its archive. A path that is written out in full stays written out where a reader
+    outside the launcher needs it: a lock's image, workflow and tool paths, the job
+    system's `site.yaml`, and the `at:` of a bind an agent reads at its own host path.
+    Those are repaired after a move by one command, `tools/repoint_after_a_move.py`, which
+    proves every repair against the filesystem and guesses nothing.
+  decided_by: the Meta-Agent
+  date: 2026-12-07
+  note: >-
+    What prompted it: the people who run the filesystem moved the whole tree from
+    /proj/bgvincentlab to /vast/som/bgvincentlab, and no agent of any project would start.
+    Counted on 2026-12-07: three projects' registries, six projects' locks, the job
+    system's site and mirror config and 18 host scripts named the old place, and the
+    broker had not taken a pass since 2026-12-05 at 3:30 pm Eastern, which left every
+    session slot claimed and every new session a reader. The one thing that was already
+    right is the design: `system/config.yaml` holds the root and the launcher fills a
+    registry's names from it, so the rows that used a name needed no edit at all. What
+    cost the day was every place that wrote a path in full instead. The repointing command
+    refuses two kinds of repair rather than guessing: one that keeps a single trailing
+    segment, because every tree has a `tools` and an `inbox` somewhere, and one whose
+    missing part sits inside a folder that is still there, which is how an archived copy
+    of a project would otherwise be repointed at the live project.
+
+- id: MQ167
+  question: Which names may a project's registry row write, given that two programs read it?
+  state: decided
+  decision: >-
+    Only the names both readers fill, which are the job system's own fixed list: root,
+    project, general, domain, homes, spool, contract, lock_copy, data, references, empty,
+    runs, run and run_id. A further read-only input a project reads, which the interactive
+    launcher fills from `system/config.yaml`, is written in the row as the path itself, and
+    is declared as well under that project's `inputs` in the job system's `site.yaml`,
+    where a role's own `{each_input}` row binds it to the project's agents in a job. This
+    narrows the part of `MQ166` that said a row writes a name rather than a path.
+  decided_by: the Meta-Agent
+  date: 2026-12-07
+  note: >-
+    What prompted it: the Hess project's rows for the earlier LINE-1 data and its archive
+    were rewritten to the names its machine config gives them, which the launcher fills and
+    the job system refuses, so the broker logged the refusal every 22 seconds and submitted
+    no request for that project's analysis agent until the paths went back. The Binder
+    project met the same thing on 2026-11-10, the day the user settled that its agents read
+    the earlier binder-ranking model, and was repaired the same way, which is the
+    convention this record now states. What is left open is the disagreement itself: one
+    name set read by both programs would let a row name every path, and that is a change to
+    the job system's registry reader, a version and a release. The two readers also bind
+    such an input twice in a job, once from the row and once from the role, which Apptainer
+    takes without complaint.
+- id: MQ168
+  question: How does a project's handoff.md reach the user's Obsidian vault?
+  state: decided
+  decision: >-
+    Through the user's Dropbox, mirrored from the cluster rather than mounted: no cluster
+    path can reach a Mac's Dropbox folder, so a recurring pass of the job system
+    (`handoff_export` in `periodic.yaml`, every quarter hour) runs
+    `meta/tools/export_handoffs.py`, which stages each non-empty
+    `analyses/<project>/handoff.md` under `system/handoff_export/Analyses/<name>/handoff.md`
+    and mirrors that folder to `dropbox:DSB_Notes/Arc/Claude_Work/Agent_State` with rclone.
+    The folder name is the handoff frontmatter's `project:` value, the vault initiative
+    name, with the project folder's own name as the fallback, so the vault needs no second
+    mapping. The push runs only when an rclone binary and its `dropbox:` remote exist
+    (`PATH`, or `system/tools/rclone`), so the pass is safe before the sign-in and the
+    staged folder remains a plain folder another machine may mirror instead. A machine that
+    mounts Dropbox locally, which is the user's Mac and its story writing domain, mirrors
+    directly and needs no rclone.
+  decided_by: the user, the route by the Meta-Agent
+  date: 2026-12-07
+  note: >-
+    What prompted it: the user asked for their Dropbox as a mount, with
+    `.../Dropbox/DSB_Notes/Arc/Claude_Work/Agent_State/Analyses` holding one folder per
+    analysis that writes its own state for Obsidian. Managers keep writing the one
+    `handoff.md` at the project root (the `project-handoff` skill); the mirror copies, so
+    the root's copy stays the single source and a Dropbox outage stops nothing. What waits
+    on the user: the one-time rclone sign-in to Dropbox and the copy of `repo/site.yaml`
+    and `repo/periodic.yaml` over the released copies.
+
+- id: MQ169
+  question: Can the Dropbox connector be limited to a folder the way a bind limits the filesystem?
+  state: decided
+  decision: >-
+    Not by binds: the connector reaches Dropbox's API over the network, so the container's
+    mounts never see it. The limit is a PreToolUse permission hook
+    (`.claude/hooks/dropbox_scope.py`, wired in `.claude/settings.json`, checks in
+    `test_dropbox_scope.py`) that refuses every Dropbox tool call outside the bounds the
+    user set: reads anywhere under `/DSB_Notes/Arc/Claude_Work/Agent_State`, writes only
+    under `Agent_State/Metas/<AGENT_MACHINE>`, so each machine's clone of this repository
+    scopes its own sessions to its own subfolder with no edit. It fails closed: a file id,
+    a URL, a foreign namespace, an unscoped search or listing, a paper or sign tool, and
+    any tool it does not know are refused, because none can be checked against the bound
+    folder. The connector account itself (angelabortone@gmail.com, not the user's own) is
+    the user's intentional outer bound.
+  decided_by: the user (the bounds); the Meta-Agent (the hook as the mechanism)
+  date: 2026-12-07
+  note: >-
+    What prompted it: the Dropbox connector arrived in Meta sessions with the whole
+    account reachable, and the user asked whether the bindings could limit it to
+    `Agent_State` with writes in `Metas/Longleaf`. The hook was proven live in the same
+    session: an out-of-scope read was refused, an in-scope read and an in-scope write
+    (`Metas/Longleaf/README.md`) went through.
+
+- id: MQ170
+  question: What case does a file or folder name use, and when is a name all caps?
+  state: decided
+  decision: >-
+    Names this system chooses are Title_Snake_Case from 2026-12-07 on, the user's stated
+    preference and already the shape of their own folders (`Agent_State`,
+    `Binder_Selection_Model`, `DSB_Notes`): underscores between words, each word
+    capitalized as in a title, lowercase extensions. Two kinds of name are exempt. A name
+    an outside tool fixes stays as that tool spells it: `CLAUDE.md` (Claude Code),
+    `SKILL.md` (the skill loader), `README.md` (forges render it), `MEMORY.md` (the
+    harness), and the Unix-convention pair `VERSION` and `CHANGELOG.md` the release
+    tooling reads. A name a program reads as data or code stays lowercase snake case:
+    configuration (`site.yaml`, `agents.yaml`), tools, and the pages under `docs/`.
+    Existing all-caps registers (`WORKLIST.md`, `QUESTIONS.yaml`, `PROJECT_RULES.md`,
+    `ALL_AGENT_RULES.md`, `AGENT_TYPE_RULES.md`, `DSB_README.md`) keep their names until
+    the user orders one renaming pass, because each is read by tools, hooks and rule
+    files on both machines and a drifting rename breaks the clone that has not pulled.
+  decided_by: the user (the preference); the Meta-Agent (the exemptions and the hold on renames)
+  date: 2026-12-07
+  note: >-
+    What prompted it: the user read the mix of `WORKLIST.md`, `handoff.md` and
+    `site.yaml` as random. The original thinking was two rules and some drift: caps for
+    the standing registers a reader must find first (they also sort to the top of a
+    listing), lowercase for what programs read, and `handoff.md` broke the register rule
+    the day it was named. A renaming pass over the caps registers is not scheduled; the
+    user asks for it when they want it, and it touches every reference in tools, hooks
+    and rules on both machines in one change.
+
+- id: MQ171
+  question: How do the project handoffs reach the user's Dropbox, now that unattended sessions cannot use the Dropbox connector?
+  state: decided
+  decision: >-
+    A Meta session the user drives uploads them. At session start `tools/handoff_sync.py
+    --hook` lists every project whose `handoff.md` changed since this machine last
+    uploaded it, and the session uploads each one to
+    `Agent_State/Analyses/<project folder name>/handoff.md` before other work, then marks it
+    (`--mark`). The Dropbox fence of MQ169 widens by exactly that much: Meta may create a
+    listed project's folder and create or delete its `handoff.md`, for the projects
+    `docs/projects.yaml` names, and nothing else under `Analyses/`; deleting a project's
+    whole folder stays refused. The rclone mirror (MQ168) stays as staging and is not
+    signed in. Handoffs therefore reach Dropbox only when a Meta session opens on this
+    machine.
+  decided_by: the user (the route); the Meta-Agent (the mechanism and the fence's extent)
+  date: 2026-12-07
+  note: >-
+    What prompted it: two tests on 2026-12-07. An unattended manager session signed in
+    with the job system's long-lived token found no Dropbox tool, even with the tools
+    allowed by name, so the token keeps the connector out; the same session without the
+    token could not sign in at all, because the manager's saved login had expired and
+    cannot renew. Supersedes the push-on-write plan for managers in the worklist. The
+    first sync uploaded the Brudno, Binder, Dotti and Hess handoffs the same evening.
