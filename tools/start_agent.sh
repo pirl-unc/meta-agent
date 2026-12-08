@@ -217,6 +217,7 @@ if [ "$JOB" = 1 ]; then
     stamp="$(date +%Y%m%d_%H%M%S)"
     script="$JOBDIR/${stamp}_$NAME.sbatch"
     log="$JOBDIR/${stamp}_$NAME.log"
+    DEBUG_IN="/claude_home/.claude/debug/job_${stamp}_$NAME.txt"
     # /usr/bin/python3 by preference: a python3 earlier on the PATH may be a venv that
     # exists only on the node the job was submitted from.
     PY3=/usr/bin/python3
@@ -245,7 +246,9 @@ export RC_NAME=$RC
 # prompt, which is how the first phone session died 17 seconds in. The job system's
 # broker starts its own sessions the same way.
 spawn='import pty,sys,os; os._exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))'
-exec $PY3 -c "\$spawn" $PY3 $LAUNCH $LAUNCH_ARGS
+# Claude Code's debug log, in the session's own Claude home, which every container binds:
+# the screen says only "Session creation failed" when Remote Control does not open.
+exec $PY3 -c "\$spawn" $PY3 $LAUNCH $LAUNCH_ARGS --debug-file $DEBUG_IN
 EOF
 )"
     # What would stop this start, asked before anything is said as though a session were
@@ -286,6 +289,7 @@ EOF
     echo "slurm job:    $NAME ($BATCH, $CPUS cpus, 16g, $TIME)"
     echo "in the app:   $RC, once the job starts, which is usually under a minute"
     echo "its log:      $log"
+    echo "debug log:    $DEBUG_IN, inside its Claude home"
     command -v sbatch >/dev/null || { echo "start_agent: no sbatch here; run this on the login node" >&2; exit 1; }
     if [ -n "$held" ]; then
         echo "not submitted: a session of $AGENT is open already, and one agent keeps one:" >&2
