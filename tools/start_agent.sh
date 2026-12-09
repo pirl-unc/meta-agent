@@ -249,7 +249,7 @@ export RC_NAME=$RC
 # to another node, leaving out every node already found dead, three times at most.
 # The lookup is made in a container mounted as launch_agent.py mounts the session's, since
 # the node's own lookup can pass where the session's fails (2026-12-08).
-dns_ok() { if [ -n "$SIF" ]; then apptainer exec --containall --no-mount home,cwd,hostfs,bind-paths --bind /etc/hosts:/etc/hosts:ro "$SIF" getent hosts api.anthropic.com; else getent hosts api.anthropic.com; fi >/dev/null 2>&1; }
+dns_ok() { if [ -n "$SIF" ]; then apptainer exec --containall --no-mount home,cwd,hostfs,bind-paths --bind /etc/resolv.conf:/etc/resolv.conf:ro --bind /etc/hosts:/etc/hosts:ro "$SIF" getent hosts api.anthropic.com; else getent hosts api.anthropic.com; fi >/dev/null 2>&1; }
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
     dns_ok && break
     sleep 5
