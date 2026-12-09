@@ -8,6 +8,13 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.112
+
+A session the broker starts on a batch node can look names up, so it reaches Anthropic and Remote Control. Without the site's bind paths the container's `/etc/resolv.conf` came up empty there and every lookup failed. The change was committed in 1707768 under the bootstrap change's message.
+
+- `repo/broker.py`: the job's container binds the node's `/etc/resolv.conf` and `/etc/hosts` read-only.
+- `repo/tests/test_jobs.py`: the expectation that every bind comes from the registry allows those two files.
+
 ## 0.2.111
 
 A job that binds the shared tool store is told where it is, so a project's lock can name a pinned tool by its version alone and the contract's resolver finds it.
