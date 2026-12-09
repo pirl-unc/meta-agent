@@ -3722,3 +3722,33 @@ questions:
     slot Bill running with no Dropbox scope hook at all: the reader's settings are
     rewritten at every start by the inbox installer, and the hook had been wired into the
     primary's settings alone, in the session that wrote it.
+
+- id: MQ176
+  question: >-
+    How does a person start a second session of an agent as a job, when the job system
+    refuses a second request for one agent?
+  state: decided
+  decision: >-
+    Through the launcher's batch route, the one `meta-job` already takes (MQ57). Every
+    agent a person drives, the ones with a name in the app, gets an `<agent>-job` shortcut
+    that runs `start_agent.sh <project> <agent> --job --rc <app name>`. The launcher claims
+    a slot for each start, so the first is the primary and each later one is a reader with
+    its own workspace and Claude home, and nothing refuses the second. The shortcut is
+    defined whether or not the job system holds entries for the project. An agent nobody
+    drives, such as an auditor, keeps its shortcut through the job system, which still runs
+    one session of an agent at a time: an unattended reader can write nothing a session
+    needs to leave behind. This supersedes the part of MQ57 that left every agent but this
+    one to the job system.
+  decided_by: the user (several sessions of every agent); the Meta-Agent (the route)
+  date: 2026-12-08
+  note: >-
+    What prompted it: a second `hess-pm-job` was refused with "already RUNNING; one session
+    request at a time", from `tools/session.py`, while the first ran in the primary Claude
+    home. The job system has no slots: a session it starts always holds the agent's own
+    Claude home and working tree, so a second would be a second writer of both, which is
+    why it refuses. Consequences: a session started this way is not in the job system's
+    queue, so it is neither capped nor endorsed there and its record is its log in
+    `system/job_sessions/`, as for `meta-job`; each reader slot signs in once, from a
+    terminal with `start_agent.sh <project> <agent> --sign-in`, before a job can start in
+    it, and the start says so and submits nothing until it has; the job system's
+    unattended inbox sessions are unchanged.

@@ -94,10 +94,10 @@ sed -i 's/^job_system: true$/job_system: false/' "$t/analyses/Fixture_Project/me
 check "a project being stood up still has its start name and its folder names" "$t" \
       fix-analyst fix_analyst fix fix_raw
 if defined "$t" fix-analyst-job; then
-    echo "FAIL a project with no job-system entry defines fix-analyst-job"
-    fails=$((fails + 1))
+    echo "ok   and a driven agent's job name, which starts through the launcher, not the broker"
 else
-    echo "ok   and no job name, which the broker would refuse"
+    echo "FAIL a project with no job-system entry leaves fix-analyst-job undefined"
+    fails=$((fails + 1))
 fi
 
 # 4. The listing, under both of its names: the agent names and one example of the job

@@ -1,6 +1,6 @@
 # Starting an agent from the login node, for ~/.bashrc.
 #
-#   . /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/bashrc_agents.sh
+#   . /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/bashrc_agents.sh
 #
 # The leading dot is the whole of it: this file defines shell functions, and running it
 # with `bash` defines them in a shell that exits at once.
@@ -55,7 +55,9 @@ fi
 # agent_resources/jobs is a link to this folder, so either name reaches the one broker.
 # A caller that names a tree is taken at its word, which is how the test beside this file
 # runs against a fixture; a login shell names none and gets this machine's.
-export AGENT_TREE=${AGENT_TREE:-/proj/bgvincentlab/users/dbortone/agent_work}
+# The tree is read from this file's own location, so a move of the folder needs no
+# edit here: this file sits at <tree>/meta/tools/.
+export AGENT_TREE=${AGENT_TREE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
 export AGENT_JOBS=${AGENT_JOBS:-$AGENT_TREE/meta/agent_def/shared_resources/jobs}
 
 _agent_start() {                 # <name the job system knows> [launcher flags]
@@ -131,15 +133,16 @@ else
         if [ "$_phone" != "-" ]; then
             eval "${_cmd}() { _tree_start ${_project} ${_agent} \"\$@\"; }"
         fi
-        # The job name only where the job system holds entries for the project. A
-        # project being stood up has none, so the request would be refused wherever
-        # the name was typed, while the plain name above starts the agent here.
-        if [ "$_jobs" = "jobs" ]; then
-            if [ "$_phone" != "-" ]; then
-                eval "${_cmd}-job() { ${_job} ${_cmd} --remote-control ${_phone} \"\$@\"; }"
-            else
-                eval "${_cmd}-job() { ${_job} ${_cmd} \"\$@\"; }"
-            fi
+        # An agent a person drives starts as a job through the launcher, as `meta-job`
+        # does, so a second one takes a reader slot of its own rather than being refused
+        # as the job system refuses a second request (2026-12-08, the user's word: several
+        # sessions of every agent). An agent nobody drives is asked for through the job
+        # system, and only where it holds entries for the project: a project being stood
+        # up has none, so the request would be refused wherever the name was typed.
+        if [ "$_phone" != "-" ]; then
+            eval "${_cmd}-job() { _tree_start ${_project} ${_agent} --job --rc ${_phone} \"\$@\"; }"
+        elif [ "$_jobs" = "jobs" ]; then
+            eval "${_cmd}-job() { ${_job} ${_cmd} \"\$@\"; }"
         fi
     done <<< "$_agent_table"
 fi
@@ -240,7 +243,7 @@ agent-names() {
 #
 #   agent-job <name>            # the first session, or a reader if one is running
 #   agent-stop <name>           # stop the sessions of it that were submitted as jobs
-agent-job()      { bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/agent_job.sh "$@"; }
+agent-job()      { bash "$AGENT_TREE/meta/tools/agent_job.sh" "$@"; }
 
 # Stop the sessions of an agent that were submitted as jobs, whatever slot each took.
 #
