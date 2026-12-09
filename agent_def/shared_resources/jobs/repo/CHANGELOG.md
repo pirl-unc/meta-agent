@@ -8,6 +8,13 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.113
+
+The Quick_Look project's analysis agent can submit batch jobs, as `quick-analyst` (the user, 2026-12-09, `MQ177`). No tracked file of the job system changed: the release carries the machine's own lists.
+
+- `repo/site.yaml` (untracked, this machine's): `Quick_Look` under `layout_projects`, and `quick` naming it under `project_aliases`.
+- `repo/mirror.yaml` (untracked, this machine's): the project's repository, `analyses/Quick_Look`, so the broker mirrors it.
+
 ## 0.2.112
 
 A session the broker starts on a batch node can look names up, so it reaches Anthropic and Remote Control. Without the site's bind paths the container's `/etc/resolv.conf` came up empty there and every lookup failed. The change was committed in 1707768 under the bootstrap change's message.
