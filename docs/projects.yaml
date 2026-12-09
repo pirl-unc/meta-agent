@@ -45,6 +45,10 @@ projects:
     mount: '{root}/analyses/CDR3_Motif_Signatures'
     host: '{root}/analyses/CDR3_Motif_Signatures'
     status: active
+  - name: Quick_Look
+    mount: '{root}/analyses/Quick_Look'
+    host: '{root}/analyses/Quick_Look'
+    status: active
 
 # The folders of the older layout are gone, deleted once their RAFT runs moved into the
 # projects that read them and the held-out results of every adversarial round moved into

@@ -70,6 +70,15 @@ This agent's. The project folder is `analyses/CDR3_Motif_Signatures` and holds i
 * **The rule that names six cohorts as having no sample is wrong by 1,568 sample folders.** `TGCT`, `THCA`, `THYM`, `UCEC`, `UCS` and `UVM` each hold samples with clone tables today, counted here and again by the analysis agent, and the rule that tells every agent to record them as data that did not arrive (`CDR-D03`) still names them. Whether it is corrected is the user's, on their page (`meta-13`).
 * **The project folder's bind narrows once its agents hold their folders**, from the whole of `analyses/CDR3_Motif_Signatures` to `meta_data`, `PROJECT_RULES.md` and the project manager's inbox (`META-M03c`, `MQ156`).
 
+## Quick_Look is built and waits on one sign-in
+
+This agent's, and one act of the user's. Built on 2026-12-09 from `MQ177` to `MQ179`: the project folder with its rules (`QLK-P01` to `QLK-N01`), its registry with one analysis agent binding the TCGA store read-write and the SITC store read-only at their own host paths, the lock on agent image v0.1.22 with the image recipe copy, its own Git repository (local, no remote), and the analysis agent's first inbox item. What is left:
+
+* **The user signs in once in the Claude home `analysis_Quick_Look`.** A home with no login starts at a sign-in screen.
+* **Job system 0.2.113 carries the project's site and mirror entries,** and the broker released it on 2026-12-09; `quick-analyst` is an agent of the job system.
+* **The TCGA bind turns read-only** once the deduplication is done and the user has emptied `TCGA/_duplicates/` (`MQ178`); the registry's `open` line says so.
+* **The repository's remote is the user's,** as for SITC and CDR3, which still have no repository at all.
+
 ## The generated state reports a rules folder no agent of this layout has
 
 This agent's, small. `tools/system_state.py` reports "missing rules/PROJECT_RULES.md" for every agent of every project, eleven lines for each of the five, because it looks for the project rules inside each agent's folder while this layout keeps one copy at the project root, which every agent's `CLAUDE.md` imports as `/project/PROJECT_RULES.md`. The check is looking in the wrong place, so the state carries fifty-odd lines that name nothing wrong and a real gap would not stand out among them. Either drop the check or point it at the project root.
