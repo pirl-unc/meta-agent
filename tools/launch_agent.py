@@ -638,8 +638,12 @@ def header(project_key, s, with_code=False):
 def command(s, session_tmp, threads, args):
     workdir = s["agent"]["workdir"]
     commit, state = code_version(s["agent"], s["names"])
+    # The node's /etc/hosts, the one site bind a session needs back: dropping bind-paths
+    # left batch nodes unable to resolve api.anthropic.com inside the container, so no
+    # session there reached Remote Control (2026-12-08, c1137 with and without it).
     cmd = ["apptainer", "run", "--containall", "--cleanenv",
            "--no-mount", "home,cwd,hostfs,bind-paths",
+           "--bind", "/etc/hosts:/etc/hosts:ro",
            "--pwd", workdir, "--workdir", session_tmp,
            "--env", f"AGENT_WORKDIR={workdir}",
            "--env", f"OMP_NUM_THREADS={threads}",

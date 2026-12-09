@@ -244,13 +244,12 @@ if [ "$JOB" = 1 ]; then
 set -euo pipefail
 $TREE_ENV
 export RC_NAME=$RC
-# Some nodes of the batch partition cannot resolve names at all (b1003, b1009 and c0512 on
-# 2026-12-08), and a session there never reaches Anthropic: Remote Control says only
-# "Session creation failed". Give DNS a minute, then hand the session to another node,
-# leaving out every node already found dead, three times at most.
-# The lookup is made inside the image: on the node itself it can be answered by a lookup
-# service the container does not use, which passed a node whose DNS was dead.
-dns_ok() { if [ -n "$SIF" ]; then apptainer exec --containall "$SIF" getent hosts api.anthropic.com; else getent hosts api.anthropic.com; fi >/dev/null 2>&1; }
+# A session that cannot resolve api.anthropic.com never reaches Anthropic, and Remote
+# Control says only "Session creation failed". Give DNS a minute, then hand the session
+# to another node, leaving out every node already found dead, three times at most.
+# The lookup is made in a container mounted as launch_agent.py mounts the session's, since
+# the node's own lookup can pass where the session's fails (2026-12-08).
+dns_ok() { if [ -n "$SIF" ]; then apptainer exec --containall --no-mount home,cwd,hostfs,bind-paths --bind /etc/hosts:/etc/hosts:ro "$SIF" getent hosts api.anthropic.com; else getent hosts api.anthropic.com; fi >/dev/null 2>&1; }
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
     dns_ok && break
     sleep 5
