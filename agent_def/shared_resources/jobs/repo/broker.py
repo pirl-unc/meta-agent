@@ -657,7 +657,12 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
             # from the login in the agent's own /claude_home, as the host launchers do.
             out.append(f'[[ -r {q(tok)} ]] && TOKEN_ENV=(--env "CLAUDE_CODE_OAUTH_TOKEN=$(tr -d \'[:space:]\' < {q(tok)})")')
         cmd.append('${TOKEN_ENV[@]+"${TOKEN_ENV[@]}"}')
+    # The node's resolver files: dropping bind-paths leaves the container's resolv.conf
+    # empty on the batch nodes, so nothing resolves and no session reaches Anthropic
+    # (2026-12-08, c0522: five of five lookups failed without them, none with them).
     cmd += ["--containall", "--cleanenv", "--no-mount", "home,cwd,hostfs,bind-paths",
+            "--bind", "/etc/resolv.conf:/etc/resolv.conf:ro",
+            "--bind", "/etc/hosts:/etc/hosts:ro",
             "--pwd", plan.workdir]
     # Where the tool store is bound, for a lock that names a pinned tool by its version
     # alone: the contract's resolver reads AGENT_TOOLS first (versioning.md).

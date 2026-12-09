@@ -393,11 +393,12 @@ def main():
         built = (jobs / "state" / "agent" / f"{j1}.slurm.sh").read_text()
         plan = reg.plan("agent", session=False)
         want = {(s, d, m) for s, d, m in plan.binds if not s.startswith("${")}
+        want |= {(f, f, "ro") for f in ("/etc/resolv.conf", "/etc/hosts")}
         got = binds_of(built)
         got_plain = {b for b in got if not b[0].startswith("$")}
         expect(got_plain == want and ("$JOB_HOME", "/claude_home", "rw") in got and f"JOB_HOME={spool / j1 / 'home'}" in built
                and ("${LOCK}", "/project/contract.lock.yaml", "ro") in got,
-               "every bind in the Slurm script comes from the registry: the plan's, the job's own home and the lock copy, nothing else")
+               "every bind in the Slurm script comes from the registry: the plan's, the job's own home and the lock copy, and the node's resolver files, nothing else")
         expect((str(tmp / "prior"), str(tmp / "prior"), "ro") in got_plain,
                "a batch job binds the project's further input locations read-only at their own host paths")
         store = str(tmp / "res" / "tools")

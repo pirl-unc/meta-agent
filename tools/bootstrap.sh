@@ -159,7 +159,10 @@ remote=( --remote-control "${REMOTE_NAME:-${machine:-new}-Meta-setup}" )
 
 cmd=()
 if [[ "$runtime" == apptainer ]]; then
+    # The node's resolver files, as launch_agent.py binds them: without bind-paths the
+    # container's resolv.conf is empty on a batch node and nothing resolves.
     cmd=( apptainer run --containall --cleanenv --no-mount home,cwd,hostfs,bind-paths
+          --bind /etc/resolv.conf:/etc/resolv.conf:ro --bind /etc/hosts:/etc/hosts:ro
           --pwd /workspace --workdir "$tmp" )
     for e in "${env[@]}"; do cmd+=( --env "$e" ); done
     for b in "${binds[@]}"; do cmd+=( --bind "$b" ); done
