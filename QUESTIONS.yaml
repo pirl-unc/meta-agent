@@ -3752,3 +3752,82 @@ questions:
     terminal with `start_agent.sh <project> <agent> --sign-in`, before a job can start in
     it, and the start says so and submits nothing until it has; the job system's
     unattended inbox sessions are unchanged.
+
+- id: MQ177
+  question: >-
+    What is the Quick_Look project, which agents does it get, and what data does it read?
+  state: decided
+  decision: >-
+    Quick_Look is a project for fast one-off questions of the TCGA and SITC data, such as
+    whether one measure correlates with another. It has one agent, the analysis agent, and
+    no project manager, auditors or review. A question that turns out to matter becomes a
+    project of its own with a full team. Its analysis agent binds the whole TCGA data store
+    and the whole SITC data store at their own host paths, as the project inputs `tcga` and
+    `sitc`, and may submit batch jobs. The TCGA store is still being transferred. This agent
+    binds the project folder read-write as a whole while it is stood up, as SITC's was
+    (MQ152).
+  decided_by: the user (the project, its one agent, both stores, job submission); the Meta-Agent (the inputs mechanism)
+  date: 2026-12-09
+  note: >-
+    What prompted it: the user wants quick answers to focused questions, one to a few
+    figures each, without standing up a full agent team for each. Consequences: with no
+    manager, nothing reads the analysis agent's outbox and nothing writes its inbox but
+    this agent, which is a departure from the general rules' manager route (GEN-C02) that
+    this agent carries for Quick_Look until it has a manager; the job system needs an entry
+    for the project before a job can be submitted.
+
+- id: MQ178
+  question: >-
+    How is the TCGA data store deduplicated before it becomes read-only?
+  state: decided
+  decision: >-
+    The Quick_Look analysis agent does it, once the transfer has finished, with the TCGA
+    store bound read-write for that work alone and read-only afterwards. It deletes
+    nothing: each copy it judges a duplicate moves into `TCGA/_duplicates/`, and a manifest
+    records where the copy was, which copy was kept, and how the agent showed the two hold
+    the same data. The user deletes `_duplicates/` after reading the manifest.
+  decided_by: the user
+  date: 2026-12-09
+  note: >-
+    What prompted it: the TCGA store is an old folder holding many copies of the same data
+    in slightly different formats, so two copies seldom match byte for byte and judging
+    them the same can be wrong. Moving rather than deleting keeps every judgment
+    reversible. Starting before the transfer ends would read a file still being copied as a
+    truncated duplicate.
+
+- id: MQ179
+  question: >-
+    Does Quick_Look's output follow the Analysis Contract?
+  state: decided
+  decision: >-
+    No. A Quick_Look answer is one focused question, answered by one to a few figures, the
+    script that drew them, and a short note of what was done and what it shows. It
+    declares no claims, writes no contract manifests and is audited by nothing. None of it
+    is evidence for another project: a question worth carrying forward is redone in a
+    project of its own under the contract. The project's rules carry this as a
+    specification the user wrote, which the analysis agent's type rules let rank above
+    them (ANA-A01).
+  decided_by: the user (one to a few figures per focused question, fast); the Meta-Agent (no contract, no claims)
+  date: 2026-12-09
+  note: >-
+    What prompted it: the user asked for fast answers, and the analysis type's rules ask
+    for claims, validated manifests and scripts that rerun four ways, which is the work a
+    full project does.
+
+- id: MQ180
+  question: >-
+    May the TCGA deduplication move files under `TCGA/herv_mixcr`, which the CDR3 motif
+    signatures project reads as its data?
+  state: decided
+  decision: >-
+    No. The Quick_Look deduplication moves nothing under `TCGA/herv_mixcr`. A duplicate it
+    finds there, or a copy elsewhere in the store that duplicates a file there, is listed in
+    the manifest as left for the user, and the copy under `herv_mixcr` is the one kept.
+    Written into Quick_Look's project rules as QLK-D07.
+  decided_by: the user
+  date: 2026-12-09
+  note: >-
+    What prompted it: the deduplication (MQ178) binds the whole TCGA store read-write, and
+    the CDR3 motif signatures project binds `TCGA/herv_mixcr` as its data, so a file moved
+    out of it would break that project's next step with nothing in either project's rules
+    to stop it.
