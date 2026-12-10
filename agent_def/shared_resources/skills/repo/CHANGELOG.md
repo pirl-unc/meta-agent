@@ -3,6 +3,10 @@
 Entries before 2026-09-18 are headed by the release they belonged to. The
 collection is no longer released; later entries are headed by their date.
 
+## 2026-12-10
+
+- `core/project-handoff`: `test_dropbox_scope.py` carries its own project list in a temporary folder instead of reading the Meta-Agent's `docs/projects.yaml` six folders above the skill, so it passes in any container. In a project manager's container that folder is not mounted, and three checks of the no-project mode failed with the hook falling back to `Metas/<machine>`, which kept the Hess manager from uploading its handoff (`GEN-K06`). One new check pins what the hook does with no list reachable: a listed project's `handoff.md` is refused. The hook itself is unchanged.
+
 ## 2026-12-08
 
 - `core/project-handoff`: three checks in `test_dropbox_scope.py` pin the outbox a Meta session keeps for the Obsidian vault agent under `Metas/<machine>/outbox/`: an item there is created, an item is moved into `done/` beside it, and the vault agent's own outbox under `Obsidian/` is refused. The hook itself is unchanged; the checks hold the folder the two agents now exchange items through (the user, 2026-12-08).

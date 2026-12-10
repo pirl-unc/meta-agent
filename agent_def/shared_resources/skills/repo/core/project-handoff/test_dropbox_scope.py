@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "dropbox_scope.py")
@@ -13,14 +14,24 @@ ROOT = "/DSB_Notes/Arc/Claude_Work/Agent_State"
 failures = []
 
 
-# The Meta-Agent's project list is read from its working folder.
-META = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                    *[".."] * 6))
+# Without --project, the hook reads the project list from docs/projects.yaml in
+# the session's working folder. The test carries its own list, so it passes in
+# any container, including a project manager's, where the Meta-Agent's folder is
+# not mounted; and it keeps an empty folder to show what the hook does without one.
+_fixture = tempfile.TemporaryDirectory()
+LISTED = os.path.join(_fixture.name, "listed")
+UNLISTED = os.path.join(_fixture.name, "unlisted")
+os.makedirs(os.path.join(LISTED, "docs"))
+os.makedirs(UNLISTED)
+with open(os.path.join(LISTED, "docs", "projects.yaml"), "w") as f:
+    f.write("projects:\n"
+            "  - name: SITC\n    status: active\n"
+            "  - name: Hess_DH82_Neoantigen_2026\n    status: active\n")
 
 
-def run(tool, tool_input, machine="longleaf", args=()):
+def run(tool, tool_input, machine="longleaf", args=(), root=None):
     env = dict(os.environ)
-    env["CLAUDE_PROJECT_DIR"] = META
+    env["CLAUDE_PROJECT_DIR"] = root or LISTED
     env.pop("AGENT_MACHINE", None)
     if machine is not None:
         env["AGENT_MACHINE"] = machine
@@ -35,8 +46,8 @@ def run(tool, tool_input, machine="longleaf", args=()):
     return decision["permissionDecision"], decision["permissionDecisionReason"]
 
 
-def expect(name, want, tool, tool_input, machine="longleaf", args=()):
-    got, detail = run(tool, tool_input, machine, args)
+def expect(name, want, tool, tool_input, machine="longleaf", args=(), root=None):
+    got, detail = run(tool, tool_input, machine, args, root)
     if got != want:
         failures.append(f"{name}: wanted {want}, got {got} ({detail})")
 
@@ -124,6 +135,9 @@ expect("deleting a listed project's whole folder", "deny",
        DBX + "delete", {"path": A + "/SITC"})
 expect("the Analyses folder itself", "deny",
        DBX + "create_folder", {"path": A})
+expect("a listed project's handoff where no project list is reachable", "deny",
+       DBX + "create_file", {"path": A + "/SITC/handoff.md", "content": "x"},
+       root=UNLISTED)
 
 # A project manager's session: --project names the one folder it writes.
 MGR = ("--project", "SITC")
