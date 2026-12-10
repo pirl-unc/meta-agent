@@ -29,9 +29,9 @@
 # and its agents have the plain name alone until it is registered, because a request the
 # broker cannot place is a name that fails wherever it is typed.
 #
-# Arguments go to the launcher, not to claude: --dry-run prints the commands and starts
-# nothing, --cpus N for an interactive start, --time HH:MM:SS for a job. A home with no
-# login needs no flag: the session itself comes up at the sign-in screen.
+# Arguments go to start_agent.sh, not to claude: --dry-run prints the commands and starts
+# nothing, --cpus N and --sign-in for an interactive start, --time HH:MM:SS for a job.
+# Typed after launch_agent.py itself, --sign-in reaches claude, which refuses it.
 # Heimdall scores one adversarial run, so both its names take `--run <run id>`: the job
 # name turns that into the two keys a request needs, the run's own folder and the home
 # inside it.
@@ -163,6 +163,10 @@ unset _both_tables _agent_table _cmd _project _agent _phone _run _jobs _job
 meta()           { _tree_start meta "$@"; }
 meta-job()       { _tree_start meta --job --rc Meta-job "$@"; }
 meta-job-stop()  { _tree_start meta --stop; }
+
+# The binfotron maintainer belongs to no project either. It has no -job name until the job
+# system holds an entry for it, so this plain name is the one way to start it.
+binfotron()      { _tree_start binfotron "$@"; }
 
 # Any name `list-agents` prints, for the agents still in the older layout: the gamer, the
 # Resource Audit, Loki and Heimdall in their own setups, the RAFT assistant.
