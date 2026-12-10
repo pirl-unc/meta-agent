@@ -8,6 +8,13 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.115
+
+The broker mirrors the SITC and CDR3_Motif_Signatures repositories, which the user created on 2026-12-10 with one commit of each project as built (`MQ181`): the follow-up the 0.2.114 entry promised. No tracked file of the job system changed: the release carries the machine's own lists.
+
+- `repo/site.yaml` (untracked, this machine's): unchanged since 0.2.114.
+- `repo/mirror.yaml` (untracked, this machine's): `{root}/analyses/SITC` and `{root}/analyses/CDR3_Motif_Signatures` under `repos`.
+
 ## 0.2.114
 
 The SITC and CDR3_Motif_Signatures projects' agents can run unattended: `sitc-pm`, `cdr3-pm` and the other agents of each project's `agent_registry.yaml` are agents of the job system (the user, 2026-12-10, `MQ181`). No tracked file of the job system changed: the release carries the machine's own lists.
