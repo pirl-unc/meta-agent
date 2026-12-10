@@ -1,4 +1,4 @@
-generated_at: 2026-12-10T20:10:08+0000
+generated_at: 2026-12-10T20:39:52+0000
 checksums: false
 resources:
   contract:
@@ -437,22 +437,13 @@ resources:
       own_repository: false
       holder: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
       folder: agent_def/shared_resources/jobs/repo
-      commit: 6bc8362023194c69b9e580b318b4dbbf2f09b67c
+      commit: 15d2c2d585bfffb67f9f304f62bbc25bb68ebb65
       describe: null
-      committed_at: '2026-12-10T15:04:24-05:00'
-      subject: 'Job system 0.2.114: the SITC and CDR3 projects'' agents run unattended'
+      committed_at: '2026-12-10T15:33:18-05:00'
+      subject: 'Job system 0.2.115: the broker mirrors the SITC and CDR3 repositories'
       uncommitted_changes: 0
-      VERSION: 0.2.114
+      VERSION: 0.2.115
     versions:
-      v0.2.113:
-        repository: true
-        commit: 5c349156ab4e45fc641da54192d0fc0fc10ba589
-        describe: jobs-v0.2.113
-        committed_at: '2026-12-09T07:48:10-05:00'
-        subject: 'Job system 0.2.113: the Quick_Look project''s analysis agent can submit batch jobs'
-        uncommitted_changes: 730
-        VERSION: 0.2.113
-        pinned_by: []
       v0.2.114:
         repository: true
         commit: 6bc8362023194c69b9e580b318b4dbbf2f09b67c
@@ -461,6 +452,15 @@ resources:
         subject: 'Job system 0.2.114: the SITC and CDR3 projects'' agents run unattended'
         uncommitted_changes: 743
         VERSION: 0.2.114
+        pinned_by: []
+      v0.2.115:
+        repository: true
+        commit: fb3df8796af47e4213aef0a8b6dc019fdbad4225
+        describe: jobs-v0.2.115
+        committed_at: '2026-12-10T15:33:41-05:00'
+        subject: The worklist reads the two repositories as made and mirrored
+        uncommitted_changes: 743
+        VERSION: 0.2.115
         pinned_by: []
     unreleased: []
     source_differs: []
@@ -562,7 +562,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 66
+      heartbeat_age_s: 85
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -685,7 +685,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
         registered: true
-        heartbeat_age_s: 70
+        heartbeat_age_s: 88
         by_state:
           COMPLETED: 49
           FAILED: 8
@@ -766,7 +766,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
         registered: true
-        heartbeat_age_s: 71
+        heartbeat_age_s: 88
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -850,7 +850,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
         registered: true
-        heartbeat_age_s: 71
+        heartbeat_age_s: 89
         by_state:
           COMPLETED: 2
         failed_last_day: []
@@ -1020,7 +1020,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
         registered: true
-        heartbeat_age_s: 71
+        heartbeat_age_s: 89
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -1128,7 +1128,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
         registered: true
-        heartbeat_age_s: 71
+        heartbeat_age_s: 89
         by_state:
           COMPLETED: 9
           FAILED: 2
@@ -1216,7 +1216,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
         registered: true
-        heartbeat_age_s: 72
+        heartbeat_age_s: 89
         by_state:
           COMPLETED: 5
         failed_last_day: []
@@ -1301,7 +1301,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
         registered: true
-        heartbeat_age_s: 72
+        heartbeat_age_s: 90
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1392,7 +1392,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
         registered: true
-        heartbeat_age_s: 72
+        heartbeat_age_s: 90
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1477,7 +1477,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
         registered: true
-        heartbeat_age_s: 72
+        heartbeat_age_s: 90
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1565,7 +1565,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
         registered: true
-        heartbeat_age_s: 73
+        heartbeat_age_s: 90
         by_state:
           COMPLETED: 91
           FAILED: 4
@@ -5705,7 +5705,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 2
+      heartbeat_age_s: 22
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5824,7 +5824,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 22
         by_state:
           FAILED: 2
         failed_last_day: []
@@ -5898,7 +5898,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 22
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5996,7 +5996,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 22
         by_state:
           CANCELLED: 1
           COMPLETED: 5
@@ -6083,7 +6083,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 22
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6167,7 +6167,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 23
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6251,7 +6251,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 23
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6335,7 +6335,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 23
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6668,7 +6668,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 7
+      heartbeat_age_s: 26
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6795,7 +6795,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
         registered: true
-        heartbeat_age_s: 8
+        heartbeat_age_s: 27
         by_state:
           FAILED: 10
           CANCELLED: 22
@@ -6873,7 +6873,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 28
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6960,7 +6960,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
         registered: true
-        heartbeat_age_s: 9
+        heartbeat_age_s: 28
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7060,7 +7060,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
         registered: true
-        heartbeat_age_s: 10
+        heartbeat_age_s: 29
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7176,7 +7176,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
         registered: true
-        heartbeat_age_s: 10
+        heartbeat_age_s: 29
         by_state:
           FAILED: 2
           COMPLETED: 6
@@ -7281,7 +7281,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
         registered: true
-        heartbeat_age_s: 10
+        heartbeat_age_s: 29
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7368,7 +7368,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 29
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7454,7 +7454,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 30
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7539,7 +7539,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 30
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7626,7 +7626,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
         registered: true
-        heartbeat_age_s: 11
+        heartbeat_age_s: 30
         by_state:
           COMPLETED: 30
           FAILED: 1
@@ -10809,7 +10809,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 52
+      heartbeat_age_s: 71
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10922,7 +10922,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
         registered: true
-        heartbeat_age_s: 53
+        heartbeat_age_s: 71
         by_state:
           FAILED: 20
           COMPLETED: 77
@@ -11001,7 +11001,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
         registered: true
-        heartbeat_age_s: 53
+        heartbeat_age_s: 72
         by_state:
           COMPLETED: 6
           CANCELLED: 1
@@ -11093,7 +11093,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
         registered: true
-        heartbeat_age_s: 54
+        heartbeat_age_s: 72
         by_state:
           CANCELLED: 2
           COMPLETED: 9
@@ -11200,7 +11200,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
         registered: true
-        heartbeat_age_s: 54
+        heartbeat_age_s: 72
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11313,7 +11313,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
         registered: true
-        heartbeat_age_s: 54
+        heartbeat_age_s: 72
         by_state:
           COMPLETED: 4
           FAILED: 1
@@ -11416,7 +11416,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
         registered: true
-        heartbeat_age_s: 54
+        heartbeat_age_s: 73
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11503,7 +11503,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
         registered: true
-        heartbeat_age_s: 55
+        heartbeat_age_s: 73
         by_state:
           COMPLETED: 9
           CANCELLED: 1
@@ -11593,7 +11593,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
         registered: true
-        heartbeat_age_s: 55
+        heartbeat_age_s: 73
         by_state:
           COMPLETED: 16
           FAILED: 2
@@ -11685,7 +11685,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
         registered: true
-        heartbeat_age_s: 55
+        heartbeat_age_s: 73
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11770,7 +11770,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 74
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11859,7 +11859,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 74
         by_state:
           COMPLETED: 82
           FAILED: 9
@@ -13286,7 +13286,15 @@ projects:
     exists: true
     empty: false
     git:
-      repository: false
+      repository: true
+      own_repository: true
+      holder: null
+      folder: null
+      commit: 3f72c2b6c29ad490888c4c3cec2a5831859ac6ea
+      describe: 3f72c2b
+      committed_at: '2026-12-10T15:30:41-05:00'
+      subject: 'SITC: the project as built'
+      uncommitted_changes: 0
     workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
     files:
       .allow_agent_work: true
@@ -13323,7 +13331,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: analysis
+        commit: 3f72c2b6c29ad490888c4c3cec2a5831859ac6ea
+        describe: null
+        committed_at: '2026-12-10T15:30:41-05:00'
+        subject: 'SITC: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/analysis
       files:
         CLAUDE.md: true
@@ -13429,7 +13445,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: communicator
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/communicator
       files:
         CLAUDE.md: true
@@ -13487,7 +13511,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: figure_fidelity
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/figure_fidelity
       files:
         CLAUDE.md: true
@@ -13556,7 +13588,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: gamer
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/gamer
       files:
         CLAUDE.md: true
@@ -13618,7 +13658,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: presenter
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/presenter
       files:
         CLAUDE.md: true
@@ -13702,7 +13750,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: project_manager
+        commit: 3f72c2b6c29ad490888c4c3cec2a5831859ac6ea
+        describe: null
+        committed_at: '2026-12-10T15:30:41-05:00'
+        subject: 'SITC: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/project_manager
       files:
         CLAUDE.md: true
@@ -13794,7 +13850,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: rationale
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/rationale
       files:
         CLAUDE.md: true
@@ -13863,7 +13927,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: reproducibility
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/reproducibility
       files:
         CLAUDE.md: true
@@ -13932,7 +14004,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: science_context
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/science_context
       files:
         CLAUDE.md: true
@@ -14006,7 +14086,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: statistics
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/statistics
       files:
         CLAUDE.md: true
@@ -14075,7 +14163,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC
+        folder: transformation_fidelity
+        commit: ''
+        describe: null
+        committed_at: ''
+        subject: ''
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/SITC/transformation_fidelity
       files:
         CLAUDE.md: true
@@ -14247,7 +14343,7 @@ projects:
         figure: null
   presentations:
     present: false
-  results_changed_at: null
+  results_changed_at: '2026-12-10T15:30:41-05:00'
   skills_linked_not_selected:
   - reader-clone
   - session-checkouts
@@ -14326,7 +14422,15 @@ projects:
     exists: true
     empty: false
     git:
-      repository: false
+      repository: true
+      own_repository: true
+      holder: null
+      folder: null
+      commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+      describe: d5d0ec8
+      committed_at: '2026-12-10T15:30:45-05:00'
+      subject: 'CDR3: the project as built'
+      uncommitted_changes: 0
     workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
     files:
       .allow_agent_work: true
@@ -14363,7 +14467,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: analysis
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/analysis
       files:
         CLAUDE.md: true
@@ -14464,7 +14576,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: communicator
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/communicator
       files:
         CLAUDE.md: true
@@ -14522,7 +14642,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: figure_fidelity
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/figure_fidelity
       files:
         CLAUDE.md: true
@@ -14591,7 +14719,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: gamer
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/gamer
       files:
         CLAUDE.md: true
@@ -14653,7 +14789,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: presenter
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/presenter
       files:
         CLAUDE.md: true
@@ -14737,7 +14881,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: project_manager
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/project_manager
       files:
         CLAUDE.md: true
@@ -14829,7 +14981,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: rationale
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/rationale
       files:
         CLAUDE.md: true
@@ -14898,7 +15058,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: reproducibility
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/reproducibility
       files:
         CLAUDE.md: true
@@ -14967,7 +15135,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: science_context
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/science_context
       files:
         CLAUDE.md: true
@@ -15041,7 +15217,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: statistics
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/statistics
       files:
         CLAUDE.md: true
@@ -15110,7 +15294,15 @@ projects:
       exists: true
       empty: false
       git:
-        repository: false
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures
+        folder: transformation_fidelity
+        commit: d5d0ec822fddf18c1c2e9e482f96b6faa1bd50ac
+        describe: null
+        committed_at: '2026-12-10T15:30:45-05:00'
+        subject: 'CDR3: the project as built'
+        uncommitted_changes: 0
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/CDR3_Motif_Signatures/transformation_fidelity
       files:
         CLAUDE.md: true
@@ -15697,7 +15889,7 @@ projects:
   presentations:
     present: true
     decks: []
-  results_changed_at: null
+  results_changed_at: '2026-12-10T15:30:45-05:00'
   skills_linked_not_selected:
   - reader-clone
   - session-checkouts
@@ -15969,7 +16161,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/quick-analyst
         registered: true
-        heartbeat_age_s: 77
+        heartbeat_age_s: 98
         by_state:
           COMPLETED: 16
           OUT_OF_MEMORY: 3
@@ -16170,7 +16362,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 77
+      heartbeat_age_s: 98
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -16290,7 +16482,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 77
+      heartbeat_age_s: 99
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -16413,7 +16605,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 79
+      heartbeat_age_s: 100
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -16536,7 +16728,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 85
+      heartbeat_age_s: 0
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -16658,7 +16850,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 88
+      heartbeat_age_s: 2
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -16984,7 +17176,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 89
+      heartbeat_age_s: 3
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -17203,7 +17395,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 63450.3
+    minutes_ago: 63480.0
     live: false
     status: busy
     session: 6e55f2ab
@@ -17312,7 +17504,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 90
+      heartbeat_age_s: 4
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -17397,7 +17589,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 90
+      heartbeat_age_s: 4
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -17660,11 +17852,11 @@ components:
       own_repository: true
       holder: null
       folder: null
-      commit: 6bc8362023194c69b9e580b318b4dbbf2f09b67c
-      describe: jobs-v0.2.114
-      committed_at: '2026-12-10T15:04:24-05:00'
-      subject: 'Job system 0.2.114: the SITC and CDR3 projects'' agents run unattended'
-      uncommitted_changes: 4
+      commit: fb3df8796af47e4213aef0a8b6dc019fdbad4225
+      describe: jobs-v0.2.115
+      committed_at: '2026-12-10T15:33:41-05:00'
+      subject: The worklist reads the two repositories as made and mirrored
+      uncommitted_changes: 2
     workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
@@ -17750,7 +17942,7 @@ components:
 sessions:
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 63450.3
+  minutes_ago: 63480.1
   live: false
   status: busy
   session: 6e55f2ab
@@ -17759,7 +17951,7 @@ jobs_broker:
   mounted: true
   git:
     repository: false
-  released: v0.2.114
+  released: v0.2.115
   spools:
   - Binder_Selection_Model
   - Brudno_InVivoCART_2026
@@ -17839,8 +18031,8 @@ findings:
 - 'image: 7 file(s) in the source folder that release v0.1.22 does not carry: .allow_agent_work, .copied_from, agent_image-10781189.log,
   agent_image-10781190.log, agent_image-8211053.log, and 2 more'
 - 'image v0.1.22: 706 uncommitted change(s) in a versioned worktree'
-- 'jobs v0.2.113: 730 uncommitted change(s) in a versioned worktree'
 - 'jobs v0.2.114: 743 uncommitted change(s) in a versioned worktree'
+- 'jobs v0.2.115: 743 uncommitted change(s) in a versioned worktree'
 - 'software/agent_analysis_r: 1 item(s) held for the next release, in repo/CHANGELOG.md under Unreleased: Every number this
   library writes to YAML carries its digits.'
 - 'project Brudno_InVivoCART_2026: lock pins no jobs'
@@ -18032,6 +18224,6 @@ findings:
 - 'RAFT Assistant Agent: 7 open inbox item(s)'
 - 'Resource Audit: 1 open outbox item(s)'
 - 'binfotron Maintainer Agent: 2 open inbox item(s)'
-- 'Project Meta-Agent: 4 uncommitted change(s)'
+- 'Project Meta-Agent: 2 uncommitted change(s)'
 - 'Project Meta-Agent: 9 open inbox item(s)'
 ready: []
