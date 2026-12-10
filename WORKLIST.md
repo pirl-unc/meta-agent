@@ -2,6 +2,10 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## The PRAD_2026 build runs at the next session start, once the user has named its data
+
+This agent's primary, and one command of the user's first. The decisions are `MQ183`; the steps are the build item in `comms/inbox/` (`docs/setting_up_a_domain.md` section 7, with Quick_Look as the freshest stand-up and the Hess registry as the model for a RAFT run designer row). Done on 2026-12-10: the stand-up bind (`standing_up` and the row in `agent_registry.yaml`, the ask meta-22), the staged script `staged/add_prad_2026_to_config.sh`, and job system 0.2.116 (`prad` under `project_aliases`, `PRAD_2026` under `layout_projects`). Waits on: the user running that staged script on a login node, then starting the next Meta session, whose launcher creates `analyses/PRAD_2026` from the new bind row. After the build, the user's three parts: one sign-in each for `prad-pm`, `prad-raft` and `prad-analyst`, and the Git remote, as for SITC and CDR3. Open questions the build carries to the manager's first item: the pending transfer checksum verification, the 26 patients with RNA but incomplete WES (waits on the RAFT assistant), and the lock's workflow line (no human LENS v1.9.4 release exists yet).
+
 ## One settings file for the work area: the job system and Meta's own files are done, the projects' files are left
 
 This agent's. The user's request of 2026-12-08 (`MQ173`): `system/config.yaml`'s `root:` is the one place agent_work's location is written. Done: the job system's `site.yaml` and `mirror.yaml` (job system 0.2.109, through its `sitefile.py`), this agent's `agent_registry.yaml` and `docs/projects.yaml` (through `tools/work_area.py` and the launcher), each read back identical to what it replaced. What is left, in order:

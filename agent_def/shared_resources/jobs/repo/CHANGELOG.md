@@ -8,6 +8,14 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.116
+
+The PRAD_2026 project's agents can run unattended once the project is built: `prad-pm`, `prad-raft` and `prad-analyst` resolve through `prad` the moment its `agent_registry.yaml` exists (the user asked for the project on 2026-12-10, `MQ183`). No tracked file of the job system changed: the release carries the machine's own lists.
+
+- `repo/site.yaml` (untracked, this machine's): `PRAD_2026` under `layout_projects`, and `prad` naming it under `project_aliases`.
+- No `mirror.yaml` entry: the project has no Git repository yet. It follows when the user creates the remote, as for SITC and CDR3_Motif_Signatures (the 0.2.115 entry).
+- The project's own `meta_data/agent_registry.yaml` does not exist yet; the build session writes it with `job_system: true`, since this entry precedes it.
+
 ## 0.2.115
 
 The broker mirrors the SITC and CDR3_Motif_Signatures repositories, which the user created on 2026-12-10 with one commit of each project as built (`MQ181`): the follow-up the 0.2.114 entry promised. No tracked file of the job system changed: the release carries the machine's own lists.

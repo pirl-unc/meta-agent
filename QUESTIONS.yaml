@@ -3870,3 +3870,34 @@ questions:
     own; the access stays read-only, so no source data can be changed from here. Written
     by the reader session Will with MQ182 as the highest number plus one; renumber on a
     collision (META-D16).
+
+- id: MQ183
+  question: >-
+    Is a PRAD_2026 project created, and with what scope, agents and data?
+  state: decided
+  decision: >-
+    Yes. `PRAD_2026`, an analysis project in the analysis domain, whose scope is running
+    the latest LENS (upstream v1.9.4) on the P-RAD cohort so candidate neoantigens are
+    ready for T cell functional testing in January. Three agents: a project manager, a
+    RAFT run designer and an analysis agent; no audits, presenter or review now, and the
+    audits are put to the user once candidate selection starts rather than added at the
+    build. The raw data is the Longleaf transfer copy `/vast/som/bgvincentlab/datasets/PRAD_2026`.
+    The user runs LENS on the host (the RAFT run designer's RRD-B01), which fits Ben
+    Vincent's aim that the user learns the latest LENS.
+  decided_by: the user
+  date: 2026-12-10
+  note: >-
+    What prompted it: Ben Vincent's Slack request of 2026-12-10, taken by the reader
+    session Will into the build item in this agent's inbox. Consequences: the primary
+    confirmed the cohort from the dataset's own records before building (every row is the
+    Translational Breast Cancer Research Consortium trial 053, human breast cancer, so the
+    human LENS fork and references apply); Steven Vensko's manifest carries file prefixes
+    only, and all 360 WES rows pair with FASTQ files in the dataset's own fastqs folder,
+    20 of them under a merged `_1`/`_2` naming the run setup must allow for. Open, for the
+    manager once it exists: the transfer record marks checksum verification pending, and
+    names a hyphenated destination folder where the folder on disk has none; whether the
+    26 patients with RNA but incomplete WES are run waits on the RAFT assistant; the lock
+    can pin no LENS release until a human v1.9.4 release exists (the newest workflow
+    release here is the canine fork of v1.9.2). The stand-up bind is the ask meta-22,
+    proceeded as for SITC (MQ152), CDR3 (MQ156) and Quick_Look (MQ177). Written with
+    MQ183 as the highest number plus one; renumber on a collision (META-D16).

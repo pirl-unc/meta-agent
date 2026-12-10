@@ -29,6 +29,7 @@ standing_up:
 - SITC
 - CDR3_Motif_Signatures
 - Quick_Look
+- PRAD_2026
 
 agents:
 
@@ -285,6 +286,11 @@ agents:
   # launcher makes the folder at the first start that binds it (the user, 2026-12-09,
   # `MQ177`).
   - {at: "{root}/analyses/Quick_Look", from: "{root}/analyses/Quick_Look", mode: rw}
+  # PRAD_2026, while it is being stood up: the whole project folder, for the reason
+  # SITC's is whole, narrowing the same way once its three agents hold their folders.
+  # The launcher makes the folder at the first start that binds it (the user,
+  # 2026-12-10, `MQ183`).
+  - {at: "{root}/analyses/PRAD_2026", from: "{root}/analyses/PRAD_2026", mode: rw}
   open:
   - A second session of this agent is a reader, with its own folder and a read-only view
     of everything else. The slot system that decides which session is which, names it and
