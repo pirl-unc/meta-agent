@@ -30,7 +30,8 @@
 # broker cannot place is a name that fails wherever it is typed.
 #
 # Arguments go to the launcher, not to claude: --dry-run prints the commands and starts
-# nothing, --cpus N and --sign-in for an interactive start, --time HH:MM:SS for a job.
+# nothing, --cpus N for an interactive start, --time HH:MM:SS for a job. A home with no
+# login needs no flag: the session itself comes up at the sign-in screen.
 # Heimdall scores one adversarial run, so both its names take `--run <run id>`: the job
 # name turns that into the two keys a request needs, the run's own folder and the home
 # inside it.
