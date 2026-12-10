@@ -20,7 +20,7 @@
 
 # The projects whose folder this agent binds read-write as a whole because they are
 # being stood up and none of their content exists yet (the user, MQ152 for SITC and
-# MQ156 for the CDR3 motif signatures project). Every other project is writable here
+# MQ156 for the CDR3 motif signatures project, MQ177 for Quick_Look). Every other project is writable here
 # only in its own configuration and its manager's inbox (META-M03c), and
 # tools/test_launch_agent.sh holds the printed binds to that shape. A name goes from
 # this list when that project's agents hold their folders and the row narrows, which is
@@ -28,6 +28,7 @@
 standing_up:
 - SITC
 - CDR3_Motif_Signatures
+- Quick_Look
 
 agents:
 
@@ -288,6 +289,11 @@ agents:
   # written around is the scratch folder bound read-only above, and no dataset store
   # holds its sequence data yet (the user, 2026-11-24, `MQ156`).
   - {at: "{root}/analyses/CDR3_Motif_Signatures", from: "{root}/analyses/CDR3_Motif_Signatures", mode: rw}
+  # Quick_Look, while it is being stood up: the whole project folder, for the reason
+  # SITC's is whole, narrowing the same way once its one agent holds its folder. The
+  # launcher makes the folder at the first start that binds it (the user, 2026-12-09,
+  # `MQ177`).
+  - {at: "{root}/analyses/Quick_Look", from: "{root}/analyses/Quick_Look", mode: rw}
   open:
   - A second session of this agent is a reader, with its own folder and a read-only view
     of everything else. The slot system that decides which session is which, names it and
