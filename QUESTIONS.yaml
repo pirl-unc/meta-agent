@@ -3849,3 +3849,24 @@ questions:
     unattended. They could not: job_system was false in both registries, waiting on the
     worklist's trigger that the first steps have run interactively, which both projects
     had met (four SITC steps and five CDR3 steps run and finished).
+
+- id: MQ182
+  question: >-
+    Does the Meta-Agent read every project's source data, or only the projects named one
+    row each in its registry?
+  state: decided
+  decision: >-
+    Every project's. The Meta-Agent's registry binds `/vast/som/bgvincentlab/datasets` as a
+    whole, read-only, in place of the five rows that named the Hess DH82, Hess LINE-1,
+    Dotti, SITC and TCGA `herv_mixcr` folders one at a time. The archive of the earlier
+    Hess LINE-1 analysis keeps its own row, since it is outside that folder.
+  decided_by: the user
+  date: 2026-12-10
+  note: >-
+    What prompted it: a reader session setting up the PRAD_2026 project could not read
+    `/vast/som/bgvincentlab/datasets/PRAD_2026` to confirm the cohort's species from its
+    manifest, because no row named that folder. Consequences: a project's data is readable
+    from the next start of any session of this agent, before the project has a row of its
+    own; the access stays read-only, so no source data can be changed from here. Written
+    by the reader session Will with MQ182 as the highest number plus one; renumber on a
+    collision (META-D16).

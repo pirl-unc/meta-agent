@@ -223,21 +223,12 @@ agents:
   # is in this machine's home, which no other machine holding this registry has, and the
   # row is left out where it is not there (the user, 2026-11-12, MQ144).
   - {at: /nas/longleaf/home/dbortone/startup_scripts, from: /nas/longleaf/home/dbortone/startup_scripts, mode: rw, optional: true}
-  # The source data of the projects whose declared inputs this agent checks, the earlier
-  # analysis one of them reuses, and the data SITC is being stood up on. Read-only: no
-  # agent writes source data.
-  - {at: /vast/som/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, from: /vast/som/bgvincentlab/datasets/Hess_DH82_Neoantigen_2026, mode: ro}
-  - {at: /vast/som/bgvincentlab/datasets/Hess_LINE1_2026,           from: /vast/som/bgvincentlab/datasets/Hess_LINE1_2026,           mode: ro}
+  # Every project's source data, as one read-only bind of the whole datasets folder, so a
+  # project being stood up can be read before its own row exists (the user, 2026-12-10,
+  # `MQ182`). Read-only: no agent writes source data.
+  - {at: /vast/som/bgvincentlab/datasets, from: /vast/som/bgvincentlab/datasets, mode: ro}
+  # The earlier Hess LINE-1 analysis, which the Hess DH82 project reuses.
   - {at: '{root}/../archive/Hess_LINE1_2026', from: '{root}/../archive/Hess_LINE1_2026', mode: ro}
-  - {at: /vast/som/bgvincentlab/datasets/Dotti_B7H3CART_2026,       from: /vast/som/bgvincentlab/datasets/Dotti_B7H3CART_2026,       mode: ro}
-  - {at: /vast/som/bgvincentlab/datasets/SITC,                      from: /vast/som/bgvincentlab/datasets/SITC,                      mode: ro}
-  # The MiXCR results the CDR3 motif signatures analysis reads, per sample under
-  # sample_results/. The folder the pipeline wrote rather than that one subfolder, so
-  # whatever records how the sequences were produced is readable beside them. Optional
-  # while the user is still copying it in: a read-only row whose source is absent stops
-  # every start of this agent, and an optional one is left out of that start instead
-  # (the user, 2026-11-24, `MQ157`).
-  - {at: /vast/som/bgvincentlab/datasets/TCGA/herv_mixcr, from: /vast/som/bgvincentlab/datasets/TCGA/herv_mixcr, mode: ro, optional: true}
   # The user's own scratch folder, read-only: it holds the earlier CDR3 phylogeny code
   # and whatever else the user puts there for a project being written around it. The
   # folder itself rather than one of its subfolders, because a bind of one subfolder
