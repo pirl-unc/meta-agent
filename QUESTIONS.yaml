@@ -3831,3 +3831,21 @@ questions:
     the CDR3 motif signatures project binds `TCGA/herv_mixcr` as its data, so a file moved
     out of it would break that project's next step with nothing in either project's rules
     to stop it.
+- id: MQ181
+  question: >-
+    When are the SITC and CDR3_Motif_Signatures projects registered with the job system?
+  state: decided
+  decision: >-
+    Now, both together, on the user's word of 2026-12-10. Each project goes into
+    site.yaml's layout_projects, project_aliases names them sitc and cdr3, both projects'
+    agent_registry.yaml files flip job_system to true, and job system 0.2.114 releases
+    the entries. No mirror.yaml entries yet: neither project has a Git repository, which
+    stays the user's to create and is also why no unattended work there should run
+    before one exists (the host cannot commit what such a session writes).
+  decided_by: the user (register now); the Meta-Agent (route, after the Quick_Look registration MQ177)
+  date: 2026-12-10
+  note: >-
+    What prompted it: the user asked whether the SITC and CDR3 managers can start running
+    unattended. They could not: job_system was false in both registries, waiting on the
+    worklist's trigger that the first steps have run interactively, which both projects
+    had met (four SITC steps and five CDR3 steps run and finished).
