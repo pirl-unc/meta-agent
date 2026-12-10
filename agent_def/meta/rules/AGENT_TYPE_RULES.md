@@ -67,7 +67,7 @@ Five documents, each holding one kind of content, none repeating another.
 * META-D06: Never write a fact of that kind by hand anywhere.
 * META-D07: Regenerate the state after any change to those sources. `--check` reports when the committed state is stale.
 * META-D08: Keep mechanics (shell behavior, symlink resolution, Git flags, guard messages, tool usage) in the one document that owns them: the contract, an image or skills README, or a tool's own documentation.
-* META-D09: Treat each chart of the architecture as a design document: its schedule source under `diagrams/`, in `adversarial_loop/` and `analysis/`. The HTML and PDF are generated from it when wanted and are not tracked. Change one when the architecture materially changes. They carry no versions or dates.
+* META-D09: Treat each chart of the architecture as a design document: its schedule source under `diagrams/`, in `adversarial_loop/` and `analysis/`. The HTML and PDF are generated from it when wanted and are not tracked; the one rendering that is tracked is the PNG of the analysis chart's first page, which the analysis domain's README shows on GitHub, and the block that redraws the charts rewrites it. Change one when the architecture materially changes. They carry no versions or dates.
 * META-D10: Keep those two charts and no chart of the agent roles. Keep each legend complete.
 * META-D11: Name no Meta-Agent anywhere on the analysis chart, in a row, a panel or a note. The adversarial loop chart is where that agent is drawn.
 * META-D12: Draw no blockers and no inputs on a chart of the architecture: they are the user's standing acts and the material the system is always given, not a worklist. A project's own schedule chart draws both, which is what they are for.

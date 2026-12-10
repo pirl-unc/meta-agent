@@ -152,12 +152,14 @@ here.
 
 ## The charts under `diagrams/`
 
-What is kept is each chart's source and its generator; the HTML, PDF and SVG they produce are not tracked (`META-D09`). This block, run in `/workspace`, rewrites all of them and prints the path of every file it writes:
+What is kept is each chart's source and its generator; the HTML, PDF and SVG they produce are not tracked, and the one rendering that is tracked is the PNG of the analysis chart's first page, which the analysis domain's README shows on GitHub (`META-D09`). This block, run in `/workspace`, rewrites all of them, the PNG included, and prints the path of every file it writes:
 
 ```bash
 G=/managed/agent_resources/skills/repo/core/schedule-gantt-chart/schedule_gantt.py
 D=/vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/diagrams
 for c in adversarial_loop analysis; do U=${c^^}; python3 $G $D/$c --project "The agent architecture" -o $D/$c/$U.pdf --html $D/$c/$U.html; done
+P=$D/analysis/ANALYSIS
+pdftoppm -png -r 150 -singlefile $P.pdf $P
 python3 diagrams/context_ladder/draw_context_ladder.py
 ```
 
