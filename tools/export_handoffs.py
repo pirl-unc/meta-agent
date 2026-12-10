@@ -85,11 +85,15 @@ def main():
         return 0
     rclone = find_rclone(args.tree)
     if rclone is None:
+        print("staged only, nothing pushed: no rclone on PATH and no "
+              f"{args.tree}/system/tools/rclone")
         return 0
     config = subprocess.run([rclone, "listremotes"],
                             capture_output=True, text=True)
     remote_name = args.remote.split(":", 1)[0] + ":"
     if remote_name not in config.stdout.split():
+        print(f"staged only, nothing pushed: no '{remote_name}' remote is "
+              "signed in (rclone config create)")
         return 0
     return push(rclone, dest, args.remote)
 
