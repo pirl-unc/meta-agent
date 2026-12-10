@@ -1,11 +1,28 @@
-# Project Meta-Agent
+# The Meta-Agent and the general agent definitions
 
-The Meta-Agent maintains the agent system that performs, audits, challenges, and
-reviews bioinformatic analyses. `CLAUDE.md` is its specification;
-`docs/agent_architecture_spec.md` and `docs/agent_registry.md` describe the system it
-maintains; `docs/decisions.md` records why, one decision at a time;
-`docs/system_state.md` is the generated record of what exists
-(`python3 tools/system_state.py`); `diagrams/` draws it.
+The Meta-Agent is the agent-systems architect. It maintains the agent systems that do
+the user's work, domain by domain: a domain is a field of work with its own repository
+of agent types, its own projects and, where its results need one, its own contract. Two
+exist today, bioinformatic analyses on the UNC cluster and story writing on the user's
+Mac, and `docs/setting_up_a_domain.md` is how the next one is stood up beside them
+without a code change. This repository is the general one, cloned on every machine: it
+holds this agent, the tools that start every agent of every domain, and under
+`agent_def/` the agent types every domain uses, with the shared skills, the image
+definitions and the job system inside.
+
+`CLAUDE.md` is this agent's specification; `docs/agent_architecture_spec.md` and
+`docs/agent_registry.md` describe the system it maintains; `QUESTIONS.yaml` holds every
+decision as the question it answered, and `docs/decisions.md` is the archive of the
+records written before it; `docs/system_state.md` is the generated record of what
+exists (`python3 tools/system_state.py`); `diagrams/` draws measured figures.
+
+## Paths in this file
+
+This file is tracked and the repository is cloned on machines whose filesystems differ,
+so every block below writes `$TREE` for the folder that holds the whole tree, the
+`agent_work` folder that contains this clone. The gitignored `DSB_README.md` beside
+this file records this machine's value once and holds each block filled in, ready to
+paste; `system/config.yaml` is where the machine's paths are declared for the tools.
 
 ## The first start on a new machine, and the start after a move
 
@@ -14,7 +31,7 @@ One script reads nothing but its own location, so a move cannot leave it stale, 
 **On a login node:** clone the repository as `meta` inside an empty `agent_work` folder of the parent you choose, build the image where none is, and start the bootstrap session. The first run under Slurm submits the image build as a batch job of about an hour and prints its job id; run the last line again when `agent_image-<job id>.log` beside the recipes ends with `Done:`. The session comes up with a first message naming the skill.
 
 ```bash
-PARENT=/vast/som/bgvincentlab/users/dbortone
+PARENT=<the folder that will hold agent_work>
 mkdir -p $PARENT/agent_work && cd $PARENT/agent_work
 git clone git@github.com:pirl-unc/meta-agent.git meta
 bash meta/tools/bootstrap.sh
@@ -30,27 +47,24 @@ bash meta/tools/bootstrap.sh
 
 ## If something will not start
 
-Every path here is a host path, typed outside any container, and `TREE` is where the
-tree sits now. The two rescue routes, for a broken launcher or a Claude home with no
-login, are at the end of this file.
+Every path here is a host path, typed outside any container. The two rescue routes, for
+a broken launcher or a Claude home with no login, are at the end of this file.
 
 **On a login node:** start this agent. The first line defines the shell names and
-belongs in `~/.bashrc`; it reads the tree from its own location, so a move of the
-folder needs no edit.
+belongs in `~/.bashrc`; it reads the `agent_work` folder from its own location, so a move of it needs no edit.
 
 ```bash
-TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
+TREE=<where agent_work sits on this machine>
 . $TREE/meta/tools/bashrc_agents.sh
 meta
 ```
 
-**On a login node:** after the tree has been moved, repoint every path a start reads,
+**On a login node:** after the `agent_work` folder has been moved, repoint every path a start reads,
 then ask whether every agent of every project would start. The first command prints
 what it would change and changes nothing; the last prints a bind source that is
 missing, and nothing when every one is there.
 
 ```bash
-TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
 python3 $TREE/meta/tools/repoint_after_a_move.py
 python3 $TREE/meta/tools/repoint_after_a_move.py --rewrite
 python3 $TREE/meta/tools/check_bind_sources.py
@@ -62,7 +76,6 @@ broker again. It prints a job id, and `broker.log` beside the release fills with
 minute.
 
 ```bash
-TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
 J=$TREE/meta/agent_def/shared_resources/jobs
 cp $J/repo/site.yaml $J/versions/current/site.yaml
 sbatch --export=ALL,JOBS_DIR=$J $J/versions/current/broker.sbatch
@@ -70,33 +83,38 @@ sbatch --export=ALL,JOBS_DIR=$J $J/versions/current/broker.sbatch
 
 ## Layout
 
-This folder is `meta/` at the top of the one-folder-per-agent tree, beside
-`analysis_agent_def/`, `analyses/`, `system/` and `adversarial_runs/`, and it is mounted
-at `/workspace`. This repository is the general one, cloned on every machine: it holds
-this agent, its tools, and under `agent_def/` the agent types every domain uses. A
-domain's own agent types live in its own repository beside this one, which on this
-machine is `analysis_agent_def/`.
+This folder is `meta/` at the top of the one-folder-per-agent tree, mounted at
+`/workspace`, beside the machine's domain repository or repositories (on the cluster
+`analysis_agent_def/`, on the user's Mac `story_agent_def/`), the domain's projects
+(`analyses/` on the cluster), `system/` and `adversarial_runs/`. A domain's own agent
+types live in its own repository; what every domain shares lives here.
 
 ```text
 meta/
 ├── CLAUDE.md                 # Meta-Agent specification (loaded every session)
 ├── README.md                 # this file: generic paths, tracked
-├── QUESTIONS.yaml            # the open architecture questions of this tree, and what was decided
+├── DSB_README.md             # this machine's paths and filled-in blocks; gitignored
+├── QUESTIONS.yaml            # every decision, each as the question it answered, with
+│                             #   the open ones; tools/questions_check.py checks it
 ├── WORKLIST.md               # the work this agent has still to do, in the order it goes,
 │                             #   each item with whose it is and what it waits on
 ├── ASKS.md                   # every agent's open asks, rewritten by asks.py; not tracked
 ├── agent_registry.yaml       # the agents that belong to no project: Loki, Heimdall,
 │                             #   the Resource Audit and this agent, each with its binds
+├── cheatsheet/               # one folder per machine: the page the user loads that
+│                             #   machine's Meta work back from (project-cheatsheet skill)
 ├── docs/
 │   ├── agent_architecture_spec.md   # normative design; changes when the design does
 │   ├── agent_registry.md            # what each component owns and does not own
-│   ├── decisions.md                 # ADRs: each decision and what prompted it
+│   ├── decisions.md                 # the archive of decision records written before
+│   │                                #   QUESTIONS.yaml; takes no new record
 │   ├── components.yaml              # where each component lives
 │   ├── projects.yaml                # every project, mounted or not; its last section
 │   │                                #   records that the older layout's folders are gone
 │   ├── layout.md                    # what each folder of the tree holds
-│   ├── setting_up_a_domain.md       # how a second domain is stood up beside the
-│   │                                #   analysis one, step by step
+│   ├── setting_up_a_domain.md       # how the next domain is stood up, step by step
+│   ├── setting_up_an_agent.md       # how a new agent is, from whether it is one at all
+│   ├── setting_up_a_machine.md      # what a machine's system/ folder holds and why
 │   ├── system_state.yaml            # generated by tools/system_state.py; never edited
 │   ├── system_state.md              # its rendering
 │   ├── measured/                    # generated rows about what sessions cost, read by
@@ -107,18 +125,16 @@ meta/
 │                             #   handed, generated from its own script, not tracked. The
 │                             #   two charts of the architecture are in the analysis
 │                             #   domain's repository, under shared_resources/diagrams/
-├── tools/                    # launch_agent.py and start_agent.sh (what starts every
-│                             #   agent of the tree), run_meta_docker.sh (this agent
-│                             #   under Docker, on a Mac), inbox.py, note.py, outbox.py,
-│                             #   pins.py, repin_image.py, image_names.py,
-│                             #   live_sessions.py, system_state.py, project_paths.py,
-│                             #   skill_use.py (which skill each session loaded, and
-│                             #   what the load cost), rule_use.py (the same for rules),
-│                             #   places.py (the names the user types, read by
-│                             #   bashrc_agents.sh for the terminal and by
-│                             #   rprofile_agents.R for RStudio's file browser)
-│                             #   (where a project keeps each thing, in either shape),
-│                             #   agent_registry.py (what a project's own registry says)
+├── tools/                    # what starts every agent (launch_agent.py, start_agent.sh,
+│                             #   bootstrap.sh, run_meta_docker.sh), the machine's setup
+│                             #   and repair (setup_machine.py, repoint_after_a_move.py,
+│                             #   check_bind_sources.py), the channels (inbox.py, note.py,
+│                             #   outbox.py, asks.py), the sessions (clones.py,
+│                             #   checkouts.py, live_sessions.py, prune_transcripts.py),
+│                             #   the state and the pins (system_state.py, pins.py,
+│                             #   repin_image.py, questions_check.py), and what sessions
+│                             #   cost (skill_use.py, rule_use.py); each tool's header
+│                             #   says what it does, and a test_*.py beside it checks it
 ├── comms/                    # this agent's own channels: inbox/, which is tracked, and
 │                             #   outbox/, asks/, NOTES.md and the reader sessions' slots
 │                             #   in clones/, which are traffic and are not tracked
@@ -145,22 +161,25 @@ meta/
                               #   log of each run beside it; the logs are not tracked
 ```
 
-The analysis domain's repository beside this one holds the nine analysis agent types,
-the Analysis Contract, the three analysis libraries, the analysis skills' home, the two
-charts of the architecture, and one folder per agent type that refines a type defined
-here.
+A domain's repository holds its agent types, whole ones and refinements of the general
+ones, and what its work rests on: the analysis domain's holds the Analysis Contract,
+the three analysis libraries, the analysis skills' home and the two charts of the
+architecture, and the story domain's holds its own types and records on the user's Mac.
 
 ## The charts under `diagrams/`
 
 What is kept is each chart's source and its generator; the HTML, PDF and SVG they produce are not tracked, and the one rendering that is tracked is the PNG of the analysis chart's first page, which the analysis domain's README shows on GitHub (`META-D09`). This block, run in `/workspace`, rewrites all of them, the PNG included, and prints the path of every file it writes:
 
 ```bash
-G=/managed/agent_resources/skills/repo/core/schedule-gantt-chart/schedule_gantt.py
-D=/vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/diagrams
-for c in adversarial_loop analysis; do U=${c^^}; python3 $G $D/$c --project "The agent architecture" -o $D/$c/$U.pdf --html $D/$c/$U.html; done
-P=$D/analysis/ANALYSIS
-pdftoppm -png -r 150 -singlefile $P.pdf $P
 python3 diagrams/context_ladder/draw_context_ladder.py
+G=/managed/agent_resources/skills/repo/core/schedule-gantt-chart/schedule_gantt.py
+cd $TREE/analysis_agent_def/shared_resources/diagrams
+T="The agent architecture"
+for c in adversarial_loop analysis; do
+  U=${c^^}
+  python3 $G $c --project "$T" -o $c/$U.pdf --html $c/$U.html
+done
+pdftoppm -png -r 150 -singlefile analysis/ANALYSIS.pdf analysis/ANALYSIS
 ```
 
 Without `--project` the generator titles each chart after its folder name. The context ladder is a measured figure, so a fresh draw carries today's numbers rather than the ones the last draw found.
@@ -192,19 +211,23 @@ Three channels, and they are not interchangeable.
 
 ## Where this machine's paths are written
 
-`README.md` is tracked and uses generic paths, so the repository is portable, and this
-repository keeps no second copy of the host's paths. For an agent of the one-folder-per-agent
-tree they are declared rather than written out: `system/config.yaml` holds the root, the
-domain, what lies outside the root, each project's data and how jobs run on this machine;
-the binds are the rows of `agent_registry.yaml` here and of each project's own registry;
-and `tools/start_agent.sh` builds the run command from both, which is why a session is
-started by naming the agent and never by pasting a bind list. `docs/meta_agent_build.md`
-is how this agent's image is built and this agent started.
+Three places, each with one job, and no host path is written into a tracked file here.
 
-An agent that has not moved into the tree keeps the older pair instead, a tracked
+- **`system/config.yaml`** declares the machine for the tools: the root of the `agent_work` folder,
+  the machine's domain, what lies outside the root, each project's data and how jobs
+  run here. `tools/setup_machine.py` writes it; nothing edits it by hand.
+- **The registries** declare the binds: `agent_registry.yaml` here for the agents that
+  belong to no project, and each project's own registry for its agents.
+  `tools/start_agent.sh` builds the run command from both, which is why a session is
+  started by naming the agent and never by pasting a bind list.
+- **`DSB_README.md`**, gitignored beside this file, is for the person at the keyboard:
+  this machine's `$TREE` value and each of this file's blocks filled in, ready to
+  paste.
+
+An agent that has not moved into the `agent_work` folder keeps the older pair instead, a tracked
 `README.md` beside a gitignored `DSB_README.md` holding its host paths and a complete run
 command, because such a setup has a run script of its own and no registry row. The RAFT
-assistant's `DSB_README.md` is the one example left on this machine.
+assistant's `DSB_README.md` is the one example left on the cluster.
 
 ## The image
 
@@ -217,13 +240,16 @@ builds into project locks.
 
 ## Starting a session
 
-Every agent of the tree starts the same way, by the entry its registry gives it. This
-agent belongs to no project, so it is started with its name alone:
+Every agent under `agent_work` starts the same way, by the entry its registry gives it. This
+agent belongs to no project, so it is started with its name alone. The first form opens
+the `tmux` session, the allocation and the container; the second is for inside an
+allocation already; `--print-binds` prints what it would bind, and from where, and
+starts nothing.
 
 ```bash
-bash meta/tools/start_agent.sh meta          # tmux, an interactive allocation, the container
-python3 meta/tools/launch_agent.py meta      # inside an allocation already
-python3 meta/tools/launch_agent.py meta --print-binds   # what it would bind, and from where
+bash meta/tools/start_agent.sh meta
+python3 meta/tools/launch_agent.py meta
+python3 meta/tools/launch_agent.py meta --print-binds
 ```
 
 On a machine with no Apptainer and no Slurm, which a Mac is, the counterpart is a Docker build of the same base image and a run command built by hand rather than from the registry:
@@ -267,24 +293,24 @@ This is the ordinary start with the shell script taken out: the launcher still r
 ```bash
 tmux new-session -s meta-1
 srun --pty -p interact -t 8:00:00 --mem=16g --cpus-per-task=2 bash
-L=/vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/launch_agent.py
-python3 "$L" meta
+python3 $TREE/meta/tools/launch_agent.py meta
 ```
 
 ### The container by hand, with the stored token
 
-For when the launcher itself is broken, the machine config is unreadable, or the Claude home at `system/homes/meta` has no working login. It mounts the whole of `/vast/som/bgvincentlab/users/dbortone` read-write, signs in from the stored token instead of the home's login, and runs `claude` directly rather than through the image's guard, so no bind needs `.allow_agent_work` and nothing is checked before the session starts.
+For when the launcher itself is broken, the machine config is unreadable, or the Claude home at `system/homes/meta` has no working login. It mounts the whole of the parent folder that holds `agent_work` read-write, signs in from the stored token instead of the home's login, and runs `claude` directly rather than through the image's guard, so no bind needs `.allow_agent_work` and nothing is checked before the session starts.
 
-**In an interactive session:** the first two lines open the session and the allocation on the login node, and the rest starts the container; it ends at this agent's prompt. If the scheduler is what is broken, the `apptainer` line runs anywhere a container runtime does. Raise the version in `IMG` when the `meta` entry's `image_version` rises.
+**In an interactive session:** the first two lines open the session and the allocation on the login node, and the rest starts the container; it ends at this agent's prompt. If the scheduler is what is broken, the `apptainer` line runs anywhere a container runtime does. Raise the version in `IMG` when the `meta` entry's `image_version` rises; `PARENT` is the folder that holds `agent_work`.
 
 ```bash
 tmux new-session -s meta-rescue
 srun --pty -p interact -t 8:00:00 --mem=16g --cpus-per-task=2 bash
-M=/vast/som/bgvincentlab/users/dbortone/agent_work/meta
-S=/vast/som/bgvincentlab/users/dbortone/agent_work/system
+PARENT=<the folder that holds agent_work>
+M=$PARENT/agent_work/meta
+S=$PARENT/agent_work/system
 IMG=$M/agent_def/shared_resources/images/versions/v0.1.19/agent_base.sif
-export CLAUDE_CODE_OAUTH_TOKEN=$(tr -d '[:space:]' < $S/secrets/jrr.token)
-B="--bind /vast/som/bgvincentlab/users/dbortone --bind $M:/workspace"
+export CLAUDE_CODE_OAUTH_TOKEN=$(cat $S/secrets/jrr.token)
+B="--bind $PARENT --bind $M:/workspace"
 B="$B --bind $M/agent_def/shared_resources/skills:/managed/agent_resources/skills"
 apptainer exec $B --home $M/claude_home --pwd /workspace $IMG claude
 ```
@@ -294,7 +320,7 @@ Two of those binds are there to make the session behave like a normal one: this 
 What such a session does not have:
 
 * the Claude home the ordinary sessions use, because `--home` points at `claude_home/` here, so it starts with no memory, no roll-up and none of the digests;
-* the read-only view of the analyses' outputs and the read-write boundary around them, since the whole user directory is mounted read-write and no guard ran;
-* the lab reference root, the projects' datasets and `/tree/config.yaml`, which sit outside the one directory this mounts.
+* the read-only view of the analyses' outputs and the read-write boundary around them, since the whole parent folder is mounted read-write and no guard ran;
+* the lab reference root, the projects' datasets and the machine config, which sit outside the one directory this mounts.
 
-Point `--home` at `/vast/som/bgvincentlab/users/dbortone/agent_work/system/homes/meta` instead to get the memory and the roll-up back, and drop the `export` line when that home's login works.
+Point `--home` at `$PARENT/agent_work/system/homes/meta` instead to get the memory and the roll-up back, and drop the `export` line when that home's login works.
