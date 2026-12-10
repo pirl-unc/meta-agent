@@ -101,9 +101,9 @@ def main():
     print("\nthings called a tree")
     caught("The four projects live in the tree.", "a folder layout called a tree")
     caught("Every agent of this tree reads its own rule file.", "the same, nearer")
-    passed("The four projects live in agent_work/analyses.",
+    passed("The four projects live in `agent_work/analyses.`",
            "the folder named by its path")
-    passed("A project with one folder per agent keeps the lock in meta_data/.",
+    passed("A project with one folder per agent keeps the lock in `meta_data/.`",
            "the layout named by what it is")
     passed("The Git working tree is clean and the directory tree under output/ holds them.",
            "Git's own tree and a named directory tree")
@@ -496,6 +496,32 @@ passed("The analyses of the three arms disagree.",
        "the plural noun is not the British verb")
 passed("Haemophilus influenzae is the genus, spelled as the genus is.",
        "a genus name is not a British spelling")
+
+# An underscore outside backticks, which Markdown renders as italics (COM-F28).
+caught("The row is in agent_registry.yaml, beside the lock.",
+       "a file name with an underscore outside backticks is reported")
+caught("Set DH82_DATA before the step runs.",
+       "so is an environment variable")
+caught("The step is 21_align_wes.R in the scripts folder.",
+       "and a script name that opens with digits")
+caught("Its constructor is __init__ in that module.",
+       "and a dunder name")
+passed("The row is in `agent_registry.yaml`, beside the lock.",
+       "the same name in backticks passes")
+passed("---\nfrom_machine: longleaf\n---\nThe item itself.",
+       "a front-matter key keeps its own form")
+passed("The page is https://example.org/a_b/c_d and nothing else.",
+       "an underscore inside a URL")
+passed("```\nagent_registry.yaml\n```",
+       "an underscore inside a fenced block")
+passed("The reader meant _emphasis_ here, with no letter outside it.",
+       "underscores written as emphasis")
+passed("| agent_registry.yaml | the row |",
+       "a table row")
+passed("[the row](docs/agent_registry.yaml) names it.",
+       "a link target")
+passed("See [[host-paths-for-what-the-user-runs]] and [[check_a_flag]].",
+       "a wiki link")
 
 _said = ci.requirement_texts([str(pathlib.Path(ci.__file__).with_name("SKILL.md"))])
 expect(_said.get("COM-L06", "").startswith("Write what an identifier says"),

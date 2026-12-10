@@ -5,6 +5,8 @@ collection is no longer released; later entries are headed by their date.
 
 ## 2026-12-10
 
+- `core/communication-style`: every path, file name, identifier and other token that carries an underscore goes in backticks in every Markdown file, because a renderer reads a bare underscore as italics and drops it (`COM-F28`). `check_identifiers.py` reports one outside backticks, a fenced block, a table row, a quotation, a URL, a link target, a wiki link or a front-matter line, in a message and in a document, so every agent's `Stop` hook refuses a reply that carries one; thirteen checks pin it (the user, 2026-12-10).
+
 - `core/project-handoff`: `test_dropbox_scope.py` carries its own project list in a temporary folder instead of reading the Meta-Agent's `docs/projects.yaml` six folders above the skill, so it passes in any container. In a project manager's container that folder is not mounted, and three checks of the no-project mode failed with the hook falling back to `Metas/<machine>`, which kept the Hess manager from uploading its handoff (`GEN-K06`). One new check pins what the hook does with no list reachable: a listed project's `handoff.md` is refused. The hook itself is unchanged.
 
 ## 2026-12-08

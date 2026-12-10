@@ -199,7 +199,7 @@ When connected prose is appropriate:
 * COM-L19: Where the ids in a draft are of things that carry a stored name, run the repair pass over it rather than writing the words in by hand: `--fix` with the rows that hold those names puts each thing's own words in front of its id, so the same thing reads the same way everywhere (`COM-L07`) and nothing is left to remember. It rewrites no requirement id, because a requirement has no stored name and the right words for it change with the sentence; it quotes that requirement's own first sentence instead, with `--rules`, and leaves the phrasing to the writer.
 
 `check_identifiers.py`, beside this file, finds the places `COM-L06` to
-`COM-L15`, `COM-C01`, `COM-C07`, `COM-C13`, `COM-C22` and, in a message, `COM-C26`, `COM-K12`, `COM-K13`, `COM-K16`, `COM-K18` and `COM-K19` are broken in any text, along with the fixed
+`COM-L15`, `COM-C01`, `COM-C07`, `COM-C13`, `COM-C22`, `COM-F28` and, in a message, `COM-C26`, `COM-K12`, `COM-K13`, `COM-K16`, `COM-K18` and `COM-K19` are broken in any text, along with the fixed
 phrases `COM-F14`, `COM-F17` and `COM-F18` name, and every agent's `Stop` hook
 runs it on the message the session is about to send. `COM-C12`, where the block
 sits, is a rule about a message: the check reports it for the text on stdin and
@@ -373,6 +373,7 @@ and the reader cannot read back what they are about to run.
 * COM-F08: Remove meta-commentary about how direct, useful, important, or comprehensive the response is.
 * COM-F09: Remove stock rhetorical formulas that add emphasis without information.
 * COM-F12: Do not wrap a document's lines at a column. A paragraph or a bullet is one line, however long, in anything written for the reader to open: the reader's own viewer wraps it, and a line broken at column 80 breaks mid-sentence in half of them. Code, tables and anything whose layout carries meaning keep their own line breaks.
+* COM-F28: Put every path, file name, identifier and other token that carries an underscore in backticks, in every Markdown file: a reply, a document, a report, an inbox item, a handoff, a commit message. Outside backticks a Markdown renderer reads the underscore as the start of italics, so `agent_registry.yaml` comes out as "agent" and "registry.yaml" with the underscore gone and the rest of the line slanted, and a path with two underscores loses both. A URL, a link target and a YAML front-matter line are read by the renderer as what they are and need none.
 * COM-F11: Never write an em dash. Use a colon where the second part explains the first, a comma or a pair of parentheses where it interrupts, and a full stop where it is a second thought. The reader asked for this and it holds everywhere: replies, documents, reports, charts, commit messages and the text a program prints.
 * COM-F10: Every sentence should contribute information, reasoning, context, or a necessary transition.
 

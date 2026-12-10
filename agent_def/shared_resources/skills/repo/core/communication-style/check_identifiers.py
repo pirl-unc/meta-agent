@@ -114,6 +114,16 @@ FORMULAIC = re.compile(r"""\b(
 # "the Git working tree" and "the directory tree under output/" pass.
 VAGUE_TREE = re.compile(r"\b(?:the|this|that|our|its)\s+tree(?:s|'s)?\b", re.I)
 
+# A path, a file name or an identifier with an underscore in it, outside backticks.
+# A Markdown renderer reads the underscore as the start of italics, so
+# agent_registry.yaml comes out as "agent" and "registry.yaml" with the underscore
+# gone and the rest of the line slanted (COM-F28). A token inside backticks, a
+# fenced block, a table row, a quotation, a URL, a link target, a wiki link or a
+# YAML front-matter line keeps its own form; emphasis written as _word_ has no
+# letter on both sides of its underscores and is not this.
+UNDERSCORE = re.compile(r"(?<![\w`/])(?:[A-Za-z0-9][\w./-]*)?[A-Za-z0-9]_[A-Za-z0-9][\w./-]*|__\w+__")
+URL_OR_LINK = re.compile(r"https?://\S+|\[\[[^\]]*\]\]|\]\([^)]*\)|<[^>\s]*>")
+
 # British spellings, where the reader asked for the American form (`COM-V15`).
 # Only the forms whose American spelling differs and whose British one cannot be
 # the right word: "analyses" is the plural noun in both, so the verb forms alone
@@ -582,8 +592,12 @@ def check(text, message=True, names=None, repairs=None):
     fenced = False
     tag, block, block_start = "", [], 0
     last_run_end = None          # the closing fence of the last block to run
+    front = False                # inside the YAML front matter a file opens with
     for n, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
+        if line.strip() == "---" and (n == 1 or front):
+            front = not front
+            continue
         if stripped.startswith("```") or stripped.startswith("~~~"):
             if fenced:
                 if _runnable_block(tag, block):
@@ -642,6 +656,14 @@ def check(text, message=True, names=None, repairs=None):
                 continue      # a path or a quotation keeps its own words
             findings.append((n, "a thing called a tree: say which one",
                              m.group(0).strip(), line.strip()))
+        if not front:
+            urls = [(m.start(), m.end()) for m in URL_OR_LINK.finditer(line)]
+            for m in UNDERSCORE.finditer(line):
+                if any(a <= m.start() < b for a, b in code + urls):
+                    continue      # inside backticks, a URL or a link target
+                findings.append((n, "an underscore outside backticks, which Markdown "
+                                 "renders as italics: put the path or name in backticks",
+                                 m.group(0), line.strip()))
         for m in BRITISH.finditer(line):
             if exempt(m.start()) or any(a <= m.start() < b for a, b in code):
                 continue      # an identifier or a quotation keeps its spelling
