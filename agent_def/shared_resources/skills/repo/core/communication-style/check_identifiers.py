@@ -377,6 +377,41 @@ def _width_findings(lines, first_line, message=True):
 # nested bullets to find out whether the point matters, which is the work the title was
 # supposed to save them.
 TITLE = re.compile(r"^[*-]?\s*\*\*(.+?)\*\*", re.M)
+# How many words may follow a top-level bullet's title on the same line before the
+# bullet has become a paragraph. A clause fits; the evidence, the numbers and the paths
+# do not, and they belong in a nested bullet where the reader may skip them (COM-K18).
+TAIL_WORDS = 25
+# A title has to be readable with every other line of the reply deleted, because that is
+# how the reader decides whether to read on (COM-K19). Two shapes fail that on their own:
+# a subject that is a pronoun, which stands for something the reader has not met yet, and
+# a thing named by its kind, "the fault", "the check", "the rule", which names none of
+# the faults, checks or rules in play.
+TITLE_PRONOUN = re.compile(r"^(it|its|this|these|those|they|them|their|itself)\b", re.I)
+BARE_CLASS = re.compile(r"(?:^|(?<=[\s(]))(?P<lead>\w+\s+)?(?P<art>the|a|an)\s+"
+                        r"(?P<head>[a-z]+)\b(?P<after>[\s,.;:'!?]|$)", re.I)
+# A class word after one of these is a generic mention and not the thing being named:
+# "nothing in a round parses YAML" names no round and needs to name none. After a
+# linking verb or "not" it is a predicate, and the subject it describes is already
+# named: "the fix I would make is a check" tells the reader which check.
+PREPOSITIONS = {"in", "of", "on", "at", "for", "with", "from", "by", "into", "than",
+                "about", "across", "after", "before", "under", "over", "through",
+                "within", "beside", "against", "between", "per", "via"}
+LINKERS = {"is", "are", "was", "were", "be", "been", "become", "becomes", "became",
+           "stays", "stay", "remains", "remain", "as", "not", "no"}
+# Words that cannot be what a pronoun stands for. A pronoun whose title holds nothing
+# else has its subject outside the title, which the reader has not read yet.
+PRONOUNS = {"it", "its", "itself", "they", "them", "their", "theirs", "this", "these",
+            "those", "that", "i", "we", "you", "mine", "yours", "ours", "one"}
+NEVER_A_SUBJECT = {"what", "who", "whose", "how", "why", "where", "when", "which",
+                   "here", "there", "now", "then", "yet", "also", "very", "more",
+                   "most", "less", "least", "own", "out", "up", "down", "off", "only",
+                   "never", "none", "nothing", "no", "not", "already", "still",
+                   "again", "rather", "instead", "so", "too", "else", "ever", "far",
+                   "deliver", "do", "done"}
+# What may follow the head of a noun phrase without another noun arriving: if one of
+# these comes next, the class word was the whole of what the title named.
+FOLLOWERS = {"so", "and", "but", "which", "that", "where", "when", "while", "because",
+             "rather", "instead", "now", "already", "still", "again", "only", "not"}
 # The five words COM-C14 fixes for where a block runs. They are bold and they lead a
 # line, and they are not bullet titles: the line they open is the one COM-C04 asks for.
 PLACE_LABEL = re.compile(r"^(on\s+a\s+login\s+node|in\s+an\s+interactive\s+session"
@@ -398,7 +433,7 @@ LABEL_OPENER = re.compile(r"""^(
 # shapes a verb takes, is a noun phrase, which is what a label is.
 VERBS = {
     "is", "are", "was", "were", "be", "been", "has", "have", "had", "does", "do", "did",
-    "can", "cannot", "will", "would", "should", "must", "may", "might", "goes", "go",
+    "can", "cannot", "could", "will", "would", "should", "shall", "must", "may", "might", "goes", "go",
     "went", "stays", "stay", "holds", "hold", "reads", "read", "writes", "write", "runs",
     "run", "ran", "fails", "fail", "passes", "pass", "refuses", "refuse", "catches",
     "catch", "names", "name", "says", "say", "shows", "show", "means", "mean", "needs",
@@ -488,6 +523,45 @@ def weak_titles(text):
         elif len(words) > 20:
             findings.append((n, "a title a paragraph long: keep it to one line",
                              f"{len(words)} words", line.strip()[:90]))
+        # The title may be sound and the bullet still unreadable, because what the
+        # reader may skip was left on the same line (COM-K18). A bold line that opens a
+        # block is not a bullet: the sentence COM-C04 asks for belongs on it.
+        if line[:2] not in ("* ", "- "):
+            continue
+        if TITLE_PRONOUN.match(plain):
+            findings.append((n, "a title that opens with a pronoun, so what it is about "
+                                "sits outside it",
+                             title[:60], line.strip()[:90]))
+        else:
+            seen = []
+            for w in (w.strip(".,:;!?'\"()`").lower() for w in words):
+                if w in ("it", "them", "they") and not any(
+                        s not in STOP_WORDS and s not in VERBS and s not in PRONOUNS
+                        and s not in PREPOSITIONS and s not in NEVER_A_SUBJECT
+                        for s in seen):
+                    findings.append((n, "a title whose pronoun has nothing in the title "
+                                        "to stand for",
+                                     title[:60], line.strip()[:90]))
+                    break
+                seen.append(w)
+        for b in BARE_CLASS.finditer(plain):
+            if b.group("head").lower() not in CLASS_WORDS:
+                continue
+            lead = (b.group("lead") or "").strip().lower()
+            if lead in PREPOSITIONS or lead in LINKERS:
+                continue
+            after = plain[b.end("head"):].lstrip()
+            nxt = re.split(r"[\s,.;:'!?]", after, maxsplit=1)[0].lower()
+            if after[:1] in ",.;:'!?" or not after or nxt in VERBS or nxt in FOLLOWERS:
+                findings.append((n, "a title that names a thing by its kind, so the reader "
+                                    "cannot tell which one",
+                                 f"{b.group('art')} {b.group('head')}", line.strip()[:90]))
+                break
+        tail = [w for w in re.split(r"\s+", line[m.end():].strip()) if w]
+        if len(tail) > TAIL_WORDS:
+            findings.append((n, "a top-level bullet that runs on past its title: "
+                                "nest what the reader may skip",
+                             f"{len(tail)} words after the title", line.strip()[:90]))
     return findings
 
 
@@ -638,11 +712,11 @@ def check(text, message=True, names=None, repairs=None):
 CLASS_WORDS = {
     "analysis", "artifact", "audit", "block", "blocker", "bug", "change",
     "chart", "check", "claim", "cleanup", "correction", "data", "deck",
-    "decision", "defect", "document", "error", "failure", "feature", "figure",
+    "decision", "defect", "document", "error", "failure", "fault", "feature", "figure",
     "file", "finding", "fix", "gap", "improvement", "input", "issue", "item",
     "job", "manifest", "note", "output", "pass", "patch", "plot", "problem",
     "project", "question", "refactor", "report", "requirement", "result",
-    "review", "revision", "round", "run", "script", "session", "slide", "step",
+    "review", "revision", "round", "rule", "run", "script", "session", "slide", "step",
     "summary", "table", "task", "test", "thing", "tool", "update", "version",
     "work", "workflow",
 }

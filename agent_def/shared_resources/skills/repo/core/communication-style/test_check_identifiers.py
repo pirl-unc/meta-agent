@@ -249,6 +249,41 @@ def main():
                  "file.\n",
                  "a title that opens with what I and carries its finding")
 
+    print("\na title the reader cannot read on its own")
+    title_caught("* **The fault was mine rather than the rules'.** One clause.\n",
+                 "a title whose subject is a thing named by its kind")
+    title_caught("* **The writing skill now carries the rule, so agents follow.** x.\n",
+                 "a thing named by its kind in the object of the title")
+    title_caught("* **What I cannot do from here is deliver it.** One clause.\n",
+                 "a pronoun with nothing in the title to stand for")
+    title_caught("* **It now reports the runaway bullets.** One clause.\n",
+                 "a title that opens with a pronoun")
+    title_passed("* **The registry is out, and the layout replaces it.** One sentence.\n",
+                 "a pronoun whose antecedent is in the title")
+    title_passed("* **The job system runs again after two commands.** One clause.\n",
+                 "a class word modifying the noun that names the thing")
+    title_passed("* **The spelling sweep reaches the SITC and CDR3 projects.** x.\n",
+                 "a kind word naming which ones right after it")
+
+    print("\na top-level bullet that keeps what the reader may skip on its own line")
+    def runs_on_caught(line, what):
+        found = [f for f in ci.check(line, message=True) if "runs on" in f[1]]
+        expect(bool(found), what)
+
+    def runs_on_passed(line, what):
+        found = [f for f in ci.check(line, message=True) if "runs on" in f[1]]
+        expect(not found, what)
+
+    runs_on_caught("* **The job system runs again.** " + "word " * 40 + "\n",
+                   "a bullet with forty words of evidence after its title")
+    runs_on_passed("* **The job system runs again.** Its first pass was at 12:46 pm.\n",
+                   "a bullet whose title is followed by one clause")
+    runs_on_passed("* **The job system runs again.**\n  * Its first pass was at 12:46 pm, "
+                   + "and " + "word " * 30 + "\n",
+                   "the same evidence nested beneath the title")
+    runs_on_passed("**On a login node:** " + "word " * 40 + "\n",
+                   "the line that says what a block does is not a bullet")
+
     print("\nnames that cannot tell one thing from another")
     def names(rows):
         return ci.check_names(rows)
