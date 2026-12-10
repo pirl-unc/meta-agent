@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-Fourteen components. Whether each exists, and where, is the Components table of `system_state.md`.
+Fifteen components. Whether each exists, and where, is the Components table of `system_state.md`.
 
 Every project runs in the one-folder-per-agent layout: each of its agents has a folder of
 its own inside the project, holding its rules, its channels and everything it writes
@@ -38,6 +38,7 @@ system refuses any job that would, and it stays as a fallback until it is archiv
 | Scientific Presenter Agent | presentation agent | the claims, the figures and artifacts they cite, the audit statuses, the context review, contract | `workspace/presentations/` |
 | RAFT Assistant Agent | workflow agent | the RAFT/LENS release and its documentation, a project's parameter files and run logs, contract | its own repository; `/references`; a project's parameter files |
 | Gamer Agent | drill agent, performs no science | the project's `docs/`, `scripts/` and rule file; its own biology knowledge | its own repository: question banks and built games |
+| binfotron Maintainer Agent | shared software agent | its clone of the binfotron repository, the contract, its inbox | commits in that clone; `system/tools/binfotron/versions/<version>/` |
 | Loki | adversarial agent | a clean project snapshot | a disposable copy and a private mutation manifest |
 | Heimdall | evaluation agent | Loki's manifest, audits of the mutated copy | its scorecard in its own repository; one evaluation record per run in each auditor's `evaluation/` |
 | Resource Audit | tuning agent | job records, session files, the generated rows in `meta/docs/measured/` | `meta/agent_def/shared_resources/jobs/tuning/` (`settings/`, `policy.yaml`, `reports/`) |
@@ -60,6 +61,7 @@ Each component asks one question:
 | Loki | If I hide a realistic error in a copy of the project, do the auditors catch it? |
 | Heimdall | Which planted errors did the auditors catch, miss, misclassify, or falsely flag? |
 | Gamer Agent | What should the user practice next to understand this analysis and the biology it rests on, and which drill makes it stick? |
+| binfotron Maintainer Agent | Does each function of binfotron do what its documentation says, for the inputs the projects give it, and does a change reach the analyses without moving a result that already rests on it? |
 | Meta-Agent | Is the agent architecture working well? |
 
 The five audits each check the analysis against something verifiable: a stated
@@ -183,6 +185,21 @@ Releases, worktrees, which project pins which, and which images are built are th
 - **Constraints.** No bind of the project's `claims/`, `audit/`, `artifacts/`, `figures/` or raw data, and none of the contract: the user said drilling a claim's evidence would not help, and the absent binds make that structural rather than a promise. It writes nothing outside its own repository, installs nothing at run time, and has no bind of the job system, so no drill of its own can queue ahead of analysis or audit work.
 - **Why it is separate.** Contention, not role purity. A request to an agent is held while that agent has a session open, so a drill folded into the presenter or an analysis agent would queue behind audit work, and presentation work already loses that race. Its sessions queue on their own.
 - **What it cannot check itself.** `agent_base` carries no browser, so it verifies a drill's logic by test and leaves rendering and dragging to the user's own first play. A browser image would be a separate definition, never a change to `agent_base`, and is not built.
+
+### binfotron Maintainer Agent
+
+- **Purpose.** Maintain and extend the binfotron R package, whose functions the analyses call for gene signature scores, repertoire diversity and the figures over them, and put tests under the behavior those functions already have.
+- **Responsibilities.** Its clone of the GitHub repository and the commits it leaves there for the user to push; the package's test suite, written in the order the projects call the functions; the assumptions each test establishes, written into the function's documentation; the list of which functions are tested and which project calls each; one immutable version directory per release in the shared tool store, with its `BUILD.yaml`; its own tools and their tests.
+- **Not responsible for.** Pushing or tagging, which are the user's. Any project's files, scripts or lock. A validation record for code written here, which a session other than the one that wrote the code writes (`META-W05`). Any analysis, claim, figure or audit. Correcting a function whose result looks wrong, which it reports with the input and the value rather than changing.
+- **Inputs.** Its inbox, which names the function a project needs and what it needs of it; the contract at `/contract`, which owns the interfaces a shared implementation must meet (`ARC-SW18`); the store read-only at its own host path. No project is bound: it reads no analysis, no claim and no data.
+- **Outputs.** Commits in its clone waiting for a push; a released version directory a lock can name; outbox items naming what a project must change, with the file, the line and the measurement.
+- **Dependencies.** The `agent_r` image, for the R the analyses run and the package's own imports (magrittr, ggplot2, data.table, checkmate, parallel).
+- **Consumers.** The analysis agents whose canonical scripts call the package; any project whose lock names a version of it; the user's own RStudio sessions, which install from GitHub rather than from the store.
+- **Audit relationship.** None of its own. An auditor never establishes that a step was done correctly by calling the implementation that did it (`ARC-SW24`), and may cite a function only through a validation record covering that exact version (`ARC-SW25`).
+- **Compatibility.** The package compiles nothing, so a version is released into the store rather than installed into an image (`ARC-CS16`), and its `BUILD.yaml` names the R version and the image it was installed under. A change that would add compiled code moves the package back into the image and is raised rather than made.
+- **Skills.** `communication-style`, `instruction-file-maintenance`, `write-commit-message`, `update-readme`, `update-changelog`.
+- **Specification.** `rules/AGENT_TYPE_RULES.md` in its own folder; binds in the Meta-Agent's `agent_registry.yaml`, printed by `launch_agent.py binfotron --print-binds`.
+- **Who edits what.** The agent writes its own folder, its clone and the package's folder in the store. The Meta-Agent writes its inbox, reads its outbox, and edits the projects' locks.
 
 ## 3. Audit
 
@@ -332,7 +349,7 @@ There is no aggregator and no stored aggregate. The picture across the five audi
 | scientific-figure-assembly | presentation | | yes | | | | | |
 | presentation-citations | presentation | | yes | | | | | |
 
-The Project Manager, which has no column above, holds `project-cheatsheet` as well as the four named in its own entry: it keeps the one page the user loads a project back from. The RAFT Assistant Agent, which has no column either, holds `download-provenance` as well: it writes the Vincent lab reference store. The Communicator, which has no column either, holds `communication-style` and no other beyond the two every agent holds: it composes prose from records and states nothing of its own. The Gamer Agent, which has no column either, holds `communication-style` and `write-commit-message` and no other: it writes no science and no scientific prose.
+The Project Manager, which has no column above, holds `project-cheatsheet` as well as the four named in its own entry: it keeps the one page the user loads a project back from. The RAFT Assistant Agent, which has no column either, holds `download-provenance` as well: it writes the Vincent lab reference store. The Communicator, which has no column either, holds `communication-style` and no other beyond the two every agent holds: it composes prose from records and states nothing of its own. The Gamer Agent, which has no column either, holds `communication-style` and `write-commit-message` and no other: it writes no science and no scientific prose. The binfotron maintainer, which has no column either, holds `instruction-file-maintenance`, `write-commit-message`, `update-readme` and `update-changelog` beyond the ones every agent holds: it commits in a package repository and keeps that package's documentation.
 
 The `audit/`, `adversarial/`, `scientific_context/` and `bioinformatics/` categories are declared in `tools/skills_common.py` and empty. Fill them when the first audit, Loki, or Heimdall agent needs a procedure two agents share.
 
@@ -457,10 +474,10 @@ The job system is validated shared software, not an agent. Its code is released 
 
 ## 7.2 Shared infrastructure: the tool store
 
-`system/tools/` holds the established tools a project's canonical scripts run directly. It is not an agent and not software this collection writes: each entry is an upstream release, fetched or built by a recipe. Each tool is its own versioned resource, `<tool>/repo/` and `<tool>/versions/<version>/`, for the reason every other shared resource is split that way. It is closed: a tool a project newly needs is run by the workflow layer, in the container that layer fetches (`ARC-CS13`, `ARC-CS14`), and the store keeps what a canonical script already runs.
+`system/tools/` holds the established tools a project's canonical scripts run directly. It is not an agent and not software this collection writes: each entry is an upstream release, fetched or built by a recipe. Each tool is its own versioned resource, its recipes in its own folder and its builds under `<tool>/versions/<version>/`, for the reason every other shared resource is split that way. It is closed: a tool a project newly needs is run by the workflow layer, in the container that layer fetches (`ARC-CS13`, `ARC-CS14`), and the store keeps what a canonical script already runs.
 
 - **Owns.** One immutable directory per tool version, each with a `BUILD.yaml` recording the source, the checksum of every file an analysis executes, the date, who asked, and the project and step that needed it; one recipe repository per tool; the generated `index.tsv`.
-- **Does not own.** Language packages, which are built against the interpreter an image ships and stay in the image (ARC-CS11); tools only the workflow layer runs, which arrive with the container of the process that runs them (ARC-CS07); anything a project produced.
+- **Does not own.** Language packages that compile against the interpreter an image ships, which stay in the image (ARC-CS11); tools only the workflow layer runs, which arrive with the container of the process that runs them (ARC-CS07); anything a project produced. A language package that compiles nothing is released here as its own versioned resource (ARC-CS16, ARC-CS17), and binfotron is the one that is: its maintainer writes those version directories and nothing else in the store.
 - **Inputs.** None while the store is closed. A new tool enters only on the user's decision that a step cannot be expressed as a workflow process (`ARC-CS15`), and then as a request naming the tool, the version, the project and the step.
 - **Outputs.** A version directory a lock can name, bound read-only at its own host path so one path in a script resolves in all four of its runs.
 - **Consumers.** The analysis agent; the audit agents that rerun or recompute a step, the reproducibility clone included; a host shell or an interactive RStudio session running the same script.

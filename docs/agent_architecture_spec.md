@@ -634,14 +634,16 @@ show, and it is the unit a reader, a statistician, and a reviewer care about.
 * ARC-CS05: A script grounds every path on its own file location, never on an environment variable, a fixed mount, or the working directory.
 * ARC-CS06: The source data are reached through the project's `workspace/data`, which resolves to the same dataset directory in every run.
 * ARC-CS07: A scientific tool that only the workflow layer runs lives in the container that layer fetches for it. An agent image holds what the agent itself runs, and accretes no tool on behalf of a workflow process.
-* ARC-CS08: An established tool that a canonical script already runs lives in the shared tool store, `system/tools/` on the machine that built it, where each tool has one folder: `<tool>/repo/` for its recipes and `<tool>/versions/<version>/` for a built installation with a `BUILD.yaml` recording where it came from and which project and step asked for it.
+* ARC-CS08: An established tool that a canonical script already runs lives in the shared tool store, `system/tools/` on the machine that built it, where each tool has one folder holding its recipes, one per version, and `versions/<version>/` for a built installation with a `BUILD.yaml` recording where it came from and which project and step asked for it.
 * ARC-CS13: An external tool a project newly needs is run by the workflow layer, in the container that layer fetches for it (ARC-CS07), and not from inside a canonical script.
 * ARC-CS14: The tool store takes a new tool only where the user has decided, under `ARC-CS15`, that a canonical script has to call that tool itself, and a decision record carries the decision. Every other tool a project newly needs is run by the workflow layer (`ARC-CS13`).
 * ARC-CS15: Where a step cannot be expressed as a workflow process, so that a canonical script has to call the tool itself, the user decides that before the tool is built.
 * ARC-CS12: One folder per tool, never one folder for every tool, so that a tool published to another location carries no other tool's recipes. The store is under no version control at all: each recipe sits beside the installation it built, a tool version is immutable once its `BUILD.yaml` is written, and a correction is a new version directory.
 * ARC-CS09: The tool store is bound read-only at its own host path, so a script resolves one path in all four runs of ARC-CS03.
 * ARC-CS10: A project's lock names the tool versions it uses, and a tool version is removed only on the evidence ARC-LK19 to ARC-LK21 require of every shared resource.
-* ARC-CS11: A language package stays in the image. It is built against the interpreter the image ships and cannot be shared across image versions.
+* ARC-CS11: A language package that compiles anything against the interpreter the image ships stays in the image, because it cannot be shared across image versions.
+* ARC-CS16: A language package that compiles nothing may instead be released into the shared tool store as its own versioned resource, so that a change in it reaches a project through that project's lock rather than through an image release; for an R package the test is `NeedsCompilation: no` in its DESCRIPTION and no `src/` directory.
+* ARC-CS17: Such a package is released as one directory per version holding the installed library, whose `BUILD.yaml` names the interpreter version and the image it was installed under, and a session reaches it by the store's read-only bind, with that directory added to the interpreter's search path after the image's own so that nothing in the image is shadowed.
 
 A script grounds its paths on its own location because the workspace root is
 the one path that differs between those four runs. The contract's
