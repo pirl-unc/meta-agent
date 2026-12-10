@@ -16,6 +16,20 @@ decision as the question it answered, and `docs/decisions.md` is the archive of 
 records written before it; `docs/system_state.md` is the generated record of what
 exists (`python3 tools/system_state.py`); `diagrams/` draws measured figures.
 
+## What the architecture gives you
+
+The features worth knowing before reading anything else, each with the mechanism that provides it. The design behind each is in `docs/agent_architecture_spec.md`, and the per-component detail in `docs/agent_registry.md`.
+
+- **The data cannot be damaged, whatever an agent is told.** Every session runs in a container whose binds are decided before it starts: datasets and finished results are mounted read-only, an agent never controls its own binds, and the repositories are mirrored where no agent can reach, so even a wiped folder or a rewritten history is recoverable.
+- **Nothing grades its own work.** The work and the checking are never one session: five auditors read the finished analysis read-only, each answering its own question. The auditors are themselves tested: Loki plants hidden faults in a copy of a project, and Heimdall scores which auditor caught each one, by fault class, so trust in an auditor is measured rather than assumed.
+- **A result stands without the agent.** Every result comes from a canonical script that reruns with the pinned image, the pinned data and no agent, and the reproducibility auditor reruns the analysis in a disposable clone and compares the outputs.
+- **A lesson learned once is learned everywhere.** A rule starts where the fault was found and is promoted as far as it holds: to one agent, to its type, to a domain, to every agent, with the copies below removed. Each rule is one line with an id, so it can be cited and argued with.
+- **Replies are read once, not twice.** One writing skill governs every reply and document, and a program refuses a reply before it is sent: formulaic AI prose, an identifier with no words in front of it, a time in a zone the reader does not work in, a command that cannot be pasted, a bullet headed by a label instead of a finding.
+- **Running it is a queue of decisions, not a queue of prompts.** An agent never halts at the first question it cannot answer: it finishes everything that does not depend on the answer and writes each decision to one page the user answers when free, with the options, the costs and a recommendation. What changes a claim, drops data, spends compute or cannot be undone stays the user's.
+- **Context is spent deliberately, and measured.** What a session is handed is measured rather than guessed, a separate agent matches every job's requests to what it used without changing what is computed, and a session ends by digesting its conversation into a page, with one roll-up over the digests, so the next session reads a page rather than a transcript.
+- **Several conversations, one agent.** Later sessions of an agent are named clones that check out a path before changing it, share only what is on disk, and hand work on through inboxes rather than by interrupting a running session, so nothing is lost when a session ends before it speaks.
+- **It runs while the user is away.** Agents start unattended through the job system with every decision written into the item that started them, save what they cannot decide, and reach the user's phone through remote sessions, so time away is time several agents are working.
+
 ## Paths in this file
 
 This file is tracked and the repository is cloned on machines whose filesystems differ,
