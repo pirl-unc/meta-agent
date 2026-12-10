@@ -14,3 +14,7 @@ Write a `feedback` memory saying: an outline the user asks for, including one fo
 Why: a lab talk outline written as slide designs was not usable. The user said "i didn't need slide designs just an outline where main points contain information that is given more detail by the bullets". The slide scaffolding buried the points it was meant to carry.
 
 Link it to the memory about hierarchical bullets in replies and the one about the deck's story being the user's.
+
+## Outcome
+
+Done on 2026-12-07. The memory is `an-outline-is-nested-bullets.md` in this machine's `/claude_home` memory folder, with its one-line pointer in `MEMORY.md`, and it links to the memory about hierarchical bullets in replies and the one about the deck's story being the user's. The user's own words about slide designs are quoted in it as the reason.
