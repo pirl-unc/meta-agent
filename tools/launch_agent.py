@@ -839,6 +839,15 @@ def main(argv):
     if not os.path.exists(s["image"]):
         fail(66, f"{agent_name} runs in {s['image']}, which does not exist on this machine")
 
+    # A commit made inside the session carries the user's own Git identity. Without
+    # one, Git falls back to <user>@<node>, an address GitHub links to no account, so
+    # the pushed work credits nobody. The machine's one template is the user's, at
+    # system/homes/.gitconfig, and a home that already has a .gitconfig is left alone.
+    identity = pathlib.Path(s["names"]["root"]) / "system" / "homes" / ".gitconfig"
+    if home and identity.exists() and not (pathlib.Path(home) / ".gitconfig").exists():
+        pathlib.Path(home).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(identity, pathlib.Path(home) / ".gitconfig")
+
     if not os.environ.get("SLURM_JOB_ID"):
         cpus = "1" if reader else "2"
         fail(2, "no SLURM_JOB_ID, so this is not inside an allocation. Start one first:\n"
