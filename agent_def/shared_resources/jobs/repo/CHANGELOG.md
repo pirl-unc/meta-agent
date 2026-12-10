@@ -8,6 +8,14 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.114
+
+The SITC and CDR3_Motif_Signatures projects' agents can run unattended: `sitc-pm`, `cdr3-pm` and the other agents of each project's `agent_registry.yaml` are agents of the job system (the user, 2026-12-10, `MQ181`). No tracked file of the job system changed: the release carries the machine's own lists.
+
+- `repo/site.yaml` (untracked, this machine's): `SITC` and `CDR3_Motif_Signatures` under `layout_projects`, and `sitc` and `cdr3` naming them under `project_aliases`.
+- No `mirror.yaml` entries: neither project has a Git repository yet, so the broker has nothing of them to mirror. The entries follow when the user creates the repositories, which also has to happen before unattended work there is worth running, because the host cannot commit what an unattended session writes into a folder no repository holds.
+- Both projects' own `meta_data/agent_registry.yaml` files (project files, not this repository's) now say `job_system: true`.
+
 ## 0.2.113
 
 The Quick_Look project's analysis agent can submit batch jobs, as `quick-analyst` (the user, 2026-12-09, `MQ177`). No tracked file of the job system changed: the release carries the machine's own lists.
