@@ -212,7 +212,9 @@ agent-names() {
         # A `-job` name whose plain name is also defined is the same agent twice.
         case "$n" in
             *-job) printf '%s\n' "$all" | grep -qx "${n%-job}" && continue ;;
-            *)     [ -n "$example" ] || example="$n-job" ;;
+            # The example has to be a name that is defined: an agent with no job system
+            # entry, such as the binfotron maintainer, has the plain name alone.
+            *)     [ -n "$example" ] || ! printf '%s\n' "$all" | grep -qx "$n-job" || example="$n-job" ;;
         esac
         names="$names$n"$'\n'
     done <<< "$all"
