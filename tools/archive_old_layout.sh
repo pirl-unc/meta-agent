@@ -5,7 +5,7 @@
 #
 # ON A LOGIN NODE, on the host and not in an agent session:
 #
-#     bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/archive_old_layout.sh
+#     bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/archive_old_layout.sh
 #
 # It prints every live session first and refuses while a Meta-Agent session is open,
 # because that session binds all five folders (META-V03). End that session, run this,
@@ -22,7 +22,8 @@
 #
 # PARENT, TREE and ARCHIVE can be set in the environment to rehearse this somewhere else.
 set -euo pipefail
-PARENT=${PARENT:-/proj/bgvincentlab/users/dbortone}
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PARENT=${PARENT:-$(cd "$HERE/../../.." && pwd)}
 TREE=${TREE:-$PARENT/agent_work/meta}
 ARCHIVE=${ARCHIVE:-$PARENT/archive/pre_tree_layout}
 FOLDERS=(analyses auditing_agents project_managers presenter_agent meta_agent)

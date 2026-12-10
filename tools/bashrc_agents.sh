@@ -18,9 +18,9 @@
 # computes for hours and answers nobody, so each audit and the review has the `-job` name
 # alone (the user, 2026-10-29).
 #
-# A plain name typed inside a tmux window closes that window as the new one opens, so
-# the window of the agent you have finished with is not left open on a dead shell. A
-# window still holding an allocation stays, and so does a tmux session of your own.
+# A plain name typed inside a tmux window takes that window over: the session is renamed
+# for the agent and the allocation replaces the shell, so no session has to be killed
+# first. A session still holding an allocation of its own name is left alone.
 #
 # The `-job` name asks the broker instead: no allocation of yours and no tmux. For the
 # agents a person drives it comes up on a compute node waiting for you, under the name it

@@ -767,8 +767,13 @@ def main(argv):
             fail(66, f"{agent_name} has no session slots: it binds no working tree or no Claude home")
         # Whether that slot's Claude home already has a login, because Remote Control
         # opens only at a start whose home is signed in: a start into a fresh slot has
-        # to sign in first and then start again, and the caller arranges both.
-        signed = 1 if clones.logged_in(pathlib.Path(slot["home"])) else 0
+        # to sign in first and then start again, and the caller arranges both. A login
+        # whose refresh token has expired is no login to Remote Control: the session comes
+        # up, is signed in with /login, and stays out of the app (2026-12-09, the Hess
+        # analysis agent), so it is reported as one and gets the same restart.
+        home = pathlib.Path(slot["home"])
+        cred = home / ".claude" / ".credentials.json"
+        signed = 1 if clones.logged_in(home) and not expired_login(str(cred)) else 0
         print(f"{slot['slot']} {slot['name']} {slot['role']} {signed}")
         return 0
 

@@ -3,7 +3,7 @@
 #
 # On a login node, on the machine that runs RStudio:
 #
-#     cd /proj/bgvincentlab/users/dbortone/agent_work/meta/tools
+#     cd /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools
 #     bash add_rstudio_names.sh
 #
 # This exists because the line it writes is longer than a terminal window: pasted, it

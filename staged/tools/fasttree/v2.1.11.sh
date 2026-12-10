@@ -9,8 +9,8 @@
 # This compiles, so it must run INSIDE the image the tool will later run in: the
 # binary links against that image's libraries, and one built elsewhere may not start.
 # On the host, in the image the CDR3 lock pins:
-#   TOOLS=/proj/bgvincentlab/users/dbortone/agent_work/system/tools
-#   IMG=/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/images/versions/v0.1.21/agent_r.sif
+#   TOOLS=/vast/som/bgvincentlab/users/dbortone/agent_work/system/tools
+#   IMG=/vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/images/versions/v0.1.21/agent_r.sif
 #   apptainer exec --bind "$TOOLS:$TOOLS" "$IMG" bash "$TOOLS/fasttree/v2.1.11.sh" <sha256-of-the-source>
 # The bind is required and read-write: apptainer does not bind /proj by default, and
 # the recipe writes the built tool into versions/ in the store.

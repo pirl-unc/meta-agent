@@ -16,8 +16,9 @@
 # Takes no argument. ROOT overrides where the tree is.
 set -uo pipefail
 
-ROOT=${ROOT:-/proj/bgvincentlab/users/dbortone/agent_work}
-RAFT=${RAFT:-/proj/bgvincentlab/users/dbortone/raft_assistant_agent}
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT=${ROOT:-$(cd "$HERE/../.." && pwd)}
+RAFT=${RAFT:-/vast/som/bgvincentlab/users/dbortone/raft_assistant_agent}
 
 pushed=0
 push_one() {                           # $1 the repository's folder

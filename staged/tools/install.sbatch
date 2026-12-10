@@ -4,20 +4,20 @@
 #SBATCH --time=1:00:00
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8g
-#SBATCH --output=/proj/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/install.log
+#SBATCH --output=/vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/install.log
 #
 # Installs HMMER 3.1b2 and FastTree 2.1.11 into the shared tool store, for the CDR3
 # motif signatures project's alignment and phylogeny steps (MQ162).
 #
 # **As a batch job:** on the host, not in an agent session.
-#   sbatch /proj/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/install.sbatch
+#   sbatch /vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/install.sbatch
 # It copies each recipe into the store, runs it inside the agent_r image the project's
 # lock pins, amends the store's README where it said the store takes no new tool, and
 # regenerates index.tsv. The log ends with "Done" and prints each tool's own version
 # line. Running it again stops at the first tool, because a tool version is immutable.
 set -euo pipefail
 
-ROOT=/proj/bgvincentlab/users/dbortone/agent_work
+ROOT=/vast/som/bgvincentlab/users/dbortone/agent_work
 TOOLS=$ROOT/system/tools
 META=$ROOT/meta
 IMG=$META/agent_def/shared_resources/images/versions/v0.1.21/agent_r.sif

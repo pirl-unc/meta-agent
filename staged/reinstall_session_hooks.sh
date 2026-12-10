@@ -27,7 +27,8 @@
 # read-only to it, which is why this is handed over rather than run there.
 set -euo pipefail
 
-ROOT=${ROOT:-/proj/bgvincentlab/users/dbortone/agent_work}
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT=${ROOT:-$(cd "$HERE/../.." && pwd)}
 INBOX=$ROOT/meta/tools/inbox.py
 SITE=$ROOT/meta/agent_def/shared_resources/jobs/versions/current/site.yaml
 
@@ -58,7 +59,7 @@ done
 # named here from the layout they are in.
 for ws in "$ROOT"/meta/agent_def/loki "$ROOT"/meta/agent_def/heimdall \
           "$ROOT"/meta/agent_def/resource_audit \
-          /proj/bgvincentlab/users/dbortone/raft_assistant_agent; do
+          /vast/som/bgvincentlab/users/dbortone/raft_assistant_agent; do
     install_into "$ws"
 done
 

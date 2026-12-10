@@ -4,13 +4,13 @@
 #SBATCH --time=0:30:00
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=4g
-#SBATCH --output=/proj/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/fix_index.log
+#SBATCH --output=/vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/fix_index.log
 #
 # Puts the HMMER record right, regenerates the shared tool store's index.tsv, and, where
 # the new R image is built, checks that the programs the CDR3 chain calls start in it.
 #
 # **As a batch job:** on the host, not in an agent session.
-#   sbatch /proj/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/fix_index.sbatch
+#   sbatch /vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/tools/fix_index.sbatch
 # The record the HMMER recipe wrote listed no file, because it globbed bin/* in the
 # directory the job ran in rather than in the installation, and it wrote one unquoted
 # line that was not YAML. The replacement is written from the installed binaries
@@ -18,7 +18,7 @@
 # in a copy of the store before this job was handed over. The log ends with "Done".
 set -euo pipefail
 
-ROOT=/proj/bgvincentlab/users/dbortone/agent_work
+ROOT=/vast/som/bgvincentlab/users/dbortone/agent_work
 TOOLS=$ROOT/system/tools
 META=$ROOT/meta
 IMAGES=$META/agent_def/shared_resources/images/versions

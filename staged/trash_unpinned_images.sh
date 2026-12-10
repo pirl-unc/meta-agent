@@ -4,8 +4,8 @@
 #
 # ON A LOGIN NODE, on the host and not in an agent session:
 #
-#     bash /proj/bgvincentlab/users/dbortone/agent_work/meta/staged/trash_unpinned_images.sh
-#     bash /proj/bgvincentlab/users/dbortone/agent_work/meta/staged/trash_unpinned_images.sh --yes
+#     bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/trash_unpinned_images.sh
+#     bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/trash_unpinned_images.sh --yes
 #
 # Without --yes it measures, prints what would move and what is live, and moves
 # nothing. With --yes it moves each version into meta/.trash/, which no agent and no
@@ -35,7 +35,8 @@
 # one open keeps running.
 set -euo pipefail
 
-TREE=/proj/bgvincentlab/users/dbortone/agent_work
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+TREE=$(cd "$HERE/../.." && pwd)
 V="$TREE/meta/agent_def/shared_resources/images/versions"
 TRASH="$TREE/meta/.trash/images_unpinned_$(date +%Y%m%d)"
 yes=0

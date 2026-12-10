@@ -19,11 +19,10 @@
 # tmux owns the login node's shell and the allocation lives inside it, so a dropped
 # connection leaves the session running: `tmux attach -t brudno-pm` returns to it.
 #
-# Typed inside a tmux window, it closes that window as it opens its own, so the window
-# of the agent you have finished with does not stay open on a dead shell. Two windows
-# are left alone: one that still holds an allocation of its own name, because something
-# is running in it, and one not named as this script names an agent's window, which is
-# a session of your own and may hold work in its other windows.
+# Typed inside a tmux window, it takes that window over: the session is renamed for the
+# agent and the allocation replaces the shell the name was typed in, so no session has to
+# be killed first and the session's other windows keep running. A session that still
+# holds an allocation of its own name is left alone, and the start opens its own.
 # Where the interactive partition already holds this user's processors and this session
 # would not fit, it starts on the batch partition instead and says so, rather than
 # queueing behind the cap with nothing on the screen saying why.
@@ -287,7 +286,9 @@ EOF
     HOME_DIR="$(python3 "$LAUNCH" $LAUNCH_ARGS --print-binds 2>/dev/null \
         | sed -n 's|^  \(.*\):/claude_home:rw$|\1|p' | head -1)"
     NO_LOGIN=0
-    if [ -n "$HOME_DIR" ] && [ ! -s "$HOME_DIR/.claude/.credentials.json" ]; then
+    # An expired login is none: the job would come up, fail its first request and
+    # reach no phone, so the slot report (SIGNED) refuses it as a missing one is.
+    if [ -n "$HOME_DIR" ] && { [ ! -s "$HOME_DIR/.claude/.credentials.json" ] || [ "$SIGNED" = 0 ]; }; then
         NO_LOGIN=1
     fi
     if [ "$DRY" = 1 ]; then
@@ -302,7 +303,7 @@ EOF
             printf '  %s\n' "$held"
         fi
         if [ "$NO_LOGIN" = 1 ]; then
-            echo "and it would be refused: $HOME_DIR holds no login. Sign it in once, in a"
+            echo "and it would be refused: $HOME_DIR holds no usable login. Sign it in once, in a"
             echo "terminal: bash $HERE/start_agent.sh ${PROJECT:+$PROJECT }$AGENT --sign-in"
         fi
         echo "+ sbatch $script, holding:"
@@ -321,7 +322,7 @@ EOF
         exit 1
     fi
     if [ "$NO_LOGIN" = 1 ]; then
-        echo "not submitted: $HOME_DIR holds no login, so this session would come up at the" >&2
+        echo "not submitted: $HOME_DIR holds no usable login, so this session would come up at the" >&2
         echo "  sign-in screen with nobody there. Sign it in once, in a terminal:" >&2
         echo "    bash $HERE/start_agent.sh ${PROJECT:+$PROJECT }$AGENT --sign-in" >&2
         exit 1
@@ -363,7 +364,7 @@ INNER="$START; echo; echo \"the session ended; exit this shell to release the al
 # them was in the app, because the note the launcher prints had scrolled past. No
 # apostrophe in it: the whole command is passed to bash -lc inside single quotes.
 if [ "$SIGNED" = 0 ] && [ "$SIGN_IN" != 1 ]; then
-    INNER="echo \"this slot has a Claude home with no login, so this first session is the sign-in and reaches no phone: end it as soon as you are signed in, and the next session starts here by itself with Remote Control open\"; echo; $START; echo; echo \"signed in; starting the session again, because Remote Control opens only at a start whose home already has a login\"; $INNER"
+    INNER="echo \"this slot has a Claude home with no usable login, so this first session is the sign-in and reaches no phone: end it as soon as you are signed in, and the next session starts here by itself with Remote Control open\"; echo; $START; echo; echo \"signed in; starting the session again, because Remote Control opens only at a start whose home already has a login\"; $INNER"
 fi
 if [ "$SIGN_IN" = 1 ]; then
     # No shell after it: the allocation is released the moment the sign-in session ends.
@@ -379,45 +380,41 @@ ALLOC="srun --pty -p $PARTITION -t 8:00:00 --job-name=$NAME --cpus-per-task=$CPU
 # The tail keeps the window open whatever happens, so a refusal from Slurm is on the
 # screen to read instead of closing the window as it is printed.
 WINDOW="$ALLOC; echo; echo \"the allocation ended or was refused; the lines above say which, and this window stays so you can read them\"; exec bash"
-# The window this start was typed in, which it leaves behind. Typing the next agent's
-# name in the window the last one ran in used to leave that window open for good: a
-# login shell, a dead allocation and a screen nobody attaches to again. So the window
-# being left goes as this one opens (the user, 2026-11-05).
+# The window this start was typed in, which the start takes over. Typing the next
+# agent's name in the window the last one ran in used to leave that window open for good
+# (the user, 2026-11-05), and a window already carrying the agent's own name was killed by
+# the start running inside it, which ended the start too, so a session had to be killed by
+# hand before every start (the user, 2026-12-09). Now the session is renamed for the
+# agent and the pane the name was typed in is replaced by the allocation: nothing is
+# killed, and the session's other windows go on running.
 #
-# Only a window one of these launchers named is killed, which is every window whose last
-# dash-separated word is its slot number. A tmux session of the person's own is left
-# alone, and so is a window that still holds an allocation of its own name: the pane a
-# name can be typed in runs nothing, but the session it belongs to may hold a second
-# window with the agent running in it, and killing a session kills all of its windows.
-# The window being started is never the window being left.
-LEAVING=""; LEAVING_STAYS=""
+# A session that still holds an allocation of its own name is left as it is, because its
+# name is how squeue finds that allocation, and the start opens a session of its own.
+REUSE=""; REUSE_NOT=""
 if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
     CUR="$(tmux display-message -p '#S' 2>/dev/null || true)"
-    # Every window either launcher opens ends in its slot number, and a second session
-    # of one agent carries the time after it: meta-1, hess-pm-2, gamer-1_1431.
-    SLOT_OF="${CUR%_[0-9][0-9][0-9][0-9]}"; SLOT_OF="${SLOT_OF##*-}"
-    SLOTTED=0
-    case "$SLOT_OF" in ''|*[!0-9]*) ;; *) SLOTTED=1 ;; esac
-    if [ -z "$CUR" ] || [ "$CUR" = "$NAME" ]; then
+    if [ -z "$CUR" ]; then
         :
-    elif [ "$SLOTTED" = 0 ]; then
-        LEAVING_STAYS="$CUR is not named as an agent's window, so it stays open"
     elif ! command -v squeue >/dev/null 2>&1; then
-        LEAVING_STAYS="no squeue here can say what $CUR holds, so it stays open"
+        REUSE_NOT="no squeue here can say what $CUR holds, so it is left as it is"
     elif [ -n "$(squeue -h -u "$WHO" -n "$CUR" -t R,PD -o %i 2>/dev/null)" ]; then
-        LEAVING_STAYS="$CUR still holds an allocation, so it stays open"
+        [ "$CUR" = "$NAME" ] || REUSE_NOT="$CUR still holds an allocation, so it is left as it is"
     else
-        LEAVING="$CUR"
+        REUSE="$CUR"
     fi
 fi
 
 echo "tmux session: $NAME"
 echo "allocation:   $PARTITION, $CPUS cpus, 16g, 8:00:00 ($CPUS_FROM)"
 [ -z "$PART_FROM" ] || echo "              $PART_FROM, so this session starts on $PARTITION"
-echo "+ tmux new-session -d -s $NAME \"$WINDOW\""
-echo "+ tmux attach -t $NAME"
-[ -z "$LEAVING" ] || echo "+ tmux kill-session -t $LEAVING  (the window this was typed in)"
-[ -z "$LEAVING_STAYS" ] || echo "$LEAVING_STAYS"
+if [ -n "$REUSE" ]; then
+    [ "$REUSE" = "$NAME" ] || echo "+ tmux rename-session -t $REUSE $NAME"
+    echo "+ tmux respawn-pane -k \"$WINDOW\"  (the window this was typed in)"
+else
+    echo "+ tmux new-session -d -s $NAME \"$WINDOW\""
+    echo "+ tmux attach -t $NAME"
+fi
+[ -z "$REUSE_NOT" ] || echo "$REUSE_NOT"
 [ "$DRY" = 1 ] && exit 0
 
 command -v tmux >/dev/null || { echo "start_agent: no tmux here; run this on the login node" >&2; exit 1; }
@@ -425,7 +422,8 @@ command -v srun >/dev/null || { echo "start_agent: no srun here; run this on the
 # A session whose allocation has gone holds a dead shell: attaching to it shows a
 # prompt and starts nothing, which reads as "already running" and is not. The Slurm
 # job carries the session's name, so its absence says the allocation is gone.
-if tmux has-session -t "$NAME" 2>/dev/null; then
+# The session being taken over is never killed: it is the one this script runs in.
+if [ "$NAME" != "$REUSE" ] && tmux has-session -t "$NAME" 2>/dev/null; then
     # Killing a session ends whatever runs inside it, so this asks Slurm first and
     # leaves the session alone unless the answer is a clear "no job of that name".
     if ! command -v squeue >/dev/null 2>&1; then
@@ -437,16 +435,20 @@ if tmux has-session -t "$NAME" 2>/dev/null; then
         tmux kill-session -t "$NAME"
     fi
 fi
-if tmux has-session -t "$NAME" 2>/dev/null; then
+if [ "$NAME" != "$REUSE" ] && tmux has-session -t "$NAME" 2>/dev/null; then
     echo "$NAME is already running: attaching to it"
-else
-    tmux new-session -d -s "$NAME" "$WINDOW"
+    [ -n "${TMUX:-}" ] || exec tmux attach -t "$NAME"
+    tmux switch-client -t "$NAME"
+    # The pane the name was typed in goes, and with it nothing else: a session with
+    # other windows keeps them. The client has moved first, so no one is left detached.
+    [ -z "$REUSE" ] || exec tmux kill-pane ${TMUX_PANE:+-t "$TMUX_PANE"}
+    exit 0
 fi
-# The client moves to the new window first, and the window it came from is killed after
-# that: the kill ends every process in it, this script among them, so nothing of this
-# start may be left to do.
-if [ -z "${TMUX:-}" ]; then
-    exec tmux attach -t "$NAME"
+if [ -n "$REUSE" ]; then
+    [ "$REUSE" = "$NAME" ] || tmux rename-session -t "$REUSE" "$NAME"
+    # Replacing this pane's process ends this script, so it is the last thing done.
+    exec tmux respawn-pane -k ${TMUX_PANE:+-t "$TMUX_PANE"} "$WINDOW"
 fi
+tmux new-session -d -s "$NAME" "$WINDOW"
+[ -n "${TMUX:-}" ] || exec tmux attach -t "$NAME"
 tmux switch-client -t "$NAME"
-[ -z "$LEAVING" ] || exec tmux kill-session -t "$LEAVING"

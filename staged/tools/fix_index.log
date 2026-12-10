@@ -1,7 +1,18 @@
-== the HMMER record, written as a block so that it parses
-the record now says what it said, as a block scalar
-it parses
-== the recipe beside it, so the store's copy reads its own record back
+== the HMMER record, written from the installed binaries
+== the two recipes, so the store's copies read their record back
 == index.tsv
-  - hmmer/versions/v3.1b2/BUILD.yaml: no files
-1 problem(s) in /proj/bgvincentlab/users/dbortone/agent_work/system/tools; index.tsv not written
+wrote /proj/bgvincentlab/users/dbortone/agent_work/system/tools/index.tsv: 10 tool version(s) and 1 data release(s), 337.8 MB
+fasttree/versions/v2.1.11	version	fasttree	v2.1.11	2	809832
+hmmer/versions/v3.1b2	version	hmmer	v3.1b2	42	38842053
+
+== the five programs and the Newick reader, in the R image the project will pin
+# hmmbuild :: profile HMM construction from multiple sequence alignments
+# HMMER 3.1b2 (February 2015); http://hmmer.org/
+# hmmalign :: align sequences to a profile HMM
+# HMMER 3.1b2 (February 2015); http://hmmer.org/
+# esl-reformat :: convert between sequence file formats
+# Easel h3.1b2 (February 2015)
+Detailed usage for FastTree 2.1.11 SSE3:
+Detailed usage for FastTree 2.1.11 SSE3, OpenMP (1 threads):
+ape 5.8.1 reads a Newick tree
+Done

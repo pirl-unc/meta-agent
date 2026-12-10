@@ -502,15 +502,15 @@ out="$(bash "$S" nonesuch --dry-run 2>&1)"; st=$?
 
 # --- start_agent.sh and the tmux window the start was typed in --------------------
 # Stand-ins for tmux, squeue and srun on PATH: the fake tmux records every call and
-# refuses has-session, so the start opens its own window rather than attaching to one,
-# and nothing real is allocated or killed.
+# refuses has-session unless FAKE_HAS names the session, and nothing real is allocated
+# or killed.
 mkdir -p "$T/bin3"
 cat > "$T/bin3/tmux" <<'SH'
 #!/usr/bin/env bash
 [ -z "${FAKE_TMUX_LOG:-}" ] || printf '%s\n' "$*" >> "$FAKE_TMUX_LOG"
 case "$1" in
     display-message) printf '%s\n' "${FAKE_TMUX_SESSION:-}" ;;
-    has-session)     exit 1 ;;
+    has-session)     [ -n "${FAKE_HAS:-}" ] && [ "$3" = "$FAKE_HAS" ] || exit 1 ;;
 esac
 exit 0
 SH
@@ -521,6 +521,7 @@ cat > "$T/bin3/squeue" <<'SH'
 # own name still holds (-o %i).
 case "$*" in
     *%C*) printf '%s' "${FAKE_INTERACT_CPUS:-}" ;;
+    *"-n ${FAKE_SQUEUE_LIVE:-none} "*) printf '1' ;;
     *)    printf '%s' "${FAKE_SQUEUE_OUT:-}" ;;
 esac
 SH
@@ -558,18 +559,21 @@ has "start_agent: a one-processor sign-in fits in the one processor left" "$out"
     "allocation:   interact,"
 
 out="$(inside brudno-pm-1)"
-has "start_agent: the window the start was typed in is closed as the new one opens" "$out" \
-    "+ tmux kill-session -t brudno-pm-1"
+has "start_agent: the window the start was typed in is renamed for the agent" "$out" \
+    "+ tmux rename-session -t brudno-pm-1 meta-"
+has "start_agent: and its pane is replaced by the allocation" "$out" "+ tmux respawn-pane -k"
+hasnt "start_agent: and nothing is killed" "$out" "kill-session"
 out="$(inside brudno-pm-1 123456)"
-has "start_agent: a window still holding an allocation stays open" "$out" \
+has "start_agent: a window still holding an allocation is left as it is" "$out" \
     "brudno-pm-1 still holds an allocation"
-hasnt "start_agent: and is not killed" "$out" "kill-session"
+hasnt "start_agent: and is not taken over" "$out" "respawn-pane"
+has "start_agent: and the start opens its own session" "$out" "+ tmux new-session -d -s meta-"
 out="$(inside gamer-1_1431)"
-has "start_agent: a second session's window, which carries the time, is closed too" "$out" \
-    "+ tmux kill-session -t gamer-1_1431"
-# With nothing to ask about what a window holds, it stays open. The stand-in folder here
-# holds no squeue, which is every container; where the suite is run somewhere that has
-# one, the case cannot be made and is not checked.
+has "start_agent: a second session's window, which carries the time, is taken over too" "$out" \
+    "+ tmux rename-session -t gamer-1_1431 meta-"
+# With nothing to ask about what a window holds, it is left as it is. The stand-in folder
+# here holds no squeue, which is every container; where the suite is run somewhere that
+# has one, the case cannot be made and is not checked.
 mkdir -p "$T/bin4"
 ln -sf "$T/bin3/tmux" "$T/bin4/tmux"; ln -sf "$T/bin3/srun" "$T/bin4/srun"
 if command -v squeue >/dev/null 2>&1; then
@@ -577,45 +581,55 @@ if command -v squeue >/dev/null 2>&1; then
 else
     out="$(PATH="$T/bin4:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=brudno-pm-1 \
         bash "$S" meta --dry-run 2>&1)"
-    has "start_agent: with no squeue to ask, the window stays open" "$out" "no squeue here can say"
-    hasnt "start_agent: and is not killed" "$out" "kill-session"
+    has "start_agent: with no squeue to ask, the window is left as it is" "$out" "no squeue here can say"
+    hasnt "start_agent: and is not taken over" "$out" "respawn-pane"
 fi
 out="$(inside mywork)"
-has "start_agent: a tmux session of the person's own stays open" "$out" \
-    "is not named as an agent's window"
-hasnt "start_agent: and is not killed" "$out" "kill-session"
-out="$(inside "$(printf '%s' "$out" | sed -n 's/^tmux session: \(.*\)$/\1/p')")"
-hasnt "start_agent: the window being started is never the window being closed" "$out" "kill-session"
+has "start_agent: a tmux session of the person's own is taken over by renaming it" "$out" \
+    "+ tmux rename-session -t mywork meta-"
+hasnt "start_agent: and is not killed, so its other windows keep running" "$out" "kill-session"
+NAME3="$(printf '%s' "$out" | sed -n 's/^tmux session: \(.*\)$/\1/p')"
+out="$(inside "$NAME3")"
+has "start_agent: a window already carrying the agent's name is reused" "$out" "+ tmux respawn-pane -k"
+hasnt "start_agent: and needs no rename" "$out" "rename-session"
 out="$(TMUX_SET= inside brudno-pm-1)"
-hasnt "start_agent: a start outside tmux closes nothing" "$out" "kill-session"
+hasnt "start_agent: a start outside tmux takes nothing over" "$out" "respawn-pane"
 has "start_agent: and attaches as it did before" "$out" "+ tmux attach -t"
 
-# The calls themselves, in order: the client moves to the new window before the old one
-# is killed. The other way round leaves the person detached while the agent starts in a
-# window they cannot see.
+# The calls themselves. The allocation is the pane's own process, not keys typed into a
+# shell that may still be reading its startup files, and the window outlives it so a
+# refusal can be read (2026-11-24).
 L3="$T/tmux3.log"; : > "$L3"
 PATH="$T/bin3:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=brudno-pm-1 \
     FAKE_TMUX_LOG="$L3" bash "$S" meta >/dev/null 2>&1
 log="$(cat "$L3")"
-has "start_agent: the new window is opened" "$log" "new-session -d -s meta-"
-# The allocation is the window's own process, not keys typed into a shell that may
-# still be reading its startup files, and the window outlives it so a refusal can be
-# read (2026-11-24).
-has "start_agent: the allocation is the window's own process" "$log" "new-session -d -s meta-1 srun --pty"
-has "start_agent: and the window stays open after it, whatever it did" "$log" "exec bash"
+has "start_agent: the window is renamed" "$log" "rename-session -t brudno-pm-1 meta-1"
+has "start_agent: the allocation is the pane's own process" "$log" "respawn-pane -k srun --pty"
 case "$log" in
     *send-keys*) fail "start_agent: the allocation is still typed into the window" "$log" ;;
     *) ok "start_agent: nothing is typed into the window, so no keys can be lost" ;;
 esac
-has "start_agent: the client is moved to it" "$log" "switch-client -t meta-"
-has "start_agent: the window left behind is killed" "$log" "kill-session -t brudno-pm-1"
-ord3="$(printf '%s\n' "$log" | grep -n -e switch-client -e kill-session | cut -d: -f1 | tr '\n' ' ')"
-case "$ord3" in
-    *" "*) a3="${ord3%% *}"; b3="${ord3#* }"; b3="${b3%% *}"
-           [ "$a3" -lt "$b3" ] && ok "start_agent: the client moves before the old window is killed" \
-               || fail "start_agent: the old window is killed before the client moves" "$log" ;;
-    *) fail "start_agent: the client did not move, or the old window was not killed" "$log" ;;
+case "$log" in
+    *kill-session*|*new-session*) fail "start_agent: a session was killed or opened beside the one taken over" "$log" ;;
+    *) ok "start_agent: no session is killed or opened beside the one taken over" ;;
 esac
+# A window already named for the agent, whose allocation has ended, is the start's own:
+# killing it as a stale session of that name ended the start with it (2026-12-09).
+: > "$L3"
+PATH="$T/bin3:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=meta-1 FAKE_HAS=meta-1 \
+    FAKE_TMUX_LOG="$L3" bash "$S" meta >/dev/null 2>&1
+log="$(cat "$L3")"
+hasnt "start_agent: a start in its own dead window does not kill that window" "$log" "kill-session"
+has "start_agent: it starts the allocation in that window" "$log" "srun --pty"
+has "start_agent: and the window stays open after it, whatever it did" "$log" "exec bash"
+# A live session of the agent elsewhere is joined, and only the pane typed in goes.
+: > "$L3"
+PATH="$T/bin3:$PATH" TMUX=/tmp/tmux-1000/default,1,0 FAKE_TMUX_SESSION=mywork FAKE_HAS=meta-1 FAKE_SQUEUE_LIVE=meta-1 \
+    FAKE_TMUX_LOG="$L3" bash "$S" meta >/dev/null 2>&1
+log="$(cat "$L3")"
+has "start_agent: a live session of the agent is joined" "$log" "switch-client -t meta-1"
+has "start_agent: and the pane typed in closes" "$log" "kill-pane"
+hasnt "start_agent: and no session is killed" "$log" "kill-session"
 
 # --- start_agent.sh --job, the batch route: the Meta-Agent, whom the broker may not start
 out="$(bash "$S" meta --job --rc Meta-job --dry-run 2>&1)"
@@ -664,11 +678,11 @@ case "$out" in
     *"usually under a minute"*) fail "--job: a dry run promises a session in the app" "$out" ;;
     *) ok "--job: a dry run promises the app nothing, because it queued nothing" ;;
 esac
-has "--job: a dry run names the home with no login that would refuse the start" "$out" "holds no login"
+has "--job: a dry run names the home with no login that would refuse the start" "$out" "holds no usable login"
 
 home="$F/system/homes/overseer"
 out="$(sj --job)"; st=$?
-[ $st -ne 0 ] && has "--job: a Claude home with no login is refused before anything is queued" "$out" "holds no login" \
+[ $st -ne 0 ] && has "--job: a Claude home with no login is refused before anything is queued" "$out" "holds no usable login" \
     || fail "--job: a home with no login was submitted" "$out"
 has "--job: and the refusal says how to sign that home in" "$out" "--sign-in"
 [ ! -e "$SB" ] && ok "--job: and nothing was submitted" || fail "--job: sbatch was called for a home with no login"
@@ -687,6 +701,16 @@ case "$out" in
     *"reaches no phone"*) fail "a signed-in home: the sign-in warning is printed anyway" "$out" ;;
     *) ok "a signed-in home: no sign-in warning, because Remote Control opens at this start" ;;
 esac
+# A login whose refresh token has expired is none to Remote Control: the session comes
+# up, is signed in with /login, and never reaches the app (2026-12-09). It gets the
+# sign-in and the restart, and a job is refused, as for a home with no file at all.
+echo '{"claudeAiOauth": {"refreshTokenExpiresAt": 1000}}' > "$home/.claude/.credentials.json"
+out="$(sj --dry-run)"
+has "an expired login: the first session is named as the sign-in, which reaches no phone" "$out" "reaches no phone"
+out="$(sj --job)"; st=$?
+[ $st -ne 0 ] && has "--job: an expired login is refused before anything is queued" "$out" "holds no usable login" \
+    || fail "--job: a home with an expired login was submitted" "$out"
+echo '{"token": "x"}' > "$home/.claude/.credentials.json"
 out="$(FAKE_SQUEUE_OUT="$(printf '5151 bigq RUNNING\n')" sj --job)"; st=$?
 [ $st -ne 0 ] && has "--job: a session of the agent already open is refused, and the row is shown" "$out" "5151 bigq RUNNING" \
     || fail "--job: a second session was submitted" "$out"

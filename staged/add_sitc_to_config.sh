@@ -12,9 +12,10 @@
 # Running it again finds SITC already there and changes nothing.
 set -euo pipefail
 
-ROOT=${ROOT:-/proj/bgvincentlab/users/dbortone/agent_work}
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT=${ROOT:-$(cd "$HERE/../.." && pwd)}
 CONFIG=$ROOT/system/config.yaml
-DATA=${DATA:-/proj/bgvincentlab/datasets/SITC}
+DATA=${DATA:-/vast/som/bgvincentlab/datasets/SITC}
 
 [ -f "$CONFIG" ] || { echo "no such file: $CONFIG" >&2; exit 1; }
 

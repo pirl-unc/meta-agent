@@ -8,8 +8,8 @@
 # Nothing is compiled here, so this recipe does not have to run inside the image the
 # tool will later run in. It is run there anyway, so that the check at the end proves
 # the binaries start in the image the project pins:
-#   TOOLS=/proj/bgvincentlab/users/dbortone/agent_work/system/tools
-#   IMG=/proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/images/versions/v0.1.21/agent_r.sif
+#   TOOLS=/vast/som/bgvincentlab/users/dbortone/agent_work/system/tools
+#   IMG=/vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/images/versions/v0.1.21/agent_r.sif
 #   apptainer exec --bind "$TOOLS:$TOOLS" "$IMG" bash "$TOOLS/hmmer/v3.1b2.sh" <sha256-of-the-tarball>
 # The bind is required and read-write: apptainer does not bind /proj by default, and
 # the recipe writes the installation into versions/ in the store.
