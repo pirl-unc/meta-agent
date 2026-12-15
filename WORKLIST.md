@@ -2,9 +2,14 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
-## The PRAD_2026 build runs at the next session start, once the user has named its data
+## PRAD_2026 is built; what moves it now is the RAFT assistant's answer, the user's sign-ins and the human LENS release
 
-This agent's primary, and one command of the user's first. The decisions are `MQ183`; the steps are the build item in `comms/inbox/` (`docs/setting_up_a_domain.md` section 7, with Quick_Look as the freshest stand-up and the Hess registry as the model for a RAFT run designer row). Done on 2026-12-10: the stand-up bind (`standing_up` and the row in `agent_registry.yaml`, the ask meta-22), the staged script `staged/add_prad_2026_to_config.sh`, and job system 0.2.116 (`prad` under `project_aliases`, `PRAD_2026` under `layout_projects`). Waits on: the user running that staged script on a login node, then starting the next Meta session, whose launcher creates `analyses/PRAD_2026` from the new bind row. After the build, the user's three parts: one sign-in each for `prad-pm`, `prad-raft` and `prad-analyst`, and the Git remote, as for SITC and CDR3. Open questions the build carries to the manager's first item: the pending transfer checksum verification, the 26 patients with RNA but incomplete WES (waits on the RAFT assistant), and the lock's workflow line (no human LENS v1.9.4 release exists yet).
+Built 2026-12-15 by the primary, as `MQ183` decided: the three agents' folders with channels, hooks and skills, `meta_data/` (registry, lock pinning image v0.1.22 and no workflow, image recipe), `PROJECT_RULES.md`, the repository's first commit, the manager's first inbox item, and the `docs/projects.yaml` row. What is left, and whose:
+
+* **The user's three parts:** one sign-in each (`prad-pm --sign-in`, `prad-raft --sign-in`, `prad-analyst --sign-in`) and the project's Git remote, as for SITC and CDR3.
+* **The RAFT assistant's answer** to the item of 2026-12-10 in its inbox (references for a human v1.9.4 run, the v1.9.2 to v1.9.4 changes a release must carry, what each incomplete-WES case can produce). The item sits unread: the assistant has not run. An unattended session of it is the next act, on the user's word (`META-M08`).
+* **The human LENS v1.9.4 workflow release**, this agent's once the assistant's answer says what it must carry; then the project's lock pins it.
+* **The stand-up bind narrows** (the whole-folder `standing_up` row in `agent_registry.yaml` becomes read-only plus the usual inbox rows) once the manager's first session has run and nothing else of the build is missing, as SITC's and CDR3's did.
 
 ## One settings file for the work area: the job system and Meta's own files are done, the projects' files are left
 

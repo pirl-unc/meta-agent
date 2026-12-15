@@ -20,7 +20,20 @@ import yaml
 sys.path.insert(0, "/managed/agent_resources/skills/repo/core/schedule-gantt-chart")
 import schedule_gantt as sg
 
-ROOT = pathlib.Path("/proj/bgvincentlab/users/dbortone/agent_work")
+def _layout_root():
+    """The top of the one-folder-per-agent tree, from docs/components.yaml's
+    layout_roots: one row per machine, and a tool takes the first that exists
+    where it runs."""
+    rows = (yaml.safe_load((pathlib.Path(__file__).resolve().parents[2]
+                            / "docs/components.yaml").read_text())
+            or {}).get("layout_roots") or []
+    for row in rows:
+        if pathlib.Path(row).is_dir():
+            return pathlib.Path(row)
+    sys.exit(f"no layout root from docs/components.yaml exists here: {rows}")
+
+
+ROOT = _layout_root()
 META = ROOT / "meta"
 DOMAIN = ROOT / "analysis_agent_def"
 SHARED = META / "agent_def/shared_resources"

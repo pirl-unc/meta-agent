@@ -49,6 +49,10 @@ projects:
     mount: '{root}/analyses/Quick_Look'
     host: '{root}/analyses/Quick_Look'
     status: active
+  - name: PRAD_2026
+    mount: '{root}/analyses/PRAD_2026'
+    host: '{root}/analyses/PRAD_2026'
+    status: active
 
 # The folders of the older layout are gone, deleted once their RAFT runs moved into the
 # projects that read them and the held-out results of every adversarial round moved into

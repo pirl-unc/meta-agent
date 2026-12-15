@@ -1,4 +1,4 @@
-generated_at: 2026-12-11T00:00:24+0000
+generated_at: 2026-12-15T16:26:11+0000
 checksums: false
 resources:
   contract:
@@ -398,6 +398,7 @@ resources:
         - Dotti_B7H3CART_2026
         - CDR3_Motif_Signatures
         - Quick_Look
+        - PRAD_2026
         built:
           agent_base.sif:
             size_bytes: 651792384
@@ -529,7 +530,7 @@ projects:
       describe: 16b8a59
       committed_at: '2026-12-10T17:31:27-05:00'
       subject: 'brudno-pm: 1 file(s) under project_manager'
-      uncommitted_changes: 2
+      uncommitted_changes: 12
     workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026
     files:
       .allow_agent_work: true
@@ -562,7 +563,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Brudno_InVivoCART_2026
       registered: true
-      heartbeat_age_s: 95
+      heartbeat_age_s: 28
       by_state:
         COMPLETED: 1065
         FAILED: 36
@@ -586,7 +587,7 @@ projects:
         describe: null
         committed_at: '2026-12-10T14:23:59-05:00'
         subject: Answer the Brudno lab's December 7 requests with outputs beside the existing ones
-        uncommitted_changes: 0
+        uncommitted_changes: 8
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/analysis
       files:
         CLAUDE.md: true
@@ -685,18 +686,18 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-analyst
         registered: true
-        heartbeat_age_s: 98
+        heartbeat_age_s: 33
         by_state:
-          COMPLETED: 49
-          FAILED: 8
+          COMPLETED: 51
+          FAILED: 9
           CANCELLED: 29
         failed_last_day:
-        - 20261210_191245_42_paper_panels FAILED
+        - 20261215_155507_21c_adhesion_mechano.R FAILED
         failed_by_cause:
-          'FAILED: Error: unexpected '','' in:':
+          'FAILED: Error in .check_panels(id, panel_ids, legend) :':
             count: 1
-            first: 20261210_191245_42_paper_panels
-            last: 20261210_191245_42_paper_panels
+            first: 20261215_155507_21c_adhesion_mechano.R
+            last: 20261215_155507_21c_adhesion_mechano.R
         settings: false
     communicator:
       path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/communicator
@@ -766,7 +767,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-communicator
         registered: true
-        heartbeat_age_s: 99
+        heartbeat_age_s: 34
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -850,7 +851,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-figure
         registered: true
-        heartbeat_age_s: 99
+        heartbeat_age_s: 34
         by_state:
           COMPLETED: 2
         failed_last_day: []
@@ -1020,7 +1021,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-presenter
         registered: true
-        heartbeat_age_s: 99
+        heartbeat_age_s: 33
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -1039,7 +1040,7 @@ projects:
         describe: null
         committed_at: '2026-12-10T17:31:27-05:00'
         subject: 'brudno-pm: 1 file(s) under project_manager'
-        uncommitted_changes: 0
+        uncommitted_changes: 2
       workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/Brudno_InVivoCART_2026/project_manager
       files:
         CLAUDE.md: true
@@ -1128,7 +1129,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-pm
         registered: true
-        heartbeat_age_s: 100
+        heartbeat_age_s: 34
         by_state:
           COMPLETED: 9
           FAILED: 2
@@ -1216,7 +1217,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-rationale
         registered: true
-        heartbeat_age_s: 100
+        heartbeat_age_s: 34
         by_state:
           COMPLETED: 5
         failed_last_day: []
@@ -1301,7 +1302,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-repro
         registered: true
-        heartbeat_age_s: 100
+        heartbeat_age_s: 34
         by_state:
           FAILED: 1
           COMPLETED: 13
@@ -1392,7 +1393,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-context
         registered: true
-        heartbeat_age_s: 100
+        heartbeat_age_s: 36
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1477,7 +1478,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-stats
         registered: true
-        heartbeat_age_s: 101
+        heartbeat_age_s: 35
         by_state:
           COMPLETED: 1
         failed_last_day: []
@@ -1565,7 +1566,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/brudno-transform
         registered: true
-        heartbeat_age_s: 101
+        heartbeat_age_s: 35
         by_state:
           COMPLETED: 91
           FAILED: 4
@@ -1577,20 +1578,20 @@ projects:
   session: null
   workspace:
     artifacts:
-      manifests: 36
+      manifests: 37
       generated_in:
         agent_r 0.1.16: 34
-        agent_r 0.1.22: 2
+        agent_r 0.1.22: 3
       software_records:
         agent_r 0.1.16:
         - 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
         agent_r 0.1.22:
         - 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
     figures:
-      manifests: 38
+      manifests: 39
       generated_in:
         agent_r 0.1.16: 32
-        agent_r 0.1.22: 6
+        agent_r 0.1.22: 7
       software_records:
         agent_r 0.1.16:
         - 67dca2c060259dc2197a84649e1fc0eadc051f3d69a9b27d2c59c2b59ed0dc49
@@ -1635,6 +1636,7 @@ projects:
         F40: 3686e089e76a49dd5ff4a2bf7ba7c22615690dfc6941a0581ec2211314f0be09
         F41: dc71ded4e0647e6bc2dbca0643efbf072833ef6602258206e050de0023599921
         F42: e266dd5c2cc469ff29d2eea59c538cb916d2066ab065f5d0510db1dbbe34063a
+        F43: d0cee3caa77bb941e667fdff955c5dd5f784852a8ecb314f0976500225a0587a
   claims:
     present: true
     claims: 49
@@ -5618,11 +5620,11 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id130 {}
-      status_counts_closed: &id131 {}
+      status_counts: &id134 {}
+      status_counts_closed: &id135 {}
       last_evaluated: null
-      evaluator_commits: &id132 []
-      contract_versions: &id133 []
+      evaluator_commits: &id136 []
+      contract_versions: &id137 []
       wrong_audit_type: []
       results: []
 - name: Binder_Selection_Model
@@ -5705,7 +5707,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Binder_Selection_Model
       registered: true
-      heartbeat_age_s: 48
+      heartbeat_age_s: 104
       by_state:
         COMPLETED: 12
         FAILED: 6
@@ -5824,7 +5826,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-analyst
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 104
         by_state:
           FAILED: 2
         failed_last_day: []
@@ -5898,7 +5900,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-communicator
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 104
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -5996,7 +5998,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-pm
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 104
         by_state:
           CANCELLED: 1
           COMPLETED: 5
@@ -6083,7 +6085,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-rationale
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 105
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6167,7 +6169,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-repro
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 105
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6251,7 +6253,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-stats
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 105
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6335,7 +6337,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/binder-transform
         registered: true
-        heartbeat_age_s: 49
+        heartbeat_age_s: 105
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6668,7 +6670,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Hess_DH82_Neoantigen_2026
       registered: true
-      heartbeat_age_s: 53
+      heartbeat_age_s: 109
       by_state:
         COMPLETED: 197
         FAILED: 21
@@ -6795,7 +6797,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-analyst
         registered: true
-        heartbeat_age_s: 54
+        heartbeat_age_s: 110
         by_state:
           FAILED: 10
           CANCELLED: 22
@@ -6873,7 +6875,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-communicator
         registered: true
-        heartbeat_age_s: 55
+        heartbeat_age_s: 110
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -6960,7 +6962,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-figure
         registered: true
-        heartbeat_age_s: 55
+        heartbeat_age_s: 111
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7060,7 +7062,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-presenter
         registered: true
-        heartbeat_age_s: 55
+        heartbeat_age_s: 111
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7176,7 +7178,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-pm
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 111
         by_state:
           FAILED: 2
           COMPLETED: 6
@@ -7281,7 +7283,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-raft
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 112
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7368,7 +7370,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-rationale
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 0
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7454,7 +7456,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-repro
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 0
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -7539,7 +7541,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-stats
         registered: true
-        heartbeat_age_s: 56
+        heartbeat_age_s: 1
         by_state:
           COMPLETED: 4
         failed_last_day: []
@@ -7626,7 +7628,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/hess-transform
         registered: true
-        heartbeat_age_s: 57
+        heartbeat_age_s: 1
         by_state:
           COMPLETED: 30
           FAILED: 1
@@ -10720,11 +10722,11 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id134 {}
-      status_counts_closed: &id135 {}
+      status_counts: &id138 {}
+      status_counts_closed: &id139 {}
       last_evaluated: null
-      evaluator_commits: &id136 []
-      contract_versions: &id137 []
+      evaluator_commits: &id140 []
+      contract_versions: &id141 []
       wrong_audit_type: []
       results: []
 - name: Dotti_B7H3CART_2026
@@ -10809,7 +10811,7 @@ projects:
       present: true
       path: /managed/agent_resources/jobs/spool/Dotti_B7H3CART_2026
       registered: true
-      heartbeat_age_s: 2
+      heartbeat_age_s: 55
       by_state:
         COMPLETED: 30
         FAILED: 5
@@ -10922,7 +10924,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-analyst
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 55
         by_state:
           FAILED: 20
           COMPLETED: 77
@@ -11001,7 +11003,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-communicator
         registered: true
-        heartbeat_age_s: 3
+        heartbeat_age_s: 56
         by_state:
           COMPLETED: 6
           CANCELLED: 1
@@ -11093,7 +11095,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-figure
         registered: true
-        heartbeat_age_s: 4
+        heartbeat_age_s: 56
         by_state:
           CANCELLED: 2
           COMPLETED: 9
@@ -11200,7 +11202,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-presenter
         registered: true
-        heartbeat_age_s: 4
+        heartbeat_age_s: 57
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11313,7 +11315,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-pm
         registered: true
-        heartbeat_age_s: 4
+        heartbeat_age_s: 57
         by_state:
           COMPLETED: 4
           FAILED: 1
@@ -11416,7 +11418,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-raft
         registered: true
-        heartbeat_age_s: 4
+        heartbeat_age_s: 57
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11503,7 +11505,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-rationale
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 58
         by_state:
           COMPLETED: 9
           CANCELLED: 1
@@ -11593,7 +11595,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-repro
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 58
         by_state:
           COMPLETED: 16
           FAILED: 2
@@ -11685,7 +11687,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-context
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 58
         by_state: {}
         failed_last_day: []
         failed_by_cause: {}
@@ -11770,7 +11772,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-stats
         registered: true
-        heartbeat_age_s: 5
+        heartbeat_age_s: 59
         by_state:
           COMPLETED: 7
           CANCELLED: 1
@@ -11859,7 +11861,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/dotti-transform
         registered: true
-        heartbeat_age_s: 6
+        heartbeat_age_s: 59
         by_state:
           COMPLETED: 82
           FAILED: 9
@@ -13240,11 +13242,11 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id138 {}
-      status_counts_closed: &id139 {}
+      status_counts: &id142 {}
+      status_counts_closed: &id143 {}
       last_evaluated: null
-      evaluator_commits: &id140 []
-      contract_versions: &id141 []
+      evaluator_commits: &id144 []
+      contract_versions: &id145 []
       wrong_audit_type: []
       results: []
 - name: SITC
@@ -15976,11 +15978,11 @@ projects:
       present: true
       index: false
       subjects: 0
-      status_counts: &id142 {}
-      status_counts_closed: &id143 {}
+      status_counts: &id146 {}
+      status_counts_closed: &id147 {}
       last_evaluated: null
-      evaluator_commits: &id144 []
-      contract_versions: &id145 []
+      evaluator_commits: &id148 []
+      contract_versions: &id149 []
       wrong_audit_type: []
       results: []
 - name: Quick_Look
@@ -16161,7 +16163,7 @@ projects:
         present: true
         path: /managed/agent_resources/jobs/spool/quick-analyst
         registered: true
-        heartbeat_age_s: 42
+        heartbeat_age_s: 91
         by_state:
           COMPLETED: 16
           OUT_OF_MEMORY: 3
@@ -16220,6 +16222,420 @@ projects:
       present: false
     Scientific Presenter Agent:
       present: false
+- name: PRAD_2026
+  host: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+  status: active
+  mount: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+  mounted: true
+  audits_held: false
+  lock:
+    contract:
+      pinned: false
+      reads_newest_release: true
+      version: v0.1.68
+    image:
+      pinned: true
+      version: v0.1.22
+      commit: null
+      worktree_present: true
+      commit_matches_worktree: null
+      name: agent_r
+      file: agent_r.sif
+      software_sha256: 44233bcd93fc6a9f35a0880d2fb9cf2ff0f2f312660b82e19a33ad33a68d7282
+      built: true
+    jobs:
+      pinned: false
+    skills:
+      selected:
+      - update-changelog
+      - update-readme
+      - write-commit-message
+      - communication-style
+      - scientific-writing
+      - instruction-file-maintenance
+      - download-provenance
+  shape: one-folder-per-agent
+  setup:
+    path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+    exists: true
+    empty: false
+    git:
+      repository: true
+      own_repository: true
+      holder: null
+      folder: null
+      commit: b16cab3654b95113945bb6029b7586248a23da3b
+      describe: b16cab3
+      committed_at: '2026-12-15T11:03:01-05:00'
+      subject: 'PRAD_2026: LENS v1.9.4 on the P-RAD cohort, built as MQ183 decided'
+      uncommitted_changes: 0
+    workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+    files:
+      .allow_agent_work: true
+      README.md: true
+      .gitignore: true
+      agent_registry.yaml: true
+    gitignore_missing: []
+    rule_file: false
+    skill_imports:
+      imports: []
+      imports_by_path: []
+      broken: []
+      style_skill: false
+      rule_tiers: []
+      style_skill_linked: false
+      style_skill_reached: false
+    skills: {}
+    session_start_hook:
+      present: false
+      reads_inbox: false
+      lists_outboxes: false
+    inbox_open: []
+    outbox_open: []
+    inbox_present: null
+    outbox_present: null
+    prompt_suggestions_on: []
+    guard_warnings: []
+    guard_warnings_at: null
+    jobs:
+      present: false
+  agents:
+    analysis:
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026/analysis
+      exists: true
+      empty: false
+      git:
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+        folder: analysis
+        commit: b16cab3654b95113945bb6029b7586248a23da3b
+        describe: null
+        committed_at: '2026-12-15T11:03:01-05:00'
+        subject: 'PRAD_2026: LENS v1.9.4 on the P-RAD cohort, built as MQ183 decided'
+        uncommitted_changes: 0
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026/analysis
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports:
+        - scientific-writing
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        download-provenance:
+          present: true
+          link: true
+          target: /skills/core/download-provenance
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        scientific-writing:
+          present: true
+          link: true
+          target: /skills/core/scientific-writing
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        update-changelog:
+          present: true
+          link: true
+          target: /skills/core/update-changelog
+          resolves: true
+        update-readme:
+          present: true
+          link: true
+          target: /skills/core/update-readme
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    project_manager:
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026/project_manager
+      exists: true
+      empty: false
+      git:
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+        folder: project_manager
+        commit: b16cab3654b95113945bb6029b7586248a23da3b
+        describe: null
+        committed_at: '2026-12-15T11:03:01-05:00'
+        subject: 'PRAD_2026: LENS v1.9.4 on the P-RAD cohort, built as MQ183 decided'
+        uncommitted_changes: 0
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026/project_manager
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        project-cheatsheet:
+          present: true
+          link: true
+          target: /skills/core/project-cheatsheet
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        schedule-gantt-chart:
+          present: true
+          link: true
+          target: /skills/core/schedule-gantt-chart
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open:
+      - 2026-12-15_the_project_is_built_your_decisions_the_findings_to_hold_and.md
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+    raft_run_designer:
+      path: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026/raft_run_designer
+      exists: true
+      empty: false
+      git:
+        repository: true
+        own_repository: false
+        holder: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026
+        folder: raft_run_designer
+        commit: b16cab3654b95113945bb6029b7586248a23da3b
+        describe: null
+        committed_at: '2026-12-15T11:03:01-05:00'
+        subject: 'PRAD_2026: LENS v1.9.4 on the P-RAD cohort, built as MQ183 decided'
+        uncommitted_changes: 0
+      workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/analyses/PRAD_2026/raft_run_designer
+      files:
+        CLAUDE.md: true
+        THIS_AGENTS_RULES.md: true
+        rules/PROJECT_RULES.md: false
+      gitignore_missing: []
+      rule_file: true
+      skill_imports:
+        imports: []
+        imports_by_path: []
+        broken: []
+        style_skill: false
+        rule_tiers:
+        - /agent_rules/AGENT_TYPE_RULES.md
+        - /general_rules/ALL_AGENT_RULES.md
+        - THIS_AGENTS_RULES.md
+        style_skill_linked: true
+        style_skill_reached: true
+      skills:
+        communication-style:
+          present: true
+          link: true
+          target: /skills/core/communication-style
+          resolves: true
+        download-provenance:
+          present: true
+          link: true
+          target: /skills/core/download-provenance
+          resolves: true
+        instruction-file-maintenance:
+          present: true
+          link: true
+          target: /skills/core/instruction-file-maintenance
+          resolves: true
+        reader-clone:
+          present: true
+          link: true
+          target: /skills/core/reader-clone
+          resolves: true
+        session-checkouts:
+          present: true
+          link: true
+          target: /skills/core/session-checkouts
+          resolves: true
+        session-digest:
+          present: true
+          link: true
+          target: /skills/core/session-digest
+          resolves: true
+        update-changelog:
+          present: true
+          link: true
+          target: /skills/core/update-changelog
+          resolves: true
+        update-readme:
+          present: true
+          link: true
+          target: /skills/core/update-readme
+          resolves: true
+        write-commit-message:
+          present: true
+          link: true
+          target: /skills/core/write-commit-message
+          resolves: true
+      session_start_hook:
+        present: true
+        reads_inbox: true
+        lists_outboxes: false
+      inbox_open: []
+      outbox_open: []
+      inbox_present: true
+      outbox_present: true
+      prompt_suggestions_on: []
+      guard_warnings: []
+      guard_warnings_at: null
+      jobs:
+        present: false
+  session: null
+  workspace:
+    artifacts:
+      manifests: 0
+      generated_in: {}
+      software_records: {}
+    figures:
+      manifests: 0
+      generated_in: {}
+      software_records: {}
+      manifest_sha256: {}
+  claims:
+    present: false
+  audit_view:
+    available: true
+    tool: /managed/agent_resources/contracts/versions/v0.1.68/tools/audit_view.py
+    claims_by_overall: {}
+    stale_results: []
+    claims: []
+  presentations:
+    present: false
+  results_changed_at: null
+  skills_linked_not_selected:
+  - reader-clone
+  - session-checkouts
+  - session-digest
+  skills_selected_not_linked: []
+  audits:
+    Rationale Audit:
+      present: false
+    Reproducibility Audit:
+      present: false
+    Transformation Fidelity Audit:
+      present: false
+    Statistical Validation Audit:
+      present: false
+    Figure Fidelity Audit:
+      present: false
+    Scientific Context Review:
+      present: false
+      subjects: 0
+      status_counts: {}
+      last_evaluated: null
+      unreadable: null
+      evaluator_commits: []
+      contract_versions: []
+      wrong_audit_type: []
+      results: []
+    Project Manager Agent:
+      present: true
+      index: false
+      subjects: 0
+      status_counts: &id130 {}
+      status_counts_closed: &id131 {}
+      last_evaluated: null
+      evaluator_commits: &id132 []
+      contract_versions: &id133 []
+      wrong_audit_type: []
+      results: []
+    Scientific Presenter Agent:
+      present: false
 loki_copies: []
 components:
 - name: Project Analysis Agent
@@ -16245,6 +16661,9 @@ components:
     mounted: true
     exists: true
   - project: Quick_Look
+    mounted: true
+    exists: true
+  - project: PRAD_2026
     mounted: true
     exists: true
   in_tree: true
@@ -16317,6 +16736,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/rationale
@@ -16362,7 +16784,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/rationale
       registered: true
-      heartbeat_age_s: 42
+      heartbeat_age_s: 92
       by_state:
         COMPLETED: 105
         FAILED: 8
@@ -16437,6 +16859,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/reproducibility
@@ -16482,7 +16907,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/reproducibility
       registered: true
-      heartbeat_age_s: 43
+      heartbeat_age_s: 92
       by_state:
         OUT_OF_MEMORY: 3
         COMPLETED: 368
@@ -16560,6 +16985,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/transformation_fidelity
@@ -16605,7 +17033,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/transformation_fidelity
       registered: true
-      heartbeat_age_s: 45
+      heartbeat_age_s: 94
       by_state:
         CANCELLED: 146
         COMPLETED: 1827
@@ -16683,6 +17111,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/statistics
@@ -16728,7 +17159,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/statistics
       registered: true
-      heartbeat_age_s: 53
+      heartbeat_age_s: 102
       by_state:
         COMPLETED: 645
         FAILED: 21
@@ -16805,6 +17236,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/figure_fidelity
@@ -16850,7 +17284,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/figure_fidelity
       registered: true
-      heartbeat_age_s: 56
+      heartbeat_age_s: 104
       by_state:
         FAILED: 11
         COMPLETED: 89
@@ -16915,6 +17349,9 @@ components:
     mounted: true
     exists: true
   - project: Quick_Look
+    mounted: true
+    exists: false
+  - project: PRAD_2026
     mounted: true
     exists: false
   in_tree: true
@@ -17012,6 +17449,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: true
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/project_manager
@@ -17106,6 +17546,14 @@ components:
       evaluator_commits: *id128
       contract_versions: *id129
       at_current_commit: null
+    PRAD_2026:
+      subjects: 0
+      status_counts: *id130
+      status_counts_closed: *id131
+      last_evaluated: null
+      evaluator_commits: *id132
+      contract_versions: *id133
+      at_current_commit: null
 - name: Scientific Presenter Agent
   kind: presentation
   agent: presenter
@@ -17129,6 +17577,9 @@ components:
     mounted: true
     exists: true
   - project: Quick_Look
+    mounted: true
+    exists: false
+  - project: PRAD_2026
     mounted: true
     exists: false
   in_tree: true
@@ -17176,7 +17627,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/presenter
       registered: true
-      heartbeat_age_s: 57
+      heartbeat_age_s: 105
       by_state:
         COMPLETED: 62
         CANCELLED: 2
@@ -17189,21 +17640,13 @@ components:
   runs:
     Brudno_InVivoCART_2026:
       subjects: 0
-      status_counts: *id130
-      status_counts_closed: *id131
-      last_evaluated: null
-      evaluator_commits: *id132
-      contract_versions: *id133
-      at_current_commit: null
-    Hess_DH82_Neoantigen_2026:
-      subjects: 0
       status_counts: *id134
       status_counts_closed: *id135
       last_evaluated: null
       evaluator_commits: *id136
       contract_versions: *id137
       at_current_commit: null
-    Dotti_B7H3CART_2026:
+    Hess_DH82_Neoantigen_2026:
       subjects: 0
       status_counts: *id138
       status_counts_closed: *id139
@@ -17211,13 +17654,21 @@ components:
       evaluator_commits: *id140
       contract_versions: *id141
       at_current_commit: null
-    CDR3_Motif_Signatures:
+    Dotti_B7H3CART_2026:
       subjects: 0
       status_counts: *id142
       status_counts_closed: *id143
       last_evaluated: null
       evaluator_commits: *id144
       contract_versions: *id145
+      at_current_commit: null
+    CDR3_Motif_Signatures:
+      subjects: 0
+      status_counts: *id146
+      status_counts_closed: *id147
+      last_evaluated: null
+      evaluator_commits: *id148
+      contract_versions: *id149
       at_current_commit: null
 - name: RAFT Run Designer
   kind: workflow
@@ -17244,6 +17695,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: true
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/raft_run_designer
@@ -17396,7 +17850,7 @@ components:
   exists: true
   session:
     last_activity: 2026-10-27T18:39:48+0000
-    minutes_ago: 63680.5
+    minutes_ago: 70426.3
     live: false
     status: busy
     session: 6e55f2ab
@@ -17423,6 +17877,9 @@ components:
     mounted: true
     exists: true
   - project: Quick_Look
+    mounted: true
+    exists: false
+  - project: PRAD_2026
     mounted: true
     exists: false
   exists: true
@@ -17505,7 +17962,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/loki
       registered: true
-      heartbeat_age_s: 58
+      heartbeat_age_s: 106
       by_state:
         COMPLETED: 30
       failed_last_day: []
@@ -17590,7 +18047,7 @@ components:
       present: true
       path: /managed/agent_resources/jobs/spool/heimdall
       registered: true
-      heartbeat_age_s: 58
+      heartbeat_age_s: 107
       by_state:
         COMPLETED: 25
       failed_last_day: []
@@ -17795,6 +18252,9 @@ components:
   - project: Quick_Look
     mounted: true
     exists: false
+  - project: PRAD_2026
+    mounted: true
+    exists: false
   in_tree: true
   setup:
     path: /vast/som/bgvincentlab/users/dbortone/agent_work/meta/agent_def/communicator
@@ -17852,11 +18312,11 @@ components:
       own_repository: true
       holder: null
       folder: null
-      commit: b20e221de18b31aa4a587f759216937c35fcb87e
-      describe: jobs-v0.2.116
-      committed_at: '2026-12-10T18:53:43-05:00'
-      subject: 'The PRAD_2026 stand-up begins: the bind, the staged config script, and job system 0.2.116 (MQ183)'
-      uncommitted_changes: 3
+      commit: 7bd9c72191b81ed25035fcaa332361f1636cf8eb
+      describe: jobs-v0.2.116-1-g7bd9c72
+      committed_at: '2026-12-10T19:00:25-05:00'
+      subject: The generated state reads the running job system release 0.2.116
+      uncommitted_changes: 8
     workspace: /vast/som/bgvincentlab/users/dbortone/agent_work/meta
     files:
       README.md: true
@@ -17928,7 +18388,6 @@ components:
     - 2026-12-07_install_the_handoff_md_standing_instruction_in_the_story_wri.md
     - 2026-12-07_mirror_the_story_domain_s_handoff_files_into_the_user_s_drop.md
     - 2026-12-08_the_reader_slot_bill_has_slept_one_digest_and_its_roll_up_po.md
-    - 2026-12-10_build_the_prad_2026_project_lens_v1_9_4_on_p_rad.md
     - 2026-12-10_from_the_reader_bill_the_figure_audit_s_type_rules_still_nam.md
     outbox_open: []
     inbox_present: null
@@ -17943,7 +18402,7 @@ components:
 sessions:
 - setup: /raft_assistant_agent
   last_activity: 2026-10-27T18:39:48+0000
-  minutes_ago: 63680.6
+  minutes_ago: 70426.4
   live: false
   status: busy
   session: 6e55f2ab
@@ -18044,11 +18503,12 @@ findings:
   read NOT_RUN on the slide and reads PASS now'
 - 'project Brudno_InVivoCART_2026: deck car_figures_collaborators, built 2026-10-30T22:22:47Z, no longer says what the result
   says: C012 read NOT_RUN on the slide and reads PASS now'
-- 'project Brudno_InVivoCART_2026: 2 uncommitted change(s)'
+- 'project Brudno_InVivoCART_2026: 12 uncommitted change(s)'
 - 'project Brudno_InVivoCART_2026, its analysis agent: missing rules/PROJECT_RULES.md'
+- 'project Brudno_InVivoCART_2026, its analysis agent: 8 uncommitted change(s)'
 - 'project Brudno_InVivoCART_2026, its analysis agent: 5 open outbox item(s)'
-- 'project Brudno_InVivoCART_2026, its analysis agent: 1 job(s) failed in the last day, 1 cause(s): 20261210_191245_42_paper_panels
-  FAILED: Error: unexpected '','' in:'
+- 'project Brudno_InVivoCART_2026, its analysis agent: 1 job(s) failed in the last day, 1 cause(s): 20261215_155507_21c_adhesion_mechano.R
+  FAILED: Error in .check_panels(id, panel_ids, legend) :'
 - 'project Brudno_InVivoCART_2026, its communicator agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its figure_fidelity agent: missing rules/PROJECT_RULES.md'
 - 'project Brudno_InVivoCART_2026, its gamer agent: missing THIS_AGENTS_RULES.md'
@@ -18058,6 +18518,7 @@ findings:
 - 'project Brudno_InVivoCART_2026, its presenter agent: 1 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its presenter agent: 1 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project Brudno_InVivoCART_2026, its project_manager agent: 2 uncommitted change(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 2 open inbox item(s)'
 - 'project Brudno_InVivoCART_2026, its project_manager agent: 12 open outbox item(s)'
 - 'project Brudno_InVivoCART_2026, its rationale agent: missing rules/PROJECT_RULES.md'
@@ -18193,6 +18654,12 @@ findings:
 - 'project Quick_Look: skills linked not selected: reader-clone, session-checkouts, session-digest'
 - 'project Quick_Look, its analysis agent: missing rules/PROJECT_RULES.md'
 - 'project Quick_Look, its analysis agent: 1 open outbox item(s)'
+- 'project PRAD_2026: lock pins no jobs'
+- 'project PRAD_2026: skills linked not selected: reader-clone, session-checkouts, session-digest'
+- 'project PRAD_2026, its analysis agent: missing rules/PROJECT_RULES.md'
+- 'project PRAD_2026, its project_manager agent: missing rules/PROJECT_RULES.md'
+- 'project PRAD_2026, its project_manager agent: 1 open inbox item(s)'
+- 'project PRAD_2026, its raft_run_designer agent: missing rules/PROJECT_RULES.md'
 - 'Rationale Audit: results in Brudno_InVivoCART_2026 come from commit(s) 29ee85f, bf16052, not HEAD'
 - 'Rationale Audit: results in Binder_Selection_Model come from commit(s) f28f1a4, not HEAD'
 - 'Rationale Audit: results in Hess_DH82_Neoantigen_2026 come from commit(s) 48a47b5, 880c419, not HEAD'
@@ -18224,6 +18691,6 @@ findings:
 - 'Resource Audit: 1 open outbox item(s)'
 - 'binfotron Maintainer Agent: 3 uncommitted change(s)'
 - 'binfotron Maintainer Agent: 1 open outbox item(s)'
-- 'Project Meta-Agent: 3 uncommitted change(s)'
-- 'Project Meta-Agent: 10 open inbox item(s)'
+- 'Project Meta-Agent: 8 uncommitted change(s)'
+- 'Project Meta-Agent: 9 open inbox item(s)'
 ready: []
