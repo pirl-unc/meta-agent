@@ -8,6 +8,10 @@ A change held back from a release goes under `## Unreleased` as a bolded item na
 
 Nothing held.
 
+## 0.2.117
+
+2026-12-15. One file changed since 0.2.116: `mirror.yaml` gains the PRAD_2026 project's repository, built today (`MQ183`), so the broker mirrors it; a repository not listed is not mirrored and nothing reports the omission.
+
 ## 0.2.116
 
 The PRAD_2026 project's agents can run unattended once the project is built: `prad-pm`, `prad-raft` and `prad-analyst` resolve through `prad` the moment its `agent_registry.yaml` exists (the user asked for the project on 2026-12-10, `MQ183`). No tracked file of the job system changed: the release carries the machine's own lists.
