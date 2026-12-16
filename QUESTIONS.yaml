@@ -2888,3 +2888,26 @@ questions:
     is raised and released on the machine that releases images (`META-V11`), the Mac
     builds its own Docker image from the same layer, and the story domain's own records
     hold what the writer may read and write.
+
+- id: MQ141
+  question: Which harness runs the analysis domain's Communicator?
+  state: decided
+  decision: >-
+    The Codex CLI, as the story domain's writer runs. The mechanics are
+    `docs/running_an_agent_under_codex.md`, written from that launcher, and the harness
+    question (`MQ140`) already settles that an agent may be run by it and what holds the
+    write boundary when it is. What the machine running it does for itself is the three
+    things that page names last: the image there has to carry the CLI, which is released
+    on that machine; the job system's starter has to assemble the rule layers before the
+    run and map the file the run's last message is written to; and the sandbox under
+    Apptainer has to be tested, because the flag the Mac's runs pass undoes a Docker
+    profile that Apptainer never applies. Where that sandbox will not start, running with
+    the binds alone as the boundary is the user's decision and not a default.
+  decided_by: the user
+  date: '2026-12-16'
+  note: >-
+    What prompted it: the user asked for the Communicator to be run through Codex and for
+    the machine that runs it to be told how this was set up rather than working it out
+    again. What it does not change: the Communicator's folder, its binds and their modes,
+    its rule layers and its channels are what they were, and the checks its type folder
+    carries are what hold a session where the deny hook is not read.

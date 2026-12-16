@@ -24,6 +24,7 @@ Each of these is a decision no agent takes alone (`GEN-Q04`) or a change to prop
 
 * **That it is an agent**, against the test above.
 * **Its question.** Every type file opens with the one question that agent answers, and the question is what later tells whether a session did its job. Write it before the rules, not after.
+* **Which harness runs it.** Claude Code unless there is a reason, and the Codex CLI where the work wants the other account's models: what that changes, from the rules a session reads to what holds it inside the container, is `running_an_agent_under_codex.md` beside this page, and it is the user's decision (`MQ140`).
 * **Which image it runs.** An existing one costs nothing: `agent_base` has no R and no data, `agent_r` has R with the shared library. A new image is a definition, a release and a rebuild, and the build is the user's to run (`META-S01`).
 * **What it may read and what it may write**, which becomes the registry row. Widening a filesystem boundary or raw-data permission is the user's (`META-X01`).
 * **Whether it audits anything another agent produces.** An audit boundary is why independence is protected, and weakening it is the user's.
