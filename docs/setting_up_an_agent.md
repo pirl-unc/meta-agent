@@ -1,6 +1,6 @@
 # Setting up a new agent
 
-For the Meta-Agent session that has to stand one up inside a domain that already exists. Standing up a whole domain is `setting_up_a_domain.md` beside this page, whose sections on registering a component and on creating each new agent folder's channels and hooks are the same work this page states in full. Every mechanism named here is in force today and was read from the files when this page was written (2026-11-10); the page that owns each fact is named so that this one can be checked rather than believed.
+For the Meta-Agent session that has to stand one up inside a domain that already exists. Standing up a whole domain is `setting_up_a_domain.md` beside this page, whose sections on registering a component and on creating each new agent folder's channels and hooks are the same work this page states in full. Every mechanism named here is read from the files it describes, and the page that owns each fact is named, so this one can be checked rather than believed.
 
 ## Before anything: is it an agent at all
 
@@ -24,7 +24,7 @@ Each of these is a decision no agent takes alone (`GEN-Q04`) or a change to prop
 
 * **That it is an agent**, against the test above.
 * **Its question.** Every type file opens with the one question that agent answers, and the question is what later tells whether a session did its job. Write it before the rules, not after.
-* **Which harness runs it.** Claude Code unless there is a reason, and the Codex CLI where the work wants the other account's models: what that changes, from the rules a session reads to what holds it inside the container, is `running_an_agent_under_codex.md` beside this page, and it is the user's decision (`MQ140`).
+* **Which harness runs it.** Claude Code unless there is a reason, and the Codex CLI where the work wants the other account's models: what that changes, from the rules a session reads to what holds it inside the container, is `running_an_agent_under_codex.md` beside this page, and it is the user's decision (`MQ186`).
 * **Which image it runs.** An existing one costs nothing: `agent_base` has no R and no data, `agent_r` has R with the shared library. A new image is a definition, a release and a rebuild, and the build is the user's to run (`META-S01`).
 * **What it may read and what it may write**, which becomes the registry row. Widening a filesystem boundary or raw-data permission is the user's (`META-X01`).
 * **Whether it audits anything another agent produces.** An audit boundary is why independence is protected, and weakening it is the user's.
@@ -38,6 +38,8 @@ Each of these is a decision no agent takes alone (`GEN-Q04`) or a change to prop
 `<domain>_agent_def/<type>/` for a type the domain defines, or `meta/agent_def/<type>/` for one every domain uses, with `rules/AGENT_TYPE_RULES.md` in it. That file states the agent's question, its boundaries, its interfaces and the decisions the user has made, and nothing else: it does not restate the contract, describe the code's API, record state, or repeat a check a hook or a validator already makes (`META-R01` to `META-R04`). Every requirement is one line with a stable id (`IFM-D06`, `IFM-I01`), and the `instruction-file-maintenance` skill governs the file from its first version.
 
 Write no claim into it that the agent's code has not demonstrated in the image it will run in (`META-M12`).
+
+Where the agent's work is mostly writing code, which is the analysis agent and a web application agent of either half, two requirements the user has already decided go into that file: the code is the shortest that does the work and stays readable, so that ten lines are not written as a hundred, and the independent pieces of a step run in parallel across the cores its job holds rather than one at a time, with the worker count read from the job's allocation and never from the node's core count (`MQ150`, `MQ151`). An agent that writes code only as part of another question is not held to them.
 
 ### 2. The folder the agent works in
 
@@ -60,7 +62,9 @@ In the project's `meta_data/agent_registry.yaml`, or in `meta/agent_registry.yam
 
 ### 4. The channels
 
-`python3 tools/inbox.py <workspace> --install` creates `comms/inbox/done/`, `comms/outbox/resolved/` and `comms/clones/`, writes the `SessionStart` hook that prints the inbox, and links the four skills every agent gets. Pass `--no-outbox` only for the Meta-Agent's own workspace, which has no reader above it.
+`python3 tools/inbox.py <workspace> --install` creates `comms/inbox/done/`, `comms/outbox/resolved/` and `comms/clones/`, and writes the `SessionStart` hook that prints the inbox. Pass `--no-outbox` only for the Meta-Agent's own workspace, which has no reader above it.
+
+It adds the four skills every agent gets only to a folder whose `.claude/skills/` already holds one link into the collection, because that link is how it finds the collection's root. A folder made from nothing has none, so it reports that it linked no skill and the links are made from the agent of the same type in another project, each one a symlink to `/skills/core/<name>` or `/skills/<collection>/<name>`: a container path, resolved inside that agent's own container. An agent whose skills are not linked loads none of them, and a `CLAUDE.md` line importing one reaches nothing.
 
 ### 5. The hooks and the skill links
 

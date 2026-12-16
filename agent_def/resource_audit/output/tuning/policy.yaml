@@ -25,8 +25,9 @@ heartbeat_stale_seconds: 120  # jobs.py warns when the broker's heartbeat is old
 # The backfill cost was measured rather than assumed: over 3,002 jobs with both a
 # submit and a start in broker.log, the median wait from submit to start is 83
 # seconds and the 90th percentile under ten minutes, so a longer limit does not
-# delay this cluster's work. Against that, 11 batch jobs have been killed for time,
-# each cancelling the jobs that depended on it. The remaining cost of a long limit
+# delay this cluster's work. Against that, 8 batch jobs have been killed for time
+# and 3 more cancelled behind two of those (broker.log holds 11 lines
+# of the two together). The remaining cost of a long limit
 # is a hung job holding its node until the limit, which is why agent_session stays
 # at eight hours: a session is the kind that hangs, and today one sat on a prompt
 # nobody could answer.

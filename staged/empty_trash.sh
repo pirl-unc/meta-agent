@@ -3,7 +3,7 @@
 #
 # ON A LOGIN NODE, on the host and not in an agent session:
 #
-#     bash /proj/bgvincentlab/users/dbortone/agent_work/meta/staged/empty_trash.sh
+#     bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/staged/empty_trash.sh
 #     bash .../empty_trash.sh --dry-run     # list what would go, remove nothing
 #
 # Why this is the user's to run. Every agent image carries a deny hook that refuses a
@@ -20,7 +20,8 @@
 set -euo pipefail
 # The tree this empties. Overridable only so the self-test beside it can run against a
 # fixture; a person running this names nothing.
-ROOT="${TREE_ROOT:-/proj/bgvincentlab/users/dbortone/agent_work}"
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT="${TREE_ROOT:-$(cd "$HERE/../.." && pwd)}"
 dry=0
 [[ "${1:-}" == "--dry-run" ]] && dry=1
 

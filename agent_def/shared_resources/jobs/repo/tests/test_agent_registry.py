@@ -150,6 +150,25 @@ def main():
                "the broker's script binds every row it was planned with")
         expect(f"AGENT_WORKDIR=/project/worker" in script, "and tells the guard where the agent works")
 
+    # A file bound read-write is named to the guard, and no folder or sentinel is
+    # forced over it: the guard before this refused every start the moment a
+    # registry bound one, which the project handoff.md's bind did first.
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td))
+        sys.path.insert(0, str(Path(reg_mod.__file__).parent))
+        import broker
+        handoff = Path(td) / "handoff.md"
+        handoff.write_text("x")
+        plan = reg.plan("p-worker", session=True)
+        plan.binds = plan.binds + [(str(handoff), "/project/handoff.md", "rw")]
+        plan.prepare = plan.prepare + [(str(handoff), "sentinel")]
+        script = broker.render_container(plan, {"kind": "agent_session"}, Path(td) / "jobdir3", True)
+        script = "\n".join(script) if isinstance(script, list) else str(script)
+        expect("AGENT_WRITABLE_FILES=/project/handoff.md" in script,
+               "a file bound read-write is named to the guard")
+        expect(f"[ -f {handoff} ] ||" in script,
+               "and the prepare step leaves an existing file alone")
+
     # The host commits what each agent wrote in its own folder, and nothing of another's.
     with tempfile.TemporaryDirectory() as td:
         reg_mod, reg, jobs, projl, root, res = build(Path(td))
@@ -188,6 +207,29 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         expect(refused(lambda: build(Path(td), bad), "no machine fills"),
                "a row naming something no machine fills is refused")
+
+    # A row marked optional: the registry every machine reads holds a folder one machine
+    # has and another does not, so the row is taken and left out of the plan where its
+    # source is missing, rather than refusing the whole registry and stopping every
+    # agent's submissions.
+    opt = yaml.safe_load(yaml.safe_dump(REGISTRY))
+    opt["agents"][0]["binds"].append(
+        {"at": "/startup", "from": "{root}/not_on_this_machine", "mode": "rw", "optional": True})
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), opt)
+        plan = reg.plan("p-worker", session=True)
+        expect(not any(dst == "/startup" for _s, dst, _m in plan.binds),
+               "an agent bind marked optional whose source is not there is left out of the plan")
+        expect(any(dst == "/project" for _s, dst, _m in plan.binds),
+               "every other row of that agent still stands")
+    there = yaml.safe_load(yaml.safe_dump(REGISTRY))
+    there["agents"][0]["binds"].append(
+        {"at": "/startup", "from": "{project}", "mode": "rw", "optional": True})
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), there)
+        plan = reg.plan("p-worker", session=True)
+        expect(any(dst == "/startup" for _s, dst, _m in plan.binds),
+               "an optional row whose source is there is bound like any other")
 
     nohome = yaml.safe_load(yaml.safe_dump(REGISTRY))
     nohome["agents"][1]["binds"] = [b for b in nohome["agents"][1]["binds"] if b["at"] != "/claude_home"]
@@ -329,6 +371,48 @@ def main():
             os.environ.pop("JOBS_OWN_PROJECT", None)
             reg_mod.OWN_PROJECT = pathlib_Path("/project")
             moved.rename(projl)
+
+    # A project's further input, by the name config.yaml gives it, and a folder beside
+    # agent_work written {root}/../name: both filled the way the launcher fills them.
+    import copy
+    named = copy.deepcopy(REGISTRY)
+    named["agents"][0]["binds"] += [{"at": "{prior}", "from": "{prior}", "mode": "ro"},
+                                    {"at": "/sibling", "from": "{root}/../sibling", "mode": "ro"}]
+    def with_input(site):
+        site["layout_projects"]["P"]["inputs"] = {"prior": "/lab/prior_data"}
+    with tempfile.TemporaryDirectory() as td:
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), registry=named, site_edit=with_input)
+        binds = reg.plan("p-worker", session=True).binds
+        expect(("/lab/prior_data", "/lab/prior_data", "ro") in binds,
+               "a row may name a project's input by its name, and binds it at its own path")
+        expect((str(root.parent / "sibling"), "/sibling", "ro") in binds,
+               "a {root}/../ row is filled and normalized to the folder beside agent_work")
+    # The tool store bound at its own path: the job is told where it is, as AGENT_TOOLS.
+    stored = copy.deepcopy(REGISTRY)
+    stored["agents"][0]["binds"].append({"at": "{root}/system/tools", "from": "{root}/system/tools", "mode": "ro"})
+    with tempfile.TemporaryDirectory() as td:
+        def with_store(site):
+            site["paths"]["tools"] = str(Path(td) / "agent_work" / "system" / "tools")
+        reg_mod, reg, jobs, projl, root, res = build(Path(td), registry=stored, site_edit=with_store)
+        (root / "system" / "tools").mkdir(parents=True, exist_ok=True)
+        plan = reg.plan("p-worker", session=False)
+        expect(plan.tools == f"{root}/system/tools", "a plan that binds the tool store carries its path")
+        import broker
+        script = broker.render_container(plan, {"kind": "default", "argv": ["true"]}, Path(td) / "jobdir3", False)
+        script = "\n".join(script) if isinstance(script, list) else str(script)
+        expect(f"AGENT_TOOLS={root}/system/tools" in script, "and the job's container is given it as AGENT_TOOLS")
+        expect(reg.plan("p-check", session=True).tools is None and "AGENT_TOOLS" not in "\n".join(
+            broker.render_container(reg.plan("p-check", session=True), {"kind": "agent_session"}, Path(td) / "jobdir4", True)),
+               "an agent that does not bind the store is given no AGENT_TOOLS")
+
+    unnamed = copy.deepcopy(REGISTRY)
+    unnamed["agents"][0]["binds"].append({"at": "/x", "from": "{not_an_input}", "mode": "ro"})
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            build(Path(td), registry=unnamed)
+            expect(False, "a row naming an input its project does not have is refused")
+        except Exception as e:
+            expect("no machine fills" in str(e), "a row naming an input its project does not have is refused")
 
     print(f"\n{failed} expectation(s) failed")
     sys.exit(1 if failed else 0)

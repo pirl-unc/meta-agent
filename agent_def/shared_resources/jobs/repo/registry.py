@@ -29,6 +29,8 @@ from pathlib import Path
 import yaml
 
 CODE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(CODE_DIR))
+from sitefile import read_site  # noqa: E402  site.yaml's {root}, filled from system/config.yaml
 RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 VERSION = re.compile(r"^v\d+\.\d+\.\d+$")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -36,6 +38,11 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 KINDS = {"default", "r_step", "audit_subject", "rerun", "agent_session"}
 ROLE_KEYS = {"image", "kinds", "copies", "threads", "rerun", "binds", "layout", "workdir", "description"}
 BIND_KEYS = {"src", "dst", "mode", "prepare", "optional", "each", "copy_only"}
+# What a row of an agent's own registry may say. `optional` leaves the row out when its
+# source is not there, which is what the launcher does with it: a folder outside this
+# tree that one machine has and another does not, bound by a registry every machine
+# reads.
+REGISTRY_BIND_KEYS = {"at", "from", "mode", "jobs", "optional"}
 SITE_AGENT_KEYS = {"role", "setup", "layout_setup", "project", "image_version", "lists",
                    "needs_project", "interactive_cpus", "home"}
 SYMBOLS = {"setup", "agent", "agent_folder", "project", "data", "contract", "skills", "jobs",
@@ -374,6 +381,7 @@ class Plan:
     context: dict = field(default_factory=dict)
     workdir: str = WORKSPACE_WORKDIR               # where the agent works, and what its guard checks
     data_link: str = DATA_LINK[False]              # where the data link goes inside the rerun clone
+    tools: str = None                              # the tool store's host path, where it is bound
 
 
 class Registry:
@@ -385,7 +393,9 @@ class Registry:
         self.doc = _read(self.code_dir / "agents.yaml")
         validate_roles(self.doc)
         self.roles = self.doc["roles"]
-        self.site = _read(self.code_dir / "site.yaml")
+        if not (self.code_dir / "site.yaml").exists():
+            _fail(f"{self.code_dir / 'site.yaml'} does not exist")
+        self.site = read_site(self.code_dir / "site.yaml")
         validate_site(self.site, self.roles)
         self.paths = self.site["paths"]
         self.agents = self.site["agents"]
@@ -451,10 +461,11 @@ class Registry:
                 if e["workdir"] not in ats:
                     _fail(f"{what} works at {e['workdir']}, which it does not bind")
                 for b in e["binds"]:
-                    if set(b) - {"at", "from", "mode", "jobs"} or b.get("mode") not in ("ro", "rw"):
-                        _fail(f"{what}: bind {b} is not at, from, mode ro|rw and jobs")
+                    if set(b) - REGISTRY_BIND_KEYS or b.get("mode") not in ("ro", "rw"):
+                        _fail(f"{what}: bind {b} is not at, from, mode ro|rw, jobs and optional")
                     for field in (b["at"], b["from"]):
-                        unknown = set(FIELD.findall(str(field))) - REGISTRY_NAMES
+                        unknown = (set(FIELD.findall(str(field))) - REGISTRY_NAMES
+                                   - set((self.layout_projects.get(pname) or {}).get("inputs") or {}))
                         if unknown:
                             _fail(f"{what}: bind {b} names {sorted(unknown)}, which no machine fills")
                 self._add_registry_agent(key, e, pname, f"{p['path']}/{e['name']}", kinds, ats, root,
@@ -523,8 +534,8 @@ class Registry:
             if "/claude_home" not in ats:
                 _fail(f"{what} binds no /claude_home")
             for b in e["binds"]:
-                if set(b) - {"at", "from", "mode", "jobs"} or b.get("mode") not in ("ro", "rw"):
-                    _fail(f"{what}: bind {b} is not at, from, mode ro|rw and jobs")
+                if set(b) - REGISTRY_BIND_KEYS or b.get("mode") not in ("ro", "rw"):
+                    _fail(f"{what}: bind {b} is not at, from, mode ro|rw, jobs and optional")
                 for field in (b["at"], b["from"]):
                     unknown = set(FIELD.findall(str(field))) - REGISTRY_NAMES
                     if unknown:
@@ -607,8 +618,14 @@ class Registry:
                   f"version is in {self.paths.get('contracts') or 'site.yaml paths.contracts'}")
         newest = self.newest_contract()
         if not newest:
-            _fail(f"{self.lock_file(project)} pins no contract and site.yaml names no "
-                  "paths.contracts, so the contract release to bind cannot be found")
+            named = str(self.paths.get("contracts") or "")
+            if not named:
+                _fail(f"{self.lock_file(project)} pins no contract and site.yaml names no "
+                      "paths.contracts, so the contract release to bind cannot be found")
+            _fail(f"{self.lock_file(project)} pins no contract, and no release is readable in "
+                  f"{named}, which site.yaml's paths.contracts names"
+                  + ("" if Path(named).is_dir() else
+                     ": that folder is a host path, which this process cannot read"))
         return newest
 
     def _registry_fill(self, name, text, run=None):
@@ -624,15 +641,30 @@ class Registry:
                  "homes": f"{runs}/{run}/homes" if run else (self.paths.get("layout_homes") or f"{root}/system/homes"),
                  "runs": runs, "run": f"{runs}/{run}" if run else None, "run_id": run,
                  "spool": f"{self.jobs_dir}/spool",
-                 "contract": self._contract_dir(self._registry_lock_project(name, run), cv),
                  "lock_copy": LOCK_VAR, "empty": EMPTY_VAR, "data": p.get("data"),
                  "references": self.paths.get("references")}
+        # A project's further inputs, by the names config.yaml gives them under the
+        # project, which the launcher fills the same way (MQ173).
+        for k, v in (p.get("inputs") or {}).items():
+            names.setdefault(k, v)
+        # The contract release is resolved only for a row that names it. It is the one
+        # name here that is read off the filesystem, and the folder the releases sit in
+        # is a host path no agent's container binds, so resolving it for every row
+        # refused a manager asking for one of its own agents' sessions from inside its
+        # container: the row being filled was /claude_home (the Hess manager,
+        # 2026-11-12). The plan built for an agent that is not in a project registry
+        # resolves it the same way, when a bind or the image needs it.
         def one(m):
-            v = names.get(m.group(1))
+            key = m.group(1)
+            if key == "contract" and key not in names:
+                names[key] = self._contract_dir(self._registry_lock_project(name, run), cv)
+            v = names.get(key)
             if not v:
-                _fail(f"{name}: nothing on this machine fills {{{m.group(1)}}} in {text}")
+                _fail(f"{name}: nothing on this machine fills {{{key}}} in {text}")
             return str(v)
-        return FIELD.sub(one, str(text))
+        filled = FIELD.sub(one, str(text))
+        # A folder beside agent_work is written {root}/../name, so it binds at its own path.
+        return os.path.normpath(filled) if filled.startswith("/") and "/.." in filled else filled
 
     def _registry_row(self, name, at, run=None):
         if at == "/rerun" and run:
@@ -992,6 +1024,15 @@ class Registry:
 
     # -- the plan --------------------------------------------------------------------
     def plan(self, name, session, project_key=None, home_key=None, rerun_key=None, job_home=None):
+        plan = self._plan(name, session, project_key, home_key, rerun_key, job_home)
+        # Where the tool store is, for a lock that names a tool by its version alone
+        # (versioning.md): the broker passes it into the container as AGENT_TOOLS.
+        store = self.paths.get("tools")
+        if store and any(src == store for src, _, _ in plan.binds):
+            plan.tools = store
+        return plan
+
+    def _plan(self, name, session, project_key=None, home_key=None, rerun_key=None, job_home=None):
         a, role = self.agent(name), self.role(name)
         if a.get("registry"):
             return self._registry_plan(name, session, project_key, home_key, rerun_key, job_home)
@@ -1141,6 +1182,11 @@ def _registry_plan_impl(self, name, session, project_key, home_key, rerun_key, j
         src, dst = self._registry_fill(name, b["from"], run), self._registry_fill(name, b["at"], run)
         if run and dst == "/rerun":
             src = f"{self._run_dir(run)}/rerun"
+        # A row marked optional is left out when its source is not there, rather than
+        # stopping the plan, which is what the launcher does with the same row. Apptainer
+        # refuses a missing source with no row name, so the agent would start nowhere.
+        if b.get("optional") and src not in (EMPTY_VAR, LOCK_VAR) and not os.path.exists(src):
+            continue
         if dst == "/claude_home":
             src = src if session else (job_home or "${JOB_HOME}")
             plan.claude_home = src
@@ -1214,7 +1260,7 @@ def tuning_dir(code_dir, jobs_dir=None):
 def site_doc(code_dir):
     """site.yaml beside this copy of the code, or nothing when there is none (a test)."""
     p = Path(code_dir) / "site.yaml"
-    return (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
+    return read_site(p) if p.exists() else {}
 
 
 def default_jobs_dir(code_dir):

@@ -15,7 +15,9 @@ beside it, because an SVG cannot be opened where the report is read.
            (RES-U05). Rows are counted as written: a session listed under two agent
            names counts twice.
 
-Spools named in --skip are left out (the frozen older layout's agents).
+Spools named in --skip are left out (the frozen older layout's agents). A resource with
+fewer than MIN_MARKS marks in the window gets a line saying so in place of its chart
+(RES-U08), and the same holds for skill rows.
 
   python3 tools/caps.py --since 2026-10-17 --until 2026-10-31 --out /resource_audit/output/tuning/reports --skip NAME ...
 """
@@ -32,6 +34,9 @@ from tune import mem_mb, time_s, cpu_use, at_ceiling
 from redone import load_jobs
 
 from chart_pictures import write_pictures
+
+MIN_MARKS = 2
+RUN_FIELDS = ["agent", "job", "name", "kind", "state", "mem_req_gb", "rss_gb", "ceiling", "cpus", "cpu_used", "elapsed_h", "limit_h"]
 
 
 def main():
@@ -96,18 +101,29 @@ def main():
         n[r["skill"]] += 1
         sess.setdefault(r["skill"], set()).add((r["agent"], r["session"]))
         sized[r["skill"]] = sized.get(r["skill"], False) or bool(r.get("chars"))
-    first, last = min(r["at"] for r in sk), max(r["at"] for r in sk)
+    first, last = min((r["at"] for r in sk), default=""), max((r["at"] for r in sk), default="")
     print(f"\n## Skill loads: {len(sk)} rows, {first} to {last}, {sum(chars.values()):,} characters\n")
     print("| skill | loads | sessions (agent, session pairs) | characters |\n|---|---:|---:|---:|")
     for k in sorted(n, key=lambda k: (-chars[k], -n[k])):
         print(f"| {k} | {n[k]} | {len(sess[k])} | {chars[k]:,}{'' if sized[k] else ' (size not in the rows)'} |")
 
     out = Path(a.out)
-    svgs = [out / f"{until}_caps_{p}.svg" for p in ("memory", "cpu", "time", "skills")]
+    marks = {"memory": sum(x["rss_gb"] != "" and x["mem_req_gb"] != "" for x in done),
+             "cpu": sum(x["cpu_used"] != "" and x["cpus"] != "" for x in done),
+             "time": sum(x["limit_h"] != "" for x in rows),
+             "skills": sum(sized.values())}
+    # An empty path tells the R script to leave that chart out (RES-U08)
+    svgs = {p: out / f"{until}_caps_{p}.svg" if m >= MIN_MARKS else "" for p, m in marks.items()}
+    for p, m in marks.items():
+        if m < MIN_MARKS:
+            print(f"too few records for the {p} chart: {m} mark(s), {span}; none drawn")
+    drawn = [Path(v) for v in svgs.values() if v]
+    if not drawn:
+        return
     with tempfile.TemporaryDirectory() as tmp:
         f1, f2 = Path(tmp) / "runs.csv", Path(tmp) / "skills.csv"
         with f1.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w = csv.DictWriter(f, fieldnames=RUN_FIELDS)
             w.writeheader()
             w.writerows(rows)
         with f2.open("w", newline="") as f:
@@ -117,8 +133,8 @@ def main():
                 w.writerow([k, chars[k], n[k], sized[k]])
         skill_span = f"{first[:10]} to {last[:10]}"
         subprocess.run(["Rscript", str(Path(__file__).with_name("caps_charts.R")), str(f1), str(f2),
-                        *map(str, svgs), span, skill_span], check=True)
-    for s, p in zip(svgs, write_pictures(svgs)):
+                        *map(str, svgs.values()), span, skill_span], check=True)
+    for s, p in zip(drawn, write_pictures(drawn)):
         print(f"wrote {s}\nwrote {p}")
 
 

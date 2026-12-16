@@ -46,6 +46,8 @@ import re
 import sys
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import project_paths  # noqa: E402
@@ -277,7 +279,7 @@ def main():
         print(f"{records.name}: {len(own)} problem(s)" if own
               else f"{records.name}: well formed")
 
-    doc = yaml.safe_load(pathlib.Path(args.projects).read_text()) or {}
+    doc = read_yaml(args.projects)
     total, checked = len(own), 0
     for project in doc.get("projects") or []:
         faults, did = check_project(project["name"], project["mount"])

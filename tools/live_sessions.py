@@ -18,6 +18,8 @@ import time
 from pathlib import Path
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 COMPONENTS = Path(__file__).resolve().parents[1] / "docs" / "components.yaml"
 PROJECTS = Path(__file__).resolve().parents[1] / "docs" / "projects.yaml"
@@ -39,7 +41,7 @@ def find_homes(root, components=COMPONENTS, projects=PROJECTS):
     """
     out = [(setup, setup / "claude_home") for setup in find_setups(root, components)]
     try:
-        doc = yaml.safe_load(Path(projects).read_text()) or {}
+        doc = read_yaml(projects)
     except (OSError, ValueError, yaml.YAMLError):
         doc = {}
     for directory in doc.get("layout_homes") or []:

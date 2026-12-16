@@ -3,8 +3,8 @@
 # chain it already holds. Name the repository as the first argument.
 #
 # Run on the host:
-#   bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/repair_mirror.sh skills
-#   bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/repair_mirror.sh contracts
+#   bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/repair_mirror.sh skills
+#   bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/repair_mirror.sh contracts
 #
 # Why this exists. The broker's mirror pass fetches with no `+` in its refspec,
 # so a rewritten history is rejected and logged rather than mirrored over
@@ -32,7 +32,8 @@
 # prints what it is about to do and the script stops on the first failure.
 set -euo pipefail
 
-TREE=/proj/bgvincentlab/users/dbortone/agent_work
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+TREE=$(cd "$HERE/../.." && pwd)
 JOBS=$TREE/meta/agent_def/shared_resources/jobs
 WHICH="${1:-}"
 # The fold of the nested repositories left three kinds of repository and no others:

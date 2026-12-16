@@ -82,8 +82,8 @@ def main() -> int:
     # The list the released file actually carries, since a typo in it is silent.
     entries = broker.periodic_list()
     expect([e["name"] for e in entries] == ["digest_check", "revisits", "context_load",
-                                            "instruction_set"],
-           f"periodic.yaml carries the four passes: {[e.get('name') for e in entries]}")
+                                            "instruction_set", "handoff_export"],
+           f"periodic.yaml carries the five passes: {[e.get('name') for e in entries]}")
     weekly = [e for e in entries if e.get("every_seconds") == 604800]
     expect([e["name"] for e in weekly] == ["context_load", "instruction_set"],
            f"the two weekly measurements are the context load and the instruction set: "

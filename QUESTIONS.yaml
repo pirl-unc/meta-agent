@@ -2811,6 +2811,1098 @@ questions:
     decided where a domain's decisions live.
 
 - id: MQ138
+  question: >-
+    Is each project's .gitignore bound read-write to the Meta-Agent, the way its
+    PROJECT_RULES.md is?
+  state: ask_after
+  ask_after: >-
+    the next time a project's tracking rules have to change, and the change waits on the
+    user because no session can make it
+  note: >-
+    A project's .gitignore sits at the root of the project folder, which is read-only to
+    every agent of the project and to this agent, whose only writable paths in a project
+    are meta_data/, PROJECT_RULES.md and each manager's inbox. On 2026-11-10 the item
+    asking each project to track its agents' digests and roll-ups came back from the
+    Binder Selection Model's manager for that reason, and none of the four projects could
+    have done it. The two lines go in by a host script written for the user to run
+    (tools/add_digest_lines_to_project_ignores.py), which as of 2026-11-10 has not been
+    run: no project's .gitignore holds them yet. What is open is whether the next such
+    change costs the user a command again. Binding one more
+    file read-write is a change to a filesystem boundary (META-X01), so it is the user's.
+
+- id: MQ139
+  question: >-
+    Does the Binder Selection Model's analysis agent get a read-only bind on the user's
+    Oberath_2025 folder, and does the bind reach that agent alone or every agent of the
+    project?
+  state: decided
+  decision: >-
+    Yes, read-only, to the project manager and the analysis agent, through the project's
+    own named inputs rather than a path written into the registry. The folder is named
+    `oberath` under the project in this machine's `system/config.yaml` and in the job
+    system's `site.yaml`, and each of the two agents carries one bind row written with
+    that name, so the registry still shows every path an agent of the project can reach
+    and the project travels to a machine that fills the name differently. Both rows are
+    optional: the folder is on scratch, so when it is purged the row is left out with a
+    line saying which folder went, and every session still starts. Nothing there is
+    evidence until a retrieval step writes a file into the project's dataset folder with
+    its source, its date and its checksum, which is a separate request.
+  decided_by: the user
+  date: '2026-11-10'
+  note: >-
+    On 2026-11-10 the Binder Selection Model's manager asked for a read-only bind on
+    /work/users/d/b/dbortone/Oberath_2025, the user's own supervised binder-ranking model
+    from 2026-09, reporting that the user had asked for it. No agent of any project binds
+    that path today and nothing under /work is bound anywhere, so the folder is
+    unreachable from every container. Binding a new host path is a change to a filesystem
+    boundary (META-X01), so it is the user's. Three things the answer turns on. The folder
+    sits under /work, which is scratch on longleaf rather than lab storage, so a bind to
+    it breaks when the filesystem is purged and the material goes with it. The job
+    system binds a project's named inputs read-only to every agent of that project, which
+    is how the Hess project's two earlier-project inputs reach it, so the unattended route
+    has no way to give the bind to the analysis agent alone; the manager asked for the
+    analysis agent only and declined one for itself (PM-B04). The terminal launcher fills
+    no name from a project's inputs at all, which the Hess project's registry already
+    records as a gap, so that launcher needs the names before any registry row can use
+    one. Nothing waits on the answer: the manager says no step of the project is declared
+    against that material and the eight modelling steps it would bear on are unwritten.
+    Two things the work turned up. The terminal launcher filled no name from a project's
+    inputs at all, which the Hess project's registry had already recorded as a gap by
+    writing its two earlier-project folders as literal host paths; it now fills every one
+    of them and refuses a name that is already its own. And the job system plans no
+    unattended session of a project manager in the one-folder-per-agent layout, because
+    its `agents.yaml` gives that role no layout bind list, so such a manager runs only in
+    a terminal.
+
+- id: MQ140
+  question: Where does each project's cheatsheet live, and which agent keeps it?
+  state: decided
+  decision: >-
+    In the project manager's own output folder, `project_manager/output/cheatsheet/`,
+    beside the schedule chart the user already opens there, with the PDF always called
+    `PROJECT_CHEATSHEET.pdf`. No bind row is added to any project: the manager already
+    writes that folder, so every project can have a cheatsheet with no permission
+    change. The project manager keeps it. The two Markdown sources are outside Git
+    until the user adds an exception to each project's root ignore file, which no agent
+    can write.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    On 2026-11-12 the user asked for one narrow PDF per project, opened beside their
+    work, that gives them a project back in thirty to sixty seconds: its name, a
+    picture of the collaborator, two or three sentences of summary, the paths and
+    commands they reach for, the project's terms and steps, what the last session
+    did and what is next. The `project-cheatsheet` skill and its generator are
+    built and tested in the shared collection; what is open is where the document
+    sits and who writes it. The project manager is the agent that holds a project's
+    standing picture, and it can write only its own folder, so a cheatsheet at the
+    top of the project needs one read-write bind row of `{project}/cheatsheet` in
+    each project's `meta_data/agent_registry.yaml`, which is a permission and so the
+    user's (`GEN-Q04`), on the precedent of the Oberath bind (`MQ139`). The
+    alternative needs nothing: `project_manager/output/cheatsheet/`, beside the
+    schedule chart the user already opens there, at the cost of a path that names
+    the agent rather than the project and that moves if another agent ever keeps it.
+    The generator takes the folder as an argument, so either answer costs no code.
+
+- id: MQ141
+  question: Where do the names the user types come from, now that RStudio needs them too?
+  state: decided
+  decision: >-
+    From one file, `tools/places.py`, which reads each project's own
+    `agent_registry.yaml` and this machine's `system/config.yaml` and prints two
+    lists: the agent rows `tools/bashrc_agents.sh` defines a login shell's names from,
+    and the folder rows `tools/rprofile_agents.R` defines an R session's names from.
+    A shell name keeps its hyphen and starts that agent (`hess-pm`); the R name is the
+    same word with underscores and takes the RStudio file browser to that agent's
+    folder (`hess_pm()`). The R file defines nothing unless `interactive()` is true,
+    so no Rscript, no build and no job that computes pays for it. Its functions are
+    attached as `agent_places` rather than written into the global environment, so
+    `rm(list = ls())` does not take them and a name of the user's own is never
+    replaced.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    On 2026-11-12 the user asked for shortcuts to type into RStudio that take the file
+    browser to a folder, as the login shell's names start an agent, and said the two
+    must be defined from one source so they cannot drift apart. Before this the shell
+    names were built by a Python program written inside `bashrc_agents.sh`, which no
+    other reader could call; it moved into `tools/places.py` unchanged in what it
+    prints, and `tools/test_bashrc_agents.sh` still passes every case. Three choices
+    were taken here rather than put to the user: the folder list carries each
+    project's delivered data and the further inputs its machine config names, because
+    those are folders the user opens and no registry row holds them; a name R already
+    answers to is left alone and reported at startup rather than replaced; and the
+    functions move the file browser and return the path, so `setwd(hess_pm())` and
+    `list.files(hess_data())` read as ordinary R, with `hess_pm(cd = TRUE)` doing the
+    `setwd` for the reader who wants it.
+
+- id: MQ142
+  question: How is a folder's name spelled, now that a shell goes there as well as RStudio?
+  state: decided
+  decision: >-
+    One word, two endings. A hyphen starts an agent and an underscore goes to a folder:
+    `dotti-pm` opens a session of the Dotti project manager, `dotti_pm` takes a shell to
+    its folder, and `dotti_pm()` takes the RStudio file browser to the same place. The
+    raw data a collaborator delivered is `<short>_raw`, so `dotti_raw` and `dotti_raw()`,
+    and the root everything sits under is `agent_work` rather than `tree`, which a shell
+    already has a command for. A shell name that something else already answers to is
+    left alone rather than replaced, which today is `meta` alone, and `places` names
+    the ones it left. This supersedes the part of `MQ141` that gave the shell no folder
+    names and called the delivered data `<short>_data`, and nothing else in it.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The first shape had the shell starting agents and RStudio opening folders, which
+    left the user typing a path in the terminal for the folder they could reach by name
+    one window over. Both lists still come from one reading of the registries in
+    `tools/places.py`, so the pair cannot drift apart. `agent-names` lists the agents
+    you can start and `places` the folders you can go to, each leaving the other's names
+    out, because a folder name printed among the agents reads as an agent.
+
+- id: MQ143
+  question: What does a cheatsheet come out as, and who decides its sections?
+  state: decided
+  decision: >-
+    A web page, `PROJECT_CHEATSHEET.html`, and the project decides its own sections. The
+    generator takes whatever `## ` headings the two sources hold, in the order they are
+    written, and refuses none of them; it holds the title and the portraits at the top of
+    the window while the page scrolls, makes every section collapsible and remembers in
+    the reader's own browser which ones they left closed, draws a list of key terms as a
+    row of words that open their meaning, and links the pages named under `links:` beside
+    the title. The names "Project summary", "Recent work" and "Next steps" stay, because
+    the caps that stop the page growing are keyed to them, and the page is held to 1,600
+    words rather than to a height in pixels. This supersedes the five fixed sections and
+    the PDF of `MQ140`, and nothing else in it: where a project's cheatsheet sits is
+    unchanged.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The user read their own cheatsheet twice on 2026-11-12 and asked, in that order, for
+    their own section headings and for the page to be a web page: the portraits small and
+    to the left of the title, both held at the top while the page scrolls, every section
+    collapsible, and the schedule chart linked. The two asks are one problem, because a
+    PDF can hold neither a header nor a collapsed section and the five fixed sections had
+    nowhere to put the collaborator's own findings, which every project running on someone
+    else's data carries. The Dotti project manager built the page beside the skill and
+    asked for it to be taken in; it is now the skill's own generator, with the links moved
+    into the front matter so no path is written into the script. The four projects' sources
+    build under it unchanged, and each manager has an inbox item to rebuild.
+
+- id: MQ144
+  question: How does this agent reach the user's own startup scripts, where RStudio is started?
+  state: decided
+  decision: >-
+    One bind row in this agent's own registry: `/nas/longleaf/home/dbortone/startup_scripts`
+    at its own host path, read-write and optional. Read-write because what the user asks
+    for there is a change to those scripts; at its own path so a path this agent writes
+    is one the user's shell resolves; optional because the folder is in this machine's
+    home, which no other machine holding this registry has, and an optional row is left
+    out where its source is not there. The folder is bound rather than the one script
+    inside it, so the repository it belongs to is readable and committable whichever
+    level of it is the repository.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The user had already set the RStudio folder names up in a repository of their own,
+    `~/startup_scripts/run_rserver`, and asked for this agent to be run with a bind to
+    it so the changes could be made there rather than described. Binds are read when a
+    session starts, so the row reaches no session already open: the change is made by
+    the next session of this agent, which is why the work is written into this agent's
+    inbox rather than left in a reply.
+
+- id: MQ145
+  question: Does a cheatsheet still carry the project's major steps and what counts as done, where the same page links a schedule chart that carries every step?
+  state: decided
+  decision: >-
+    Yes: the requirement is unchanged. "Key concepts and workflow" keeps the steps in
+    order and the definition of done, and the schedule chart is linked beside them. The
+    duplication is accepted: the cheatsheet is read in under a minute and the chart is
+    opened when the reader wants dates and dependencies.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The Hess project's manager raised it after the user deleted both lists from that
+    sheet twice in one day, and asked whether the skill or the user was to be followed.
+    Put as an ask and answered "c", the option that leaves the requirement alone.
+
+- id: MQ146
+  question: Which form of a document does a cheatsheet link, where the same document exists as a web page and as a PDF?
+  state: decided
+  decision: >-
+    The web page. A project's schedule chart is linked as `SCHEDULE_GANTT.html` and the
+    PDF beside it is not linked, and every other document named under `links:` is named
+    once, in the form a browser opens.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The Dotti project's page had linked the chart twice, as HTML and as PDF, which reads
+    as two documents to anyone who did not build them.
+
+- id: MQ147
+  question: What does a cheatsheet open with, before the project summary?
+  state: decided
+  decision: >-
+    The context the project starts from, in a section of its own: the background a reader
+    needs to place the work, or the collaborator's own result the project is built on.
+    `--init` writes it as "Background" and a project may name it otherwise.
+  decided_by: the user
+  date: 2026-11-12
+  note: >-
+    The summary states the question the project answers, and the user asked for what comes
+    before the question: why anyone is asking it.
+
+- id: MQ148
+  question: What of the machine's own folder may this agent write?
+  state: decided
+  decision: >-
+    Only `system/homes`, where this agent pushes every agent's settings and prunes their
+    transcripts. The read-write bind of the whole of `system/` is gone from this agent's
+    row in `agent_registry.yaml`; the tool store keeps its read-only bind, and the Git
+    mirrors, the secrets, the stored logins, the archive and the copy of the inbox taken
+    before a pull are reachable only through the read-only bind of the tree above them.
+  decided_by: the user
+  date: 2026-11-16
+  note: >-
+    The mirror of every repository is the third boundary of `ARC-PI12` to `ARC-PI18`: a
+    host program fetches each repository without force into a folder the specification
+    says no container binds, so a rewritten history is refused and a wiped working tree
+    can be restored. On this machine that folder sits inside `system/`, which this agent
+    bound read-write, so this session could have deleted every mirror, the stored logins
+    and the secrets; `ARC-PI24` requires the boundaries to hold against an agent that
+    tries to get around them, and this one did not. Found while checking, for a talk the
+    user is giving, whether the mirror still runs: it does, 63 bare clones with the last
+    pass at 10:10 am Eastern that day. Nothing in this repository writes the five folders
+    now left read-only, and the launcher creates the marker file each read-write bind
+    needs, so the narrower row costs no setup. What the literal wording of `ARC-PI18`
+    still asks for, a folder no container binds at all, is not met while the mirrors sit
+    inside the tree this agent reads; moving them out is a change to the job system's
+    `mirror.yaml` and a host-side move, left open.
+
+- id: MQ149
+  question: How is the mirror's boundary stated, now that a container reads the folder it sits in?
+  state: decided
+  decision: >-
+    As what is enforced: the host program fetches every repository into a bare clone store
+    that no container may write (`ARC-PI18`), rather than into a directory no container
+    binds. The job system's README says the same of the directory `mirror.yaml` names. The
+    mirror store stays where it is, under `agent_work/`, which this agent binds read-only.
+  decided_by: the user
+  date: 2026-11-16
+  note: >-
+    Completes the narrowing of this agent's bind of the machine folder (`MQ148`), which left
+    the mirrors readable here and no longer writable. The stricter wording would have meant
+    moving the store outside `agent_work/` and changing the job system's `mirror.yaml`, which
+    reaches the host only at a release, for no gain that was measured: a bare clone holds the
+    same text as the working tree an agent already reads, so what the boundary is worth is
+    that nothing inside a container can change it.
+
+- id: MQ150
+  question: What must the rules of an agent whose work is writing code require of that code?
+  state: decided
+  decision: >-
+    Two things, written into that type's rules when such an agent is first stood up: code
+    no longer than the work needs, so that ten lines are not written as a hundred; and work
+    divided across cores or processes wherever the work divides, rather than run one item
+    at a time.
+  decided_by: the user
+  date: 2026-11-19
+  note: >-
+    No agent of that kind exists yet: the types this system defines are the project manager,
+    the communicator, the presenter, the analysis agent, the five auditors, the RAFT
+    assistant, the gamer, Loki, Heimdall and the Resource Audit, and every one of them writes
+    code only as part of its own question. The user stated the requirement while no such
+    agent existed, so it is recorded here and read again by the session that stands one up
+    (`docs/setting_up_an_agent.md`, "The type folder and its rules"). Whether the same two
+    requirements belong in `ALL_AGENT_RULES.md`, where they would reach every agent that
+    writes code in its own `lib/` today, is open and is the user's to decide.
+
+- id: MQ151
+  question: Which agents' rules carry the two code requirements, and where does a new agent's setup read them?
+  state: decided
+  decision: >-
+    The page that states how a new agent is built carries them, `docs/setting_up_an_agent.md`,
+    so the session standing one up reads them with the rest of the type's rules; and they go
+    into the rules of every agent whose work is mostly writing code. That is the analysis
+    agent today, and a front-end or a back-end web application agent when either is stood up.
+    They do not go into `ALL_AGENT_RULES.md`, so an agent that writes code only as part of
+    another question is not held to them.
+  decided_by: the user
+  date: 2026-11-19
+  note: >-
+    Settles what the coding agent's code requirements (`MQ150`) left open. The analysis agent's
+    type rules now hold three: the shortest code that does the work and stays readable
+    (`ANA-W13`), the independent pieces of a step run in parallel across the cores its job holds
+    (`ANA-J08`), and the worker count taken from the job's allocation rather than the node's core
+    count (`ANA-J09`), which keeps a step from oversubscribing a shared node. Still open: whether
+    the five audit types, whose verification scripts are code but whose question is auditing,
+    carry the same three.
+
+- id: MQ152
+  question: What does this agent bind for the SITC analysis while that project is being stood up?
+  state: decided
+  decision: >-
+    Two rows in this agent's registry entry: the source data at
+    /proj/bgvincentlab/datasets/SITC read-only, as every other project's source data is
+    bound, and the project folder at analyses/SITC read-write as a whole. The whole folder
+    rather than the three rows every established project gets, because none of the project
+    exists yet and this agent writes the first of it: meta_data/agent_registry.yaml, the
+    lock, PROJECT_RULES.md and each agent's folder skeleton. It narrows to meta_data,
+    PROJECT_RULES.md and the project manager's inbox once the project's own agents hold
+    their folders, which is what META-M03c leaves this agent inside a project.
+  decided_by: the user
+  date: 2026-11-23
+  note: >-
+    The user asked for the two binds in those words, source read-only and destination
+    read-write, and for a restart to pick them up. The destination folder existed and was
+    empty when the rows were written; the source folder is not visible from inside a
+    session, because this container mounts the dataset store one dataset at a time, so
+    whether it exists is tested on a login node and tools/check_restart.py reports it
+    missing from in here either way. What the analysis is, which agents it needs and what
+    its data holds are open and are the user's, and are asked after the restart that
+    mounts the data.
+
+- id: MQ153
+  question: What does the SITC project reproduce, and what counts as finished?
+  state: decided
+  decision: >-
+    It reproduces the existing SITC analysis under this architecture, one step at a time,
+    as far as the predictive and prognostic evaluation of four families of gene signature:
+    the standard signatures, the signatures derived by differential expression, the
+    consensus signatures, and the signatures derived with a contrastive loss. The
+    signatures are derived again rather than taken from the earlier run's outputs, and
+    each reproduced step is reviewed by this system as it is written. Where the
+    reproduction holds, the project builds on it. The work is finished when it is polished
+    enough to put forward for publication.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user asked for it in those terms on 2026-11-24, with the source data in place that
+    day. The analysis runs as scripts over the outputs the earlier RAFT pipeline already
+    produced, so no RAFT agent is involved (`MQ154`). The earlier derivation of the
+    signatures is not among those outputs: nothing under the dataset's `outputs/analyses`
+    holds the DESeq2 or CoxPH consensus sets the workflow's own README inventories, so the
+    new derivation has no previous version to be checked against. The workflow's
+    `nextflow.config` names the RAFT project `VL340_SITC_2020`, which is where to look for
+    that baseline if the comparison is wanted.
+
+- id: MQ154
+  question: Which agents does the SITC project get?
+  state: decided
+  decision: >-
+    Every agent of the analysis domain except the two RAFT ones: the project manager, the
+    analysis agent, the five audits (rationale, reproducibility, transformation fidelity,
+    statistical validation, figure fidelity), the Scientific Context Review, the
+    communicator, the presenter and the gamer. The analysis is run as scripts over the
+    earlier RAFT pipeline's outputs, so the project has no RAFT run designer and reaches
+    no RAFT assistant.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The same eleven agents the Brudno project holds, which is the one existing project with
+    no RAFT folder, so its registry is what this project's was written from. Three of the
+    eleven take a Claude home of their own for each project (the analysis agent, the
+    manager and the gamer) and each of those homes needs its own sign-in, which is the
+    user's to do once and cannot be copied from another home, because a refresh rotates
+    the token and the home it was copied from stops working.
+
+- id: MQ155
+  question: When do the SITC project's audits run?
+  state: decided
+  decision: >-
+    At the end of the work rather than as each step is written. It is recorded as
+    `audits: when_final` in the project's own `meta_data/agent_registry.yaml`, which is
+    where a hold on a project's audit rounds is written, is the one copy the project
+    manager's session can read, and is what the generated state reads to report the hold.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    Decided with the project's agent set, before any step of the analysis was written, so
+    the manager's plan is built with the audits at the end from the start. The Hess project
+    carries the same field, so nothing new had to be built for it.
+
+- id: MQ156
+  question: Where does the CDR3 motif signatures analysis live, and what does this agent bind for it while it is stood up?
+  state: decided
+  decision: >-
+    At analyses/CDR3_Motif_Signatures in the work tree, beside the other five projects,
+    bound into this agent's entry as the whole project folder read-write while it is being
+    stood up, which is the shape `MQ152` settled for SITC: none of the project exists yet
+    and this agent writes the first of it, and the row narrows to meta_data,
+    PROJECT_RULES.md and the project manager's inbox once the project's own agents hold
+    their folders. The earlier code the project is written around stays read-only, at
+    scratch/hmmer_fasttree.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user named the folder on 2026-11-24, having created it empty that day; the bind
+    shape is SITC's of the day before. The folder was visible but read-only from inside
+    this session, so nothing of the project could be written until the row was added and
+    the session restarted. What the project reproduces, which agents it gets, when its
+    audits run and where its sequence data lives are open and are the user's: the earlier
+    work's own inputs are the IMGT IGHV and IGHJ reference sequences and a per-cohort
+    amino-acid FASTA of rearranged sequences, and no dataset store on this machine holds
+    such a FASTA, so the data question is asked before the restart rather than after it,
+    so that one restart picks up both rows.
+
+- id: MQ157
+  question: Where does the CDR3 motif signatures analysis read its sequences from?
+  state: decided
+  decision: >-
+    From the MiXCR results under /proj/bgvincentlab/datasets/TCGA/herv_mixcr, whose
+    sample_results/ holds one result per sample. This agent binds that folder read-only
+    and marked optional, because the user was still copying it in when the row was
+    written and a read-only row whose source is absent stops every start of this agent,
+    while an optional one is left out of the start instead. The project's own agents will
+    read it as `{data}`, from projects.CDR3_Motif_Signatures.data in this machine's
+    system/config.yaml, which staged/add_cdr3_to_config.sh adds.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user named the path on 2026-11-24 and said the copy was not finished. The folder
+    the pipeline wrote is bound rather than sample_results/ alone, so that whatever
+    records how the sequences were produced is readable beside them: the earlier work's
+    recipe begins from a FASTA of rearranged amino-acid sequences, and which tool and
+    which parameters produced them is what a claim about a CDR3 motif rests on. It
+    narrows to sample_results/ on the user's word. The dataset store is mounted one
+    dataset at a time, so no session can test that the path exists; a login node can,
+    and tools/check_restart.py reports it untested from in here.
+
+- id: MQ158
+  question: What does the CDR3 motif signatures project reproduce, and what counts as finished?
+  state: decided
+  decision: >-
+    It reproduces the earlier CDR3 chain under this architecture: a phylogeny built from
+    the rearranged receptor sequences of a cohort's samples, those sequences grouped by how
+    close their branches sit, a gene signature made from the CDR3 sequences of each group,
+    and a score per sample for each signature. The first goal is that chain running end to
+    end on a small subset, one cancer cohort, rather than on all of them. What counts as
+    finished beyond that first run is not decided: whether it then covers every cohort, and
+    whether it is taken as far as publication, is asked once the chain runs.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user asked for it in those terms on 2026-11-24, naming one cancer type as the
+    subset. What the source data carries bears on the first step: each sample's clone table
+    holds the CDR3 nucleotide and amino-acid sequence and the best V, D and J gene call,
+    and not the rearranged amino-acid sequence the earlier work's seed alignment is built
+    to align, so the sequence that goes into the alignment has to be assembled rather than
+    read. Which cohort, which receptor chain and which sequence is open and is the user's,
+    with the diffuse large B-cell lymphoma cohort recommended for its size and its
+    immunoglobulin content: 48 samples, every one of them with clones, 2,495 heavy-chain
+    clones and 13,958 kappa-chain clones.
+
+- id: MQ159
+  question: Which agents does the CDR3 motif signatures project get?
+  state: decided
+  decision: >-
+    Every agent of the analysis domain except the two RAFT ones, which is the same eleven
+    the SITC project gets (`MQ154`): the project manager, the analysis agent, the five
+    audits (rationale, reproducibility, transformation fidelity, statistical validation,
+    figure fidelity), the Scientific Context Review, the communicator, the presenter and
+    the gamer. The analysis runs as scripts over MiXCR results another pipeline already
+    produced, so the project has no RAFT run designer and reaches no RAFT assistant.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The user said "all analysis agents except the raft ones" on 2026-11-24, with the first
+    goal of the work (`MQ158`). Three of the eleven take a Claude home of their own for
+    each project, the analysis agent, the manager and the gamer, and each of those homes
+    needs its own sign-in, which is the user's to do once and cannot be copied from another
+    home, because a refresh rotates the token and the home it came from stops working.
+
+- id: MQ160
+  question: What is the CDR3 motif signatures project's first run built from?
+  state: decided
+  decision: >-
+    The diffuse large B-cell lymphoma cohort (`DLBC`), the immunoglobulin heavy chain, and
+    an alignment input assembled as the IMGT V reference segment the clone names, then the
+    CDR3 amino acids, then the J segment: the sequence the earlier recipe's seed alignment
+    of IGHV and IGHJ products is built to align.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    Recommended with the measurements behind it and taken on 2026-11-24. That cohort is
+    one of the two smallest with data, 48 samples and every one of them with clones, and a
+    lymphoma of B cells is where heavy-chain rearrangements are richest: across those
+    samples there are 2,495 heavy-chain clones, 13,958 kappa, 7,528 lambda, 5,401 T-cell
+    beta and 5,319 T-cell alpha. The alternative weighed was aligning the CDR3 amino-acid
+    sequences alone against a seed made for them, which skips the assembly and gives the
+    phylogeny a short, hypervariable sequence to work from, so branch closeness would rest
+    on much less.
+
+- id: MQ161
+  question: Which agent of the CDR3 motif signatures project reads the earlier recipe, and how?
+  state: decided
+  decision: >-
+    The analysis agent, read-only, at the recipe's own host path under the user's scratch
+    folder, written as a row in the project's own registry. The audits that recompute a
+    step are not given it now: that row is asked for when the audits run, rather than
+    written ahead of them.
+  decided_by: the user
+  date: 2026-11-24
+  note: >-
+    The folder holds the IMGT IGHV and IGHJ reference sequences, the seed FASTA built from
+    them and the R script that turns a phylogeny's clusters into a signature set, so
+    reproducing the chain starts there. Until this row, the folder was bound to the
+    Meta-Agent alone (`MQ156`) and no agent of the project could read any of it.
+
+- id: MQ162
+  question: How do HMMER, FastTree, newick-utils and a Newick reader for R reach the CDR3 analysis agent?
+  state: decided
+  decision: >-
+    The three executables enter the shared tool store, each as its own versioned folder with
+    the recipe that fetched it and a `BUILD.yaml`, bound read-only at its own host path and
+    named in the project's lock; the R package `ape` goes into the next `agent_r` release,
+    because a language package is built against the interpreter its image ships
+    (`ARC-CS11`). This project pins HMMER 3.1b2, the version the earlier work used, rather
+    than handing that version to every project through the image.
+  decided_by: the user
+  date: 2026-11-25
+  note: >-
+    What prompted it: the CDR3 analysis agent planned the alignment, the phylogeny, the
+    rooting and the grouping and could write none of them, because none of the four
+    programs is in agent image v0.1.21. The store had been closed since the fold: it takes
+    no new tool, and a tool a project newly needs is run by the workflow layer in a
+    container that layer fetches (`ARC-CS13`, `ARC-CS14`). This project runs no workflow of
+    its own (`MQ159`), so its canonical scripts have to call these tools themselves, which
+    is the case `ARC-CS15` leaves to the user to decide before a tool is built. That rule
+    and the store's README now say that a new tool enters only on such a decision, with the
+    record that carries it. The alternative weighed was all four in one `agent_r` release,
+    which costs one build and no new store but reverses the decision of 2026-10-02 to keep
+    scientific tools out of the agent image, and puts a 2015 HMMER into the image every
+    project runs.
+
+- id: MQ163
+  question: Which spelling do the projects and this repository write, and how far back is it applied?
+  state: decided
+  decision: >-
+    American, everywhere the words are ours: replies, documents, reports, claims, figure
+    captions, slides and commit messages (`COM-V15`). Every project rewrites the text it
+    already holds, claim text and figure captions included, which means a figure whose
+    caption changes is drawn again and the audits that brings round are its project
+    manager's to schedule. Words that are not ours keep the spelling their source gave them
+    (`COM-V16`): an identifier, a column, a parameter, a file name, a value a tool writes
+    such as LENS's `unresolved_tumour_only`, a package's own argument, a title quoted from a
+    paper, and a collaborator's words quoted as theirs. A record that is kept as it was
+    issued keeps its words: a session digest, a superseded artifact version, a log, an audit
+    result already reported, and a decision record.
+  decided_by: the user
+  date: 2026-11-25
+  note: >-
+    What prompted it: the user found the British spelling of tumor across every project and
+    expected it had come from the Dotti project. It had spread instead through the shared
+    skills every agent reads at the start of every session, and nothing in the rules said
+    which form to write. Counted on 2026-11-25: 328 files in the Dotti project, 176 in the
+    Hess project, 27 in Brudno, 9 in SITC, none in Binder or CDR3, and 43 lines of this
+    repository's own rules, design pages and skills. The style check the stop hook runs on
+    every message reports a British spelling from a list of the forms whose American
+    spelling differs and whose British one cannot be the right word.
+
+- id: MQ164
+  question: Does an agent that reads the earlier CDR3 work bind the user's scratch folder, or a row per subfolder of it?
+  state: decided
+  decision: >-
+    The folder itself, `/proj/bgvincentlab/users/dbortone/scratch`, read-only and at its
+    own host path, in the CDR3 analysis agent's row and in the Meta-Agent's own. A folder
+    the user adds to it reaches those agents at their next start with no registry edit.
+  decided_by: the user
+  date: 2026-11-25
+  note: >-
+    What prompted it: the user asked for the CDR3 analysis agent to have every binding it
+    needs in their scratch folder, naming `BCR_CRSV892`. A row per subfolder costs one
+    registry edit and one restart of the session for each folder the user adds, and a
+    read-only row whose source is absent stops every start of the agent that carries it,
+    so each name has to be right before the folder exists. The Meta-Agent's own row widens
+    with it because a bind of one subfolder leaves the siblings invisible, and this agent
+    writes the rows that reach them: it cannot name a folder it cannot see. What it gives
+    up: the registry no longer lists each folder of the earlier work, and the analysis
+    agent can read anything the user later puts in that folder. It is the user's own
+    folder, read-only, and the project's input data is bound separately.
+
+- id: MQ165
+  question: How does the binfotron package reach the analyses, and who maintains it?
+  state: decided
+  decision: >-
+    An agent of the analysis domain maintains it, `binfotron` in that domain's
+    definitions, belonging to no project and reached through its own inbox. The source
+    stays the user's GitHub repository, which the user alone pushes and tags; the agent
+    works in a clone, commits there, and leaves the push. A version reaches the analyses
+    as a release into the shared tool store rather than through an image: one directory
+    per version holding the installed library, with a `BUILD.yaml` naming the tag, the
+    commit, the R version and the image it was installed under, and each project's lock
+    names the version it used under `tools:` as it names every other shared tool. The
+    rule that a language package stays in the image is narrowed to a package that
+    compiles something, and a package that compiles nothing, which for an R package is
+    `NeedsCompilation: no` and no `src/` directory, is released into the store instead
+    (`ARC-CS11`, `ARC-CS16`, `ARC-CS17`). The agent's first long job is tests under the
+    behavior the 115 functions already have, in the order the projects call them, and a
+    function whose result looks wrong is reported rather than corrected. It is not folded
+    into the shared R library: that library is installed into an image only when every
+    one of its files is validated, which untested legacy code would block indefinitely.
+  decided_by: the user
+  date: 2026-12-04
+  note: >-
+    What prompted it: the user asked what agent architecture would take over maintaining
+    and extending binfotron, then put the case that the package's original reasons for
+    standing alone are gone now that the agents write the code and reproducers rerun the
+    agents' scripts, and that keeping images and pins current costs over an hour a build.
+    Measured against that: folding the package into the shared R library saves no rebuild,
+    because that library is installed by the image too, so the hour is the price of R code
+    reaching an analysis through an image and not of the package having its own repository.
+    What the standalone package still buys is the user's own RStudio sessions and any other
+    lab member's, which run the lab's rserver-binfotron image and hold nothing of the agent
+    definitions, and a one-line install for an outsider reproducing a script. binfotron
+    declares `NeedsCompilation: no` and has no `src/`, so the store route costs nothing in
+    provenance: a result names an exact version in the lock instead of in the image. What it
+    gives up: an R release now has two destinations to keep straight, and a library installed
+    under one R has to be installed again if an image moves to a later R. The functions three
+    live projects call are calculate_gene_signatures, import_gmt_as_list, dXX_index, chao1,
+    shannon_entropy, inv_simpson, evenness, normalize_rows_by_quartile, log_transform_plus,
+    has_sufficient_abundance_for_entropy and predict_true_entropy_from_diversity, which is
+    eleven of the 115 and the order the tests go in.
+
+- id: MQ166
+  question: What names a host path, now that the people who run the filesystem can move the tree out from under it?
+  state: decided
+  decision: >-
+    One definition per machine, and everything else derived from it. A shell script reads
+    the tree from its own location, which a move cannot leave stale, and
+    `tools/bashrc_agents.sh`, `tools/repair_mirror.sh` and the staged host scripts now do.
+    A registry row writes a name the launcher fills from `system/config.yaml` rather than a
+    path: the tool store is `{root}/system/tools` and a project's further inputs are the
+    names that machine's config gives them, such as the Hess project's earlier LINE-1 data
+    and its archive. A path that is written out in full stays written out where a reader
+    outside the launcher needs it: a lock's image, workflow and tool paths, the job
+    system's `site.yaml`, and the `at:` of a bind an agent reads at its own host path.
+    Those are repaired after a move by one command, `tools/repoint_after_a_move.py`, which
+    proves every repair against the filesystem and guesses nothing.
+  decided_by: the Meta-Agent
+  date: 2026-12-07
+  note: >-
+    What prompted it: the people who run the filesystem moved the whole tree from
+    /proj/bgvincentlab to /vast/som/bgvincentlab, and no agent of any project would start.
+    Counted on 2026-12-07: three projects' registries, six projects' locks, the job
+    system's site and mirror config and 18 host scripts named the old place, and the
+    broker had not taken a pass since 2026-12-05 at 3:30 pm Eastern, which left every
+    session slot claimed and every new session a reader. The one thing that was already
+    right is the design: `system/config.yaml` holds the root and the launcher fills a
+    registry's names from it, so the rows that used a name needed no edit at all. What
+    cost the day was every place that wrote a path in full instead. The repointing command
+    refuses two kinds of repair rather than guessing: one that keeps a single trailing
+    segment, because every tree has a `tools` and an `inbox` somewhere, and one whose
+    missing part sits inside a folder that is still there, which is how an archived copy
+    of a project would otherwise be repointed at the live project.
+
+- id: MQ167
+  question: Which names may a project's registry row write, given that two programs read it?
+  state: decided
+  decision: >-
+    Only the names both readers fill, which are the job system's own fixed list: root,
+    project, general, domain, homes, spool, contract, lock_copy, data, references, empty,
+    runs, run and run_id. A further read-only input a project reads, which the interactive
+    launcher fills from `system/config.yaml`, is written in the row as the path itself, and
+    is declared as well under that project's `inputs` in the job system's `site.yaml`,
+    where a role's own `{each_input}` row binds it to the project's agents in a job. This
+    narrows the part of `MQ166` that said a row writes a name rather than a path.
+  decided_by: the Meta-Agent
+  date: 2026-12-07
+  note: >-
+    What prompted it: the Hess project's rows for the earlier LINE-1 data and its archive
+    were rewritten to the names its machine config gives them, which the launcher fills and
+    the job system refuses, so the broker logged the refusal every 22 seconds and submitted
+    no request for that project's analysis agent until the paths went back. The Binder
+    project met the same thing on 2026-11-10, the day the user settled that its agents read
+    the earlier binder-ranking model, and was repaired the same way, which is the
+    convention this record now states. What is left open is the disagreement itself: one
+    name set read by both programs would let a row name every path, and that is a change to
+    the job system's registry reader, a version and a release. The two readers also bind
+    such an input twice in a job, once from the row and once from the role, which Apptainer
+    takes without complaint.
+- id: MQ168
+  question: How does a project's handoff.md reach the user's Obsidian vault?
+  state: decided
+  decision: >-
+    Through the user's Dropbox, mirrored from the cluster rather than mounted: no cluster
+    path can reach a Mac's Dropbox folder, so a recurring pass of the job system
+    (`handoff_export` in `periodic.yaml`, every quarter hour) runs
+    `meta/tools/export_handoffs.py`, which stages each non-empty
+    `analyses/<project>/handoff.md` under `system/handoff_export/Analyses/<name>/handoff.md`
+    and mirrors that folder to `dropbox:DSB_Notes/Arc/Claude_Work/Agent_State` with rclone.
+    The folder name is the handoff frontmatter's `project:` value, the vault initiative
+    name, with the project folder's own name as the fallback, so the vault needs no second
+    mapping. The push runs only when an rclone binary and its `dropbox:` remote exist
+    (`PATH`, or `system/tools/rclone`), so the pass is safe before the sign-in and the
+    staged folder remains a plain folder another machine may mirror instead. A machine that
+    mounts Dropbox locally, which is the user's Mac and its story writing domain, mirrors
+    directly and needs no rclone.
+  decided_by: the user, the route by the Meta-Agent
+  date: 2026-12-07
+  note: >-
+    What prompted it: the user asked for their Dropbox as a mount, with
+    `.../Dropbox/DSB_Notes/Arc/Claude_Work/Agent_State/Analyses` holding one folder per
+    analysis that writes its own state for Obsidian. Managers keep writing the one
+    `handoff.md` at the project root (the `project-handoff` skill); the mirror copies, so
+    the root's copy stays the single source and a Dropbox outage stops nothing. What waits
+    on the user: the one-time rclone sign-in to Dropbox and the copy of `repo/site.yaml`
+    and `repo/periodic.yaml` over the released copies.
+
+- id: MQ169
+  question: Can the Dropbox connector be limited to a folder the way a bind limits the filesystem?
+  state: decided
+  decision: >-
+    Not by binds: the connector reaches Dropbox's API over the network, so the container's
+    mounts never see it. The limit is a PreToolUse permission hook
+    (`.claude/hooks/dropbox_scope.py`, wired in `.claude/settings.json`, checks in
+    `test_dropbox_scope.py`) that refuses every Dropbox tool call outside the bounds the
+    user set: reads anywhere under `/DSB_Notes/Arc/Claude_Work/Agent_State`, writes only
+    under `Agent_State/Metas/<AGENT_MACHINE>`, so each machine's clone of this repository
+    scopes its own sessions to its own subfolder with no edit. It fails closed: a file id,
+    a URL, a foreign namespace, an unscoped search or listing, a paper or sign tool, and
+    any tool it does not know are refused, because none can be checked against the bound
+    folder. The connector account itself (angelabortone@gmail.com, not the user's own) is
+    the user's intentional outer bound.
+  decided_by: the user (the bounds); the Meta-Agent (the hook as the mechanism)
+  date: 2026-12-07
+  note: >-
+    What prompted it: the Dropbox connector arrived in Meta sessions with the whole
+    account reachable, and the user asked whether the bindings could limit it to
+    `Agent_State` with writes in `Metas/Longleaf`. The hook was proven live in the same
+    session: an out-of-scope read was refused, an in-scope read and an in-scope write
+    (`Metas/Longleaf/README.md`) went through.
+
+- id: MQ170
+  question: What case does a file or folder name use, and when is a name all caps?
+  state: decided
+  decision: >-
+    Names this system chooses are Title_Snake_Case from 2026-12-07 on, the user's stated
+    preference and already the shape of their own folders (`Agent_State`,
+    `Binder_Selection_Model`, `DSB_Notes`): underscores between words, each word
+    capitalized as in a title, lowercase extensions. Two kinds of name are exempt. A name
+    an outside tool fixes stays as that tool spells it: `CLAUDE.md` (Claude Code),
+    `SKILL.md` (the skill loader), `README.md` (forges render it), `MEMORY.md` (the
+    harness), and the Unix-convention pair `VERSION` and `CHANGELOG.md` the release
+    tooling reads. A name a program reads as data or code stays lowercase snake case:
+    configuration (`site.yaml`, `agents.yaml`), tools, and the pages under `docs/`.
+    Existing all-caps registers (`WORKLIST.md`, `QUESTIONS.yaml`, `PROJECT_RULES.md`,
+    `ALL_AGENT_RULES.md`, `AGENT_TYPE_RULES.md`, `DSB_README.md`) keep their names until
+    the user orders one renaming pass, because each is read by tools, hooks and rule
+    files on both machines and a drifting rename breaks the clone that has not pulled.
+  decided_by: the user (the preference); the Meta-Agent (the exemptions and the hold on renames)
+  date: 2026-12-07
+  note: >-
+    What prompted it: the user read the mix of `WORKLIST.md`, `handoff.md` and
+    `site.yaml` as random. The original thinking was two rules and some drift: caps for
+    the standing registers a reader must find first (they also sort to the top of a
+    listing), lowercase for what programs read, and `handoff.md` broke the register rule
+    the day it was named. A renaming pass over the caps registers is not scheduled; the
+    user asks for it when they want it, and it touches every reference in tools, hooks
+    and rules on both machines in one change.
+
+- id: MQ171
+  question: How do the project handoffs reach the user's Dropbox, now that unattended sessions cannot use the Dropbox connector?
+  state: decided
+  decision: >-
+    A Meta session the user drives uploads them. At session start `tools/handoff_sync.py
+    --hook` lists every project whose `handoff.md` changed since this machine last
+    uploaded it, and the session uploads each one to
+    `Agent_State/Analyses/<project folder name>/handoff.md` before other work, then marks it
+    (`--mark`). The Dropbox fence of MQ169 widens by exactly that much: Meta may create a
+    listed project's folder and create or delete its `handoff.md`, for the projects
+    `docs/projects.yaml` names, and nothing else under `Analyses/`; deleting a project's
+    whole folder stays refused. The rclone mirror (MQ168) stays as staging and is not
+    signed in. Handoffs therefore reach Dropbox only when a Meta session opens on this
+    machine.
+  decided_by: the user (the route); the Meta-Agent (the mechanism and the fence's extent)
+  date: 2026-12-07
+  note: >-
+    What prompted it: two tests on 2026-12-07. An unattended manager session signed in
+    with the job system's long-lived token found no Dropbox tool, even with the tools
+    allowed by name, so the token keeps the connector out; the same session without the
+    token could not sign in at all, because the manager's saved login had expired and
+    cannot renew. Supersedes the push-on-write plan for managers in the worklist. The
+    first sync uploaded the Brudno, Binder, Dotti and Hess handoffs the same evening.
+
+- id: MQ172
+  question: Who uploads a project's handoff to Dropbox, now that a manager's interactive session has the Dropbox connector and an unattended one does not?
+  state: decided
+  decision: >-
+    The manager, from a session the user drives: it uploads its `handoff.md` to
+    `Agent_State/Analyses/<project folder>/handoff.md` as soon as it writes it, behind the
+    Dropbox scope hook run with `--project <project folder>`, which refuses every other
+    write, and records the sha256 of what it uploaded in
+    `project_manager/comms/handoff_uploaded.sha256`. An unattended session uploads nothing
+    and writes no record; `tools/handoff_sync.py` lists a handoff whose digest matches
+    neither this machine's last upload nor the manager's record, and a Meta session the
+    user drives uploads it as MQ171 says. The rule is the `project-handoff` skill's
+    `HND-U01` to `HND-U04`; the hook lives in that skill's folder, which every manager
+    reads, and each manager installs it in its own settings. Narrows MQ171, which left
+    every upload to Meta.
+  decided_by: the user (who uploads); the Meta-Agent (the record and the hook's scope)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the first round of handoffs on 2026-12-08, where Meta uploaded
+    Brudno's and Hess's after their unattended sessions and SITC's manager wrote its own
+    at the keyboard with the connector in reach and no rule to use it.
+
+- id: MQ173
+  question: Where is the work area's location written, so that a move of agent_work is one edit?
+  state: decided
+  decision: >-
+    In `system/config.yaml`'s `root:` alone. Every other file this system keeps writes a
+    path inside or beside agent_work as `{root}/...` or `{root}/../...`, filled when the
+    file is read: the job system's `site.yaml` through its `sitefile.py` (job system
+    0.2.108), the Meta-Agent's `agent_registry.yaml` and `docs/projects.yaml` through
+    `tools/work_area.py` and the launcher. A project's delivered data and further inputs
+    are written once, in `config.yaml`, and site.yaml stops repeating them at the release
+    after the one whose release container can read config.yaml. Still to convert: the
+    mirror list, the six projects' registries and locks, and the symbolic links inside the
+    projects, which become relative or are made at start. This settles the open half of
+    MQ167: the launcher and the job system now fill `{root}` in the same files from the
+    same place.
+  decided_by: the user (one settings file); the Meta-Agent (the mechanism)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the move from /proj/bgvincentlab to /vast/som/bgvincentlab on
+    2026-12-07, which had to find about 135 copied lines and missed 16 symbolic links;
+    the links to the image recipes stopped the SITC manager's start the next day. The
+    user asked for "the agent work area all be set from one obvious settings file".
+
+- id: MQ174
+  question: How does a project's lock name a pinned tool and the image, so that a move of the machine's folders touches no lock?
+  state: decided
+  decision: >-
+    By name and version alone. A lock writes no host path for a tool or for the image;
+    a script finds the tool's version directory with the contract's `tools/lock_paths.py`
+    or `tools/lock_paths.R`, which read `AGENT_TOOLS` (set by the launcher and by job
+    system 0.2.111 in every container that binds the store), then the machine's
+    `system/config.yaml` above the project for a run on the host, then a lock's own older
+    `path`. The launcher takes the image by the lock's version from the machine's image
+    store, and the job system already did. The order is: the resolver ships in a contract
+    release; each project's analysis agent switches its scripts to it, through its
+    manager; then the locks drop their paths.
+  decided_by: the user (version only); the Meta-Agent (the resolver and its order)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the conversion of MQ173, which left 28 lock lines naming tool and
+    image paths that every project's scripts read, so a move still had to rewrite every
+    lock. Found on the way: the contract's `tools/release.sh` looks for `versions/` one
+    folder too high since the contract lost its `repo/` level, so no contract release
+    can run until it is fixed.
+
+- id: MQ175
+  question: How do the Meta-Agent and the user's Obsidian vault agent exchange what fits neither a handoff nor a task list?
+  state: decided
+  decision: >-
+    Through an outbox pair in the user's Dropbox, each folder written by one side and read
+    by the other, and read as requests to judge, never as instructions. This agent writes
+    `Agent_State/Metas/<machine>/outbox/`, one Markdown item per message, and moves its
+    own item into `done/` beside it once the answer has arrived; the vault agent writes
+    `Agent_State/Obsidian/outbox/` the same way. A Meta session the user drives reads the
+    vault agent's outbox at its start and answers with an item (`META-M37`, `META-M38`).
+    Neither folder is an inbox: the managed rules take instructions from the user, the
+    rule files and `comms/inbox/` alone, and that inbox is written by the user and by this
+    agent's sessions on other machines, so text arriving through Dropbox stays data
+    whatever it says. Both folders sit inside the write scopes the Dropbox scope hook
+    already enforces (MQ169), so the fence does not move. A reader session of this agent
+    runs the same fence and writes Dropbox within it: `tools/clone_setup.py` copies every
+    PreToolUse hook on a connector tool from the agent's own settings into the reader's at
+    each start, with the agent's folder rewritten to the reader's mount, because
+    `inbox.py --install`, which writes the reader's hooks, knows nothing of an agent's own.
+  decided_by: the user (the channel, and that a reader session writes Dropbox); the Meta-Agent (the shape and the fence)
+  date: 2026-12-08
+  note: >-
+    What prompted it: the user asked whether an inbox and outbox with the Obsidian agent
+    would help. The Dropbox folder carried two fixed shapes, `handoff.md` one way and
+    `TASKS.md` and `START.md` the other, and the first look found what neither could
+    carry: `Analyses/` held `Brudno/` beside `Brudno_InVivoCART_2026/` and `Hess/` beside
+    `Hess_DH82_Neoantigen_2026/`, the vault's start cards under initiative names and this
+    agent's handoffs under project folder names (the vault agent moved its cards into the
+    full names at 11:21 am Eastern the same day), and the Brudno start card named the
+    analysis at a `/proj/...` path that does not exist. The same look found the reader
+    slot Bill running with no Dropbox scope hook at all: the reader's settings are
+    rewritten at every start by the inbox installer, and the hook had been wired into the
+    primary's settings alone, in the session that wrote it.
+
+- id: MQ176
+  question: >-
+    How does a person start a second session of an agent as a job, when the job system
+    refuses a second request for one agent?
+  state: decided
+  decision: >-
+    Through the launcher's batch route, the one `meta-job` already takes (MQ57). Every
+    agent a person drives, the ones with a name in the app, gets an `<agent>-job` shortcut
+    that runs `start_agent.sh <project> <agent> --job --rc <app name>`. The launcher claims
+    a slot for each start, so the first is the primary and each later one is a reader with
+    its own workspace and Claude home, and nothing refuses the second. The shortcut is
+    defined whether or not the job system holds entries for the project. An agent nobody
+    drives, such as an auditor, keeps its shortcut through the job system, which still runs
+    one session of an agent at a time: an unattended reader can write nothing a session
+    needs to leave behind. This supersedes the part of MQ57 that left every agent but this
+    one to the job system.
+  decided_by: the user (several sessions of every agent); the Meta-Agent (the route)
+  date: 2026-12-08
+  note: >-
+    What prompted it: a second `hess-pm-job` was refused with "already RUNNING; one session
+    request at a time", from `tools/session.py`, while the first ran in the primary Claude
+    home. The job system has no slots: a session it starts always holds the agent's own
+    Claude home and working tree, so a second would be a second writer of both, which is
+    why it refuses. Consequences: a session started this way is not in the job system's
+    queue, so it is neither capped nor endorsed there and its record is its log in
+    `system/job_sessions/`, as for `meta-job`; each reader slot signs in once, from a
+    terminal with `start_agent.sh <project> <agent> --sign-in`, before a job can start in
+    it, and the start says so and submits nothing until it has; the job system's
+    unattended inbox sessions are unchanged.
+
+- id: MQ177
+  question: >-
+    What is the Quick_Look project, which agents does it get, and what data does it read?
+  state: decided
+  decision: >-
+    Quick_Look is a project for fast one-off questions of the TCGA and SITC data, such as
+    whether one measure correlates with another. It has one agent, the analysis agent, and
+    no project manager, auditors or review. A question that turns out to matter becomes a
+    project of its own with a full team. Its analysis agent binds the whole TCGA data store
+    and the whole SITC data store at their own host paths, as the project inputs `tcga` and
+    `sitc`, and may submit batch jobs. The TCGA store is still being transferred. This agent
+    binds the project folder read-write as a whole while it is stood up, as SITC's was
+    (MQ152).
+  decided_by: the user (the project, its one agent, both stores, job submission); the Meta-Agent (the inputs mechanism)
+  date: 2026-12-09
+  note: >-
+    What prompted it: the user wants quick answers to focused questions, one to a few
+    figures each, without standing up a full agent team for each. Consequences: with no
+    manager, nothing reads the analysis agent's outbox and nothing writes its inbox but
+    this agent, which is a departure from the general rules' manager route (GEN-C02) that
+    this agent carries for Quick_Look until it has a manager; the job system needs an entry
+    for the project before a job can be submitted.
+
+- id: MQ178
+  question: >-
+    How is the TCGA data store deduplicated before it becomes read-only?
+  state: decided
+  decision: >-
+    The Quick_Look analysis agent does it, once the transfer has finished, with the TCGA
+    store bound read-write for that work alone and read-only afterwards. It deletes
+    nothing: each copy it judges a duplicate moves into `TCGA/_duplicates/`, and a manifest
+    records where the copy was, which copy was kept, and how the agent showed the two hold
+    the same data. The user deletes `_duplicates/` after reading the manifest.
+  decided_by: the user
+  date: 2026-12-09
+  note: >-
+    What prompted it: the TCGA store is an old folder holding many copies of the same data
+    in slightly different formats, so two copies seldom match byte for byte and judging
+    them the same can be wrong. Moving rather than deleting keeps every judgment
+    reversible. Starting before the transfer ends would read a file still being copied as a
+    truncated duplicate.
+
+- id: MQ179
+  question: >-
+    Does Quick_Look's output follow the Analysis Contract?
+  state: decided
+  decision: >-
+    No. A Quick_Look answer is one focused question, answered by one to a few figures, the
+    script that drew them, and a short note of what was done and what it shows. It
+    declares no claims, writes no contract manifests and is audited by nothing. None of it
+    is evidence for another project: a question worth carrying forward is redone in a
+    project of its own under the contract. The project's rules carry this as a
+    specification the user wrote, which the analysis agent's type rules let rank above
+    them (ANA-A01).
+  decided_by: the user (one to a few figures per focused question, fast); the Meta-Agent (no contract, no claims)
+  date: 2026-12-09
+  note: >-
+    What prompted it: the user asked for fast answers, and the analysis type's rules ask
+    for claims, validated manifests and scripts that rerun four ways, which is the work a
+    full project does.
+
+- id: MQ180
+  question: >-
+    May the TCGA deduplication move files under `TCGA/herv_mixcr`, which the CDR3 motif
+    signatures project reads as its data?
+  state: decided
+  decision: >-
+    No. The Quick_Look deduplication moves nothing under `TCGA/herv_mixcr`. A duplicate it
+    finds there, or a copy elsewhere in the store that duplicates a file there, is listed in
+    the manifest as left for the user, and the copy under `herv_mixcr` is the one kept.
+    Written into Quick_Look's project rules as QLK-D07.
+  decided_by: the user
+  date: 2026-12-09
+  note: >-
+    What prompted it: the deduplication (MQ178) binds the whole TCGA store read-write, and
+    the CDR3 motif signatures project binds `TCGA/herv_mixcr` as its data, so a file moved
+    out of it would break that project's next step with nothing in either project's rules
+    to stop it.
+- id: MQ181
+  question: >-
+    When are the SITC and CDR3_Motif_Signatures projects registered with the job system?
+  state: decided
+  decision: >-
+    Now, both together, on the user's word of 2026-12-10. Each project goes into
+    site.yaml's layout_projects, project_aliases names them sitc and cdr3, both projects'
+    agent_registry.yaml files flip job_system to true, and job system 0.2.114 releases
+    the entries. No mirror.yaml entries yet: neither project has a Git repository, which
+    stays the user's to create and is also why no unattended work there should run
+    before one exists (the host cannot commit what such a session writes).
+  decided_by: the user (register now); the Meta-Agent (route, after the Quick_Look registration MQ177)
+  date: 2026-12-10
+  note: >-
+    What prompted it: the user asked whether the SITC and CDR3 managers can start running
+    unattended. They could not: job_system was false in both registries, waiting on the
+    worklist's trigger that the first steps have run interactively, which both projects
+    had met (four SITC steps and five CDR3 steps run and finished).
+
+- id: MQ182
+  question: >-
+    Does the Meta-Agent read every project's source data, or only the projects named one
+    row each in its registry?
+  state: decided
+  decision: >-
+    Every project's. The Meta-Agent's registry binds `/vast/som/bgvincentlab/datasets` as a
+    whole, read-only, in place of the five rows that named the Hess DH82, Hess LINE-1,
+    Dotti, SITC and TCGA `herv_mixcr` folders one at a time. The archive of the earlier
+    Hess LINE-1 analysis keeps its own row, since it is outside that folder.
+  decided_by: the user
+  date: 2026-12-10
+  note: >-
+    What prompted it: a reader session setting up the PRAD_2026 project could not read
+    `/vast/som/bgvincentlab/datasets/PRAD_2026` to confirm the cohort's species from its
+    manifest, because no row named that folder. Consequences: a project's data is readable
+    from the next start of any session of this agent, before the project has a row of its
+    own; the access stays read-only, so no source data can be changed from here. Written
+    by the reader session Will with MQ182 as the highest number plus one; renumber on a
+    collision (META-D16).
+
+- id: MQ183
+  question: >-
+    Is a PRAD_2026 project created, and with what scope, agents and data?
+  state: decided
+  decision: >-
+    Yes. `PRAD_2026`, an analysis project in the analysis domain, whose scope is running
+    the latest LENS (upstream v1.9.4) on the P-RAD cohort so candidate neoantigens are
+    ready for T cell functional testing in January. Three agents: a project manager, a
+    RAFT run designer and an analysis agent; no audits, presenter or review now, and the
+    audits are put to the user once candidate selection starts rather than added at the
+    build. The raw data is the Longleaf transfer copy `/vast/som/bgvincentlab/datasets/PRAD_2026`.
+    The user runs LENS on the host (the RAFT run designer's RRD-B01), which fits Ben
+    Vincent's aim that the user learns the latest LENS.
+  decided_by: the user
+  date: 2026-12-10
+  note: >-
+    What prompted it: Ben Vincent's Slack request of 2026-12-10, taken by the reader
+    session Will into the build item in this agent's inbox. Consequences: the primary
+    confirmed the cohort from the dataset's own records before building (every row is the
+    Translational Breast Cancer Research Consortium trial 053, human breast cancer, so the
+    human LENS fork and references apply); Steven Vensko's manifest carries file prefixes
+    only, and all 360 WES rows pair with FASTQ files in the dataset's own fastqs folder,
+    20 of them under a merged `_1`/`_2` naming the run setup must allow for. Open, for the
+    manager once it exists: the transfer record marks checksum verification pending, and
+    names a hyphenated destination folder where the folder on disk has none; whether the
+    26 patients with RNA but incomplete WES are run waits on the RAFT assistant; the lock
+    can pin no LENS release until a human v1.9.4 release exists (the newest workflow
+    release here is the canine fork of v1.9.2). The stand-up bind is the ask meta-22,
+    proceeded as for SITC (MQ152), CDR3 (MQ156) and Quick_Look (MQ177). Written with
+    MQ183 as the highest number plus one; renumber on a collision (META-D16).
+
+- id: MQ184
   question: Does a third domain change anything the general repository holds?
   state: decided
   decision: >-
@@ -2832,7 +3924,7 @@ questions:
     read-only. What this record does not hold, by `META-D15`: anything about what that
     domain's work is, which is in its own repository.
 
-- id: MQ139
+- id: MQ185
   question: How is an agent stood up for a project of a domain whose machine has no
     registry and no job system?
   state: decided
@@ -2857,7 +3949,7 @@ questions:
     is now read the same way on either machine, and the run script of a domain with no
     registry is where its binds are read and checked.
 
-- id: MQ140
+- id: MQ186
   question: May an agent be run by a harness other than Claude Code, and what holds the
     write boundary when it is?
   state: decided
@@ -2889,13 +3981,13 @@ questions:
     builds its own Docker image from the same layer, and the story domain's own records
     hold what the writer may read and write.
 
-- id: MQ141
+- id: MQ187
   question: Which harness runs the analysis domain's Communicator?
   state: decided
   decision: >-
     The Codex CLI, as the story domain's writer runs. The mechanics are
     `docs/running_an_agent_under_codex.md`, written from that launcher, and the harness
-    question (`MQ140`) already settles that an agent may be run by it and what holds the
+    question (`MQ186`) already settles that an agent may be run by it and what holds the
     write boundary when it is. What the machine running it does for itself is the three
     things that page names last: the image there has to carry the CLI, which is released
     on that machine; the job system's starter has to assemble the rule layers before the

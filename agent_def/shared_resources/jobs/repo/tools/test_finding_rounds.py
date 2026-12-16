@@ -22,7 +22,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import finding_rounds as fr
 
-PATHS = Path(os.environ.get("CONTRACT_PATHS", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/contracts/repo/tools/paths.py"))
+PATHS = Path(os.environ.get("CONTRACT_PATHS", "/proj/bgvincentlab/users/dbortone/agent_work/analysis_agent_def/shared_resources/contracts/tools/paths.py"))
 FAILED = []
 TOTAL = 0
 

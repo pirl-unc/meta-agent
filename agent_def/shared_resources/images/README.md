@@ -332,9 +332,13 @@ version at startup.
 
   `agent_layer.sh` installs `@openai/codex` at an exact version with npm, which takes the platform package that release ships and so serves an arm64 Mac and an x86_64 cluster node from one line. The package declares node 16 or newer; the R base image carries Node 12 and a newer Node there would move the software record, so the install is skipped where node is too old and `/etc/agent_image.yaml` then names no Codex. The record at `/etc/agent_software.yaml` reads `/opt/agent/node` alone, so a globally installed harness changes no reproducibility identity, which is how Claude Code is treated too. `tests/image_test.sh` checks the binary against the version the identity file names, and skips the check in an image that names none. What a Codex session does not get is the second boundary: the managed settings and the deny hook are Claude Code's, and the section above says what holds it instead. Files changed: `agent_layer.sh`, `tests/image_test.sh`, the write-boundary section above, this note.
 
-- **Unreleased.** `agent_layer.sh` makes five mount points fewer: `/managed/projects`, `/managed/auditing_agents`, `/managed/loki`, `/managed/heimdall` and `/managed/scientific_context`. No registry row and no role of the job system binds any of them, so they were empty in every running container.
+- **v0.1.22** (proposed 2026-11-25). The R image reads a phylogeny, the whole-image checks become one copy that a failing check stops, and five empty mount points go.
 
-- **Unreleased.** A Docker recipe beside the Apptainer one, for a machine with no Apptainer.
+  The R image installs `ape`, which reads the Newick tree FastTree writes and gives the branch distances a phylogeny's sequences are grouped by. The three programs that build the alignment and infer the phylogeny are versioned tools in the shared store instead, so this one package is the whole of what the image carries for that chain (`MQ162`). Files changed: `agent_r.def`, this note, `VERSION`.
+
+  `agent_layer.sh` makes five mount points fewer: `/managed/projects`, `/managed/auditing_agents`, `/managed/loki`, `/managed/heimdall` and `/managed/scientific_context`. No registry row and no role of the job system binds any of them, so they were empty in every running container. Files changed: `agent_layer.sh`.
+
+  A Docker recipe beside the Apptainer one, for a machine with no Apptainer.
 
   `Dockerfile` builds the same image from the same `agent_layer.sh` and the same files `agent_base.def` lists, with its %environment lines as ENV and its %runscript as ENTRYPOINT. Apptainer runs %test as the last step of a build and Docker has no such step, so the whole-image checks moved into `tests/image_test.sh`, which the Dockerfile runs as a build layer; `agent_base.def` still carries its own copy of them in %test, and a release that makes it call the script instead would stop the two drifting. Nothing about the Apptainer build or any released version changes. Files changed: `Dockerfile`, `tests/image_test.sh`, this note.
 

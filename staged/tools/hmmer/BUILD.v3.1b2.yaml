@@ -1,0 +1,149 @@
+tool: hmmer
+version: v3.1b2
+date: 2026-11-25
+requested_by: dantebortone@gmail.com
+requested_for:
+  project: CDR3_Motif_Signatures
+  step: >-
+    The alignment of a cohort's rearranged receptor sequences against the
+    earlier recipe's seed profile: hmmbuild on the seed alignment, hmmalign
+    against the profile, esl-reformat to aligned FASTA for the phylogeny
+    (CDR-P01, MQ162). 3.1b2 is the version the earlier work used.
+source: http://eddylab.org/software/hmmer3/3.1b2/hmmer-3.1b2-linux-intel-x86_64.tar.gz
+source_sha256: 7f9bb7ba454402aa4eb2637c85c31ccde96b7919f77a726b6e6b561f34704736
+built_in: >-
+    not built: the publisher's prebuilt linux-intel-x86_64 binaries
+runs_with: >-
+    any image on this architecture: these are the publisher's static builds,
+    and the check below ran them in the image named at the end of this file.
+commands:
+  - cp binaries/* <this directory>/bin/
+files:
+  - name: bin/alimask
+    sha256: 1ba2aebb067381c702791e8135f512c377cf9c569760a773204c4adf4d5a2cb9
+    size_bytes: 725130
+  - name: bin/esl-afetch
+    sha256: 57900087305f8d55ecc3a6d91d3c380adc2e1c408c2317747d31990e487eb340
+    size_bytes: 610383
+  - name: bin/esl-alimanip
+    sha256: f888ff5a87ca383100e555654f9630ac87a7aa70e0a44708253f54af61b887bc
+    size_bytes: 965212
+  - name: bin/esl-alimap
+    sha256: 9aaca7859de9b34fd4b13fc6d3e75feb777065466df555de9cea3be6b7f7a92c
+    size_bytes: 618366
+  - name: bin/esl-alimask
+    sha256: c8d5f2244bde3a5033912a6b5da0c7bd3d23d1cdf889b97a832d5fe6e095e5d9
+    size_bytes: 693661
+  - name: bin/esl-alimerge
+    sha256: be643af9a7fdaf2197b39881768cf9bb18814a79079a5bf86cfb87dbeef7d423
+    size_bytes: 673395
+  - name: bin/esl-alipid
+    sha256: a80a2fa4aac025c575171c0a7b663a41d4d2b2e8d07702302d4d6ecadd5422bd
+    size_bytes: 628775
+  - name: bin/esl-alistat
+    sha256: e65848c9ad363f03fde30de3993e94c11c4693eca6e47ac5bc5c6ba4516c669c
+    size_bytes: 682512
+  - name: bin/esl-cluster
+    sha256: e5eb9a909e26ac7820e386b0ac56596625d33772b4984d2b11c995e4df09ecd7
+    size_bytes: 434487
+  - name: bin/esl-compalign
+    sha256: a9f63c199411841fc20301a0298eb036b3fe3e0b2769e61828478050a56b7d22
+    size_bytes: 618710
+  - name: bin/esl-compstruct
+    sha256: b59ad2000a2076a34aec7a4da0bab14cc4658fe4b4f283e7c2de884e786feca7
+    size_bytes: 601291
+  - name: bin/esl-construct
+    sha256: 51419e3e6764f48d962d12d37b983a831525c6f8bdb9371ce11f88ee79d0bc12
+    size_bytes: 618538
+  - name: bin/esl-histplot
+    sha256: 920c94c12a233fbeeb5fc0b2de7c3349efb6d96f4f717bc9c4aedfb54ca5051b
+    size_bytes: 409372
+  - name: bin/esl-mask
+    sha256: c5bb16876075e102cc705ccd255b2397f27d9a259ce8e44656240624dace6183
+    size_bytes: 796403
+  - name: bin/esl-reformat
+    sha256: 6e1fa3f3319ce209bd890d285f3963b748da5144387baf92fa96e27b7a5aa976
+    size_bytes: 811191
+  - name: bin/esl-selectn
+    sha256: c4b0d31219a249cb3a09184433eb3d5f70abe1dde12f76694b2c524ebbcee094
+    size_bytes: 246658
+  - name: bin/esl-seqrange
+    sha256: 1f7b830c087abd2b3ae763dac389072e53469bb52ded9b8619bd0ea56efe183d
+    size_bytes: 788262
+  - name: bin/esl-seqstat
+    sha256: 74d2c490700e0b8bb4315a53d7f52c19645e4c844b262bfd34afbce9849d9be3
+    size_bytes: 791782
+  - name: bin/esl-sfetch
+    sha256: 948d2350e3b45ea77eb50bbf986803c260f9e2394148f3343069865f5c6726b7
+    size_bytes: 835437
+  - name: bin/esl-shuffle
+    sha256: b144d71e72ae90b56ec90ad45fef35f19ecf807de219ee5446649f1408d83b77
+    size_bytes: 816210
+  - name: bin/esl-ssdraw
+    sha256: 7195c5d80fb96d636ee104bde4a927f0c0d6c1fec026b609396103c66518a2b6
+    size_bytes: 833016
+  - name: bin/esl-stranslate
+    sha256: fcb30bafdd953f1596c8f733c5be0f78ecd631873c5ab0d21d6bfcbc103f9991
+    size_bytes: 792679
+  - name: bin/esl-weight
+    sha256: 2e8e4c1777c0d267ef158397d24923ca9ddbdf33415309cbc9a60ff01ffb0a95
+    size_bytes: 679590
+  - name: bin/hmmalign
+    sha256: 6fe1189e38ed3b8a5ce130e8ba5075d61523ac951fcf0a36da89ec620c5b8741
+    size_bytes: 1327156
+  - name: bin/hmmbuild
+    sha256: fa51d7c03d13cae7d78ddb6fd4b5b4e23ddc6334831da50c3649c25c6bf26f32
+    size_bytes: 1375818
+  - name: bin/hmmc2
+    sha256: 78489ce62b2ea72797aaef7f4bc674a0f5efebf478a1101c03b04255254ace6b
+    size_bytes: 1263519
+  - name: bin/hmmconvert
+    sha256: 2e913849465db8942f8ec5859b4648d3b2126a65523d45d5436b8dd2d84fdd50
+    size_bytes: 908312
+  - name: bin/hmmemit
+    sha256: 947388383d8006bf462721ecc59c9ae34ce1a6ef3a2c3b624ceb516c8da7abde
+    size_bytes: 1327651
+  - name: bin/hmmerfm-exactmatch
+    sha256: 2bd979251ad6e266b34caac64492623b0acee23aa9a710d8cc977445edd838d3
+    size_bytes: 219404
+  - name: bin/hmmfetch
+    sha256: 23c1c80cdbc0d45f7fb7796abe23725d3170860e4dc9a1d6db7a1e3fc1834da2
+    size_bytes: 916105
+  - name: bin/hmmlogo
+    sha256: 9a9cbedbc43ec3ba31aa14244f40b219260724759a92e89d0fa50f8bb2d35c2b
+    size_bytes: 904429
+  - name: bin/hmmpgmd
+    sha256: 7394a17ce53c32e7ae337d6decc4f9bc5e735e1ef73e1acf8dca5908c8b7a89d
+    size_bytes: 1758463
+  - name: bin/hmmpress
+    sha256: 3b9749f15783fb8161888f562cd5d002ee8337946208fd06a308a6d61fceec7c
+    size_bytes: 926130
+  - name: bin/hmmscan
+    sha256: 4e2bee199d8641da9872cde1411b0e46509f64bae7316421fb75ebd3fd7a01bd
+    size_bytes: 1501849
+  - name: bin/hmmsearch
+    sha256: daf53f09a58bde02ef34edcd79db6128eb5b032e687717c59f7e195c49dbe691
+    size_bytes: 1502619
+  - name: bin/hmmsim
+    sha256: 0fe67230b2c3554d8d8a6c87f79ab87b47b07be226026af7c55a10318ab858b4
+    size_bytes: 951851
+  - name: bin/hmmstat
+    sha256: ccc14dd729d8e20f2e7499f3a98467e154791d1988a9a50c1098f3bff2374ead
+    size_bytes: 907637
+  - name: bin/jackhmmer
+    sha256: b1e8639f82b7ba4c11f03c0f4c06fbacdc4443f530dca3fbf7ab85643d254bbf
+    size_bytes: 1693517
+  - name: bin/makehmmerdb
+    sha256: 2a03cc2fce91053692e0ff7cc3114624c60a5dbeca8689622835605869b87c8e
+    size_bytes: 864972
+  - name: bin/nhmmer
+    sha256: e49cdea8b04eca646307ce8271cc516b064aba4e1e55ea5bc9b7a139c03dac0d
+    size_bytes: 1701629
+  - name: bin/nhmmscan
+    sha256: b8c2decb2ba478f684e03a1036f1abf35501127ff66a25800ac170e679caa2d1
+    size_bytes: 1506546
+  - name: bin/phmmer
+    sha256: 8ff0099eae8196ddf123b81f868ee99b7734a1cc4fb1f2f8e5dad5c7a145466e
+    size_bytes: 1613386
+total_size_bytes: 38842053
+checked_in_image: /proj/bgvincentlab/users/dbortone/agent_work/meta/agent_def/shared_resources/images/versions/v0.1.21/agent_r.sif

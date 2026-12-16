@@ -11,7 +11,7 @@ analysis. A deck should read as a sequence of questions:
 **Why are we asking this? → What does each panel test? → What does the figure
 show? → What did we learn?**
 
-This skill covers narrative and slide craft. Panel labelling and legends are
+This skill covers narrative and slide craft. Panel labeling and legends are
 `scientific-figure-assembly`; traceability and citation placement are
 `presentation-citations`. What a project may state, which decks exist and what
 each audience receives are the contract's and the user's, not this skill's.

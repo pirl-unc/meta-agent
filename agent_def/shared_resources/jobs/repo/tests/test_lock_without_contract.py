@@ -74,9 +74,25 @@ def main():
         expect(bound == [(str(releases / "v0.1.9"), "/contract")],
                "a lock that pins a version is bound to that release in the contracts folder")
 
+        # Inside an agent's container the releases folder is a host path that nothing
+        # binds, and a manager asking for one of its own agents' sessions needs no
+        # contract at all: what session.py reads is the project path and the Claude home
+        # (the Hess manager, 2026-11-12).
+        doc.pop("contract")
+        lock.write_text(yaml.safe_dump(doc, sort_keys=False))
+        reg6 = reg_mod.Registry(Path(reg_mod.__file__).parent, jobs)
+        reg6.paths["contracts"] = str(Path(td) / "not_bound_here" / "versions")
+        expect(reg6.home_path("p-worker") == f"{root}/system/homes/worker_P",
+               "a row that names no contract is filled where the releases folder cannot be read")
+        try:
+            reg6.plan("p-worker", session=True)
+            expect(False, "a plan that binds /contract is refused there")
+        except (SystemExit, reg_mod.RegistryError) as e:
+            expect("not_bound_here" in str(e) and "cannot read" in str(e),
+                   "a plan that binds /contract is refused there, naming the folder it could not read")
+
         # Nothing to resolve: the message says what is missing rather than binding a folder
         # that is not there.
-        doc.pop("contract")
         lock.write_text(yaml.safe_dump(doc, sort_keys=False))
         reg4 = reg_mod.Registry(Path(reg_mod.__file__).parent, jobs)
         reg4.paths.pop("contracts", None)

@@ -41,6 +41,14 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-/workspace}/tools/handoff_sync.py\" --hook"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 /workspace/tools/system_state.py --check"
           }
         ]
@@ -91,6 +99,16 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "mcp__claude_ai_Dropbox__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-/workspace}/agent_def/shared_resources/skills/repo/core/project-handoff/dropbox_scope.py\"",
+            "onFailure": "block"
+          }
+        ]
+      },
       {
         "matcher": "Write|Edit|NotebookEdit",
         "hooks": [

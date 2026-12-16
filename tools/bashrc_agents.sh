@@ -1,6 +1,6 @@
 # Starting an agent from the login node, for ~/.bashrc.
 #
-#   . /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/bashrc_agents.sh
+#   . /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/bashrc_agents.sh
 #
 # The leading dot is the whole of it: this file defines shell functions, and running it
 # with `bash` defines them in a shell that exits at once.
@@ -18,17 +18,20 @@
 # computes for hours and answers nobody, so each audit and the review has the `-job` name
 # alone (the user, 2026-10-29).
 #
-# A plain name typed inside a tmux window closes that window as the new one opens, so
-# the window of the agent you have finished with is not left open on a dead shell. A
-# window still holding an allocation stays, and so does a tmux session of your own.
+# A plain name typed inside a tmux window takes that window over: the session is renamed
+# for the agent and the allocation replaces the shell, so no session has to be killed
+# first. A session still holding an allocation of its own name is left alone.
 #
 # The `-job` name asks the broker instead: no allocation of yours and no tmux. For the
 # agents a person drives it comes up on a compute node waiting for you, under the name it
-# answers to on the phone; an audit does its inbox and stops. Every agent in the tree has
-# a `-job` name.
+# answers to on the phone; an audit does its inbox and stops. Every agent of a project
+# the job system holds entries for has a `-job` name. A project being stood up has none,
+# and its agents have the plain name alone until it is registered, because a request the
+# broker cannot place is a name that fails wherever it is typed.
 #
-# Arguments go to the launcher, not to claude: --dry-run prints the commands and starts
+# Arguments go to start_agent.sh, not to claude: --dry-run prints the commands and starts
 # nothing, --cpus N and --sign-in for an interactive start, --time HH:MM:SS for a job.
+# Typed after launch_agent.py itself, --sign-in reaches claude, which refuses it.
 # Heimdall scores one adversarial run, so both its names take `--run <run id>`: the job
 # name turns that into the two keys a request needs, the run's own folder and the home
 # inside it.
@@ -53,7 +56,9 @@ fi
 # agent_resources/jobs is a link to this folder, so either name reaches the one broker.
 # A caller that names a tree is taken at its word, which is how the test beside this file
 # runs against a fixture; a login shell names none and gets this machine's.
-export AGENT_TREE=${AGENT_TREE:-/proj/bgvincentlab/users/dbortone/agent_work}
+# The tree is read from this file's own location, so a move of the folder needs no
+# edit here: this file sits at <tree>/meta/tools/.
+export AGENT_TREE=${AGENT_TREE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
 export AGENT_JOBS=${AGENT_JOBS:-$AGENT_TREE/meta/agent_def/shared_resources/jobs}
 
 _agent_start() {                 # <name the job system knows> [launcher flags]
@@ -92,52 +97,20 @@ _tree_job_run() {                # <name> [--run <run id>] [flags]
     python3 "$AGENT_JOBS/tools/session.py" "${pass[@]}"
 }
 
-# Every agent of every project in the tree, with the name you type, the project folder,
-# the agent's name in that registry, and the name it answers to on the phone when it is
-# one a person drives (`-` when it is not). Loki and Heimdall belong to no project and
-# are started for one whose registry says its auditors are tested.
-_agent_rows() {
-    python3 - "$AGENT_TREE" <<'PY'
-import pathlib, sys, yaml
-
-tree = pathlib.Path(sys.argv[1])
-# Where a project keeps its registry is one question with one answer, in the helper every
-# tool asks: its meta_data/ folder, or the project root until its manager has moved it.
-sys.path.insert(0, str(tree / "meta" / "tools"))
-from project_files import project_file
-# The agents a person sits with, and the word their phone name uses.
-DRIVEN = {"analysis": "Analyst", "project_manager": "PM", "raft_run_designer": "RAFT",
-          "presenter": "Presenter", "loki": "Loki", "heimdall": "Heimdall"}
-
-unattached = {}
-meta_reg = tree / "meta" / "agent_registry.yaml"
-if meta_reg.exists():
-    for a in (yaml.safe_load(meta_reg.read_text()) or {}).get("agents") or []:
-        unattached[a.get("name")] = a
-
-rows = []
-for project_dir in sorted(d for d in (tree / "analyses").glob("*") if d.is_dir()):
-    reg = project_file(project_dir, "agent_registry.yaml")
-    if not reg.is_file():
-        continue
-    r = yaml.safe_load(reg.read_text()) or {}
-    if not r.get("job_system"):
-        continue
-    project = project_dir.name
-    short = r.get("short") or project.split("_")[0].lower()
-    entries = list(r.get("agents") or [])
-    if r.get("auditors_tested"):
-        entries += [a for a in (unattached.get("loki"), unattached.get("heimdall")) if a]
-    for a in entries:
-        name = a.get("name")
-        kind = a.get("type") or name
-        cmd = f"{short}-{a.get('short') or name}"
-        word = DRIVEN.get(kind)
-        phone = f"{short.capitalize()}-{word}-job" if word else "-"
-        run = "run" if a.get("needs_run") else "-"
-        rows.append("\t".join((cmd, project, name, phone, run)))
-print("\n".join(rows))
-PY
+# Both tables, in one reading, because a login pays for every start of a program.
+#
+# The agent rows carry the name you type, the project folder, the agent's name in that
+# registry, the name it answers to on the phone when it is one a person drives (`-` when
+# it is not), whether it works on one adversarial run, and whether the job system holds
+# entries for its project. Loki and Heimdall belong to no project and are started for one
+# whose registry says its auditors are tested. The folder rows carry a name, its path and
+# what it is.
+#
+# tools/places.py is where RStudio reads the folder rows too, so one word means one thing
+# wherever it is typed: hess-pm starts that agent, hess_pm goes to its folder here, and
+# hess_pm() goes to the same folder in RStudio's file browser.
+_name_tables() {
+    python3 "$AGENT_TREE/meta/tools/places.py" --both
 }
 
 # One interactive function and one job function per row. Nothing else defines an agent
@@ -148,23 +121,33 @@ PY
 # are spared the read and anything it would print.
 if [[ $- != *i* ]]; then
     :
-elif ! _agent_table="$(_agent_rows 2>&1)" || [ -z "$_agent_table" ]; then
-    echo "bashrc_agents: the tree's registries could not be read, so no agent name was" >&2
-    echo "defined. agent-run and agent-job still work. The reason:" >&2
-    printf '%s\n' "$_agent_table" >&2
+elif ! _both_tables="$(_name_tables 2>&1)" || [ -z "$_both_tables" ]; then
+    echo "bashrc_agents: the tree's registries could not be read, so no agent name and no" >&2
+    echo "folder name was defined. agent-run and agent-job still work. The reason:" >&2
+    printf '%s\n' "$_both_tables" >&2
 else
-    while IFS=$'\t' read -r _cmd _project _agent _phone _run; do
+    _agent_table="$(printf '%s\n' "$_both_tables" | sed -n '/^#agents$/,/^#places$/p' | grep -v '^#')"
+    _place_table="$(printf '%s\n' "$_both_tables" | sed -n '/^#places$/,$p' | grep -v '^#')"
+    while IFS=$'\t' read -r _cmd _project _agent _phone _run _jobs; do
         [ -n "$_cmd" ] || continue
         _job=_tree_job; [ "$_run" = "run" ] && _job=_tree_job_run
         if [ "$_phone" != "-" ]; then
             eval "${_cmd}() { _tree_start ${_project} ${_agent} \"\$@\"; }"
-            eval "${_cmd}-job() { ${_job} ${_cmd} --remote-control ${_phone} \"\$@\"; }"
-        else
+        fi
+        # An agent a person drives starts as a job through the launcher, as `meta-job`
+        # does, so a second one takes a reader slot of its own rather than being refused
+        # as the job system refuses a second request (2026-12-08, the user's word: several
+        # sessions of every agent). An agent nobody drives is asked for through the job
+        # system, and only where it holds entries for the project: a project being stood
+        # up has none, so the request would be refused wherever the name was typed.
+        if [ "$_phone" != "-" ]; then
+            eval "${_cmd}-job() { _tree_start ${_project} ${_agent} --job --rc ${_phone} \"\$@\"; }"
+        elif [ "$_jobs" = "jobs" ]; then
             eval "${_cmd}-job() { ${_job} ${_cmd} \"\$@\"; }"
         fi
     done <<< "$_agent_table"
 fi
-unset _agent_table _cmd _project _agent _phone _run _job
+unset _both_tables _agent_table _cmd _project _agent _phone _run _jobs _job
 
 # The Meta-Agent, which belongs to no project and so is started by its name alone. It
 # lives in the tree, so both of its names go through the tree's launcher, which is the
@@ -180,6 +163,10 @@ unset _agent_table _cmd _project _agent _phone _run _job
 meta()           { _tree_start meta "$@"; }
 meta-job()       { _tree_start meta --job --rc Meta-job "$@"; }
 meta-job-stop()  { _tree_start meta --stop; }
+
+# The binfotron maintainer belongs to no project either. It has no -job name until the job
+# system holds an entry for it, so this plain name is the one way to start it.
+binfotron()      { _tree_start binfotron "$@"; }
 
 # Any name `list-agents` prints, for the agents still in the older layout: the gamer, the
 # Resource Audit, Loki and Heimdall in their own setups, the RAFT assistant.
@@ -211,15 +198,23 @@ _agent_group() {
 agent-names() {
     local all names n last="" line="" example=""
     all="$(declare -F | awk '{print $3}' \
-        | grep -vE '^(_|agent-job$|agent-run$|agent-stop$|agent-names$|agent-list$|list-agents$|cmnds$|meta-job-stop$)' \
+        | grep -vE '^(_|agent-job$|agent-run$|agent-stop$|agent-names$|agent-list$|list-agents$|cmnds$|meta-job-stop$|places$)' \
         | sort)"
+    # A folder name is not an agent name, and `places` is where those are listed. The
+    # name of a folder that is also an agent, such as `meta`, was never defined as a
+    # folder here and stays in this list.
+    if [ -n "${_AGENT_PLACES_NAMES:-}" ]; then
+        all="$(printf '%s\n' "$all" | grep -vxF -f <(printf '%s\n' $_AGENT_PLACES_NAMES))"
+    fi
     names=""
     while read -r n; do
         [ -n "$n" ] || continue
         # A `-job` name whose plain name is also defined is the same agent twice.
         case "$n" in
             *-job) printf '%s\n' "$all" | grep -qx "${n%-job}" && continue ;;
-            *)     [ -n "$example" ] || example="$n-job" ;;
+            # The example has to be a name that is defined: an agent with no job system
+            # entry, such as the binfotron maintainer, has the plain name alone.
+            *)     [ -n "$example" ] || ! printf '%s\n' "$all" | grep -qx "$n-job" || example="$n-job" ;;
         esac
         names="$names$n"$'\n'
     done <<< "$all"
@@ -255,7 +250,7 @@ agent-names() {
 #
 #   agent-job <name>            # the first session, or a reader if one is running
 #   agent-stop <name>           # stop the sessions of it that were submitted as jobs
-agent-job()      { bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/agent_job.sh "$@"; }
+agent-job()      { bash "$AGENT_TREE/meta/tools/agent_job.sh" "$@"; }
 
 # Stop the sessions of an agent that were submitted as jobs, whatever slot each took.
 #
@@ -270,4 +265,54 @@ agent-stop() {                   # <name>, as you would type it to agent-job
     echo "stopping: $ids"
     # shellcheck disable=SC2086
     scancel $ids
+}
+
+# The folders you go to, one name for each, from the same reading of the registries that
+# gave the names above. A hyphen starts an agent and an underscore goes to its folder:
+# `dotti-pm` opens a session of the Dotti project manager, `dotti_pm` takes this shell to
+# its folder, and `dotti_raw` to the data that lab delivered. RStudio defines the same
+# names as functions, from the same rows, so `dotti_pm` and `dotti_pm()` go to one place.
+#
+# A name goes to a subfolder of its own when you give it one: `dotti_pm output`. Each
+# says where it arrived and lists what it found there, which are the two things you were
+# about to ask for, and the path is what you paste into the next command. Where the
+# folder is not on this machine, `cd` says so and nothing is printed after it.
+#
+# A name something else already answers to is left alone, because a shell where `meta`
+# or `tree` has a new meaning is worse than a missing shortcut. `places` names the ones
+# that were left alone, at the end of its list.
+_AGENT_PLACES_TAKEN=""
+_AGENT_PLACES_NAMES=""
+
+if [[ $- != *i* ]] || [ -z "${_place_table:-}" ]; then
+    :
+else
+    while IFS=$'\t' read -r _name _path _what; do
+        [ -n "$_name" ] || continue
+        if type "$_name" >/dev/null 2>&1; then
+            _AGENT_PLACES_TAKEN="$_AGENT_PLACES_TAKEN $_name"
+            continue
+        fi
+        _AGENT_PLACES_NAMES="$_AGENT_PLACES_NAMES $_name"
+        eval "${_name}() { cd \"${_path}\${1:+/\$1}\" && pwd && ls; }"
+    done <<< "$_place_table"
+fi
+unset _place_table _name _path _what
+
+# The folders you can go to, all of them or the ones whose name or path carries the text
+# you give: `places hess`. It reads the registries again, so it shows what exists now.
+places() {
+    local name path what
+    while IFS=$'\t' read -r name path what; do
+        [ -n "$name" ] || continue
+        if [ -n "${1:-}" ] && [[ "$name" != *"$1"* && "$path" != *"$1"* ]]; then
+            continue
+        fi
+        printf '%-26s %s\n' "$name" "$path"
+    done < <(python3 "$AGENT_TREE/meta/tools/places.py" --places)
+    if [ -n "$_AGENT_PLACES_TAKEN" ]; then
+        echo
+        echo "no folder name here, because each already does something else in a shell:"
+        echo "  $_AGENT_PLACES_TAKEN"
+    fi
 }

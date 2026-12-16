@@ -13,7 +13,7 @@ The author wants the analysis domain's Communicator run under the Codex CLI. The
 
 What is already decided, so that none of it is reopened:
 
-* An agent may be run by the other harness, and the shared image carries both rather than a second image carrying one. That is the harness question in this repository's records (`MQ140`).
+* An agent may be run by the other harness, and the shared image carries both rather than a second image carrying one. That is the harness question in this repository's records (`MQ186`).
 * What a session under it does not get is the write-boundary section of `agent_def/shared_resources/images/README.md`: the managed instructions and the deny hook are Claude Code's, and the binds, the mirror and what the run started hold a Codex session instead.
 * The rule layers are assembled into one file at every start, the instruction budget is raised past the 32 KiB default, where instructions may come from is written into that file, the sign-in lives in the folder bound as the agent's home, and the last message is written to a file the run names. The page states each of them with what goes wrong without it.
 

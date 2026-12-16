@@ -33,11 +33,14 @@ agent list sets what those sessions run with.
 
 - `tools/tune.py [--jobs /jobs] [--min-runs 3] [--skip-kind agent_session] [--agent SPOOL ...] [--write]`:
   proposes an entry per job name from the records (memory 1.5 x the largest max RSS,
-  time 2 x the longest run, CPUs 1.25 x the largest `cpu_time / elapsed` rounded up; a
-  run out of memory or time doubles what that run requested, at once, and so does a
-  completed run whose max RSS is within 0.5% of its request, since the limit bound it;
-  the doubled value stays unless completed runs need more; sessions are skipped, since
-  their length follows the inbox) and writes them to `settings/<agent>.yaml` with
+  CPUs 1.25 x the largest `cpu_time / elapsed` rounded up; a run out of memory or time
+  doubles what that run requested, at once, and so does a completed run whose max RSS is
+  within 0.5% of its request, since the limit bound it; the doubled value stays unless
+  completed runs need more; sessions are skipped, since their length follows the inbox).
+  A time is proposed only where a job needs more than its kind in `policy.yaml` gives it,
+  at 4 x the longest completed run and never above the cap; `--write` drops a time at or
+  below the kind, because an entry wins over the kind, and never lowers one above it. It
+  stops if `policy.yaml` is missing. It writes them to `settings/<agent>.yaml` with
   `--write`. `--agent` limits it to the spools named, such as the ones still sent jobs.
 - `tools/sessions.py [--agents /agents] [--tree /tree/homes] [--tree-config /tree/config.yaml] [--days 7] [--queue /jobs/queue.yaml]`:
   each agent's live sessions, its `srun` line, and the allocations named after it or
@@ -53,13 +56,17 @@ agent list sets what those sessions run with.
 - `tools/caps.py` and `tools/caps_charts.R`: what the runs used against their caps
   (memory by job name with the runs at their ceiling marked, CPU and elapsed by kind,
   and the context each skill cost over every row of `/measured/skill_loads.jsonl`), and
-  the four charts of it.
+  the four charts of it. A resource with fewer than two marks in the window gets a
+  line saying so in place of its chart.
 - `tools/attention.py` and `tools/attention_charts.R`: what the agents asked of the user
   (commands handed over, pushes, and beside them the turns the user took) from
   `/measured/attention_calls.jsonl`, and the chart of it.
 - `tools/redone.py`, `tools/caps.py` and `tools/attention.py` take `--after`, a UTC time, for
   a window that starts inside a day; `tools/redone.py` also takes `--before`.
-- `tools/test_tune.py`: self-test, which must end with `0 expectation(s) failed`.
+- `tools/chart_pictures.py`: renders a PNG beside each SVG those three tools draw, since
+  the user reads the charts in RStudio, which shows an SVG as its markup.
+- `tools/test_tune.py`, `tools/test_caps.py` and `tools/test_chart_pictures.py`: self-tests,
+  each of which must end with `0 expectation(s) failed`.
 
 ## Outputs
 

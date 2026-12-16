@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -208,6 +209,29 @@ def main() -> int:
         slot_asks = [a for a in asks.every_ask(agents) if a.agent.endswith("(Bill)")]
         expect(len(slot_asks) == 1 and slot_asks[0].fields["id"] == "meta-bill-9",
                "and the ask a clone wrote is found")
+        # The copy installed in an agent's own folder, run with neither AGENT_COMMS nor
+        # AGENT set, which is what a terminal session of an agent inside a project is
+        # given. The fallback was /workspace, which such a project does not bind at all,
+        # so writing an ask ended in "Read-only file system" and the agent had no route
+        # for a decision the user must make (the Binder Selection Model's manager,
+        # 2026-11-10).
+        installed = manager / ".claude" / "hooks"
+        installed.mkdir(parents=True, exist_ok=True)
+        shutil.copy(HERE / "asks.py", installed / "asks.py")
+        bare = {k: v for k, v in os.environ.items()
+                if k not in ("AGENT", "AGENT_COMMS")}
+        title = "Does the installed copy find the agent it sits in?"
+        r = subprocess.run([sys.executable, str(installed / "asks.py"), "--ask",
+                            "--agent", "binder-manager", "--title", title,
+                            "--option", "One\nnothing", "--option", "Two\nnothing"],
+                           capture_output=True, text=True, env=bare)
+        landed = [f for f in (manager / "comms" / "asks").glob("*.md")
+                  if title in f.read_text(encoding="utf-8")]
+        expect(r.returncode == 0 and len(landed) == 1,
+               "a copy installed under the agent's .claude/hooks writes into that "
+               "agent's own folder with neither variable set: "
+               + (r.stderr.strip().splitlines() or [""])[-1][:90])
+
         asks.main(["--list"])
     finally:
         shutil.rmtree(root, ignore_errors=True)

@@ -1,8 +1,8 @@
 jobs:
   chain_force:
     cpus: 3
-    basis: max RSS 11.6G over 7 run(s); +50%; longest 26 min over 7 run(s); x2; CPU
-      use up to 1.76 core(s) over 7 run(s); +25%
+    basis: max RSS 11.6G over 7 run(s); +50%; CPU use up to 1.76 core(s) over 7 run(s);
+      +25%
     updated: '2026-11-05'
     mem: 18G
   chain:

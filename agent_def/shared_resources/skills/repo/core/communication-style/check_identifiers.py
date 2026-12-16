@@ -15,7 +15,7 @@ Two kinds of finding:
   checks: "the pMHC scoring filter (`RAF-U11`)" passes, "the five RAF-U11
   changes" does not.
 * **a line too long for the terminal.** A line of a block the reader runs that
-  is wider than 80 columns and could have been broken. The window wraps it
+  is wider than 72 columns and could have been broken. The window wraps it
   mid-path and mid-flag, and the reader cannot read back what they are about to
   run. Comments, heredoc content and a line one long path fills are left alone
   (`COM-C07` to `COM-C11`).
@@ -25,6 +25,12 @@ Two kinds of finding:
   `COM-C14`). A command run in the wrong place fails for want of memory or
   loads a node everyone shares, and the reader should not have to infer the
   place from the command.
+* **a path only an agent's container has.** A block the reader runs that names
+  `/workspace`, `/project`, `/skills`, `/jobs`, `/managed` or another of the
+  mounts a session reads the system through, under a place that is not an agent
+  session (`COM-C26`). None of those names anything in the reader's own shell,
+  so the command fails there with "No such file or directory". Reported for a
+  message, where the block is one the reader pastes.
 * **a block to run with the message going on after it.** The reader acts from
   the bottom of the reply, so what they have to run is the last thing in it
   (`COM-C12`, `COM-O10`, `COM-O13`). This one is about a message: it is reported
@@ -107,6 +113,49 @@ FORMULAIC = re.compile(r"""\b(
 # own names none of them (`COM-V14`). The determiner has to sit against the word, so
 # "the Git working tree" and "the directory tree under output/" pass.
 VAGUE_TREE = re.compile(r"\b(?:the|this|that|our|its)\s+tree(?:s|'s)?\b", re.I)
+
+# A path, a file name or an identifier with an underscore in it, outside backticks.
+# A Markdown renderer reads the underscore as the start of italics, so
+# agent_registry.yaml comes out as "agent" and "registry.yaml" with the underscore
+# gone and the rest of the line slanted (COM-F28). A token inside backticks, a
+# fenced block, a table row, a quotation, a URL, a link target, a wiki link or a
+# YAML front-matter line keeps its own form; emphasis written as _word_ has no
+# letter on both sides of its underscores and is not this.
+UNDERSCORE = re.compile(r"(?<![\w`/])(?:[A-Za-z0-9][\w./-]*)?[A-Za-z0-9]_[A-Za-z0-9][\w./-]*|__\w+__")
+URL_OR_LINK = re.compile(r"https?://\S+|\[\[[^\]]*\]\]|\]\([^)]*\)|<[^>\s]*>")
+
+# British spellings, where the reader asked for the American form (`COM-V15`).
+# Only the forms whose American spelling differs and whose British one cannot be
+# the right word: "analyses" is the plural noun in both, so the verb forms alone
+# are here, and "emphasis" and "hypothesis" are the nouns. Words left out on
+# purpose: "cancelled", which is how Slurm names a job state, and "grey", which
+# is a colour R itself defines. An identifier, a value a tool writes or a title
+# quoted from a paper keeps its own spelling (`COM-V16`), and those sit in
+# backticks, a fenced block, a table row or a quoted line, which this skips.
+BRITISH = re.compile(r"""\b(
+      tumour(?:s|al)?
+    | behaviour(?:s|al|ally)?
+    | colour(?:s|ed|ing|less|ful|fully)?
+    | favour(?:s|ed|ing|able|ably|ite|ites)?
+    | neighbour(?:s|ing|hood|hoods)?
+    | labour(?:s|ed|ing)?
+    | flavour(?:s|ed|ing)?
+    | rigour | vigour | odour(?:s)? | honour(?:s|ed|able)?
+    | humour | armour | endeavour(?:s|ed|ing)?
+    | centre(?:s|d)? | fibre(?:s)? | litre(?:s)? | metre(?:s)? | theatre(?:s)?
+    | modelling | modelled | labelling | labelled | signalling | signalled
+    | travelling | travelled | totalled | fuelled
+    | enrolment(?:s)? | instalment(?:s)? | skilful(?:ly)?
+    | fulfil | fulfils | fulfilment
+    | defence | offence(?:s)? | pretence | licence(?:s)?
+    | analys(?:e|ed|ing) | catalys(?:e|ed|ing) | paralys(?:e|ed|ing)
+    | normalis\w* | standardis\w* | summaris\w* | characteris\w*
+    | recognis\w* | organis\w* | prioritis\w* | visualis\w*
+    | minimis\w* | maximis\w* | optimis\w*
+    | emphasis(?:e|ed|es|ing) | hypothesis(?:e|ed|es|ing)
+    | haem(?!ophilus)\w* | oesophag\w* | leukaem\w* | anaem\w*
+    | paediatr\w* | foet\w* | oestr\w* | sulph\w* | ageing
+    )\b""", re.X | re.I)
 
 # A number that points into a list somewhere else.
 POSITION = re.compile(r"""\b(requirement|change|item|condition|decision|question
@@ -206,9 +255,28 @@ PLACE = re.compile(r"""\*\*[^*]*?\b(
     | on\s+your\s+(?:mac|own\s+machine|laptop)
     )\b[^*]*?\*\*""", re.X | re.I)
 
+# The place that runs a command inside a container, where the agent's own mounts
+# are the paths that exist.
+AGENT_PLACE = re.compile(r"in\s+(?:an|the)\s+(?:\w+\s+){0,3}?agent(?:'s)?\s+session",
+                         re.I)
+
+# The mounts an agent reads the system through: its own folder, the rules, the
+# contract, the skills, the job system. A session sees the whole system by these
+# names and the reader's shell has none of them, so a path under one, in a block
+# the reader pastes, is a command that cannot run (`COM-C26`). A path that
+# already starts with a host directory is left alone by the lookbehind.
+CONTAINER_ROOTS = ("agent_lib", "agent_rules", "claude_home", "contract",
+                   "domain_rules", "general_rules", "heimdall", "jobs", "loki",
+                   "managed", "measured", "mutated_data", "project",
+                   "project_raft", "rerun", "resource_audit", "runs", "skills",
+                   "tree", "workspace")
+CONTAINER_PATH = re.compile(r"(?<![\w/])/(?:" + "|".join(CONTAINER_ROOTS) + r")(?!\w)")
+
 # The terminal the reader works in. A line wider than this wraps where the
-# window ends rather than where the command does.
-MAXCOL = 80
+# window ends rather than where the command does. It is narrower than the
+# standard 80 because a pasted block arrives indented by two spaces and the
+# window itself is narrower than 80: a line of 78 wraps mid-command.
+MAXCOL = 72
 
 # The start of a heredoc, whose lines are the content of a file and not commands.
 HEREDOC = re.compile(r"<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?")
@@ -251,6 +319,20 @@ def _allocation_findings(lines, first_line):
         out.append((n, "work inside an allocation the reader has to hold",
                     "write it as a script and give the sbatch line that submits it",
                     stripped[:80]))
+    return out
+
+
+def _container_path_findings(lines, first_line):
+    """The lines of one handed-over block that name a path only a session has."""
+    out = []
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        for m in CONTAINER_PATH.finditer(line):
+            out.append((first_line + i,
+                        "a path only an agent's container has: write the host path",
+                        m.group(0), stripped[:80]))
     return out
 
 
@@ -305,6 +387,41 @@ def _width_findings(lines, first_line, message=True):
 # nested bullets to find out whether the point matters, which is the work the title was
 # supposed to save them.
 TITLE = re.compile(r"^[*-]?\s*\*\*(.+?)\*\*", re.M)
+# How many words may follow a top-level bullet's title on the same line before the
+# bullet has become a paragraph. A clause fits; the evidence, the numbers and the paths
+# do not, and they belong in a nested bullet where the reader may skip them (COM-K18).
+TAIL_WORDS = 25
+# A title has to be readable with every other line of the reply deleted, because that is
+# how the reader decides whether to read on (COM-K19). Two shapes fail that on their own:
+# a subject that is a pronoun, which stands for something the reader has not met yet, and
+# a thing named by its kind, "the fault", "the check", "the rule", which names none of
+# the faults, checks or rules in play.
+TITLE_PRONOUN = re.compile(r"^(it|its|this|these|those|they|them|their|itself)\b", re.I)
+BARE_CLASS = re.compile(r"(?:^|(?<=[\s(]))(?P<lead>\w+\s+)?(?P<art>the|a|an)\s+"
+                        r"(?P<head>[a-z]+)\b(?P<after>[\s,.;:'!?]|$)", re.I)
+# A class word after one of these is a generic mention and not the thing being named:
+# "nothing in a round parses YAML" names no round and needs to name none. After a
+# linking verb or "not" it is a predicate, and the subject it describes is already
+# named: "the fix I would make is a check" tells the reader which check.
+PREPOSITIONS = {"in", "of", "on", "at", "for", "with", "from", "by", "into", "than",
+                "about", "across", "after", "before", "under", "over", "through",
+                "within", "beside", "against", "between", "per", "via"}
+LINKERS = {"is", "are", "was", "were", "be", "been", "become", "becomes", "became",
+           "stays", "stay", "remains", "remain", "as", "not", "no"}
+# Words that cannot be what a pronoun stands for. A pronoun whose title holds nothing
+# else has its subject outside the title, which the reader has not read yet.
+PRONOUNS = {"it", "its", "itself", "they", "them", "their", "theirs", "this", "these",
+            "those", "that", "i", "we", "you", "mine", "yours", "ours", "one"}
+NEVER_A_SUBJECT = {"what", "who", "whose", "how", "why", "where", "when", "which",
+                   "here", "there", "now", "then", "yet", "also", "very", "more",
+                   "most", "less", "least", "own", "out", "up", "down", "off", "only",
+                   "never", "none", "nothing", "no", "not", "already", "still",
+                   "again", "rather", "instead", "so", "too", "else", "ever", "far",
+                   "deliver", "do", "done"}
+# What may follow the head of a noun phrase without another noun arriving: if one of
+# these comes next, the class word was the whole of what the title named.
+FOLLOWERS = {"so", "and", "but", "which", "that", "where", "when", "while", "because",
+             "rather", "instead", "now", "already", "still", "again", "only", "not"}
 # The five words COM-C14 fixes for where a block runs. They are bold and they lead a
 # line, and they are not bullet titles: the line they open is the one COM-C04 asks for.
 PLACE_LABEL = re.compile(r"^(on\s+a\s+login\s+node|in\s+an\s+interactive\s+session"
@@ -326,7 +443,7 @@ LABEL_OPENER = re.compile(r"""^(
 # shapes a verb takes, is a noun phrase, which is what a label is.
 VERBS = {
     "is", "are", "was", "were", "be", "been", "has", "have", "had", "does", "do", "did",
-    "can", "cannot", "will", "would", "should", "must", "may", "might", "goes", "go",
+    "can", "cannot", "could", "will", "would", "should", "shall", "must", "may", "might", "goes", "go",
     "went", "stays", "stay", "holds", "hold", "reads", "read", "writes", "write", "runs",
     "run", "ran", "fails", "fail", "passes", "pass", "refuses", "refuse", "catches",
     "catch", "names", "name", "says", "say", "shows", "show", "means", "mean", "needs",
@@ -416,6 +533,45 @@ def weak_titles(text):
         elif len(words) > 20:
             findings.append((n, "a title a paragraph long: keep it to one line",
                              f"{len(words)} words", line.strip()[:90]))
+        # The title may be sound and the bullet still unreadable, because what the
+        # reader may skip was left on the same line (COM-K18). A bold line that opens a
+        # block is not a bullet: the sentence COM-C04 asks for belongs on it.
+        if line[:2] not in ("* ", "- "):
+            continue
+        if TITLE_PRONOUN.match(plain):
+            findings.append((n, "a title that opens with a pronoun, so what it is about "
+                                "sits outside it",
+                             title[:60], line.strip()[:90]))
+        else:
+            seen = []
+            for w in (w.strip(".,:;!?'\"()`").lower() for w in words):
+                if w in ("it", "them", "they") and not any(
+                        s not in STOP_WORDS and s not in VERBS and s not in PRONOUNS
+                        and s not in PREPOSITIONS and s not in NEVER_A_SUBJECT
+                        for s in seen):
+                    findings.append((n, "a title whose pronoun has nothing in the title "
+                                        "to stand for",
+                                     title[:60], line.strip()[:90]))
+                    break
+                seen.append(w)
+        for b in BARE_CLASS.finditer(plain):
+            if b.group("head").lower() not in CLASS_WORDS:
+                continue
+            lead = (b.group("lead") or "").strip().lower()
+            if lead in PREPOSITIONS or lead in LINKERS:
+                continue
+            after = plain[b.end("head"):].lstrip()
+            nxt = re.split(r"[\s,.;:'!?]", after, maxsplit=1)[0].lower()
+            if after[:1] in ",.;:'!?" or not after or nxt in VERBS or nxt in FOLLOWERS:
+                findings.append((n, "a title that names a thing by its kind, so the reader "
+                                    "cannot tell which one",
+                                 f"{b.group('art')} {b.group('head')}", line.strip()[:90]))
+                break
+        tail = [w for w in re.split(r"\s+", line[m.end():].strip()) if w]
+        if len(tail) > TAIL_WORDS:
+            findings.append((n, "a top-level bullet that runs on past its title: "
+                                "nest what the reader may skip",
+                             f"{len(tail)} words after the title", line.strip()[:90]))
     return findings
 
 
@@ -436,8 +592,12 @@ def check(text, message=True, names=None, repairs=None):
     fenced = False
     tag, block, block_start = "", [], 0
     last_run_end = None          # the closing fence of the last block to run
+    front = False                # inside the YAML front matter a file opens with
     for n, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
+        if line.strip() == "---" and (n == 1 or front):
+            front = not front
+            continue
         if stripped.startswith("```") or stripped.startswith("~~~"):
             if fenced:
                 if _runnable_block(tag, block):
@@ -449,6 +609,9 @@ def check(text, message=True, names=None, repairs=None):
                            for l in above):
                         last_run_end = n
                         findings.extend(_allocation_findings(block, block_start))
+                        if message and not any(AGENT_PLACE.search(l) for l in above):
+                            findings.extend(
+                                _container_path_findings(block, block_start))
                         if not any(PLACE.search(l) for l in above):
                             findings.append(
                                 (block_start, "a block to run with no place named",
@@ -493,6 +656,19 @@ def check(text, message=True, names=None, repairs=None):
                 continue      # a path or a quotation keeps its own words
             findings.append((n, "a thing called a tree: say which one",
                              m.group(0).strip(), line.strip()))
+        if not front:
+            urls = [(m.start(), m.end()) for m in URL_OR_LINK.finditer(line)]
+            for m in UNDERSCORE.finditer(line):
+                if any(a <= m.start() < b for a, b in code + urls):
+                    continue      # inside backticks, a URL or a link target
+                findings.append((n, "an underscore outside backticks, which Markdown "
+                                 "renders as italics: put the path or name in backticks",
+                                 m.group(0), line.strip()))
+        for m in BRITISH.finditer(line):
+            if exempt(m.start()) or any(a <= m.start() < b for a, b in code):
+                continue      # an identifier or a quotation keeps its spelling
+            findings.append((n, "a British spelling, where the reader asked for "
+                             "the American one", m.group(1).strip(), line.strip()))
         for m in ID.finditer(line):
             if exempt(m.start()):
                 continue
@@ -558,11 +734,11 @@ def check(text, message=True, names=None, repairs=None):
 CLASS_WORDS = {
     "analysis", "artifact", "audit", "block", "blocker", "bug", "change",
     "chart", "check", "claim", "cleanup", "correction", "data", "deck",
-    "decision", "defect", "document", "error", "failure", "feature", "figure",
+    "decision", "defect", "document", "error", "failure", "fault", "feature", "figure",
     "file", "finding", "fix", "gap", "improvement", "input", "issue", "item",
     "job", "manifest", "note", "output", "pass", "patch", "plot", "problem",
     "project", "question", "refactor", "report", "requirement", "result",
-    "review", "revision", "round", "run", "script", "session", "slide", "step",
+    "review", "revision", "round", "rule", "run", "script", "session", "slide", "step",
     "summary", "table", "task", "test", "thing", "tool", "update", "version",
     "work", "workflow",
 }

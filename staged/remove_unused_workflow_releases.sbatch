@@ -25,7 +25,7 @@
 # holds the releases and read no release, and this maintenance is theirs to do.
 set -euo pipefail
 
-TREE=/proj/bgvincentlab/users/dbortone/agent_work
+TREE=/vast/som/bgvincentlab/users/dbortone/agent_work
 W="$TREE/analysis_agent_def/shared_resources/workflows/versions"
 GOING=(v0.1.0 v0.1.2 v0.1.5 v0.1.8)
 

@@ -40,7 +40,7 @@ done
 [[ "$JOBS" != / ]] || { echo "cannot find the jobs folder above $CODE" >&2; exit 1; }
 RESOURCES="$(dirname "$JOBS")"
 IMAGES="$RESOURCES/images"
-[[ -d "$IMAGES/source" || -d "$IMAGES/repo" ]] || { echo "no image definitions at $IMAGES (source/ or repo/)" >&2; exit 1; }
+[[ -d "$IMAGES/source" || -d "$IMAGES/repo" || -f "$IMAGES/VERSION" ]] || { echo "no image definitions at $IMAGES (source/, repo/, or VERSION in the folder itself)" >&2; exit 1; }
 # The repository that holds the images folder, which is what the release reads and writes:
 # the nearest ancestor with a .git of its own. Where there is none, the images folder
 # alone is bound and images_release.sh says what it cannot read.

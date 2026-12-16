@@ -4,6 +4,8 @@
 #
 #   Rscript tools/caps_charts.R RUNS.csv SKILLS.csv MEMORY.svg CPU.svg TIME.svg SKILLS.svg SPAN SKILL_SPAN
 #
+# An empty path leaves that chart out, where tools/caps.py found too few records (RES-U08).
+#
 # RUNS.csv:   agent, job, name, kind, state, mem_req_gb, rss_gb, ceiling, cpus, cpu_used, elapsed_h, limit_h
 # SKILLS.csv: skill, chars, loads, sized (already ranked)
 suppressPackageStartupMessages({
@@ -116,7 +118,7 @@ draw_skills <- function(path) {
   ggsave(path, g, device = CairoSVG, width = 11, height = 1.8 + 0.28 * nrow(d), bg = SURFACE)
 }
 
-draw_memory(args[3])
-draw_cpu(args[4])
-draw_time(args[5])
-draw_skills(args[6])
+if (nzchar(args[3])) draw_memory(args[3])
+if (nzchar(args[4])) draw_cpu(args[4])
+if (nzchar(args[5])) draw_time(args[5])
+if (nzchar(args[6])) draw_skills(args[6])

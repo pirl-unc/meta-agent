@@ -7,9 +7,9 @@ description: Assemble existing figure panels into a display for a presentation: 
 
 Place figures that already exist into a display a reader can navigate. The
 panels, their content and their appearance come from the analysis; what this
-skill governs is how they are lettered, labelled, described and read.
+skill governs is how they are lettered, labeled, described and read.
 
-* PFA-Z01: Assemble only. Do not redraw a panel, change its scales, colours, crop or aspect, recompute what it shows, or generate a replacement.
+* PFA-Z01: Assemble only. Do not redraw a panel, change its scales, colors, crop or aspect, recompute what it shows, or generate a replacement.
 * PFA-Z02: A display that needs a panel which does not exist is a request to whoever owns the analysis, and the presentation says what is missing rather than substituting a different panel.
 * PFA-Z03: Do not combine panels from different chain states into one display. Panels shown together must come from the same version of the analysis.
 

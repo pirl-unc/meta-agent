@@ -101,9 +101,9 @@ def main():
     print("\nthings called a tree")
     caught("The four projects live in the tree.", "a folder layout called a tree")
     caught("Every agent of this tree reads its own rule file.", "the same, nearer")
-    passed("The four projects live in agent_work/analyses.",
+    passed("The four projects live in `agent_work/analyses.`",
            "the folder named by its path")
-    passed("A project with one folder per agent keeps the lock in meta_data/.",
+    passed("A project with one folder per agent keeps the lock in `meta_data/.`",
            "the layout named by what it is")
     passed("The Git working tree is clean and the directory tree under output/ holds them.",
            "Git's own tree and a named directory tree")
@@ -142,8 +142,18 @@ def main():
     caught("The fix is in `tools/inbox.py`; you should run "
            "`python3 tools/test_style_hook.py` after.",
            "a command to run, with its path in another clause")
-    passed("**On a login node:** run this.\n\n```bash\npython3 /workspace/tools/pins.py\n```\n",
+    passed("**On a login node:** run this.\n\n```bash\npython3 /proj/agents/meta/tools/pins.py\n```\n",
            "the same command in a block to paste")
+    caught("**On a login node:** run the request:\n\n```bash\n"
+           "python3 /managed/agent_resources/jobs/tools/session.py binder-pm\n```\n",
+           "a mount only the session has, in a block the reader pastes")
+    passed("**On a login node:** run the request:\n\n```bash\n"
+           "J=/proj/agents/meta/agent_def/shared_resources/jobs\n"
+           "python3 $J/tools/session.py binder-pm\n```\n",
+           "the same request written by its host path")
+    passed("**In an agent session:** run the check on the draft:\n\n```bash\n"
+           "python3 /skills/core/communication-style/check_identifiers.py d.md\n```\n",
+           "the agent's own mount in a block typed into an agent session")
     passed("I ran `python3 tools/pins.py` and every project resolved.",
            "a command this session ran itself")
 
@@ -238,6 +248,41 @@ def main():
     title_passed("* **What I have already done is weaker, and I say so.** It is a memory "
                  "file.\n",
                  "a title that opens with what I and carries its finding")
+
+    print("\na title the reader cannot read on its own")
+    title_caught("* **The fault was mine rather than the rules'.** One clause.\n",
+                 "a title whose subject is a thing named by its kind")
+    title_caught("* **The writing skill now carries the rule, so agents follow.** x.\n",
+                 "a thing named by its kind in the object of the title")
+    title_caught("* **What I cannot do from here is deliver it.** One clause.\n",
+                 "a pronoun with nothing in the title to stand for")
+    title_caught("* **It now reports the runaway bullets.** One clause.\n",
+                 "a title that opens with a pronoun")
+    title_passed("* **The registry is out, and the layout replaces it.** One sentence.\n",
+                 "a pronoun whose antecedent is in the title")
+    title_passed("* **The job system runs again after two commands.** One clause.\n",
+                 "a class word modifying the noun that names the thing")
+    title_passed("* **The spelling sweep reaches the SITC and CDR3 projects.** x.\n",
+                 "a kind word naming which ones right after it")
+
+    print("\na top-level bullet that keeps what the reader may skip on its own line")
+    def runs_on_caught(line, what):
+        found = [f for f in ci.check(line, message=True) if "runs on" in f[1]]
+        expect(bool(found), what)
+
+    def runs_on_passed(line, what):
+        found = [f for f in ci.check(line, message=True) if "runs on" in f[1]]
+        expect(not found, what)
+
+    runs_on_caught("* **The job system runs again.** " + "word " * 40 + "\n",
+                   "a bullet with forty words of evidence after its title")
+    runs_on_passed("* **The job system runs again.** Its first pass was at 12:46 pm.\n",
+                   "a bullet whose title is followed by one clause")
+    runs_on_passed("* **The job system runs again.**\n  * Its first pass was at 12:46 pm, "
+                   + "and " + "word " * 30 + "\n",
+                   "the same evidence nested beneath the title")
+    runs_on_passed("**On a login node:** " + "word " * 40 + "\n",
+                   "the line that says what a block does is not a bullet")
 
     print("\nnames that cannot tell one thing from another")
     def names(rows):
@@ -434,6 +479,49 @@ expect(not [f for f in ci.check(_fixed) if f[2] in ("A035", "C049")],
 
 expect(ci.names_from_rows("artifact\tA035\tthe frozen search package\n") == NAMES_ONE,
        "the words come from the same kind, id and name rows --names reads")
+
+# The American spelling the reader asked for, and the places a British one is
+# the right word because it is not ours to write.
+caught("Each library is one tumour variant at a timepoint.",
+       "a British spelling in prose is reported")
+caught("The counts were normalised against the spike-in.",
+       "so is one whose British form is a verb")
+passed("Each library is one tumor variant at a timepoint.",
+       "the American spelling passes")
+passed("LENS writes `unresolved_tumour_only` into the candidate table.",
+       "a value a tool writes keeps its spelling inside backticks")
+passed("> a shared region is two tumour-only calls agreeing",
+       "and so does a line quoted as someone else's words")
+passed("The analyses of the three arms disagree.",
+       "the plural noun is not the British verb")
+passed("Haemophilus influenzae is the genus, spelled as the genus is.",
+       "a genus name is not a British spelling")
+
+# An underscore outside backticks, which Markdown renders as italics (COM-F28).
+caught("The row is in agent_registry.yaml, beside the lock.",
+       "a file name with an underscore outside backticks is reported")
+caught("Set DH82_DATA before the step runs.",
+       "so is an environment variable")
+caught("The step is 21_align_wes.R in the scripts folder.",
+       "and a script name that opens with digits")
+caught("Its constructor is __init__ in that module.",
+       "and a dunder name")
+passed("The row is in `agent_registry.yaml`, beside the lock.",
+       "the same name in backticks passes")
+passed("---\nfrom_machine: longleaf\n---\nThe item itself.",
+       "a front-matter key keeps its own form")
+passed("The page is https://example.org/a_b/c_d and nothing else.",
+       "an underscore inside a URL")
+passed("```\nagent_registry.yaml\n```",
+       "an underscore inside a fenced block")
+passed("The reader meant _emphasis_ here, with no letter outside it.",
+       "underscores written as emphasis")
+passed("| agent_registry.yaml | the row |",
+       "a table row")
+passed("[the row](docs/agent_registry.yaml) names it.",
+       "a link target")
+passed("See [[host-paths-for-what-the-user-runs]] and [[check_a_flag]].",
+       "a wiki link")
 
 _said = ci.requirement_texts([str(pathlib.Path(ci.__file__).with_name("SKILL.md"))])
 expect(_said.get("COM-L06", "").startswith("Write what an identifier says"),

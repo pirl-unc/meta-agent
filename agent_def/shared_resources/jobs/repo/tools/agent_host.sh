@@ -80,8 +80,13 @@ fi
 # repositories moved into the Resource Audit's own output folder (MQ96); without that key,
 # or when the folder it names is not there, they are tuning/ beside spool/.
 TUNING="$(python3 - "$SITE" <<'TUNEPY'
-import pathlib, sys, yaml
-doc = yaml.safe_load(pathlib.Path(sys.argv[1]).read_text()) or {}
+import os, pathlib, sys, yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[1])))
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
+doc = read_site(sys.argv[1])
 named = (doc.get("paths") or {}).get("tuning") or ""
 print(named if named and pathlib.Path(named).is_dir() else "")
 TUNEPY
@@ -103,7 +108,13 @@ site, policy, want = sys.argv[1], sys.argv[2], sys.argv[3]
 def out(key, value):
     # eval reads these, so every value is quoted: an agent list is one word per agent.
     print("%s=%s" % (key, shlex.quote(str(value))))
-doc = yaml.safe_load(pathlib.Path(site).read_text()) or {}
+import os
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
+doc = read_site(site)
 agents = doc.get("agents") or {}
 host_only = {k: (v or "") for k, v in (doc.get("host_only_agents") or {}).items()}
 # Short names a person types, case-insensitive and tried before any partial match, so
@@ -132,6 +143,11 @@ out("TIME", alloc.get("time") or "08:00:00")
 # The batch partition is policy's `partition`; an interactive allocation is a different
 # queue, so it has its own key and falls back to the one the run blocks document.
 out("PARTITION", pol.get("interactive_partition") or "interact")
+# How many cpus this user has on that partition in all, and where a session that does
+# not fit in what is left starts instead: a start that asks for more than is left is not
+# refused, it queues, so the move is made here rather than waited out.
+out("IPART_LIMIT", pol.get("interactive_cpu_limit") or 8)
+out("IPART_FALLBACK", pol.get("interactive_fallback_partition") or pol.get("partition") or "general")
 # The tool a run script claims its session slot with, read here to size a reader's
 # allocation. It is the Meta-Agent's, which the slot machinery is, so it is found
 # beside that agent's setup rather than named as a path this file would have to carry.
@@ -220,7 +236,12 @@ resolve_project() {
     python3 - "$SITE" "$1" <<'PY_PROJECT'
 import sys, yaml
 site, want = sys.argv[1], sys.argv[2]
-doc = yaml.safe_load(open(site)) or {}
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
+doc = read_site(site)
 projects = doc.get("projects") or {}
 aliases = {str(k).lower(): str(v) for k, v in (doc.get("project_aliases") or {}).items()}
 want = aliases.get(want.lower(), want)
@@ -251,7 +272,12 @@ session_name() {
     python3 - "$SITE" "$1" "${2:-}" <<'PY_NAME'
 import sys, yaml
 site, agent, project = sys.argv[1], sys.argv[2], sys.argv[3]
-doc = yaml.safe_load(open(site)) or {}
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(site)))
+try:
+    from sitefile import read_site
+except ImportError:  # a version from before sitefile.py
+    read_site = lambda p: yaml.safe_load(open(p)) or {}
+doc = read_site(site)
 pal = {str(k): str(v) for k, v in (doc.get("project_aliases") or {}).items()}
 def named(v):
     return str(v.get("agent") or "") if isinstance(v, dict) else str(v)
@@ -559,15 +585,36 @@ if [[ -n "$CPUS_OVERRIDE" ]]; then
     CPUS="$CPUS_OVERRIDE"
     CPUS_FROM="your --cpus"
 fi
+# What the interactive partition already holds for this user, pending requests included,
+# because a request already queued waits on the same cpus. A session that does not fit
+# starts on the fallback partition, which is slower to start and not capped, rather than
+# queueing behind the cap with nothing on the screen saying why (the user, 2026-11-25).
+# `interactive_cpu_limit` and `interactive_fallback_partition` in the policy set the
+# number and the partition; a fallback equal to the interactive partition turns it off.
+PART_FROM=""
+[[ "$IPART_LIMIT" =~ ^[1-9][0-9]*$ ]] || IPART_LIMIT=0
+if [[ "$IPART_LIMIT" != 0 && "$IPART_FALLBACK" != "$PARTITION" ]] && command -v squeue >/dev/null 2>&1; then
+    HELD="$({ squeue -h -u "${USER:-$(id -un)}" -p "$PARTITION" -t R,PD -o '%C' 2>/dev/null || true; } |
+        awk '{ n += $1 } END { print n + 0 }')"
+    [[ "$HELD" =~ ^[0-9]+$ ]] || HELD=0
+    if (( HELD + CPUS > IPART_LIMIT )); then
+        PART_FROM="$PARTITION already holds $HELD of your $IPART_LIMIT cpus and this session wants $CPUS"
+        PARTITION="$IPART_FALLBACK"
+    fi
+fi
 PAYLOAD="bash $RUN$RUN_ARGS; echo; echo \"the session ended; exit this shell to release the allocation\"; exec bash"
 ALLOC="srun --pty -p $PARTITION -t $TIME --job-name=$SESS --cpus-per-task=$CPUS --mem=$MEM bash -lc '$PAYLOAD'"
+# Keys sent to a window whose login shell is still reading its startup files are read by
+# nothing and lost: the window then sits at a prompt with the start never made, which is
+# what three starts did on 2026-11-24 once this tree held enough project registries to
+# make that shell slow. As the window's own process there is no shell to race.
+WINDOW="$ALLOC; echo; echo \"the allocation ended or was refused; the lines above say which, and this window stays so you can read them\"; exec bash"
 echo "tmux session: $SESS"
 echo "allocation:   $PARTITION, $CPUS cpus, $MEM, $TIME ($CPUS_FROM)"
-echo "+ tmux new-session -d -s $SESS"
-echo "+ tmux send-keys -t $SESS \"$ALLOC\" C-m"
+[[ -z "$PART_FROM" ]] || echo "              $PART_FROM, so this session starts on $PARTITION"
+echo "+ tmux new-session -d -s $SESS \"$WINDOW\""
 echo "+ ${ATTACH[*]}"
 if [[ "$DRY" == 0 ]]; then
-    tmux new-session -d -s "$SESS"
-    tmux send-keys -t "$SESS" "$ALLOC" C-m
+    tmux new-session -d -s "$SESS" "$WINDOW"
 fi
 leave_behind

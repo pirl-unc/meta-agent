@@ -110,7 +110,7 @@ def layout(tmp):
     jobs = tmp / "jobs"
     code = jobs / "versions" / "vtest"
     (code / "tools").mkdir(parents=True)
-    for f in ("broker.py", "jobs.py", "registry.py"):
+    for f in ("broker.py", "jobs.py", "registry.py", "sitefile.py"):
         shutil.copy(HERE / f, code / f)
     for f in (HERE / "tools").glob("*.py"):
         shutil.copy(f, code / "tools" / f.name)
@@ -393,11 +393,12 @@ def main():
         built = (jobs / "state" / "agent" / f"{j1}.slurm.sh").read_text()
         plan = reg.plan("agent", session=False)
         want = {(s, d, m) for s, d, m in plan.binds if not s.startswith("${")}
+        want |= {(f, f, "ro") for f in ("/etc/resolv.conf", "/etc/hosts")}
         got = binds_of(built)
         got_plain = {b for b in got if not b[0].startswith("$")}
         expect(got_plain == want and ("$JOB_HOME", "/claude_home", "rw") in got and f"JOB_HOME={spool / j1 / 'home'}" in built
                and ("${LOCK}", "/project/contract.lock.yaml", "ro") in got,
-               "every bind in the Slurm script comes from the registry: the plan's, the job's own home and the lock copy, nothing else")
+               "every bind in the Slurm script comes from the registry: the plan's, the job's own home and the lock copy, and the node's resolver files, nothing else")
         expect((str(tmp / "prior"), str(tmp / "prior"), "ro") in got_plain,
                "a batch job binds the project's further input locations read-only at their own host paths")
         store = str(tmp / "res" / "tools")
@@ -414,6 +415,20 @@ def main():
         no_inputs.projects["P"] = {k: v for k, v in no_inputs.projects["P"].items() if k != "inputs"}
         expect(not any(str(tmp / "prior") in src for src, _, _ in no_inputs.plan("agent", session=False).binds),
                "a project that names no input locations gets no such bind")
+        # An input folder that is not on this machine, or that a scratch purge has taken:
+        # the row says optional, so the plan leaves it out and every other bind stands.
+        # Nothing checks a source's existence at plan time, so without optional the
+        # session is built and Apptainer refuses it at container creation instead.
+        purged = registry.Registry(code, jobs)
+        purged.projects["P"]["inputs"] = dict(purged.projects["P"]["inputs"],
+                                              gone=str(tmp / "no_such_input"))
+        row = next(b for b in purged.roles["tester"]["binds"] if b.get("each") == "project.inputs")
+        row["optional"] = True
+        kept = purged.plan("agent", session=False).binds
+        expect(not any(str(tmp / "no_such_input") in src for src, _, _ in kept),
+               "an input folder that is not there is left out of the plan where the row is optional")
+        expect((str(tmp / "prior"), str(tmp / "prior"), "ro") in {(s, d, m) for s, d, m in kept},
+               "and the input folder that is there is still bound")
 
         # An agent that watches the whole system reads the one-folder-per-agent tree's
         # machine config, and nothing inside a Claude home there: a session folder in a

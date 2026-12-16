@@ -35,6 +35,16 @@ agents:
     type: statistics
     short: stats
 YAML
+    mkdir -p "$tree/system" "$tree/raw_data" \
+             "$tree/analyses/Fixture_Project/analysis" \
+             "$tree/analyses/Fixture_Project/statistics"
+    : > "$tree/analyses/Fixture_Project/analysis/a_file_it_holds.md"
+    cat > "$tree/system/config.yaml" <<YAML
+root: $tree
+projects:
+  Fixture_Project:
+    data: $tree/raw_data
+YAML
     echo "$tree"
 }
 
@@ -76,6 +86,20 @@ else
     echo "ok   an audit has no interactive name, only fix-stats-job"
 fi
 
+# 3b. A project the job system has no entries for yet: the plain name starts its agent
+#     here, and there is no job name, because the broker would refuse the request. A
+#     project being stood up had no name at all, of either kind, and no folder name.
+t="$(fixture meta_data/agent_registry.yaml)"
+sed -i 's/^job_system: true$/job_system: false/' "$t/analyses/Fixture_Project/meta_data/agent_registry.yaml"
+check "a project being stood up still has its start name and its folder names" "$t" \
+      fix-analyst fix_analyst fix fix_raw
+if defined "$t" fix-analyst-job; then
+    echo "ok   and a driven agent's job name, which starts through the launcher, not the broker"
+else
+    echo "FAIL a project with no job-system entry leaves fix-analyst-job undefined"
+    fails=$((fails + 1))
+fi
+
 # 4. The listing, under both of its names: the agent names and one example of the job
 #    form, and none of the other commands this file defines. A listing that printed every
 #    agent twice and four commands beside them ran to 72 lines and was not read.
@@ -105,6 +129,61 @@ done
 #    registries hold.
 t="$(fixture meta_data/agent_registry.yaml)"
 check "the Meta-Agent's own names come from the file itself" "$t" meta meta-job
+
+# 6. The folder names, which are the same words with underscores: `fix-pm` starts that
+#    agent and `fix_pm` goes to its folder. A shell that defines one and not the other
+#    reads as a machine where half the names were typed wrong.
+t="$(fixture meta_data/agent_registry.yaml)"
+check "every agent's folder has a name of its own" "$t" fix_analyst fix_stats
+check "the project and its raw data have one too" "$t" fix fix_raw agent_work
+
+# 7. The name has to go there. A function that is defined and changes nothing is the
+#    fault this case would catch.
+for name in fix_analyst fix_raw; do
+    want="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; places $name | awk '{print \$2}'" 2>/dev/null | head -1)"
+    went="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; $name && pwd" 2>/dev/null | tail -1)"
+    if [ -n "$want" ] && [ "$want" = "$went" ]; then
+        echo "ok   $name goes to $went"
+    else
+        echo "FAIL $name went to '$went', and places says it is '$want'"
+        fails=$((fails + 1))
+    fi
+done
+
+# 7b. It says what it found. Arriving in a folder with no idea what is in it is the
+#     next command typed every time, so the name runs it.
+out="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; fix_analyst" 2>/dev/null)"
+if [ "$(printf '%s' "$out" | head -1)" = "$t/analyses/Fixture_Project/analysis" ] \
+   && printf '%s' "$out" | grep -qx "a_file_it_holds.md"; then
+    echo "ok   a folder name says where it arrived, then lists what it found"
+else
+    echo "FAIL fix_analyst printed: '$out'"
+    fails=$((fails + 1))
+fi
+
+# 8. The two listings stay apart: `agent-names` is the agents you can start, `places` is
+#    the folders you can go to. A folder name in the agent list is read as an agent.
+out="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; agent-names" 2>/dev/null)"
+leaked=""
+for w in fix_analyst fix_raw fix agent_work places; do
+    printf '%s' "$out" | tr -s ' ' '\n' | grep -qx -- "$w" && leaked="$leaked $w"
+done
+if [ -z "$leaked" ]; then
+    echo "ok   agent-names prints no folder name"
+else
+    echo "FAIL agent-names prints folder names:$leaked"
+    fails=$((fails + 1))
+fi
+
+# 9. A name a shell already answers to keeps its meaning. `meta` starts the Meta-Agent,
+#    so the Meta-Agent's folder gets no name here and `places` says which were left.
+taken="$(AGENT_TREE="$t" bash -ic ". $FILE >/dev/null 2>&1; echo \$_AGENT_PLACES_TAKEN" 2>/dev/null | tail -1)"
+if printf '%s' "$taken" | grep -qw meta; then
+    echo "ok   a folder name that already starts an agent is left alone"
+else
+    echo "FAIL the Meta-Agent's folder name overwrote something: taken is '$taken'"
+    fails=$((fails + 1))
+fi
 
 echo
 if [ "$fails" -gt 0 ]; then

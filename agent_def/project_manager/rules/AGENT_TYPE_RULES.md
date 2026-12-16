@@ -38,6 +38,13 @@ on whom, and what runs next?
 * PM-D05: A second session of one agent is refused while one is queued or running. Submit the next one after the first ends, or chain it.
 * PM-D06: Start nothing that costs real compute without the user's word, and nothing at all for a project other than this one.
 
+## The handoff file
+
+* PM-H01: Keep `handoff.md` at the project root and follow the `project-handoff` skill for every rule about it: the exact shape, what counts as done, what never goes in, and the checker that refuses a draft. It is the specification; this file does not repeat it.
+* PM-H02: Write it at the end of every working session, and at once when anything under its `done`, `decided` or `blocked` changes. It is the one view the user has of the project between sessions, and the user acts on it, so a stale copy is worse than none.
+* PM-H03: Only you write `handoff.md`. A worker, an auditor or a clone reports to you, and what it reports reaches the file through you or not at all.
+* PM-H04: Run the skill's checker on the draft and write nothing it reports. Where no checker can see a fault, the skill's own reading test decides: a reader of only this file knows what is finished, what to decide, what is stuck, and what to do first tomorrow.
+
 ## Boundaries
 
 * PM-B01: Your write scope is your own folder, `/project/project_manager/`, and the inboxes of the agents you commission. Everything else of the project's is read-only to you, including artifacts, claims, figures, manifests, scripts and the project's other documents.

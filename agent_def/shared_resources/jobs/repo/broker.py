@@ -45,6 +45,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from commit_audits import commit_quiet, commit_requests  # noqa: E402
+from sitefile import read_site  # noqa: E402
 import registry as registry_mod  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parent   # this code: a released version, read-only to every agent
@@ -359,6 +360,28 @@ def record_allocations(root, min_interval=0):
         log(f"allocation {r['id']} ({r['name']}): {r['state']} in {r['elapsed']}, {r['cpus']} cpu {r['mem']}, maxrss {r['max_rss']}, cpu {r['cpu_time']}")
 
 
+def agent_job_running(spool, queue):
+    """True while a job this agent submitted is still in the queue.
+
+    A session ends while the compute jobs it submitted go on writing the agent's own
+    folder, and the next commit pass then committed a step's output without the manifest
+    that records its checksum: for two minutes the repository held an artifact whose own
+    manifest contradicted it, which is the signature of a corrupted artifact (the Hess
+    manager, 2026-10-30). The queue is read rather than the spools' status files, because
+    the spools hold thousands of job folders and this runs every audit_commit_seconds. A
+    compute job is named `<short name>-<request id>` and a session `<short name>-1`, both
+    built from `Registry.short`, so one prefix covers both.
+    """
+    try:
+        short = REG["reg"].short(agent_name(spool))
+    except (registry_mod.RegistryError, AttributeError, KeyError, SystemExit):
+        return False
+    starts = (f"{short}-", f"{short[:20]}-")
+    return any(q["state"] in ("PENDING", "RUNNING", "CONFIGURING", "COMPLETING")
+               and (q["name"] == short or str(q["name"]).startswith(starts))
+               for q in queue)
+
+
 def agent_running(policy, spool, queue, after=()):
     """Why an agent_session for this spool must wait, or None.
 
@@ -584,7 +607,11 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
     q = shlex.quote
     out = []
     for path, how in plan.prepare:
-        out.append(f"mkdir -p {q(path)}" + (f" && touch {q(path + '/.allow_agent_work')}" if how == "sentinel" else ""))
+        # A bind target that is a file takes no folder and no sentinel: the guard
+        # accepts it through AGENT_WRITABLE_FILES instead, and an unguarded mkdir
+        # here failed loudly on every start once a registry bound one (2026-12-07).
+        line = f"mkdir -p {q(path)}" + (f" && touch {q(path + '/.allow_agent_work')}" if how == "sentinel" else "")
+        out.append(f"[ -f {q(path)} ] || {{ {line}; }}")
     if session:
         out.append(f"mkdir -p {q(plan.claude_home)}")
     else:
@@ -630,8 +657,17 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
             # from the login in the agent's own /claude_home, as the host launchers do.
             out.append(f'[[ -r {q(tok)} ]] && TOKEN_ENV=(--env "CLAUDE_CODE_OAUTH_TOKEN=$(tr -d \'[:space:]\' < {q(tok)})")')
         cmd.append('${TOKEN_ENV[@]+"${TOKEN_ENV[@]}"}')
+    # The node's resolver files: dropping bind-paths leaves the container's resolv.conf
+    # empty on the batch nodes, so nothing resolves and no session reaches Anthropic
+    # (2026-12-08, c0522: five of five lookups failed without them, none with them).
     cmd += ["--containall", "--cleanenv", "--no-mount", "home,cwd,hostfs,bind-paths",
+            "--bind", "/etc/resolv.conf:/etc/resolv.conf:ro",
+            "--bind", "/etc/hosts:/etc/hosts:ro",
             "--pwd", plan.workdir]
+    # Where the tool store is bound, for a lock that names a pinned tool by its version
+    # alone: the contract's resolver reads AGENT_TOOLS first (versioning.md).
+    if plan.tools:
+        cmd += ["--env", q(f"AGENT_TOOLS={plan.tools}")]
     if plan.workdir != "/workspace":
         # A project with one folder per agent gives the agent a working tree of its own
         # inside the project. The image's guard reads it from AGENT_WORKDIR and refuses a
@@ -713,6 +749,16 @@ def render_container(plan, job, jobdir, session, prompt=None, model=None, env=No
             cmd += ["--bind", f'"{src}:{dst}:{mode}"']
         else:
             cmd += ["--bind", q(f"{src}:{dst}:{mode}")]
+    # A file bound read-write cannot carry the guard's sentinel, so the guard
+    # (image v0.1.21 and later) accepts it only when named here, exactly as the
+    # launcher names it (launch_agent.py). Left unnamed, the guard refuses the
+    # start, which stopped every manager session the day a registry first bound
+    # the project's handoff.md read-write (2026-12-07).
+    writable_files = ":".join(dst for src, dst, mode in plan.binds
+                              if mode == "rw" and not src.startswith("${")
+                              and Path(src).is_file())
+    if writable_files:
+        cmd += ["--env", q(f"AGENT_WRITABLE_FILES={writable_files}")]
     cmd.append(q(plan.image))
     if session:
         # A session the user drives from a phone (D-249, the user's decision of
@@ -1492,7 +1538,7 @@ def mirror_pass(root):
     conf_file = root / "mirror.yaml"
     if not conf_file.exists():
         return
-    conf = yaml.safe_load(conf_file.read_text()) or {}
+    conf = read_site(conf_file)          # '{root}' filled from system/config.yaml
     mirror_dir = Path(conf.get("dir") or "")
     repos = [Path(r) for r in conf.get("repos") or []]
     if not conf.get("dir") or not repos:
@@ -1538,9 +1584,9 @@ def mirror_pass(root):
 
 def audits_pass(policy, root, queue):
     """Every audit_commit_seconds, commit each quiet auditor's results in the
-    project repository (tools/commit_audits.py); an auditor with a Slurm job or
-    a fresh session file is skipped, so nothing is committed under a session
-    that is still writing. A project an analysis loop is running is also skipped
+    project repository (tools/commit_audits.py); an agent with a session open, a
+    fresh session file, or a job of its own still in the queue is skipped, so nothing
+    is committed under a session or a step that is still writing. A project an analysis loop is running is also skipped
     while its `.loop_no_autocommit` marker is fresh: the loop commits its own
     workspace and batches the audit results (D-53).
 
@@ -1556,7 +1602,8 @@ def audits_pass(policy, root, queue):
         return
     stamp.write_text(now() + "\n")
     skip = {spool.name for spool in (root / "spool").glob("*/")
-            if spool.is_dir() and agent_running(policy, spool, queue)}
+            if spool.is_dir() and (agent_running(policy, spool, queue)
+                                   or agent_job_running(spool, queue))}
     commit_quiet(REG["reg"], skip, log=log)
     # An agent that asked for its own folder to be committed is not skipped for being
     # live: it is the writer of that folder and it chose the moment, which is what a
@@ -1822,6 +1869,13 @@ def one_pass(jobs_dir):
     for spool in spools:
         (spool / ".broker_heartbeat").write_text(f"{time.time():.0f} {socket.gethostname()} {os.getpid()}\n")
     if not REG["reg"]:
+        # A registry that does not load is fixed by releasing the reader that refuses
+        # it, so the release runs before this pass gives up: otherwise the two wait on
+        # each other and every agent's submissions stop until someone releases by hand.
+        try:
+            release_pass(policy, root)
+        except Exception as e:  # a release problem never stops the jobs
+            log(f"release: error: {type(e).__name__}: {e}")
         return policy
     # Stamp every new request before any state is refreshed (stamp()).
     for spool in spools:

@@ -42,7 +42,7 @@ where the result is rather than only in an audit file.
 * PCI-V03: Show a check this way only if its method is one the contract admits as independent. Rerunning the code that produced a result is not an independent check, and a reader cannot be expected to tell the difference from a slide.
 * PCI-V04: The entry describes how a claim was checked and states no finding of its own, so it never widens what the presentation says.
 * PCI-V05: Carry the same checks into the agent review bundle beside the claim, in the audit record's own wording with its location recorded. The bundle need not repeat the deck's rewording; the check identifier ties the two together.
-* PCI-V06: Give each qualifying check its own entry, headed with the user's wording and followed by three labelled lines:
+* PCI-V06: Give each qualifying check its own entry, headed with the user's wording and followed by three labeled lines:
 
   ```text
   Independently verified observation by checking:
@@ -51,7 +51,7 @@ where the result is rather than only in an audit file.
   Audit: <check identifier and recorded status>
   ```
 
-* PCI-V07: Let an entry wrap. If the entries do not fit legibly beside the result, put them on a clearly labelled continuation slide next to it, linked from it.
+* PCI-V07: Let an entry wrap. If the entries do not fit legibly beside the result, put them on a clearly labeled continuation slide next to it, linked from it.
 * PCI-V08: Never cut an entry short with an ellipsis, and never shrink text to force it onto one line.
 * PCI-V09: The explanation in an entry may be reworded for the reader, provided its meaning, method, evidence and recorded status are unchanged.
 * PCI-V10: Never present a check that failed or was incomplete as a verification.

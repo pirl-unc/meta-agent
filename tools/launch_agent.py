@@ -100,7 +100,7 @@ def names_for(config, project_key, lock, lock_copy, run=None, domain=None):
     runs = f"{root}/adversarial_runs"
     if run:
         project = f"{runs}/{run}/project"
-    return {
+    names = {
         "runs": runs,
         "run": f"{runs}/{run}" if run else None,
         "run_id": run,
@@ -126,6 +126,19 @@ def names_for(config, project_key, lock, lock_copy, run=None, domain=None):
         # A folder kept empty, laid read-only over a path an agent must not see.
         "empty": f"{root}/system/scratch/empty",
     }
+    # A project may read further folders that are not its delivered data and not under
+    # root: an earlier project's data, a model the user built before this project
+    # existed. system/config.yaml names each one under the project, and the name is what
+    # a registry row writes its bind with, so the registry still shows every path an
+    # agent of the project can reach (MQ15) and travels to a machine that fills the name
+    # differently. The job system reads the same block and binds every one of them
+    # read-only to each agent of the project (its agents.yaml, `each: project.inputs`).
+    for key, value in (dotted(config, f"projects.{project_key}.inputs") or {}).items() if project_key else []:
+        if key in names:
+            fail(66, f"system/config.yaml: {project_key} names an input {key}, which is "
+                     f"already the name of {names[key]}; give it another name")
+        names[key] = value
+    return names
 
 
 def newest_contract(root, domain):
@@ -148,11 +161,12 @@ def fill(text, names, where):
             fail(66, f"{where}: nothing on this machine fills {{{m.group(1)}}}")
         return str(value)
     for _ in range(5):          # a name's value can be written with another name
-        new = re.sub(r"\{([a-z_]+)\}", one, text)
+        new = re.sub(r"\{([a-z][a-z0-9_]*)\}", one, text)
         if new == text:
-            return new
+            break
         text = new
-    return text
+    # A folder beside agent_work is written {root}/../name, so it binds at its own path.
+    return os.path.normpath(text) if text.startswith("/") and "/.." in text else text
 
 
 def whole_system_agents():
@@ -225,8 +239,25 @@ def load(project_key, agent_name, lock_copy=None, run=None):
         host = fill(b["from"], names, where)
         if run and b["at"] == "/rerun":
             host = f"{names['run']}/rerun"      # the run's own clone, never production's
+        # A row marked optional is left out when its source is not there, rather than
+        # stopping the start. It is for a folder outside this tree that the project reads
+        # and does not own: a scratch filesystem is purged, a machine the project moves to
+        # has no copy of it, and an agent that cannot read it still has every step that
+        # does not. Apptainer refuses a missing source with its own message and no row
+        # name, so the line below is what says which folder went and why.
+        if b.get("optional") and not pathlib.Path(host).exists():
+            print(f"launch_agent: {where} is left out: {host} is not there", file=sys.stderr)
+            continue
         binds.append((host, fill(b["at"], names, where), b["mode"]))
+    # The image by the version the lock pins, in this machine's image store, so a lock
+    # needs no path that a move would leave stale; a lock's own path is the fallback.
     image = dotted(lock, "image.path")
+    version = dotted(lock, "image.version")
+    if version:
+        by_version = (f"{names['root']}/meta/agent_def/shared_resources/images/versions/"
+                      f"{version}/{agent.get('image') or dotted(lock, 'image.name') or 'agent_r'}.sif")
+        if pathlib.Path(by_version).exists() or not image:
+            image = by_version
     if agent.get("image") and image:
         image = str(pathlib.Path(image).with_name(f"{agent['image']}.sif"))
     return dict(config=config, lock=lock, lock_file=lock_file, agent=agent, names=names, image=image,
@@ -246,11 +277,26 @@ def load_whole_system(config, agent_name):
         fail(66, f"{agent_name} is not an agent of {TREE}/meta/agent_registry.yaml that is "
                  f"started without a project; those are "
                  f"{', '.join(whole_system_agents()) or 'none'}")
-    names = names_for(config, None, {}, None)
+    # An agent with no project may still belong to one domain, as the binfotron maintainer
+    # belongs to the analysis domain: its row names the domain, or the machine's config
+    # names the one its projects belong to, and {domain} in its binds resolves to that
+    # definition repository. An agent of no domain leaves both out and a bind of its own
+    # that used {domain} stops the start, as it does for one with no project.
+    names = names_for(config, None, {}, None,
+                      domain=agent.get("domain") or config.get("domain"))
     binds = []
     for b in agent["binds"]:
         where = f"{agent_name}'s bind at {b['at']}"
-        binds.append((fill(b["from"], names, where), fill(b["at"], names, where), b["mode"]))
+        host = fill(b["from"], names, where)
+        # An optional row is left out when its source is not there, as it is for an agent
+        # started with a project: these two agents read folders that belong to one machine
+        # (a user's home, a scratch filesystem), and a row kept here stops the start with
+        # Apptainer's own message about a missing source instead (the user, 2026-11-12,
+        # MQ144).
+        if b.get("optional") and not pathlib.Path(host).exists():
+            print(f"launch_agent: {where} is left out: {host} is not there", file=sys.stderr)
+            continue
+        binds.append((host, fill(b["at"], names, where), b["mode"]))
     version = str(agent.get("image_version") or "")
     if not version:
         fail(66, f"{agent_name} names no image_version, and with no project there is no lock "
@@ -592,8 +638,13 @@ def header(project_key, s, with_code=False):
 def command(s, session_tmp, threads, args):
     workdir = s["agent"]["workdir"]
     commit, state = code_version(s["agent"], s["names"])
+    # The node's resolver files, which dropping bind-paths also drops on the batch nodes:
+    # there the container's /etc/resolv.conf comes up empty, nothing resolves, and no
+    # session reaches Anthropic or Remote Control (2026-12-08, c0522, five of five).
     cmd = ["apptainer", "run", "--containall", "--cleanenv",
            "--no-mount", "home,cwd,hostfs,bind-paths",
+           "--bind", "/etc/resolv.conf:/etc/resolv.conf:ro",
+           "--bind", "/etc/hosts:/etc/hosts:ro",
            "--pwd", workdir, "--workdir", session_tmp,
            "--env", f"AGENT_WORKDIR={workdir}",
            "--env", f"OMP_NUM_THREADS={threads}",
@@ -631,6 +682,11 @@ def command(s, session_tmp, threads, args):
     # at its own path, because no other container can read it.
     if any(h == c == str(TREE) for h, c, m in s["binds"]):
         cmd += ["--env", f"AGENT_WORK_TREE={TREE}"]
+    # Where the tool store is bound, for a lock that names a pinned tool by its version
+    # alone: the contract's resolver reads AGENT_TOOLS first (versioning.md).
+    store = f"{s['names']['root']}/system/tools"
+    if any(h == store for h, c, m in s["binds"]):
+        cmd += ["--env", f"AGENT_TOOLS={store}"]
     for host, container, mode in s["binds"]:
         cmd += ["--bind", f"{host}:{container}:{mode}"]
     # A file bound read-write cannot carry the guard's sentinel, so the guard accepts it
@@ -711,8 +767,13 @@ def main(argv):
             fail(66, f"{agent_name} has no session slots: it binds no working tree or no Claude home")
         # Whether that slot's Claude home already has a login, because Remote Control
         # opens only at a start whose home is signed in: a start into a fresh slot has
-        # to sign in first and then start again, and the caller arranges both.
-        signed = 1 if clones.logged_in(pathlib.Path(slot["home"])) else 0
+        # to sign in first and then start again, and the caller arranges both. A login
+        # whose refresh token has expired is no login to Remote Control: the session comes
+        # up, is signed in with /login, and stays out of the app (2026-12-09, the Hess
+        # analysis agent), so it is reported as one and gets the same restart.
+        home = pathlib.Path(slot["home"])
+        cred = home / ".claude" / ".credentials.json"
+        signed = 1 if clones.logged_in(home) and not expired_login(str(cred)) else 0
         print(f"{slot['slot']} {slot['name']} {slot['role']} {signed}")
         return 0
 
@@ -777,6 +838,15 @@ def main(argv):
     # Checked only for a real start: --print-binds and --dry-run must read anywhere.
     if not os.path.exists(s["image"]):
         fail(66, f"{agent_name} runs in {s['image']}, which does not exist on this machine")
+
+    # A commit made inside the session carries the user's own Git identity. Without
+    # one, Git falls back to <user>@<node>, an address GitHub links to no account, so
+    # the pushed work credits nobody. The machine's one template is the user's, at
+    # system/homes/.gitconfig, and a home that already has a .gitconfig is left alone.
+    identity = pathlib.Path(s["names"]["root"]) / "system" / "homes" / ".gitconfig"
+    if home and identity.exists() and not (pathlib.Path(home) / ".gitconfig").exists():
+        pathlib.Path(home).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(identity, pathlib.Path(home) / ".gitconfig")
 
     if not os.environ.get("SLURM_JOB_ID"):
         cpus = "1" if reader else "2"

@@ -36,3 +36,11 @@ passes:
     every_seconds: 604800         # a week: the user asked for the instruction-file pass
     command: ["python3", "{meta_agent}/tools/rule_mechanisms.py",
               "--append", "{jobs}/state/instruction_set.tsv"]
+  - name: handoff_export
+    do: command
+    every_seconds: 900            # a quarter hour: the handoffs feed the user's
+                                  # Obsidian vault through Dropbox, so staleness is
+                                  # read directly. The script stages changed handoffs
+                                  # and pushes only when rclone and its dropbox
+                                  # remote exist, so it is safe before that setup.
+    command: ["python3", "{meta_agent}/tools/export_handoffs.py"]

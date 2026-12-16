@@ -1,6 +1,6 @@
 # Running an agent under the Codex CLI
 
-For the Meta-Agent session that has to put an agent under the other harness. Whether an agent may be run by one at all, and what holds the write boundary when it is, is settled in this repository's records as the harness question (`MQ140`); what a session under it does not get is the write-boundary section of `agent_def/shared_resources/images/README.md`. This page is the mechanics, and every one of them was read from the one launcher that does it today, the story domain's writer, on 2026-12-16. Nothing here is particular to that domain's work.
+For the Meta-Agent session that has to put an agent under the other harness. Whether an agent may be run by one at all, and what holds the write boundary when it is, is settled in this repository's records as the harness question (`MQ186`); what a session under it does not get is the write-boundary section of `agent_def/shared_resources/images/README.md`. This page is the mechanics, and every one of them was read from the one launcher that does it today, the story domain's writer, on 2026-12-16. Nothing here is particular to that domain's work.
 
 ## What does not change
 

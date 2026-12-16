@@ -49,7 +49,11 @@ SOURCE=""
 for cand in source repo; do
     [[ -d "$IMAGES/$cand" ]] && { SOURCE="$IMAGES/$cand"; break; }
 done
-[[ -n "$SOURCE" ]] || { echo "no source folder in $IMAGES (source/ or repo/)" >&2; exit 1; }
+# The fold of the nested repositories left the definitions in the images folder itself,
+# with no level between it and them, and VERSION there beside them. The export then
+# takes that folder, and versions/ and proposed/ are untracked, so they stay out of it.
+[[ -n "$SOURCE" || ! -f "$IMAGES/VERSION" ]] || SOURCE="$IMAGES"
+[[ -n "$SOURCE" ]] || { echo "no image definitions in $IMAGES (source/, repo/, or VERSION in the folder itself)" >&2; exit 1; }
 [[ -d "$IMAGES/versions" ]] || { echo "no versions/ folder in $IMAGES" >&2; exit 1; }
 
 # Git must be able to read the repository that holds the source folder before any of its

@@ -339,7 +339,7 @@ An artifact lists its operations as `operation.steps`, each with a `kind`, the `
 * ARC-Y01: Checks that the rendered figure faithfully shows its declared plotting input: the characterization tables or, where no table holds the values, the source artifact after the declared filters and transforms.
 * ARC-Y02: It owns the picture, not the numbers.
 * ARC-Y03: It records the Transformation Fidelity status for the figure under `upstream` and audits the picture whether that status is PASS or FAIL (D-16).
-* ARC-Y04: It verifies axis labels, units, scale and range; legend and facet entries and their order; point placement by sample, meaning the extreme points of each facet and any labelled ones rather than every point; distributions, so that a violin, box, density, histogram or bar has the range, median and quartiles or height the source data give, within the picture's precision; threshold lines and annotations at their declared values; and consistency between caption, README and rendered content.
+* ARC-Y04: It verifies axis labels, units, scale and range; legend and facet entries and their order; point placement by sample, meaning the extreme points of each facet and any labeled ones rather than every point; distributions, so that a violin, box, density, histogram or bar has the range, median and quartiles or height the source data give, within the picture's precision; threshold lines and annotations at their declared values; and consistency between caption, README and rendered content.
 * ARC-Y05: Its measurements are deterministic and its readings are the agent's (D-06): software finds the panels, gridlines and marks in pixels, the agent reads the tick labels and legend, and the two combine into an axis calibration that is refused when they do not fit one axis.
 * ARC-Y06: Expected values come from the figure's characterization tables or, when no table holds them, from the source artifact.
 * ARC-Y07: Each check is written as a claim, how it was checked, and what was observed, so a reader can follow it without the code.
@@ -421,7 +421,7 @@ Heimdall observes the audit system against Loki's hidden mutation truth. Its pur
 * ARC-H15: The system is trusted when every class has an owning auditor trusted for it.
 * ARC-H16: Records are tied to commits, so a change to an auditor's code calls for a new held-out run before the class is trusted again, and a new project calls for its own runs, because the faults Loki can plant depend on the project.
 * ARC-H17: A held-out run tests one commit of each auditor: the driver records that commit before the auditor's session starts and denies the session the tools that edit the auditor's tracked tree. A result the auditor nonetheless writes at another commit shows code that had seen the copy, and the run's record is a development one for that auditor (D-62).
-* ARC-H29: A run records the identity of everything that can change what an auditor does: its own commit, and the commit of the shared skills checkout the session started with. An auditor's commit alone does not identify its behaviour while any rule it follows lives outside its repository.
+* ARC-H29: A run records the identity of everything that can change what an auditor does: its own commit, and the commit of the shared skills checkout the session started with. An auditor's commit alone does not identify its behavior while any rule it follows lives outside its repository.
 * ARC-H18: Heimdall's status tool prints this as a table, auditor by class, so trust is read, not felt.
 
 **What a control is.**

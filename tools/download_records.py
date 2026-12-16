@@ -36,6 +36,8 @@ import re
 import sys
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import project_paths  # noqa: E402
@@ -169,7 +171,7 @@ def roots(projects_file):
     project's shape puts that folder (tools/project_paths.py).
     """
     found = [pathlib.Path("/references")]
-    doc = yaml.safe_load(pathlib.Path(projects_file).read_text()) or {}
+    doc = read_yaml(projects_file)
     for project in doc.get("projects") or []:
         found.append(project_paths.for_project(project["mount"])["workspace"] / "references")
     return [r for r in found if r.exists()]

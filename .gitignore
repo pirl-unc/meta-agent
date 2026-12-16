@@ -92,3 +92,6 @@ scratch/
 
 # The Finder writes these on a Mac, in any folder it opens.
 .DS_Store
+
+# Which project handoffs this machine last uploaded to Dropbox (tools/handoff_sync.py)
+.handoff_sync.json

@@ -35,7 +35,7 @@ was made with.
 * EVA-V02: Write a new script only when the subject has none, when its declared steps or inputs changed so that the script no longer applies, or when the catalog changed.
 * EVA-V03: A rewritten script replaces the old one in place, and the result's `limitations` says it was rewritten and why.
 * EVA-V04: Do not remake by hand at the next audit a measurement a script made once.
-* EVA-V05: A check that recomputes a standard operation, such as a filter, a join, an aggregation, a normalisation, a threshold, a statistical test or an interval, belongs in this auditor's own library with a test of its own. A subject's verification script calls it and holds only what is particular to that subject.
+* EVA-V05: A check that recomputes a standard operation, such as a filter, a join, an aggregation, a normalization, a threshold, a statistical test or an interval, belongs in this auditor's own library with a test of its own. A subject's verification script calls it and holds only what is particular to that subject.
 * EVA-V06: Before writing such a check, look for the library entry that already does it. Where none exists, add the entry with its test, rather than writing the measurement into one subject's script.
 * EVA-V09: Where every agent has a folder, a check that needs a new library entry (`EVA-V05`, `EVA-V06`) goes in `lib/` in your own folder in the project, with its test, never in the shared library, and `install_lib.py` copies it into your results beside the shared code.
 * EVA-V07: Each auditor's library is its own. Do not take another auditor's implementation of a check: what the auditors find separately is what the adversarial runs measure.

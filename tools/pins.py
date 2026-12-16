@@ -52,6 +52,8 @@ import sys
 from pathlib import Path
 
 import yaml
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_names  # noqa: E402
@@ -110,7 +112,7 @@ def main():
                          "first layout root, or tools/ under --resources when that is absent")
     args = ap.parse_args()
 
-    listed = yaml.safe_load(Path(args.projects).read_text()) or {}
+    listed = read_yaml(args.projects)
     projects = listed["projects"]
     frozen = listed.get("frozen_originals") or []
     resources = dict(RESOURCES)

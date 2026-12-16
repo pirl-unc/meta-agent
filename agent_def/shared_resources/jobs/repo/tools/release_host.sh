@@ -70,4 +70,14 @@ if [[ "$GOT" != "$WANT" ]]; then
     echo "the image's checksum is $GOT, not the $WANT that $PIN names; not releasing" >&2
     exit 1
 fi
-exec apptainer exec --bind "$TOP" "$IMAGE" bash "$CODE/tools/release.sh" --jobs "$JOBS" "$@"
+# The machine's system/config.yaml, bound read-only at its own path, so the registry the
+# release checks fills site.yaml's {root} and the projects' data from it (sitefile.py).
+CONFIG=()
+TREE="$TOP"
+while [[ "$TREE" != / && ! -f "$TREE/system/config.yaml" ]]; do TREE="$(dirname "$TREE")"; done
+if [[ "$TREE" != / ]]; then
+    CONFIG=(--bind "$TREE/system/config.yaml:$TREE/system/config.yaml:ro")
+    export APPTAINERENV_AGENT_TREE="$TREE"
+    echo "config: $TREE/system/config.yaml"
+fi
+exec apptainer exec --bind "$TOP" "${CONFIG[@]}" "$IMAGE" bash "$CODE/tools/release.sh" --jobs "$JOBS" "$@"

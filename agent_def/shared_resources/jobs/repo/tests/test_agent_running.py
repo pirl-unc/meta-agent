@@ -38,6 +38,16 @@ class Reg:
         return self._setup
 
 
+class Short:
+    """A registry that answers only `short`, which is all agent_job_running reads."""
+
+    def __init__(self, short):
+        self._short = short
+
+    def short(self, agent, project=None):
+        return self._short
+
+
 def stamp(epoch):
     return time.strftime("%Y-%m-%dT%H:%M:%S+0000", time.gmtime(epoch))
 
@@ -103,6 +113,24 @@ def main():
         os.utime(transcript, (old, old))
         bad += check("a transcript outside the window needs no dependency",
                      broker.agent_running(POLICY, spool, []) is None)
+
+        # The commit pass asks something else of the queue: a job this agent submitted,
+        # still writing its folder after the session that submitted it has ended. A
+        # step's output was committed without the manifest that records its checksum
+        # for want of this (the Hess manager, 2026-10-30).
+        broker.REG["reg"] = Short("hess-analyst")
+        running = [{"id": "1", "name": "hess-analyst-20261030_232046_08_lift.R", "state": "RUNNING"}]
+        bad += check("a step this agent submitted keeps its folder out of the commit pass",
+                     broker.agent_job_running(spool, running) is True)
+        bad += check("and so does a session of it, named the same way",
+                     broker.agent_job_running(spool, [{"id": "2", "name": "hess-analyst-1",
+                                                       "state": "PENDING"}]) is True)
+        bad += check("another agent's job does not",
+                     broker.agent_job_running(spool, [{"id": "3", "name": "hess-repro-1",
+                                                       "state": "RUNNING"}]) is False)
+        bad += check("nor does one of this agent's own that has ended",
+                     broker.agent_job_running(spool, [{"id": "4", "name": "hess-analyst-1",
+                                                       "state": "COMPLETED"}]) is False)
 
     print()
     print(f"{bad} expectation(s) failed")

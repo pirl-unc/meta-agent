@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""Name every bind source that does not exist, for every agent of every project.
+"""Name every bind source that does not exist and that a start would refuse.
 
 A start fails at container creation when a bind's source is missing, with Apptainer's
 own message and nothing about which agent or which registry row, and only the person
 starting that agent finds out. This asks the launcher for each agent's binds and tests
 every source, so one command says what a start would refuse.
+
+A folder bound read-write is made by the launcher before the container starts, so its
+absence refuses nothing and is not reported. Two cases of a missing read-write source
+are faults and are: a source named as a file, because the launcher would make a folder
+of that name and the bind would carry a directory where the agent reads a file; and the
+rerun clone at /rerun, which the launcher leaves alone on purpose, so a session started
+at the keyboard before the job system has made that clone is refused.
 
     python3 tools/check_bind_sources.py              # every project and agent
     python3 tools/check_bind_sources.py <project>    # one project
@@ -46,13 +53,32 @@ def sources(project, agent):
     for line in out.stdout.splitlines():
         line = line.strip()
         if line.startswith("/") and line.count(":") >= 2:
-            found.append(line.split(":")[0])
+            host, container, mode = line.rsplit(":", 2)
+            found.append((host, container, mode))
     return found, None
+
+
+# The suffixes a bound file carries: a project's rules, a lock copy, a tool. A folder
+# is not read off the name alone, because a version folder is named v0.1.21 and would
+# read as a file with a suffix of .21.
+FILE_SUFFIXES = {".md", ".yaml", ".yml", ".json", ".txt", ".csv", ".tsv",
+                 ".R", ".r", ".py", ".sh", ".sbatch"}
+
+
+def verdict(host, container, mode):
+    """What a missing source means: "refused", "waits" or "made at the start"."""
+    if mode == "ro":
+        return "refused"
+    if container == "/rerun":
+        return "waits"
+    if pathlib.PurePath(host).suffix in FILE_SUFFIXES:
+        return "refused"
+    return "made at the start"
 
 
 def main():
     projects = sys.argv[1:] or sorted(d.name for d in (TREE / "analyses").iterdir() if d.is_dir())
-    missing = 0
+    missing, waiting = 0, []
     for project in projects:
         for agent in agents_of(project):
             found, why = sources(project, agent)
@@ -60,14 +86,25 @@ def main():
                 print(f"{project} {agent}: the launcher refused: {why}")
                 missing += 1
                 continue
-            for src in found:
-                if not pathlib.Path(src).exists():
-                    print(f"{project} {agent}: {src}")
+            for host, container, mode in found:
+                if pathlib.Path(host).exists():
+                    continue
+                said = verdict(host, container, mode)
+                if said == "refused":
+                    print(f"{project} {agent}: {host}")
                     missing += 1
+                elif said == "waits":
+                    waiting.append(f"{project} {agent}: {host}")
+    if waiting:
+        print(f"\n{len(waiting)} rerun clone(s) not made yet, which the job system "
+              f"makes when a rerun is commissioned, and which refuse only a start "
+              f"typed at the keyboard before then:")
+        for row in waiting:
+            print(f"  {row}")
     if missing:
-        print(f"{missing} bind source(s) a start would refuse")
+        print(f"\n{missing} bind source(s) a start would refuse")
         return 1
-    print(f"every bind source of every agent exists ({len(projects)} project(s))")
+    print(f"\nevery bind source a start needs exists ({len(projects)} project(s))")
     return 0
 
 

@@ -51,7 +51,7 @@ over:
   * uncertainty,
   * confidence in an interpretation.
 * SCI-Q04: Do not imply that one of those establishes another.
-* SCI-Q08: Name the unit that was measured, and never a neighbouring unit's name for it. A count of molecules is not a count of reads, and a rate is not a count.
+* SCI-Q08: Name the unit that was measured, and never a neighboring unit's name for it. A count of molecules is not a count of reads, and a rate is not a count.
 
 ## Frame scientific questions scientifically
 

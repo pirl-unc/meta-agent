@@ -6,16 +6,15 @@ jobs:
       max RSS 6,291,296-6,292,296K, i.e. 6.0 GiB = 100.0% of the 6G limit on every
       run, so the true need is unknown and 6.0G is a lower bound; 2x that ceiling
       (completed-at-ceiling rule, as trust_loop in policy.yaml 2026-09-24) rather
-      than RES-C03''s 1.5x of a censored value; longest 8 min 41 s (2026-10-12), x2,
-      rounded up to 00:30:00; CPU use up to 0.90 core(s), +50%'
-    updated: '2026-10-12'
+      than RES-C03''s 1.5x of a censored value; CPU use up to 0.90 core(s), +50%'
+    updated: '2026-11-05'
   step01_inventory:
     cpus: 2
     mem: 12G
     basis: 'MEASURED, same runs and rule as 01_inventory_inputs.R (the name the 2026-10-07
       and 2026-10-12 runs used): max RSS 6.0 GiB = 100.0% of the 6G limit on all 4
-      runs; 2x the ceiling; longest 8 min 41 s, x2; CPU 0.90 core(s)'
-    updated: '2026-10-12'
+      runs; 2x the ceiling; CPU 0.90 core(s)'
+    updated: '2026-11-05'
   21_align_wes.R:
     cpus: 10
     mem: 64G
@@ -35,9 +34,9 @@ jobs:
   22_wes_coverage.R:
     cpus: 2
     mem: 16G
-    time: 02:00:00
-    basis: CPU use up to 1.24 core(s) over 2 run(s); +25%
-    updated: '2026-10-31'
+    basis: CPU use up to 1.24 core(s) over 2 run(s); +25%; time 02:00:00 dropped;
+      the kind's 08:00:00 applies
+    updated: '2026-11-05'
   23_wes_candidate_read_evidence.R:
     cpus: 2
     mem: 16G
@@ -86,9 +85,9 @@ jobs:
   11_reference_manifest:
     mem: 2G
     cpus: 1
-    basis: max RSS 0.3G over 3 run(s); +50%; longest 0 min over 3 run(s); x2; CPU
-      use up to 0.68 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: max RSS 0.3G over 3 run(s); +50%; CPU use up to 0.68 core(s) over 3 run(s);
+      +25%
+    updated: '2026-11-05'
   11_reference_manifest.R:
     cpus: 1
     basis: CPU use up to 0.29 core(s) over 1 run(s); +25%
@@ -162,9 +161,9 @@ jobs:
   Hess_DH82_Neoantigen_2026:
     mem: 2G
     cpus: 2
-    basis: max RSS 0.6G over 5 run(s); +50%; longest 5 min over 5 run(s); x2; CPU
-      use up to 0.98 core(s) over 5 run(s); +25%
-    updated: '2026-10-31'
+    basis: max RSS 0.6G over 5 run(s); +50%; CPU use up to 0.98 core(s) over 5 run(s);
+      +25%
+    updated: '2026-11-05'
   analysis_summary_refresh:
     cpus: 1
     basis: CPU use up to 0.56 core(s) over 1 run(s); +25%
@@ -244,8 +243,9 @@ jobs:
     updated: '2026-10-31'
   step09_known_variation:
     cpus: 2
-    basis: 1 run(s) timed out at 00:30:00; doubled
-    updated: '2026-10-31'
+    basis: 2 CPUs, as the run that timed out at 00:30:00 requested; the time comes
+      from the kind
+    updated: '2026-11-05'
   step11_ref_manifest:
     cpus: 1
     basis: CPU use up to 0.32 core(s) over 2 run(s); +25%
@@ -322,9 +322,9 @@ jobs:
   step_current_all:
     mem: 12G
     cpus: 1
-    basis: 3 completed run(s) at their memory ceiling at 6G; doubled; longest 2 min
-      over 3 run(s); x2; CPU use up to 0.63 core(s) over 3 run(s); +25%
-    updated: '2026-10-31'
+    basis: 3 completed run(s) at their memory ceiling at 6G; doubled; CPU use up to
+      0.63 core(s) over 3 run(s); +25%
+    updated: '2026-11-05'
   trivial_probe:
     cpus: 1
     basis: CPU use up to 0.14 core(s) over 1 run(s); +25%

@@ -19,11 +19,13 @@
 # tmux owns the login node's shell and the allocation lives inside it, so a dropped
 # connection leaves the session running: `tmux attach -t brudno-pm` returns to it.
 #
-# Typed inside a tmux window, it closes that window as it opens its own, so the window
-# of the agent you have finished with does not stay open on a dead shell. Two windows
-# are left alone: one that still holds an allocation of its own name, because something
-# is running in it, and one not named as this script names an agent's window, which is
-# a session of your own and may hold work in its other windows.
+# Typed inside a tmux window, it takes that window over: the session is renamed for the
+# agent and the allocation replaces the shell the name was typed in, so no session has to
+# be killed first and the session's other windows keep running. A session that still
+# holds an allocation of its own name is left alone, and the start opens its own.
+# Where the interactive partition already holds this user's processors and this session
+# would not fit, it starts on the batch partition instead and says so, rather than
+# queueing behind the cap with nothing on the screen saying why.
 # --dry-run prints what it would run and starts nothing, on any node, and names what
 # would refuse the start: another session of the agent open, a home with no login.
 # --sign-in is for the first start of an agent whose Claude home has never been signed
@@ -88,7 +90,7 @@ fi
 
 # The session's name: the project's short name from the machine config's project
 # entry, or the registry's, and the agent's short name, as the job system names it.
-read -r NAME PARTITION BATCH < <(python3 - "$TREE" "$PROJECT" "$AGENT" <<'PY'
+read -r NAME PARTITION BATCH ILIMIT IFALLBACK < <(python3 - "$TREE" "$PROJECT" "$AGENT" <<'PY'
 import sys, yaml, pathlib
 tree, project, agent = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 config = yaml.safe_load((tree / "system" / "config.yaml").read_text()) or {}
@@ -98,6 +100,10 @@ slurm = ((config.get("jobs") or {}).get("slurm") or {})
 part = slurm.get("interactive_partition") or "interact"
 # Where a job of this session runs, for --job; the interactive partition is for a person.
 batch = slurm.get("batch_partition") or "general"
+# How many processors this user has on the interactive partition in all, and where a
+# session that does not fit in what is left starts instead.
+limit = slurm.get("interactive_cpu_limit") or 8
+fallback = slurm.get("interactive_fallback_partition") or batch
 if not project:
     # An agent that works on the whole system: its own entry, and no project in its name.
     entry = next((a for a in whole if a.get("name") == agent and a.get("needs_project") is False), None)
@@ -105,7 +111,7 @@ if not project:
         named = [a["name"] for a in whole if a.get("needs_project") is False]
         sys.exit(f"start_agent: {agent} is not an agent started without a project; "
                  f"those are {', '.join(named) or 'none'}")
-    print(f"{entry.get('short') or agent} {part} {batch}")
+    print(f"{entry.get('short') or agent} {part} {batch} {limit} {fallback}")
     raise SystemExit(0)
 # The project's own configuration, in meta_data/ once its manager has moved it there
 # (MQ53), as tools/project_files.py resolves it.
@@ -126,7 +132,7 @@ if not entry:
                  f"project: `start_agent.sh {agent}`")
     sys.exit(f"start_agent: {reg_file} has no agent {agent}")
 short = reg.get("short") or project.split("_")[0].lower()
-print(f"{short}-{entry.get('short') or agent} {part} {batch}")
+print(f"{short}-{entry.get('short') or agent} {part} {batch} {limit} {fallback}")
 PY
 )
 
@@ -210,6 +216,7 @@ if [ "$JOB" = 1 ]; then
     stamp="$(date +%Y%m%d_%H%M%S)"
     script="$JOBDIR/${stamp}_$NAME.sbatch"
     log="$JOBDIR/${stamp}_$NAME.log"
+    DEBUG_IN="/claude_home/.claude/debug/job_${stamp}_$NAME.txt"
     # /usr/bin/python3 by preference: a python3 earlier on the PATH may be a venv that
     # exists only on the node the job was submitted from.
     PY3=/usr/bin/python3
@@ -217,6 +224,9 @@ if [ "$JOB" = 1 ]; then
     [ -n "$PY3" ] || { echo "start_agent: no python3 on this node" >&2; exit 1; }
     # The tree this start was given, for a caller that named one; the launcher works it
     # out from its own location otherwise.
+    # The image the session runs in, for the DNS check below: Claude Code looks names up
+    # inside it, where the node's own lookup service is not used.
+    SIF="$("$PY3" "$LAUNCH" $LAUNCH_ARGS --dry-run 2>/dev/null | grep -o '/[^ ()]*\.sif' | head -1)"
     TREE_ENV="# the launcher reads the tree from its own location"
     [ -z "${AGENT_WORK_TREE:-}" ] || TREE_ENV="export AGENT_WORK_TREE=$AGENT_WORK_TREE"
     JOBSCRIPT="$(cat <<EOF
@@ -233,12 +243,34 @@ if [ "$JOB" = 1 ]; then
 set -euo pipefail
 $TREE_ENV
 export RC_NAME=$RC
+# A session that cannot resolve api.anthropic.com never reaches Anthropic, and Remote
+# Control says only "Session creation failed". Give DNS a minute, then hand the session
+# to another node, leaving out every node already found dead, three times at most.
+# The lookup is made in a container mounted as launch_agent.py mounts the session's, since
+# the node's own lookup can pass where the session's fails (2026-12-08).
+dns_ok() { if [ -n "$SIF" ]; then apptainer exec --containall --no-mount home,cwd,hostfs,bind-paths --bind /etc/resolv.conf:/etc/resolv.conf:ro --bind /etc/hosts:/etc/hosts:ro "$SIF" getent hosts api.anthropic.com; else getent hosts api.anthropic.com; fi >/dev/null 2>&1; }
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    dns_ok && break
+    sleep 5
+done
+if ! dns_ok; then
+    dead="\${AGENT_DEAD_NODES:+\$AGENT_DEAD_NODES,}\$(hostname -s)"
+    echo "dns: \$(hostname -s) cannot resolve api.anthropic.com; dead so far: \$dead"
+    if [ "\$(echo "\$dead" | tr ',' '\n' | wc -l)" -gt 3 ]; then
+        echo "dns: four nodes without DNS; not resubmitting. Tell Research Computing: \$dead"
+        exit 1
+    fi
+    sbatch --exclude="\$dead" --open-mode=append --export=ALL,AGENT_DEAD_NODES="\$dead" "$script"
+    exit 0
+fi
 # Claude Code opens a Remote Control session only from a terminal, and a batch job has
 # none: without a pseudo-terminal it falls back to print mode and stops for want of a
 # prompt, which is how the first phone session died 17 seconds in. The job system's
 # broker starts its own sessions the same way.
 spawn='import pty,sys,os; os._exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))'
-exec $PY3 -c "\$spawn" $PY3 $LAUNCH $LAUNCH_ARGS
+# Claude Code's debug log, in the session's own Claude home, which every container binds:
+# the screen says only "Session creation failed" when Remote Control does not open.
+exec $PY3 -c "\$spawn" $PY3 $LAUNCH $LAUNCH_ARGS --debug-file $DEBUG_IN
 EOF
 )"
     # What would stop this start, asked before anything is said as though a session were
@@ -254,7 +286,9 @@ EOF
     HOME_DIR="$(python3 "$LAUNCH" $LAUNCH_ARGS --print-binds 2>/dev/null \
         | sed -n 's|^  \(.*\):/claude_home:rw$|\1|p' | head -1)"
     NO_LOGIN=0
-    if [ -n "$HOME_DIR" ] && [ ! -s "$HOME_DIR/.claude/.credentials.json" ]; then
+    # An expired login is none: the job would come up, fail its first request and
+    # reach no phone, so the slot report (SIGNED) refuses it as a missing one is.
+    if [ -n "$HOME_DIR" ] && { [ ! -s "$HOME_DIR/.claude/.credentials.json" ] || [ "$SIGNED" = 0 ]; }; then
         NO_LOGIN=1
     fi
     if [ "$DRY" = 1 ]; then
@@ -269,7 +303,7 @@ EOF
             printf '  %s\n' "$held"
         fi
         if [ "$NO_LOGIN" = 1 ]; then
-            echo "and it would be refused: $HOME_DIR holds no login. Sign it in once, in a"
+            echo "and it would be refused: $HOME_DIR holds no usable login. Sign it in once, in a"
             echo "terminal: bash $HERE/start_agent.sh ${PROJECT:+$PROJECT }$AGENT --sign-in"
         fi
         echo "+ sbatch $script, holding:"
@@ -279,6 +313,7 @@ EOF
     echo "slurm job:    $NAME ($BATCH, $CPUS cpus, 16g, $TIME)"
     echo "in the app:   $RC, once the job starts, which is usually under a minute"
     echo "its log:      $log"
+    echo "debug log:    $DEBUG_IN, inside its Claude home"
     command -v sbatch >/dev/null || { echo "start_agent: no sbatch here; run this on the login node" >&2; exit 1; }
     if [ -n "$held" ]; then
         echo "not submitted: a session of $AGENT is open already, and one agent keeps one:" >&2
@@ -287,7 +322,7 @@ EOF
         exit 1
     fi
     if [ "$NO_LOGIN" = 1 ]; then
-        echo "not submitted: $HOME_DIR holds no login, so this session would come up at the" >&2
+        echo "not submitted: $HOME_DIR holds no usable login, so this session would come up at the" >&2
         echo "  sign-in screen with nobody there. Sign it in once, in a terminal:" >&2
         echo "    bash $HERE/start_agent.sh ${PROJECT:+$PROJECT }$AGENT --sign-in" >&2
         exit 1
@@ -301,54 +336,85 @@ EOF
     exit 0
 fi
 
+# The interactive partition gives this user a fixed number of processors in all, and a
+# start that asks for more than is left is not refused: srun queues, the window sits
+# there, and nothing on the screen says why. So what this user already holds there is
+# counted first, pending requests included, because a request already queued is itself
+# waiting on the same processors; a session that does not fit starts on the batch
+# partition instead, which is slower to start and not capped at eight (the user,
+# 2026-11-25). `interactive_cpu_limit` and `interactive_fallback_partition` in the machine
+# config's slurm block set the number and where it falls back to; a fallback equal to
+# the interactive partition turns the move off and leaves the start where it was.
+PART_FROM=""
+case "$ILIMIT" in ''|*[!0-9]*|0) ILIMIT=0 ;; esac
+if [ "$ILIMIT" != 0 ] && [ "$IFALLBACK" != "$PARTITION" ] && command -v squeue >/dev/null 2>&1; then
+    HELD="$({ squeue -h -u "$WHO" -p "$PARTITION" -t R,PD -o '%C' 2>/dev/null || true; } |
+        awk '{ n += $1 } END { print n + 0 }')"
+    case "$HELD" in ''|*[!0-9]*) HELD=0 ;; esac
+    if [ "$((HELD + CPUS))" -gt "$ILIMIT" ]; then
+        PART_FROM="$PARTITION already holds $HELD of your $ILIMIT processors and this session wants $CPUS"
+        PARTITION="$IFALLBACK"
+    fi
+fi
 INNER="$START; echo; echo \"the session ended; exit this shell to release the allocation\"; exec bash"
+# A first session in a home with no login is the sign-in, and Remote Control is decided
+# before it starts, so that session reaches no phone whatever the sign-in does. The line
+# below says so where the person is looking, above the session rather than after it: on
+# 2026-11-24 three sessions of two agents were worked in for an afternoon and none of
+# them was in the app, because the note the launcher prints had scrolled past. No
+# apostrophe in it: the whole command is passed to bash -lc inside single quotes.
 if [ "$SIGNED" = 0 ] && [ "$SIGN_IN" != 1 ]; then
-    INNER="$START; echo; echo \"signed in; starting the session again, because Remote Control opens only at a start whose home already has a login\"; $INNER"
+    INNER="echo \"this slot has a Claude home with no usable login, so this first session is the sign-in and reaches no phone: end it as soon as you are signed in, and the next session starts here by itself with Remote Control open\"; echo; $START; echo; echo \"signed in; starting the session again, because Remote Control opens only at a start whose home already has a login\"; $INNER"
 fi
 if [ "$SIGN_IN" = 1 ]; then
     # No shell after it: the allocation is released the moment the sign-in session ends.
     INNER="$START; echo \"signed in; the allocation is released\""
 fi
 ALLOC="srun --pty -p $PARTITION -t 8:00:00 --job-name=$NAME --cpus-per-task=$CPUS --mem=16g bash -lc '$INNER'"
-# The window this start was typed in, which it leaves behind. Typing the next agent's
-# name in the window the last one ran in used to leave that window open for good: a
-# login shell, a dead allocation and a screen nobody attaches to again. So the window
-# being left goes as this one opens (the user, 2026-11-05).
+# What the window runs, rather than what is typed into it. A window opened empty runs
+# the login shell, and keys sent while that shell is still reading its startup files are
+# read by nothing and lost: the window then sits at a prompt with the start never made,
+# which is what it did on 2026-11-24 once the tree held enough registries to make that
+# shell slow. As the window's own process there is no shell to race.
 #
-# Only a window one of these launchers named is killed, which is every window whose last
-# dash-separated word is its slot number. A tmux session of the person's own is left
-# alone, and so is a window that still holds an allocation of its own name: the pane a
-# name can be typed in runs nothing, but the session it belongs to may hold a second
-# window with the agent running in it, and killing a session kills all of its windows.
-# The window being started is never the window being left.
-LEAVING=""; LEAVING_STAYS=""
+# The tail keeps the window open whatever happens, so a refusal from Slurm is on the
+# screen to read instead of closing the window as it is printed.
+WINDOW="$ALLOC; echo; echo \"the allocation ended or was refused; the lines above say which, and this window stays so you can read them\"; exec bash"
+# The window this start was typed in, which the start takes over. Typing the next
+# agent's name in the window the last one ran in used to leave that window open for good
+# (the user, 2026-11-05), and a window already carrying the agent's own name was killed by
+# the start running inside it, which ended the start too, so a session had to be killed by
+# hand before every start (the user, 2026-12-09). Now the session is renamed for the
+# agent and the pane the name was typed in is replaced by the allocation: nothing is
+# killed, and the session's other windows go on running.
+#
+# A session that still holds an allocation of its own name is left as it is, because its
+# name is how squeue finds that allocation, and the start opens a session of its own.
+REUSE=""; REUSE_NOT=""
 if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
     CUR="$(tmux display-message -p '#S' 2>/dev/null || true)"
-    # Every window either launcher opens ends in its slot number, and a second session
-    # of one agent carries the time after it: meta-1, hess-pm-2, gamer-1_1431.
-    SLOT_OF="${CUR%_[0-9][0-9][0-9][0-9]}"; SLOT_OF="${SLOT_OF##*-}"
-    SLOTTED=0
-    case "$SLOT_OF" in ''|*[!0-9]*) ;; *) SLOTTED=1 ;; esac
-    if [ -z "$CUR" ] || [ "$CUR" = "$NAME" ]; then
+    if [ -z "$CUR" ]; then
         :
-    elif [ "$SLOTTED" = 0 ]; then
-        LEAVING_STAYS="$CUR is not named as an agent's window, so it stays open"
     elif ! command -v squeue >/dev/null 2>&1; then
-        LEAVING_STAYS="no squeue here can say what $CUR holds, so it stays open"
+        REUSE_NOT="no squeue here can say what $CUR holds, so it is left as it is"
     elif [ -n "$(squeue -h -u "$WHO" -n "$CUR" -t R,PD -o %i 2>/dev/null)" ]; then
-        LEAVING_STAYS="$CUR still holds an allocation, so it stays open"
+        [ "$CUR" = "$NAME" ] || REUSE_NOT="$CUR still holds an allocation, so it is left as it is"
     else
-        LEAVING="$CUR"
+        REUSE="$CUR"
     fi
 fi
 
 echo "tmux session: $NAME"
 echo "allocation:   $PARTITION, $CPUS cpus, 16g, 8:00:00 ($CPUS_FROM)"
-echo "+ tmux new-session -d -s $NAME"
-echo "+ tmux send-keys -t $NAME \"$ALLOC\" C-m"
-echo "+ tmux attach -t $NAME"
-[ -z "$LEAVING" ] || echo "+ tmux kill-session -t $LEAVING  (the window this was typed in)"
-[ -z "$LEAVING_STAYS" ] || echo "$LEAVING_STAYS"
+[ -z "$PART_FROM" ] || echo "              $PART_FROM, so this session starts on $PARTITION"
+if [ -n "$REUSE" ]; then
+    [ "$REUSE" = "$NAME" ] || echo "+ tmux rename-session -t $REUSE $NAME"
+    echo "+ tmux respawn-pane -k \"$WINDOW\"  (the window this was typed in)"
+else
+    echo "+ tmux new-session -d -s $NAME \"$WINDOW\""
+    echo "+ tmux attach -t $NAME"
+fi
+[ -z "$REUSE_NOT" ] || echo "$REUSE_NOT"
 [ "$DRY" = 1 ] && exit 0
 
 command -v tmux >/dev/null || { echo "start_agent: no tmux here; run this on the login node" >&2; exit 1; }
@@ -356,7 +422,8 @@ command -v srun >/dev/null || { echo "start_agent: no srun here; run this on the
 # A session whose allocation has gone holds a dead shell: attaching to it shows a
 # prompt and starts nothing, which reads as "already running" and is not. The Slurm
 # job carries the session's name, so its absence says the allocation is gone.
-if tmux has-session -t "$NAME" 2>/dev/null; then
+# The session being taken over is never killed: it is the one this script runs in.
+if [ "$NAME" != "$REUSE" ] && tmux has-session -t "$NAME" 2>/dev/null; then
     # Killing a session ends whatever runs inside it, so this asks Slurm first and
     # leaves the session alone unless the answer is a clear "no job of that name".
     if ! command -v squeue >/dev/null 2>&1; then
@@ -368,17 +435,20 @@ if tmux has-session -t "$NAME" 2>/dev/null; then
         tmux kill-session -t "$NAME"
     fi
 fi
-if tmux has-session -t "$NAME" 2>/dev/null; then
+if [ "$NAME" != "$REUSE" ] && tmux has-session -t "$NAME" 2>/dev/null; then
     echo "$NAME is already running: attaching to it"
-else
-    tmux new-session -d -s "$NAME"
-    tmux send-keys -t "$NAME" "$ALLOC" C-m
+    [ -n "${TMUX:-}" ] || exec tmux attach -t "$NAME"
+    tmux switch-client -t "$NAME"
+    # The pane the name was typed in goes, and with it nothing else: a session with
+    # other windows keeps them. The client has moved first, so no one is left detached.
+    [ -z "$REUSE" ] || exec tmux kill-pane ${TMUX_PANE:+-t "$TMUX_PANE"}
+    exit 0
 fi
-# The client moves to the new window first, and the window it came from is killed after
-# that: the kill ends every process in it, this script among them, so nothing of this
-# start may be left to do.
-if [ -z "${TMUX:-}" ]; then
-    exec tmux attach -t "$NAME"
+if [ -n "$REUSE" ]; then
+    [ "$REUSE" = "$NAME" ] || tmux rename-session -t "$REUSE" "$NAME"
+    # Replacing this pane's process ends this script, so it is the last thing done.
+    exec tmux respawn-pane -k ${TMUX_PANE:+-t "$TMUX_PANE"} "$WINDOW"
 fi
+tmux new-session -d -s "$NAME" "$WINDOW"
+[ -n "${TMUX:-}" ] || exec tmux attach -t "$NAME"
 tmux switch-client -t "$NAME"
-[ -z "$LEAVING" ] || exec tmux kill-session -t "$LEAVING"

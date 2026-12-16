@@ -106,6 +106,10 @@ components:
     kind: resources
     tree: meta/agent_def/resource_audit   # a specialist defined and working inside that repository
 
+  - name: binfotron Maintainer Agent
+    kind: software
+    tree: analysis_agent_def/binfotron    # a specialist of the analysis domain, defined and working inside that repository
+
   - name: Communicator
     kind: communication
     agent: communicator
@@ -124,4 +128,6 @@ components:
 # searches these roots as well as /managed. The first entry is the tree a `tree:` path
 # above is relative to.
 layout_roots:
-  - /proj/bgvincentlab/users/dbortone/agent_work
+  # One row per machine that clones this repository, since each machine keeps its
+  # tree somewhere of its own; a tool takes the first that exists where it runs.
+  - /vast/som/bgvincentlab/users/dbortone/agent_work

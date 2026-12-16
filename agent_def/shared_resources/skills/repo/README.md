@@ -1,7 +1,7 @@
 # Agent Skills
 
 Canonical shared collection of Claude Code skills for the agent system. One
-repository, organised by category, mounted as it is by every agent. Each agent
+repository, organized by category, mounted as it is by every agent. Each agent
 receives only the skills it needs.
 
 A skill is a directory holding `SKILL.md` with YAML front matter (`name`,

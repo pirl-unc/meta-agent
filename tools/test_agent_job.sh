@@ -2,7 +2,7 @@
 # Self-test for tools/agent_job.sh: which route it takes, what it refuses, and what it
 # submits.
 #
-#   bash /proj/bgvincentlab/users/dbortone/agent_work/meta/tools/test_agent_job.sh
+#   bash /vast/som/bgvincentlab/users/dbortone/agent_work/meta/tools/test_agent_job.sh
 #
 # Nothing here submits a job, starts a container or reaches the broker. The script under
 # test is pointed at a temporary jobs folder with AGENT_JOBS and given a stub `sbatch` on

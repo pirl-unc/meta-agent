@@ -16,6 +16,7 @@ so they cannot drift from the agent they belong to:
     clone_setup.py <agent setup> <clone workspace> --name <slot> --agent Meta
 """
 import argparse
+import json
 import os
 import pathlib
 import re
@@ -116,6 +117,53 @@ def at_the_mount(text: str, mount: str) -> str:
                   lambda m: "@/%s/%s" % (mount.strip("/"), m.group(1)), text)
 
 
+def inherit_fences(ws: pathlib.Path, agent_claude: pathlib.Path, mount: str) -> list:
+    """Give the reader every fence its agent's own settings put on a connector.
+
+    A connector such as Dropbox reaches its service over the network, so the binds that
+    limit a reader's filesystem never see it, and the one limit is a PreToolUse hook in
+    the agent's own `settings.json`. `inbox.py --install` writes the hooks every session
+    has and knows nothing of an agent's own, so a reader started without this step held
+    the connector with no fence. Each PreToolUse entry whose matcher names a connector
+    tool (`mcp__...`) is copied into the reader's settings, with the agent's folder, which
+    its command names as `${CLAUDE_PROJECT_DIR:-/workspace}`, rewritten to the mount the
+    reader has for it: in a reader that variable is the reader's own workspace, where
+    the hook's script does not exist. Returns the commands added; a command already
+    present is left alone, so the step is idempotent.
+    """
+    try:
+        theirs = json.loads((agent_claude / "settings.json").read_text())
+        theirs = theirs.get("hooks", {}).get("PreToolUse", [])
+    except (OSError, ValueError):
+        return []
+    settings = ws / ".claude" / "settings.json"
+    try:
+        data = json.loads(settings.read_text())
+    except (OSError, ValueError):
+        data = {}
+    mine = data.setdefault("hooks", {}).setdefault("PreToolUse", [])
+    have = {h.get("command") for e in mine for h in e.get("hooks", [])}
+    added = []
+    for entry in theirs:
+        if not str(entry.get("matcher", "")).startswith("mcp__"):
+            continue
+        hooks = []
+        for h in entry.get("hooks", []):
+            cmd = h.get("command", "").replace("${CLAUDE_PROJECT_DIR:-/workspace}",
+                                               "/" + mount.strip("/"))
+            if cmd in have:
+                continue
+            hooks.append({**h, "command": cmd})
+            have.add(cmd)
+            added.append(cmd)
+        if hooks:
+            mine.append({**entry, "hooks": hooks})
+    if added:
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        settings.write_text(json.dumps(data, indent=2) + "\n")
+    return added
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("setup", type=pathlib.Path)
@@ -176,6 +224,12 @@ def main(argv=None) -> int:
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         return r.returncode
+
+    # The fences the agent's own settings put on a connector, which the installer above
+    # does not know about and which no bind can stand in for.
+    fenced = inherit_fences(ws, a.setup / ".claude", a.mount)
+    if fenced:
+        print("fences inherited from the agent's settings: " + ", ".join(fenced))
 
     # The skills the agent has, linked to the same place its own workspace
     # links them. They are read from the shared collection, which a reader

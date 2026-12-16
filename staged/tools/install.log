@@ -1,0 +1,82 @@
+== HMMER 3.1b2
+wrote /proj/bgvincentlab/users/dbortone/agent_work/system/tools/hmmer/versions/v3.1b2/BUILD.yaml
+# hmmbuild :: profile HMM construction from multiple sequence alignments
+# HMMER 3.1b2 (February 2015); http://hmmer.org/
+# hmmalign :: align sequences to a profile HMM
+# HMMER 3.1b2 (February 2015); http://hmmer.org/
+# esl-reformat :: convert between sequence file formats
+# Easel h3.1b2 (February 2015)
+
+The unpacked tarball stays in /proj/bgvincentlab/users/dbortone/agent_work/system/tools/hmmer/versions/v3.1b2/src as the record of what was installed.
+Now have the Meta-Agent regenerate the store's index.tsv.
+== FastTree 2.1.11
+src/FastTree-2.1.11.c: In function ‘TestSplitsMinEvo’:
+src/FastTree-2.1.11.c:7372:33: warning: ‘ppart’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7372 |           if (ppart[qAB] + ppart[qCD] > ppart[qAD] + ppart[qBC] + tolerance
+      |                            ~~~~~^~~~~
+src/FastTree-2.1.11.c:7370:16: note: ‘ppart’ declared here
+ 7370 |         double ppart[6];
+      |                ^~~~~
+src/FastTree-2.1.11.c:7372:59: warning: ‘ppart’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7372 |           if (ppart[qAB] + ppart[qCD] > ppart[qAD] + ppart[qBC] + tolerance
+      |                                                      ~~~~~^~~~~
+src/FastTree-2.1.11.c:7370:16: note: ‘ppart’ declared here
+ 7370 |         double ppart[6];
+      |                ^~~~~
+src/FastTree-2.1.11.c:7373:62: warning: ‘ppart’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7373 |               || ppart[qAB] + ppart[qCD] > ppart[qAC] + ppart[qBD] + tolerance)
+      |                                                         ~~~~~^~~~~
+src/FastTree-2.1.11.c:7370:16: note: ‘ppart’ declared here
+ 7370 |         double ppart[6];
+      |                ^~~~~
+src/FastTree-2.1.11.c: In function ‘CreateGTR.part.0’:
+src/FastTree-2.1.11.c:9554:10: warning: ‘CreateTransitionMatrix’ accessing 3200 bytes in a region of size 640 [-Wstringop-overflow=]
+ 9554 |   return(CreateTransitionMatrix(matrix,f));
+      |         ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/FastTree-2.1.11.c:9554:10: note: referencing argument 1 of type ‘double (*)[20]’
+src/FastTree-2.1.11.c:9557:22: note: in a call to function ‘CreateTransitionMatrix’
+ 9557 | transition_matrix_t *CreateTransitionMatrix(/*IN*/double matrix[MAXCODES][MAXCODES],
+      |                      ^~~~~~~~~~~~~~~~~~~~~~
+src/FastTree-2.1.11.c: In function ‘TestSplitsMinEvo’:
+src/FastTree-2.1.11.c:7372:33: warning: ‘ppart’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7372 |           if (ppart[qAB] + ppart[qCD] > ppart[qAD] + ppart[qBC] + tolerance
+      |                            ~~~~~^~~~~
+src/FastTree-2.1.11.c:7370:16: note: ‘ppart’ declared here
+ 7370 |         double ppart[6];
+      |                ^~~~~
+src/FastTree-2.1.11.c:7372:59: warning: ‘ppart’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7372 |           if (ppart[qAB] + ppart[qCD] > ppart[qAD] + ppart[qBC] + tolerance
+      |                                                      ~~~~~^~~~~
+src/FastTree-2.1.11.c:7370:16: note: ‘ppart’ declared here
+ 7370 |         double ppart[6];
+      |                ^~~~~
+src/FastTree-2.1.11.c:7373:62: warning: ‘ppart’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7373 |               || ppart[qAB] + ppart[qCD] > ppart[qAC] + ppart[qBD] + tolerance)
+      |                                                         ~~~~~^~~~~
+src/FastTree-2.1.11.c:7370:16: note: ‘ppart’ declared here
+ 7370 |         double ppart[6];
+      |                ^~~~~
+src/FastTree-2.1.11.c: In function ‘CreateGTR.part.0’:
+src/FastTree-2.1.11.c:9554:10: warning: ‘CreateTransitionMatrix’ accessing 3200 bytes in a region of size 640 [-Wstringop-overflow=]
+ 9554 |   return(CreateTransitionMatrix(matrix,f));
+      |         ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/FastTree-2.1.11.c:9554:10: note: referencing argument 1 of type ‘double (*)[20]’
+src/FastTree-2.1.11.c:9557:22: note: in a call to function ‘CreateTransitionMatrix’
+ 9557 | transition_matrix_t *CreateTransitionMatrix(/*IN*/double matrix[MAXCODES][MAXCODES],
+      |                      ^~~~~~~~~~~~~~~~~~~~~~
+wrote /proj/bgvincentlab/users/dbortone/agent_work/system/tools/fasttree/versions/v2.1.11/BUILD.yaml
+Detailed usage for FastTree 2.1.11 SSE3:
+FastTree [-nt] [-n 100] [-quote] [-pseudo | -pseudo 1.0]
+Detailed usage for FastTree 2.1.11 SSE3, OpenMP (1 threads):
+FastTree [-nt] [-n 100] [-quote] [-pseudo | -pseudo 1.0]
+
+The source stays in /proj/bgvincentlab/users/dbortone/agent_work/system/tools/fasttree/versions/v2.1.11/src as the record of what was built.
+Now have the Meta-Agent regenerate the store's index.tsv.
+== the store's README, where it said the store takes no new tool
+the README now states when the store takes a new tool
+== index.tsv
+  - hmmer/versions/v3.1b2/BUILD.yaml: unreadable YAML: mapping values are not allowed here
+  in "<unicode string>", line 14, column 20:
+    built_in: not built: the publisher's prebuilt linux ... 
+                       ^
+1 problem(s) in /proj/bgvincentlab/users/dbortone/agent_work/system/tools; index.tsv not written

@@ -912,6 +912,10 @@ if TRANSCRIPT and os.path.exists(CHECKER):
             ("formulaic phrase",
              "- A formulaic phrase: delete it, and give the measurement, the "
              "mechanism or the consequence in its place.\n"),
+            ("a British spelling",
+             "- A British spelling: write the American form. An identifier, a "
+             "value a tool writes or a title quoted from a paper keeps its own "
+             "spelling and sits in backticks (COM-V15, COM-V16).\n"),
             ("with no block to paste",
              "- Something to run with no block: put the whole thing in one "
              "fenced block, filled in, ready to paste, with one line above it "
