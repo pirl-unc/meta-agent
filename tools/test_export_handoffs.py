@@ -65,5 +65,15 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("the rewrite carries the new text",
            (dest / "Analyses" / "Hess_DH82_2026" / "handoff.md").read_text(), changed)
 
+    stories = tree / "stories"
+    (stories / "known").mkdir(parents=True)
+    (stories / "known" / "handoff.md").write_text(SHORT_NAME)
+    expect("another domain's projects export under the folders it names",
+           e.export(tree, dest, "stories", "Stories"), ["known"])
+    expect("and land in that folder",
+           (dest / "Stories" / "known" / "handoff.md").read_text(), SHORT_NAME)
+    expect("while the analysis projects are untouched by that pass",
+           e.export(tree, dest), [])
+
 print(f"{FAILED} expectation(s) failed")
 sys.exit(1 if FAILED else 0)

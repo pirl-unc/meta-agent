@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror each analysis project's handoff.md into one export folder, and
+"""Mirror each project's handoff.md into one export folder, and
 push that folder to the user's Dropbox when rclone is set up.
 
 Runs on the host, from the job system's periodic pass. Each non-empty
@@ -22,10 +22,15 @@ import subprocess
 import sys
 
 
-def export(tree, dest):
-    """Copy changed handoffs under dest/Analyses/; return the names written."""
+def export(tree, dest, source="analyses", into="Analyses"):
+    """Copy changed handoffs under dest/<into>/; return the names written.
+
+    `source` is the folder of projects under the tree and `into` the folder they land
+    in. The analysis projects are the default; a machine that holds another domain's
+    projects names its own pair, so one tool serves every layout.
+    """
     written = []
-    analyses = tree / "analyses"
+    analyses = tree / source
     if not analyses.is_dir():
         return written
     for project in sorted(p for p in analyses.iterdir() if p.is_dir()):
@@ -35,7 +40,7 @@ def export(tree, dest):
         text = handoff.read_text()
         if not text.strip():
             continue
-        target = dest / "Analyses" / project.name / "handoff.md"
+        target = dest / into / project.name / "handoff.md"
         if target.is_file() and target.read_text() == text:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -75,10 +80,15 @@ def main():
                         help="export folder (default: <tree>/system/handoff_export)")
     parser.add_argument("--remote", default="dropbox:DSB_Notes/Arc/Claude_Work/Agent_State",
                         help="rclone destination; empty string stages only")
+    parser.add_argument("--from", dest="source", default="analyses", metavar="FOLDER",
+                        help="the folder of projects under the tree (default: analyses)")
+    parser.add_argument("--into", default="Analyses", metavar="FOLDER",
+                        help="the folder they land in under the export (default: "
+                             "Analyses)")
     args = parser.parse_args()
     dest = args.dest or args.tree / "system" / "handoff_export"
 
-    written = export(args.tree, dest)
+    written = export(args.tree, dest, args.source, args.into)
     for name in written:
         print(f"updated {name}")
     if not args.remote:
