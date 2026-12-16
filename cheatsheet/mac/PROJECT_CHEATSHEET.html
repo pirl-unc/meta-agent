@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta-Agent, Mac</title>
+<style>
+:root {
+  --bg: #ffffff; --ink: #1a1d21; --muted: #626b76; --rule: #dfe3e8;
+  --accent: #1f5fa8; --code-bg: #f1f3f6; --code-ink: #27405c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c; --ink: #e7eaee; --muted: #9aa4b1; --rule: #2d333b;
+    --accent: #7fb2ec; --code-bg: #1e232a; --code-ink: #b8cde6;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.52 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+}
+header.top {
+  position: sticky; top: 0; z-index: 20; background: var(--bg);
+  display: block; padding: 9px 16px; border-bottom: 1px solid var(--rule);
+}
+header.top .row { display: flex; align-items: center; gap: 10px; }
+header.top .terms {
+  border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 7px;
+}
+header.top .terms .words { margin: 0; }
+header.top p.meaning {
+  font-size: 12.5px; max-height: 5.2em; overflow-y: auto; margin: 7px 0 1px;
+}
+header.top .faces { display: flex; gap: 6px; flex: none; }
+header.top .faces img {
+  width: 40px; height: 40px; object-fit: cover; object-position: center top;
+  border-radius: 6px; display: block; background: var(--code-bg);
+}
+header.top h1 { font-size: 17px; line-height: 1.2; margin: 0; }
+header.top .stamp { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+header.top .stamp a { color: var(--accent); }
+main { max-width: 780px; padding: 0 16px 48px; }
+details { border-bottom: 1px solid var(--rule); }
+details > summary {
+  display: flex; align-items: baseline; gap: 7px; cursor: pointer;
+  font-size: 15px; font-weight: 700; padding: 11px 0; list-style: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "\25B8"; color: var(--accent); }
+details[open] > summary::before { content: "\25BE"; }
+details > summary .note {
+  margin-left: auto; font-weight: 400; font-size: 11.5px; color: var(--muted);
+}
+.body { padding: 0 0 12px 18px; }
+.body > :first-child { margin-top: 0; }
+p { margin: 8px 0; }
+p.label { font-size: 13.5px; font-weight: 700; margin: 14px 0 4px; }
+ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+li { margin: 4px 0; }
+li > ul, li > ol { margin: 4px 0; }
+a { color: var(--accent); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; background: var(--code-bg); color: var(--code-ink);
+  padding: 1px 4px; border-radius: 3px;
+}
+pre {
+  background: var(--code-bg); border-radius: 5px; padding: 9px 11px;
+  overflow-x: auto; margin: 8px 0;
+}
+pre code { background: none; padding: 0; }
+code.snip { cursor: pointer; }
+code.snip:hover, code.snip:focus-visible {
+  outline: 1px solid var(--accent); outline-offset: 1px;
+}
+.copyline { cursor: pointer; border-radius: 4px; }
+li.copyline { padding: 1px 4px; margin-left: -4px; }
+p.copyline { padding: 2px 5px; margin-left: -5px; }
+.copyline:hover { background: var(--code-bg); }
+.copyline:hover > code.snip { outline: 1px solid var(--accent); }
+.block { position: relative; cursor: pointer; }
+.block .hint {
+  position: absolute; top: 5px; right: 7px; font-size: 10.5px;
+  color: var(--muted); background: var(--bg); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 0 7px; opacity: 0;
+}
+.block:hover .hint { opacity: 1; }
+.block:hover pre { outline: 1px solid var(--accent); }
+#said {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 40; background: var(--accent); color: var(--bg);
+  font-size: 12.5px; border-radius: 13px; padding: 4px 13px;
+  opacity: 0; pointer-events: none; transition: opacity 120ms;
+}
+#said.on { opacity: 1; }
+.terms .words { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+button.term {
+  font: inherit; font-size: 13.5px; color: var(--accent); cursor: pointer;
+  background: var(--code-bg); border: 1px solid var(--rule);
+  border-radius: 12px; padding: 2px 11px;
+}
+button.term:hover { border-color: var(--accent); }
+button.term[aria-expanded="true"] {
+  background: var(--accent); color: var(--bg); border-color: var(--accent);
+}
+ul.copies { list-style: none; margin: 6px 0 10px; padding-left: 0; }
+ul.copies li { margin: 2px 0; }
+button.copy {
+  font: inherit; width: 100%; text-align: left; cursor: pointer;
+  display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;
+  background: none; color: var(--ink); padding: 3px 6px;
+  border: 1px solid transparent; border-radius: 5px;
+}
+button.copy:hover, button.copy:focus-visible {
+  border-color: var(--accent); background: var(--code-bg);
+}
+button.copy .what { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+button.copy code { background: none; padding: 0; font-size: 11.5px; }
+p.meaning {
+  margin: 8px 0 2px; padding-left: 10px;
+  border-left: 2px solid var(--accent);
+}
+figure { margin: 10px 0; }
+figure img { max-width: 100%; border-radius: 5px; }
+figcaption { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+</style>
+</head>
+<body>
+<header class="top">
+<div class="row">
+<div class="faces"></div>
+<div class="who"><h1>Meta-Agent, Mac</h1><p class="stamp">Updated 1:29 pm Eastern, Wed 16 Dec 2026</p></div>
+</div>
+<div class="terms"><div class="words"><button type="button" class="term" aria-expanded="false" aria-controls="term-a-round">a round</button><button type="button" class="term" aria-expanded="false" aria-controls="term-the-hand-off">the hand-off</button><button type="button" class="term" aria-expanded="false" aria-controls="term-the-install">the install</button><button type="button" class="term" aria-expanded="false" aria-controls="term-a-driven-session">a driven session</button><button type="button" class="term" aria-expanded="false" aria-controls="term-the-binds">the binds</button><button type="button" class="term" aria-expanded="false" aria-controls="term-an-item">an item</button></div><p class="meaning" id="term-a-round" hidden><b>a round</b>: one pass of a story&#x27;s auditors over the manuscript, from the commit it starts at to the writer&#x27;s reply</p><p class="meaning" id="term-the-hand-off" hidden><b>the hand-off</b>: the item the editor writes into the writer&#x27;s inbox, which is the plan of one round</p><p class="meaning" id="term-the-install" hidden><b>the install</b>: the step that checks what the writer returned and makes it the manuscript</p><p class="meaning" id="term-a-driven-session" hidden><b>a driven session</b>: one you type to, which is how the editor and the writer run here</p><p class="meaning" id="term-the-binds" hidden><b>the binds</b>: the folders a container is given and in which mode, which is the whole of what an agent may change</p><p class="meaning" id="term-an-item" hidden><b>an item</b>: a one-time instruction in an agent&#x27;s inbox, and how the two machines speak to each other</p></div>
+</header>
+<main>
+<details open data-key="Background"><summary>Background</summary><div class="body"><ul>
+<li>This machine is where the story writing domain runs, and the only machine that mounts it. The analysis domain, the adversarial loop and the job system are Longleaf&#x27;s.
+</li>
+<li>Nothing starts itself here. There is no Slurm and no job system, so every session and every round is a command you run, and a container stops when its terminal closes.
+</li></ul></div></details>
+<details open data-key="Project summary"><summary>Project summary</summary><div class="body"><p>The Meta-Agent keeps the machinery the agents share: their rules, the skills, the images, the launchers and the records of what was decided. On this machine that work is the story writing domain&#x27;s agents and the Docker route into a session, and the two machines stay in step through this repository, which both of them clone and neither can push for you.</p></div></details>
+<details open data-key="Quick reference"><summary>Quick reference</summary><div class="body"><p class="label">Where things are</p>
+<ul class="copies"><li><button type="button" class="copy" data-copy="~/Documents/Personal/agent_work/meta"><span class="what">This agent&#x27;s repository</span><code>~/Documents/Personal/agent_work/meta</code></button></li><li><button type="button" class="copy" data-copy="~/Documents/Personal/agent_work/story-writer-agent-def"><span class="what">The story domain, its launchers and its rules</span><code>~/Documents/Personal/agent_work/story-writer-agent-def</code></button></li><li><button type="button" class="copy" data-copy="~/Documents/Personal/agent_work/stories"><span class="what">The stories themselves, one folder each</span><code>~/Documents/Personal/agent_work/stories</code></button></li><li><button type="button" class="copy" data-copy="~/Documents/Personal/agent_work/system/homes"><span class="what">Each agent&#x27;s Claude home and the writer&#x27;s Codex sign-in</span><code>~/Documents/Personal/agent_work/system/homes</code></button></li></ul>
+<p class="label">Start a session of this agent</p>
+<p><strong>On your Mac.</strong> Docker, with Remote Control on, so the session is on claude.ai as well as in the terminal you start it from.</p>
+<ul class="copies"><li><button type="button" class="copy" data-copy="bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh"><span class="what">A new session</span><code>bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh</code></button></li><li><button type="button" class="copy" data-copy="bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh --continue"><span class="what">Pick up the newest one</span><code>bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh --continue</code></button></li></ul>
+<p class="label">Take a story&#x27;s round a step on</p>
+<p><strong>On your Mac.</strong> From the story domain&#x27;s folder. The page says where the round stands, what is waiting on you, and the one step it is at.</p>
+<ul class="copies"><li><button type="button" class="copy" data-copy="cd ~/Documents/Personal/agent_work/story-writer-agent-def"><span class="what">Go there</span><code>cd ~/Documents/Personal/agent_work/story-writer-agent-def</code></button></li><li><button type="button" class="copy" data-copy="./round known"><span class="what">Where the round stands</span><code>./round known</code></button></li><li><button type="button" class="copy" data-copy="./round known --go"><span class="what">Take the step it names</span><code>./round known --go</code></button></li></ul>
+<p class="label">Send and take the other machine&#x27;s work</p>
+<p><strong>On your Mac.</strong> No session can reach the network, so the exchange between the two machines is yours.</p>
+<ul class="copies"><li><button type="button" class="copy" data-copy="git -C ~/Documents/Personal/agent_work/meta push"><span class="what">Send this machine&#x27;s commits</span><code>git -C ~/Documents/Personal/agent_work/meta push</code></button></li><li><button type="button" class="copy" data-copy="git -C ~/Documents/Personal/agent_work/meta pull"><span class="what">Take the other machine&#x27;s</span><code>git -C ~/Documents/Personal/agent_work/meta pull</code></button></li></ul></div></details>
+<details open data-key="Key concepts and workflow"><summary>Key concepts and workflow</summary><div class="body"><p class="label">What runs on this machine</p>
+<ul>
+<li>The story&#x27;s agents, each in its own container: the editor, the five auditors and the writer.
+</li>
+<li>Sessions of this agent, through Docker.
+</li></ul>
+<p class="label">What Longleaf runs instead</p>
+<ul>
+<li>The analysis projects, their managers and auditors, the adversarial loop, and the job system that starts them unattended.
+</li>
+<li>Every image release, so an image carrying something new reaches a project when that machine cuts and builds it.
+</li></ul>
+<p class="label">What counts as done here</p>
+<ul>
+<li>A round ends with the manuscript committed, the register&#x27;s rows marked, and nothing waiting that only you can rule on.
+</li></ul></div></details>
+<details open data-key="Recent work"><summary>Recent work<span class="note">written 16 Dec 2026</span></summary><div class="body"><ul>
+<li>A story&#x27;s round is one command a step: <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="./round known">./round known</code> says where it stands and what is waiting on you, and <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="--go">--go</code> takes the step it names, where nine commands in a fixed order had to be remembered.
+</li>
+<li class="copyline" title="click to copy" data-copy="Known-editor">The editor&#x27;s session stands on claude.ai as <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="Known-editor">Known-editor</code>, so a round can be driven from a phone once it is up.
+</li>
+<li>The editor runs the domain&#x27;s own programs itself, so counting rows and reading the register no longer comes back to you as a command to paste.
+</li>
+<li>Running an agent under Codex is written down for both machines, so the analysis Communicator costs no rediscovery.
+</li>
+<li>The cluster can release an image carrying Codex at last: the layer that installs it reached this repository&#x27;s history with this machine&#x27;s first push in a month.
+</li></ul></div></details>
+<details open data-key="Next steps"><summary>Next steps</summary><div class="body"><ul>
+<li>Yours: push this repository, which is what sends the Codex layer, the page and the items to the other machine.
+</li>
+<li>Yours: the Codex app for macOS, which decides how the writer&#x27;s session reaches you away from the Mac.
+</li>
+<li class="copyline" title="click to copy" data-copy="./round known">Yours: the story&#x27;s own next step, which <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="./round known">./round known</code> names when you run it.
+</li>
+<li>This agent&#x27;s: install the handoff page the editor and each story&#x27;s manager keep, which an item from the cluster asks for.
+</li>
+<li class="copyline" title="click to copy" data-copy="Analyses/">Yours, then this agent&#x27;s: the Dropbox folder name beside <code class="snip" role="button" tabindex="0" title="click to copy" data-copy="Analyses/">Analyses/</code> for the story projects, and then the mirror that copies each handoff page into it.
+</li>
+<li>The cluster&#x27;s: cut the image that carries Codex as 0.1.23, and run the Communicator under it.
+</li></ul></div></details>
+</main>
+<div id="said" role="status" aria-live="polite"></div>
+<script>
+// Remember which sections this reader left closed. Storage can be blocked or
+// empty, which is no reason for the page not to render, so every touch of it
+// is guarded and the page is correct with none of it.
+(function () {
+  var KEY = "cheatsheet-closed";
+  var closed = {};
+  try { closed = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }
+  catch (e) { closed = {}; }
+  var all = document.querySelectorAll("details[data-key]");
+  all.forEach(function (d) { if (closed[d.dataset.key]) d.open = false; });
+  all.forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      try {
+        var now = {};
+        all.forEach(function (o) { if (!o.open) now[o.dataset.key] = 1; });
+        localStorage.setItem(KEY, JSON.stringify(now));
+      } catch (e) { /* a reader with storage off still gets the page */ }
+    });
+  });
+})();
+
+// A key term opens its meaning under the row of words, and closes it when the
+// word is clicked again. One meaning is open at a time, so the row stays where
+// it is and the reader can read a word and check whether they still know it.
+(function () {
+  document.querySelectorAll(".terms").forEach(function (box) {
+    box.querySelectorAll("button.term").forEach(function (word) {
+      word.addEventListener("click", function () {
+        var was = word.getAttribute("aria-expanded") === "true";
+        var meaning = document.getElementById(
+          word.getAttribute("aria-controls"));
+        box.querySelectorAll("button.term").forEach(function (other) {
+          other.setAttribute("aria-expanded", "false");
+        });
+        box.querySelectorAll("p.meaning").forEach(function (other) {
+          other.hidden = true;
+        });
+        if (!was && meaning) {
+          word.setAttribute("aria-expanded", "true");
+          meaning.hidden = false;
+        }
+      });
+    });
+  });
+})();
+
+// Everything the reader can click to copy carries the command in a data-copy
+// attribute: a line of the quick reference, a line whose words sit beside one
+// command, the words above a fenced block, the block itself, and every command
+// written inside a line of prose. One handler on the page serves them all, so
+// a line the project writes tomorrow is clickable with no listener of its own.
+//
+// The modern clipboard call works where the browser calls the page secure,
+// which it does for a page served over https and, in some browsers, for one
+// opened from the disk; where it refuses, a hidden textarea copied inside the
+// click itself works in every browser this reader has. Where both refuse, the
+// command is selected and the reader presses the copy key.
+(function () {
+  var note = document.getElementById("said");
+  var holding;
+  function say(words) {
+    if (!note) { return; }
+    note.textContent = words;
+    note.className = "on";
+    clearTimeout(holding);
+    holding = setTimeout(function () {
+      note.className = "";
+      note.textContent = "";
+    }, 1800);
+  }
+  function fallback(text) {
+    var box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.top = "-1000px";
+    document.body.appendChild(box);
+    box.select();
+    box.setSelectionRange(0, text.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    document.body.removeChild(box);
+    return done;
+  }
+  function offer(line) {
+    var code = line.querySelector ? line.querySelector("code") : null;
+    if (!code) { code = line; }
+    if (!window.getSelection || !document.createRange) { return; }
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var picked = window.getSelection();
+    picked.removeAllRanges();
+    picked.addRange(range);
+  }
+  function tried(line, text) {
+    if (fallback(text)) { say("copied"); }
+    else { offer(line); say("selected: press the copy key"); }
+  }
+  function copy(line) {
+    var text = line.getAttribute("data-copy") || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { say("copied"); },
+        function () { tried(line, text); });
+      return;
+    }
+    tried(line, text);
+  }
+  function asked(event) {
+    var at = event.target;
+    if (!at || !at.closest) { return null; }
+    if (at.closest("a")) { return null; }   // a link is still a link
+    return at.closest("[data-copy]");
+  }
+  document.addEventListener("click", function (event) {
+    var line = asked(event);
+    if (!line) { return; }
+    // The reader is allowed to select words with the mouse as they always
+    // could: a click that ends a selection copies nothing.
+    var picked = window.getSelection ? String(window.getSelection()) : "";
+    if (picked && !event.target.closest("code")) { return; }
+    copy(line);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") { return; }
+    var line = asked(event);
+    if (!line || line.tagName === "BUTTON") { return; }
+    event.preventDefault();
+    copy(line);
+  });
+})();
+
+// The chart link is written for the cluster's file viewer, which carries the
+// file it is showing as a query. Where this page was opened some other way,
+// from the disk or over a plain web server, the path beside the page is the
+// one that resolves.
+(function () {
+  var link = document.querySelector("a[data-file]");
+  if (link && location.pathname.indexOf("file_show") === -1) {
+    link.setAttribute("href", link.getAttribute("data-file"));
+  }
+})();
+</script>
+</body>
+</html>

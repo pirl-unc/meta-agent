@@ -32,3 +32,11 @@ The user wants one page per machine that they keep open on the left of the scree
 ## After the first one
 
 Rewrite `where_the_work_stands.md` and rebuild at the end of any session of yours that finished something. Touch `what_the_project_is.md` only when what this machine is has changed.
+
+## Outcome
+
+Written and built: `cheatsheet/mac/PROJECT_CHEATSHEET.html`, 740 words, from `what_the_project_is.md` and `where_the_work_stands.md` beside it. `AGENT_MACHINE` is set to `mac` in this session, so the folder is named from the setting rather than from the user's word for the machine.
+
+The sections are Background, Project summary, Quick reference, Key concepts and workflow, Recent work and Next steps. "Pipeline and tools" is in the source and empty, so the generator left it off the page and named it, which is what `CHT-C09` asks for: this machine runs no pipeline. The generator's self-test ended `0 expectation(s) failed` before any of it, and the build printed no warning.
+
+What the sheet says is this machine's: the story writing domain and the Docker route into a session, the paths under `~/Documents/Personal/agent_work`, the round driver, and the push and pull that are the user's because no session reaches the network. What the other machine's sheet already says about the shared worklist, the questions and the roll-up is not repeated.
