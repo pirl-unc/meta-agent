@@ -23,3 +23,7 @@ From the reader session Bill, 2026-12-10. The user asked for two things in the a
 **Already done on the Meta side, by check-out, in commit `04a3779` on this machine.** The chart rule in the Meta type rules (`META-D09`) now names the PNG as the one tracked rendering, and the chart block in `meta/README.md` under "The charts" writes it (two lines added, `P=$D/analysis/ANALYSIS` and the `pdftoppm` line). Both files are shared across machines, so the user's next push carries them.
 
 **Not settled here.** The chart's generator stamps "Generated <date>" in the top right corner of every page, and the chart rule (`META-D09`) says a chart carries no date. The stamp was there in the PDF before this item; on a tracked PNG it is now visible on GitHub and changes on every redraw. Whether the generator should leave it off is a change to the schedule-gantt-chart skill and is not asked for here.
+
+## Outcome
+
+2026-12-10: done by the primary. Bill's README.md and ANALYSIS.png are copied in, the ignore file's comment now names the PNG as the one tracked rendering, and analysis_agent_def is committed (98f9acb). The chart's generated-date stamp stays the open point the item names. The push is the user's.
