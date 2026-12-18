@@ -12,7 +12,9 @@ What this pins:
 * a summary link to an anchor no entry carries is reported;
 * a summary naming another project is reported;
 * a mail file with no `generated:` line is reported, so no reader has to guess
-  the file's age.
+  the file's age;
+* a message that was never exported passes on the anchor its heading gives, and
+  several of them do not read as one message id repeated.
 
     python3 /workspace/tools/test_check_mail_files.py
 """
@@ -132,6 +134,29 @@ with tempfile.TemporaryDirectory() as tmp:
     (pathlib.Path(tmp) / "MAIL_SUMMARY.md").unlink()
     expect("mail with no summary beside it is reported",
            any("and no summary" in fault for fault in c.check(mail, summary)), True)
+
+    not_exported = (HEAD
+                    + '<a id="m-2026-09-24--project-introduction"></a>\n'
+                      "## 2026-09-24 | Project introduction\n\n"
+                      "**Date:** 2026-09-24\n"
+                      "**Message-ID:** none - this email was not exported\n\n"
+                      "The body.\n\n"
+                    + '<a id="m-2026-09-25--line-1-peptide-follow-up"></a>\n'
+                      "## 2026-09-25 | LINE-1 peptide follow-up\n\n"
+                      "**Date:** 2026-09-25\n"
+                      "**Message-ID:** none - this email was not exported\n\n"
+                      "The body.\n")
+    mail, summary = write(tmp, not_exported, SUMMARY.replace(
+        f"MAIL.md#{FIRST_KEY}", "MAIL.md#m-2026-09-24--project-introduction"))
+    expect("two messages that were never exported pass, on their headings' keys",
+           c.check(mail, summary), [])
+
+    wrong = not_exported.replace('<a id="m-2026-09-25--line-1-peptide-follow-up"></a>',
+                                 '<a id="m-something-else"></a>')
+    mail, summary = write(tmp, wrong, SUMMARY.replace(
+        f"MAIL.md#{FIRST_KEY}", "MAIL.md#m-2026-09-24--project-introduction"))
+    expect("and one whose anchor is not its heading's key is reported",
+           any("was never exported" in fault for fault in c.check(mail, summary)), True)
 
 print(f"{FAILED} expectation(s) failed")
 sys.exit(1 if FAILED else 0)

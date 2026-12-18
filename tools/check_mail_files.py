@@ -14,6 +14,8 @@ What it reports:
     matter, which leaves a reader unable to tell the file's age or what wrote it;
   * two entries carrying one `Message-ID`, which is the dedupe the export owes;
   * an entry with no `Message-ID:` line, which has no stable anchor to link to;
+  * an entry whose message id is `none`, meaning the message was never exported,
+    carrying no anchor built from its own heading;
   * an entry whose anchor is not the key its own message id gives, so a link
     built from the id reaches nothing;
   * entries out of date order, which a reader reads as the thread's order;
@@ -21,8 +23,10 @@ What it reports:
   * the two files naming different projects.
 
 The anchor of an entry is `m-` and the message id lowercased, with every run of
-characters outside a to z and 0 to 9 written as one hyphen, and it is written on
-its own line immediately above that entry's heading. A link is checked against
+characters outside a to z and 0 to 9 written as one hyphen. A message that was
+never exported says `Message-ID: none` and takes `m-` and the slug of its own
+heading instead, which is as stable as the heading is. Either way the anchor sits
+on its own line immediately above that entry's heading. A link is checked against
 those anchors and against the slug GitHub makes of each heading, so either form
 holds.
 
@@ -119,6 +123,18 @@ def check_mail(path):
         if not message_id:
             faults.append(f"{path}: the entry \"{record['heading']}\" carries no "
                           "`Message-ID:` line, so nothing can link to it")
+            continue
+        if message_id.lower().startswith("none"):
+            wanted = "m-" + slug_for(record["heading"])
+            if wanted not in record["anchors"]:
+                faults.append(f"{path}: the entry \"{record['heading']}\" was never "
+                              f"exported and carries no anchor `{wanted}`, which is "
+                              "the key its heading gives")
+            if record["date"]:
+                if record["date"] < last_date:
+                    faults.append(f"{path}: the entry \"{record['heading']}\" is out "
+                                  f"of date order, after {last_date}")
+                last_date = max(last_date, record["date"])
             continue
         if message_id in seen:
             faults.append(f"{path}: `{message_id}` is in two entries, "
