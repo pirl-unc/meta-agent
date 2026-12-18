@@ -29,27 +29,20 @@ import argparse
 import pathlib
 import sys
 
-import yaml
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import front_matter  # noqa: E402
 
 SUFFIXES = (".md", ".markdown")
 
 
-def front_matter(path):
-    """The file's YAML front matter as a mapping, or None where it has none."""
+def matter_of(path):
+    """The file's front matter as a mapping, or None where it has none."""
     try:
         text = path.read_text(errors="replace")
     except OSError:
         return None
-    if not text.startswith("---"):
-        return None
-    end = text.find("\n---", 3)
-    if end < 0:
-        return None
-    try:
-        loaded = yaml.safe_load(text[3:end])
-    except yaml.YAMLError:
-        return None
-    return loaded if isinstance(loaded, dict) else None
+    matter, _ = front_matter.read(text)
+    return matter or None
 
 
 def first_line(path):
@@ -72,7 +65,7 @@ def records(trees):
         for path in sorted(tree.rglob("*")):
             if not path.is_file() or path.suffix.lower() not in SUFFIXES:
                 continue
-            matter = front_matter(path)
+            matter = matter_of(path)
             if not matter:
                 continue
             if "generated" in matter or "generated_by" in matter or "supersedes" in matter:

@@ -39,7 +39,8 @@ import pathlib
 import re
 import sys
 
-import yaml
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import front_matter  # noqa: E402
 
 ANCHOR = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"", re.I)
 HEADING = re.compile(r"^(#{2,6})\s+(.*)$")
@@ -58,21 +59,6 @@ def slug_for(heading):
     """What GitHub makes of a heading's text, near enough for a link to resolve."""
     text = re.sub(r"`|\*|<[^>]*>", "", heading).strip().lower()
     return re.sub(r"[^a-z0-9 -]", "", text).replace(" ", "-")
-
-
-def front_matter(text):
-    """The file's front matter as a mapping, and the body after it."""
-    if not text.startswith("---"):
-        return {}, text
-    end = text.find("\n---", 3)
-    if end < 0:
-        return {}, text
-    try:
-        loaded = yaml.safe_load(text[3:end])
-    except yaml.YAMLError:
-        loaded = None
-    body = text[end + 4:]
-    return (loaded if isinstance(loaded, dict) else {}), body
 
 
 def entries(body):
@@ -108,7 +94,7 @@ def check_mail(path):
     """Faults in the mail file, and the anchors a summary may link to."""
     faults = []
     text = path.read_text(errors="replace")
-    matter, body = front_matter(text)
+    matter, body = front_matter.read(text)
     for field in ("project", "generated", "generated_by"):
         if not matter.get(field):
             faults.append(f"{path}: no `{field}:` in the front matter")
@@ -156,7 +142,7 @@ def check_summary(path, anchors, project):
     """Faults in the summary: a link to no anchor, or another project's name."""
     faults = []
     text = path.read_text(errors="replace")
-    matter, body = front_matter(text)
+    matter, body = front_matter.read(text)
     if not matter.get("project"):
         faults.append(f"{path}: no `project:` in the front matter")
     elif project and matter["project"] != project:
