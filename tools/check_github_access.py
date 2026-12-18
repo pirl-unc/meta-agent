@@ -23,8 +23,6 @@ import pathlib
 import subprocess
 import sys
 
-import yaml
-
 MAPPING = pathlib.Path(__file__).resolve().parent.parent / "docs" / "project_repositories.yaml"
 MAC_TOKEN_FILE = "~/Documents/Personal/agent_work/system/secrets/github_token"
 
@@ -39,6 +37,40 @@ def default_token_file():
     if tree:
         return pathlib.Path(tree) / "system" / "secrets" / "github_token"
     return pathlib.Path(MAC_TOKEN_FILE).expanduser()
+
+
+def load_mapping(path):
+    """The project-to-repository mapping, read without PyYAML.
+
+    The Mac's own python carries no PyYAML and this check runs there, so the
+    file is read by hand. It holds one shape: `projects:` with an entry per
+    project, each entry a few `key: value` lines, and `unmapped:` as a list.
+    """
+    projects = {}
+    unmapped = []
+    section = None
+    project = None
+    for raw in path.read_text().splitlines():
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip())
+        stripped = line.strip()
+        if indent == 0:
+            section = stripped.rstrip(":") if stripped.endswith(":") else None
+            project = None
+            continue
+        if section == "unmapped" and stripped.startswith("- "):
+            unmapped.append(stripped[2:].strip())
+            continue
+        if section == "projects":
+            if indent == 2 and stripped.endswith(":"):
+                project = stripped.rstrip(":")
+                projects[project] = {}
+            elif project and ":" in stripped:
+                key, value = stripped.split(":", 1)
+                projects[project][key.strip()] = value.strip()
+    return {"projects": projects, "unmapped": unmapped}
 
 
 def fetch(repository, token):
@@ -96,7 +128,7 @@ def main():
                         help="the file naming each project's repository")
     args = parser.parse_args()
 
-    mapping = yaml.safe_load(args.mapping.read_text())
+    mapping = load_mapping(args.mapping)
     token = read_token(args.token_file)
     if not token:
         print(f"no token at {args.token_file}: write one there, or set "

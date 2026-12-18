@@ -9,7 +9,9 @@ What this pins:
 * a public repository is not counted as ready, and the word PUBLIC is in its
   line, since every exported message goes into these files;
 * a private repository the token may push to is the one case counted as ready;
-* a refused token is reported as refused rather than as a missing repository.
+* a refused token is reported as refused rather than as a missing repository;
+* the mapping reads the same without PyYAML as with it, because the Mac's own
+  python carries none and this check runs there.
 
     python3 /workspace/tools/test_check_github_access.py
 """
@@ -60,6 +62,20 @@ expect("and the line names the default branch", "default branch master" in line,
 
 expect("a body GitHub did not send is reported by its status",
        g.describe("Hess", "pirl-unc/Hess", 500, None)[0].endswith("answers 500"), True)
+
+MAPPING = pathlib.Path(__file__).resolve().parent.parent / "docs" / "project_repositories.yaml"
+mapping = g.load_mapping(MAPPING)
+expect("every project in the mapping names a repository",
+       all("repository" in entry for entry in mapping["projects"].values()), True)
+try:
+    import yaml
+    loaded = yaml.safe_load(MAPPING.read_text())
+    expect("the hand reader agrees with PyYAML on the projects",
+           mapping["projects"], loaded["projects"])
+    expect("and on the projects with no repository",
+           mapping["unmapped"], loaded["unmapped"])
+except ImportError:
+    print("ok   PyYAML is absent here, which is the case the hand reader is for")
 
 print(f"{FAILED} expectation(s) failed")
 sys.exit(1 if FAILED else 0)
