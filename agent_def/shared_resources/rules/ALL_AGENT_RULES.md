@@ -51,6 +51,13 @@ An ask is the mirror of a note: a note is the user's, left for an agent to deal 
 * GEN-T02: Never write any of that into a documents folder or into `output/`. A documents folder holds what stays true: the project's state documents and its durable supporting documentation.
 * GEN-T03: A letter or a file that arrived from someone else is not temporary work and does not belong in `scratch/`. It is an input, recorded where the contract's input attribution puts it, and a reply is scratch only until it is sent.
 
+## Records a program generates
+
+* GEN-R01: Say in a record a program writes that it is generated: a `generated:` date in its front matter, the program that writes it, and a line in the body naming what to edit instead, since hand edits there are overwritten. A reader holding a copy of it cannot otherwise tell the copy's age.
+* GEN-R02: Retire what a generated record replaces, in the same change that makes it generated: delete the file it was built from, or leave its first line naming the path of the generated one and nothing else. A copy left in place with no such line is read as the record, and the next session to open it reports what it lacks as missing.
+* GEN-R03: Name in the generated record's front matter, under `supersedes:`, every path it replaced, one per entry, and keep that list for as long as the generated record exists. The generated file is the only place that knows what it replaced, so a reader checks it from there or not at all.
+* GEN-R04: Write in your outbox a superseded copy that sits on a machine or in a folder you do not mount, rather than taking it for retired. Only the machine that holds that copy can delete it or mark it, and until one of the two happens a session there reads it as the record.
+
 ## Sessions
 
 * GEN-S01: A session of an agent that is not its primary follows the `reader-clone` skill: it does every step of a request its own binds allow and queues for the primary only the writes it cannot make.

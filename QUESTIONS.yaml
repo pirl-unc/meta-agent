@@ -4003,3 +4003,31 @@ questions:
     again. What it does not change: the Communicator's folder, its binds and their modes,
     its rule layers and its channels are what they were, and the checks its type folder
     carries are what hold a session where the deny hook is not read.
+- id: MQ188
+  question: What keeps a record that a program starts generating from being read in its older copy?
+  state: decided
+  decision: >-
+    The generated file declares what it replaced and a check reads the declaration, rather
+    than a rule file asking for care. Every agent is held to four things (`GEN-R01` to
+    `GEN-R04`): a generated record carries the date it was written and the program that
+    writes it, the file it was built from is deleted or left with a first line naming the
+    generated path, the generated record lists every path it replaced under `supersedes:`,
+    and a superseded copy on a machine the session does not mount goes in that session's
+    outbox instead of being taken for retired. `tools/check_supersedes.py` reads those
+    lists and reports a superseded file still readable whose first line does not point at
+    the generated one, a generated record with no date, and a superseded path no tree
+    searched can reach, which it calls unknown rather than passing. This agent runs it over
+    both of this machine's trees (`META-M39`).
+  decided_by: the user
+  date: '2026-12-18'
+  note: >-
+    What prompted it: a session working on an analysis project reported an email missing
+    from that project's correspondence, having read the copy a generated archive had
+    replaced; the generated archive held the message and every other one. Nothing in the
+    older copy said it was older, and nothing had retired it when the record became
+    generated. Why a check rather than an instruction: the fault is invisible from inside
+    the session that hits it, which reads one file and has no second copy to compare, so
+    the reading has to happen where both copies are visible. What it does not cover: a
+    record replaced by something that writes no front matter, and a copy whose path the
+    generated file never names, which is why `GEN-R03` asks for the list at the moment of
+    the change rather than later.
