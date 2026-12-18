@@ -47,7 +47,8 @@ A project's mail was readable in the mirrored archive under `Agent_State/Analyse
 `tools/publish_project_mail.py` does the whole path for one project: it reads which repository holds it, checks that the token reaches it and may write it, writes the archive into the shape above, holds the result to that shape, and sends it. It leaves a summary the manager has already written alone, sending only the mail. `--dry-run` does everything but the two writes. Under it sit `mail_from_archive.py`, which reshapes without dropping anything, `check_mail_files.py`, which holds a pair to the shape, and `put_repo_file.py`, which writes one file through the contents API. Each has its own self-test beside it.
 
 ```bash
-python3 /workspace/tools/publish_project_mail.py --project NAME --dry-run
-python3 /workspace/tools/publish_project_mail.py --project NAME
-python3 /workspace/tools/check_mail_files.py --root PROJECT_DIR
+cd /workspace/tools
+python3 publish_project_mail.py --project NAME --dry-run
+python3 publish_project_mail.py --project NAME
+python3 check_mail_files.py --root PROJECT_DIR
 ```
