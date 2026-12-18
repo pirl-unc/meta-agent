@@ -1,0 +1,34 @@
+# Which GitHub repository holds each project, for the two writers of a project's
+# mail files (docs/project_correspondence.md). One file states it, because the
+# machine that mounts a project can read it from that checkout's own remote and
+# the machines that do not mount it cannot read it at all.
+#
+# Each entry is stated by the machine that holds the checkout and is verified,
+# before any write, by
+#
+#     python3 tools/check_github_access.py
+#
+# which reports for each repository whether a token reaches it, whether GitHub
+# calls it private, and whether that token may write it.
+
+default_branch: master
+
+projects:
+  Brudno_InVivoCART_2026:
+    repository: pirl-unc/Brudno-InVivoCART-2026
+    stated_by: longleaf
+  Dotti_B7H3CART_2026:
+    repository: pirl-unc/Dotti-B7H3CART-2026
+    stated_by: longleaf
+  Hess_DH82_Neoantigen_2026:
+    repository: pirl-unc/Hess-DH82-Neoantigen-2026
+    stated_by: longleaf
+
+# Projects whose checkout has no remote configured. They take no mail files
+# until an address is confirmed, because a write needs somewhere to go.
+unmapped:
+  - Binder_Selection_Model
+  - CDR3_Motif_Signatures
+  - PRAD_2026
+  - Quick_Look
+  - SITC

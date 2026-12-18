@@ -32,9 +32,11 @@ No agent image carries ssh, so no session can clone or push a project repository
 * A write needs a token with contents write on that repository alone. Widening a permission boundary is the user's decision (`META-X01`), so the token's scope, where it is kept, and which agents' containers see it are settled before the first write and not by the session that wants to write.
 * What reaches these files cannot be taken back out: a repository keeps what a commit held, and history is never rewritten in a shared repository (`META-V06b`). The protection on who reads a project's mail is therefore the reach of the repository itself.
 
-## What the mapping needs
+## Which repository holds which project
 
-One file states which repository holds each project, read by both writers. Until it exists a session has to be told the repository in the item that asks for the write.
+`docs/project_repositories.yaml` states it, one entry per project, each stated by the machine that mounts that project's checkout and can read its remote. A project with no remote takes no mail files, because a write needs somewhere to go.
+
+Before any session is asked to write, `tools/check_github_access.py` reports for each repository whether the token reaches it, whether GitHub calls it private, and whether that token may write it. GitHub answers a caller with no rights to a private repository exactly as it answers a caller asking after a repository that does not exist, so a 404 settles nothing on its own and the check says both readings rather than one.
 
 ## Retiring what these files replace
 
