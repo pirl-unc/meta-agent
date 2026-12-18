@@ -3,21 +3,32 @@
 #
 # **On your Mac:** on the host, from the clone of this repository.
 #
-#     bash tools/run_meta_docker.sh                 # start a session under Remote Control
-#     bash tools/run_meta_docker.sh --continue      # pick up the newest session, the same way
-#     bash tools/run_meta_docker.sh --resume ID     # pick up one session, the same way
+#     bash tools/run_meta_docker.sh                 # start a session under Codex
+#     bash tools/run_meta_docker.sh --claude        # start it under Claude Code instead
+#     bash tools/run_meta_docker.sh --continue      # pick up the newest session
+#     bash tools/run_meta_docker.sh --resume ID     # pick up one session
+#     bash tools/run_meta_docker.sh --sign-in       # sign this agent in to Codex, once
 #     bash tools/run_meta_docker.sh --check         # run the guard's checks, start nothing
 #     bash tools/run_meta_docker.sh --print         # print the docker command, run nothing
 #     bash tools/run_meta_docker.sh --exec bash     # a shell in the image, after the checks
-#     bash tools/run_meta_docker.sh --continue      # and any other Claude Code argument
+#     bash tools/run_meta_docker.sh --claude --continue   # and any argument the harness takes
+#
+# Codex is what an ordinary start runs here. It reads no managed settings and runs no
+# hook, so the binds and its own sandbox are the boundary, the rule layers are assembled
+# into AGENTS.md by tools/codex_start.py with the start checks written under them, and
+# the sign-in is this agent's own, kept in its home outside every repository. --claude
+# starts Claude Code instead, with the hooks, the deny hook and Remote Control it brings.
 #
 # An alias makes it one word. In ~/.zshrc, with this clone's own path:
 #
 #     alias meta='bash ~/agent_work/meta/tools/run_meta_docker.sh'
 #
-# Every session starts with Remote Control on, so it can be driven from claude.ai/code or
-# the Claude app as well as from this terminal, which has to stay open. Anything after the
-# script's own flag goes to claude. REMOTE_NAME sets the name the session shows there.
+# A Claude Code session starts with Remote Control on, so it can be driven from
+# claude.ai/code or the Claude app as well as from this terminal, which has to stay open.
+# Anything after the script's own flags goes to the harness. REMOTE_NAME sets the name the
+# session shows there, and Codex has no counterpart: a Codex session is reached from the
+# terminal that started it. AGENT_HARNESS names the default for a machine that wants the
+# other one.
 #
 # It is the counterpart of tools/start_agent.sh, which is the cluster's route and builds
 # its command from the agent's registry row. This builds the smallest command that gives
@@ -51,10 +62,17 @@ projects="${PROJECTS:-}"
 reference="${REFERENCE:-}"
 
 mode=""
-case "${1:-}" in
-    --print) mode=print; shift ;;
-    --check) mode=check; shift ;;
-esac
+harness="${AGENT_HARNESS:-codex}"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --print)   mode=print; shift ;;
+        --check)   mode=check; shift ;;
+        --sign-in) mode=sign-in; harness=codex; shift ;;
+        --claude)  harness=claude; shift ;;
+        --codex)   harness=codex; shift ;;
+        *) break ;;
+    esac
+done
 
 args=(
     --rm -it
@@ -67,10 +85,14 @@ args=(
 # definitions, and that domain's projects, each its own repository under the one folder,
 # which is itself no repository. Each is collected here and its write marker is written
 # further down, after --print has returned, so printing the command writes nothing.
+# `writable` is the host side, which the write markers are written into; `inside` is
+# the container side, which the Codex sandbox is given as the folders it may write.
 writable=( "$here" )
+inside=( /workspace )
 for def in "$root"/*_agent_def "$root"/*-agent-def; do
     [ -d "$def" ] || continue
     writable+=( "$def" )
+    inside+=( "/managed/$(basename "$def")" )
     args+=( -v "$def:/managed/$(basename "$def"):rw" )
 done
 # PROJECTS may name more than one folder, separated by commas or spaces, because a
@@ -80,6 +102,7 @@ done
 for one in ${projects//,/ }; do
     [ -d "$root/$one" ] || continue
     writable+=( "$root/$one" )
+    inside+=( "/managed/$one" )
     args+=( -v "$root/$one:/managed/$one:rw" )
 done
 
@@ -128,13 +151,35 @@ fi
 # apart by nothing else; a machine with no name gives the short name alone.
 remote=(--remote-control "${REMOTE_NAME:-${machine:+$machine-}Meta}")
 
+# What a Codex session needs and a Claude Code session does not. Docker's default
+# seccomp profile refuses syscalls the sandbox Codex builds for itself uses, so a
+# session under it stops before it starts without this. CODEX_HOME names the folder
+# holding the sign-in and the session files, inside the home bind and outside every
+# repository. The writable roots are every bind this run marked writable, because the
+# sandbox otherwise holds every write to the one folder the session works in and this
+# agent writes each domain definition bound beside it.
+start=( "${remote[@]}" )
+if [ "$harness" = codex ]; then
+    roots="$(IFS=:; printf '%s' "${inside[*]}"):/claude_home"
+    args+=( --security-opt seccomp=unconfined
+            -e CODEX_HOME=/claude_home/codex
+            -e "AGENT_WRITABLE_ROOTS=$roots" )
+    # A program named with --exec is the caller's own, so the start program is added
+    # only where the run is an ordinary session.
+    if [ "${1:-}" != "--exec" ]; then
+        start=( --exec python3 /workspace/tools/codex_start.py )
+    else
+        start=()
+    fi
+fi
+
 args+=( -w /workspace "$image" )
 
 # --print comes before anything that needs Docker or writes a file, so the command can
 # be read, copied or put in an alias from any machine, this cluster included.
 if [ "$mode" = print ]; then
     printf 'docker run'
-    printf ' %q' "${args[@]}" "${remote[@]}" "$@"
+    printf ' %q' "${args[@]}" "${start[@]}" "$@"
     printf '\n'
     exit 0
 fi
@@ -155,6 +200,12 @@ for dir in "${writable[@]}"; do
     [ -f "$dir/.allow_agent_work" ] || touch "$dir/.allow_agent_work"
 done
 mkdir -p "$home_dir"
+# Codex reads CODEX_HOME before it does anything else and stops where that folder is
+# not there, with no session and nothing written, so it is made out here rather than
+# left to the first start inside the container.
+if [ "$harness" = codex ]; then
+    mkdir -p "$home_dir/codex"
+fi
 
 if [ "$mode" = check ]; then
     # The guard's own check: it reports what it would refuse and what it cannot verify,
@@ -162,4 +213,9 @@ if [ "$mode" = check ]; then
     # argument, so anything else passed with --check is dropped here deliberately.
     exec docker run "${args[@]}" --check
 fi
-exec docker run "${args[@]}" "${remote[@]}" "$@"
+# The sign-in is one per home and needs a person: `codex login --device-auth` prints a
+# link and a code for the user to answer, and the credential lands in CODEX_HOME.
+if [ "$mode" = sign-in ]; then
+    exec docker run "${args[@]}" --exec codex login --device-auth
+fi
+exec docker run "${args[@]}" "${start[@]}" "$@"

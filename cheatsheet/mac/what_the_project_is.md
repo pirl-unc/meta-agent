@@ -23,10 +23,12 @@ The Meta-Agent keeps the machinery the agents share: their rules, the skills, th
 
 **Start a session of this agent**
 
-**On your Mac.** Docker, with Remote Control on, so the session is on claude.ai as well as in the terminal you start it from.
+**On your Mac.** Docker. An ordinary start runs Codex, in the terminal you start it from; `--claude` starts Claude Code instead, with Remote Control on, so that session is on claude.ai as well.
 
 * **A new session**: `bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh`
 * **Pick up the newest one**: `bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh --continue`
+* **A session under Claude Code**: `bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh --claude`
+* **Sign this agent in to Codex, once**: `bash ~/Documents/Personal/agent_work/meta/tools/run_meta_docker.sh --sign-in`
 
 **Take a story's round a step on**
 

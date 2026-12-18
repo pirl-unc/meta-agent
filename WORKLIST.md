@@ -2,6 +2,14 @@
 
 The answer to "what's next". Each item says what it is, whose it is and what it waits on. An item leaves this list when it is done or when a question record carries it instead; a new one goes where its order puts it, not at the end. Nothing here is a decision record: those are `QUESTIONS.yaml`. Nothing here is generated state either: `docs/system_state.md` says what exists, and this says what to do about it.
 
+## The Mac's Meta starts under Codex: the sign-in and the first start are the user's
+
+Built 2026-12-18, as `MQ190` decided and as the cluster's item of the same day asked: `tools/run_meta_docker.sh` runs Codex with no flag and Claude Code with `--claude`, and `tools/codex_start.py` assembles the rules and the start checks into `AGENTS.md` and runs `codex` with the sandbox and the writable roots. Its self-test passes and both harnesses print the command they would run. What is left, and whose:
+
+* **The user's two parts:** `--sign-in` once, which needs a person to answer a device-auth link, and one real start, since Docker and the Codex CLI are both on the Mac and neither is in a session.
+* **One flag is unproven against the installed CLI:** the writable roots are passed as `sandbox_workspace_write.writable_roots`, and a Codex that spells it otherwise refuses the start with a config error. The first start settles it.
+* **The answer to the cluster** waits on that start: what works and what does not goes back as an item addressed to Longleaf, and the item it answers stays in this inbox until then.
+
 ## PRAD_2026 is built; what moves it now is the RAFT assistant's answer, the user's sign-ins and the human LENS release
 
 Built 2026-12-15 by the primary, as `MQ183` decided: the three agents' folders with channels, hooks and skills, `meta_data/` (registry, lock pinning image v0.1.22 and no workflow, image recipe), `PROJECT_RULES.md`, the repository's first commit, the manager's first inbox item, and the `docs/projects.yaml` row. What is left, and whose:

@@ -4058,3 +4058,30 @@ questions:
     repository as the only protection on who reads it. What is still open: the token that
     can write a project repository and where it is kept, which is a permission boundary and
     the user's, and the one file that maps a project to its repository.
+- id: MQ190
+  question: Which harness does an ordinary Meta-Agent session on the Mac start under?
+  state: decided
+  decision: >-
+    Codex, with Claude Code selected by `--claude` on the same launcher. What the Codex
+    start adds is one program, `tools/codex_start.py`, run inside the image before the
+    session: it assembles the rule layers into `AGENTS.md` with every import replaced by
+    the file it names and the writing skill expanded once, writes at the head of it where
+    an instruction may come from and that the binds and the sandbox hold the boundary,
+    appends what the start checks print so that the inbox, the asks, the roll-up and the
+    state check reach a session no hook runs for, and runs `codex` with
+    `--sandbox workspace-write`, every writable bind named as a writable root, and an
+    instruction budget over the assembled file's own size. The sign-in is this agent's
+    own, in `system/homes/meta/codex/` outside every repository, written by
+    `--sign-in`. Remote Control is not passed to Codex, and `--continue` and `--resume ID`
+    are translated into the words Codex uses. This is the Mac's default alone: the
+    cluster's starter and every other agent are unchanged.
+  decided_by: the user
+  date: '2026-12-18'
+  note: >-
+    What prompted it: the user asked for the switch and the cluster's Meta wrote the same
+    request as an inbox item to this machine. Why the assembly and the start checks are in
+    one program rather than in the launcher: Codex expands no import line and runs no hook,
+    so a chain handed over as it stands reaches the session as a line naming a skill, and
+    an item addressed to this machine would reach it never. What is left to the user: the
+    one sign-in, which needs a person to answer a device-auth link, and the first real
+    start, since a Mac session is where Docker and the Codex CLI both are.

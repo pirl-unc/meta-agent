@@ -95,3 +95,7 @@ scratch/
 
 # Which project handoffs this machine last uploaded to Dropbox (tools/handoff_sync.py)
 .handoff_sync.json
+
+# The rule layers assembled into one file for a Codex session, written at every start by
+# tools/codex_start.py. The layers are what is tracked; a copy of them would go stale.
+AGENTS.md

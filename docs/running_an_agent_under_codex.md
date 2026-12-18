@@ -31,3 +31,12 @@ The agent's folder, its binds and the mode on each of them, its rule layers, its
 * A run that tries to write outside the agent's own folder, and is refused.
 * The file `-o` names, present after a run that ended well and after one that stopped early.
 * The checks on what the session produced, run on the host, before anything it returned is installed.
+
+## What the Mac's own Meta start does
+
+The Mac starts this agent with `tools/run_meta_docker.sh`, and an ordinary start there runs Codex. What that start adds to the ordinary Docker run is in one program, `tools/codex_start.py`, which runs inside the image before the session: it assembles the rule layers into `AGENTS.md` at the top of the repository, writes at the head of that file where an instruction may come from and what holds the boundary, appends what the start checks print, and then runs `codex` with the sandbox, the writable roots and the budget.
+
+* **What a Codex session would otherwise never be told.** The inbox, the open asks, the roll-up and the state check reach a Claude Code session through hooks, which Codex does not run, so the start program runs those same checks and writes their output under the rules. An item addressed to this machine arrives in full, which is what the inbox depends on.
+* **The sandbox is given every writable bind, not one folder.** `--sandbox workspace-write` holds writes to the folder the session works in, and this agent also writes each domain definition bound beside its own repository, so the launcher passes those container paths and the home to the start program and the program names them as the sandbox's writable roots.
+* **The writing skill is expanded once.** The general rules import it and this agent's own rule file imports it again, so the assembly expands a file once however many layers name it and writes a line saying where the second copy went.
+* **Claude Code is still a flag away.** `--claude` starts it with the hooks, the deny hook and Remote Control, and `--sign-in` runs the device-auth flow in this agent's own home. Remote Control is not passed to Codex, and `--continue` and `--resume ID` are translated into the words Codex uses rather than handed over as flags it would refuse.
