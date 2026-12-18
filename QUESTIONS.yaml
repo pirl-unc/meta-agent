@@ -4031,3 +4031,30 @@ questions:
     record replaced by something that writes no front matter, and a copy whose path the
     generated file never names, which is why `GEN-R03` asks for the list at the moment of
     the change rather than later.
+- id: MQ189
+  question: How does a project's mail reach its repository without the two writers overwriting each other?
+  state: decided
+  decision: >-
+    Two files at the repository root, not one. `MAIL.md` holds every message the export
+    produces and is written by the mail export; `MAIL_SUMMARY.md` holds the project
+    manager's reading of it by topic, with each point linking into the mail file by an
+    anchor taken from the message id. Their shape, the write protocol and what each writer
+    may touch are `docs/project_correspondence.md`, and `tools/check_mail_files.py` holds a
+    pair to it: a repeated message id, an entry whose anchor is not the key its id gives,
+    entries out of date order, a summary link no entry carries, and a mail file with no
+    date or no program named. A session writes through the GitHub contents API over HTTPS,
+    one file per write, carrying the blob hash so a write built on a stale copy is refused
+    rather than taken; no image carries ssh, so no session clones or pushes.
+  decided_by: the user
+  date: '2026-12-18'
+  note: >-
+    What prompted it: the user moved project correspondence out of the Dropbox mirror and
+    into each project's repository, and asked whether the summary and the raw mail should
+    be one file or two. Why two: one file needs a marker between the halves and a splice in
+    whichever program rewrites it, and the summary survives only while that splice is
+    right, which is the shape of the fault that had a session reporting an email missing
+    the same morning. What the user decided along with it: the file carries every message
+    the export produces rather than a marked subset, which leaves the reach of the
+    repository as the only protection on who reads it. What is still open: the token that
+    can write a project repository and where it is kept, which is a permission boundary and
+    the user's, and the one file that maps a project to its repository.
