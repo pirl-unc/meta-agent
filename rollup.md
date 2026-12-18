@@ -12,6 +12,7 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - A copy that keeps symbolic links brings no data: count the real files and the dangling links before treating a delivered dataset as present. Every result file of a project's first delivery was a link into storage this cluster does not mount. [2026-11-23_b15c621b t002]
 - Assert in a rule only what a session has read. A rule saying what a folder holds, where no session can read that folder, is a claim with no evidence: write it to tell each step to read the folder as it stands and record which file it used. [2026-11-25_2ff50b77 t009, Bill]
 - Numbers written into something the user sends outside the system, a CV section or a talk slide, are read as checked. Check them in the session that writes them, or say they come from the records. [2026-11-23_d1aa8c16 t002, Bill]
+- Check a session's report that something is missing against the live file before passing it on: the gap may be in the copy that session held rather than in the record, and one such report was of an email the current archive had all along. [2026-11-15_911af891 t210]
 - Never take a pipe's exit code for the command's. [2026-11-04_0821d664 t088]
 - Measure every row of a list drawn earlier before acting on it, and say which rows should not be cleared. [2026-11-05_82eb3b08 t005], the Will slot
 
@@ -34,6 +35,8 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - Where a program in the pinned image exits the moment it starts, read what it writes at startup before anything about ports or proxies. [2026-11-12_9db91624 t023]
 - Build the inventory before the pass that changes what it inventories, and verify a release by running the released copy's own suite in its version folder. [2026-11-05_0b0edea6 t013], the Bill slot, [2026-11-05_37e0bd71 t018], the Bill slot
 - Pull before deciding anything the other machine may have decided already, and check that every path in a command exists on the machine it runs on before handing it over. [2026-11-07_c749e87b t207], [2026-11-07_c749e87b t203]
+- Take a dependency out of every tool in a chain rather than the one that failed first, and run the chain on the machine it runs on: PyYAML was taken out of one check of three and the same import failed twice more. [2026-11-15_911af891 t245]
+- A block the reader pastes feeds every line to the shell at once, so no command in it may read from the keyboard: the prompt takes the next line of the block as its input. Anything secret goes into a file opened in an editor. [2026-11-15_911af891 t242]
 - Push back once with the cost, then do what was asked. [2026-10-30_16c32700 t077]
 
 ## When the user gives you their own material, or states a rule
@@ -42,6 +45,7 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - Take the principle and apply it to every case it reaches, not only to the one that prompted it, and record what the user rules out as well as what they rule in. [2026-10-19_cf36fb4a t041], [2026-11-02_45d2693e t018]
 - Write the decision record and the item in the turn the user agrees, not at the end of the work. [2026-11-10_5609b4b3 t009]
 - Answer the question that was asked; start again from the idea rather than rewording the paragraph that failed; use no word of this system's machinery without saying what it means. [2026-11-02_45d2693e t027], [2026-11-04_0821d664 t017], [2026-11-04_0821d664 t005]
+- Recommend no scheme that asks the user to tag or mark each item: what nobody tagged is invisible and slips, which the user says plainly. Prefer an exclusion list and a report of what entered. [2026-11-15_911af891 t266]
 - Name the things, with their sizes, rather than the category they fall in, and write about the work in the work's own words. [2026-10-31_9071a5d0 t012], [2026-11-07_c749e87b t191]
 
 ## Handing work on
@@ -85,3 +89,9 @@ One page for this agent's next session, rewritten at each sleep from the digests
 - The first held-out Loki round in the current layout, which no round has measured: all five that exist were against the older layout. [2026-10-30_16c32700 t026]
 - 720 sessions of the other agents have no digest, 1.18 GB of transcript, with only the Hess manager and the rationale auditor kept up. [2026-10-28_ca407eeb t029]
 - No repository of this system has an off-host copy: the bundles and the mirror store are on the same filesystem. [2026-10-20_501d1f90 t014], the Bill slot
+- Waiting on the user, this machine: the Dotti project's mail, which takes the one command that moved the other two. [2026-11-15_911af891 t273]
+- Waiting on the user: the name their notes keep the story under, which the editor writes as a placeholder until it is given. [2026-11-15_911af891 t200]
+- Waiting on the user: the Codex app for macOS, which settles whether the story's writer can be reached away from the Mac. [2026-11-15_911af891 t177]
+- Waiting on the user: whether the Obsidian vault agent is brought under this agent, which was described and offered and not started. [2026-11-15_911af891 t279]
+- Waiting on the cluster: a token with contents write on the project repositories, without which a manager cannot write the summary it owns. [2026-11-15_911af891 t273]
+- Waiting on the vault agent: the export writing the project's mail file directly and the Dropbox archive going away, since a line added to that archive by hand is lost at the next run. [2026-11-15_911af891 t273]
