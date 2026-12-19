@@ -30,6 +30,11 @@ def config_path():
     return here if here.is_file() else None
 
 
+def mac_without_config():
+    """Mac Docker sessions normally have no mount for the host settings."""
+    return os.environ.get("AGENT_MACHINE") == "mac" and config_path() is None
+
+
 def root():
     """The work area's host path, or None where no config.yaml can be found."""
     p = config_path()

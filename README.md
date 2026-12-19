@@ -275,7 +275,9 @@ cd ../../..
 bash tools/run_meta_docker.sh
 ```
 
-`tools/run_meta_docker.sh` starts the session with Remote Control on, and `--continue` or `--resume ID` picks up an earlier one. It binds this repository at `/workspace`, a Claude home beside the clone, and the shared skills, and nothing else: a Mac has no project, no contract and no job system. `--print` shows the command it would run and `--check` runs the guard's checks without starting a session. `agent_def/shared_resources/images/Dockerfile` says what the two recipes share and what Docker cannot give.
+Mac Meta defaults to Codex. Use `bash tools/run_meta_docker.sh --sign-in` once if Codex needs authentication. Its credentials and sessions live in the private Meta home outside Git. Use `bash tools/run_meta_docker.sh --continue` to resume the newest Codex session or `--resume` followed by a session ID to select one. Use `bash tools/run_meta_docker.sh --claude` for Claude Code with Remote Control. Add `--continue` or `--resume` and a Claude session ID after `--claude` to resume Claude history. The launcher does not start Codex Remote Control.
+
+Use `--print` to inspect the Docker arguments or `--check` to run the container guard without opening a session. The launcher binds Meta, its private home, local domain definitions and configured project folders read-write. Skills and references are read-only. When the Mac container cannot read `system/config.yaml`, the handoff and generated state checks say so. Check those records on the machine that mounts the analysis projects.
 
 The entry named `meta` in `agent_registry.yaml` is the one place this agent's image, its
 working tree and every one of its binds are written out, so a change in what a session

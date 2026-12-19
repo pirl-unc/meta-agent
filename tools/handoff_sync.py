@@ -24,7 +24,7 @@ import sys
 
 import yaml
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
-from work_area import read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
+from work_area import mac_without_config, read_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "docs" / "projects.yaml"
@@ -109,6 +109,9 @@ def main():
     group.add_argument("--hook", action="store_true")
     group.add_argument("--mark", metavar="PROJECT")
     args = ap.parse_args()
+    if args.hook and mac_without_config():
+        print("Project handoffs could not be checked. This Mac session cannot read system/config.yaml.")
+        return 0
     if args.pending:
         for name, path in pending():
             print(f"{name}\t{path}")

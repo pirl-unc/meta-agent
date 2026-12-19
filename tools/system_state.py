@@ -57,7 +57,7 @@ from pathlib import Path
 
 import yaml
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
-from work_area import read_yaml as read_work_yaml  # noqa: E402  '{root}' filled from system/config.yaml
+from work_area import mac_without_config, read_yaml as read_work_yaml  # noqa: E402  '{root}' filled from system/config.yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comms import inbox_dir, outbox_dir  # noqa: E402
@@ -1638,6 +1638,9 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", default=str(DOCS / "system_state"))
     args = ap.parse_args()
+    if args.check and mac_without_config():
+        print("Generated state could not be checked. This Mac session cannot read system/config.yaml.")
+        return 0
     out_yaml = Path(args.out + ".yaml")
     out_md = Path(args.out + ".md")
     old = read_yaml(out_yaml)
