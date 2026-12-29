@@ -1,6 +1,6 @@
 ---
 name: project-handoff
-description: The handoff.md snapshot a project manager keeps at the project root: its exact shape, what counts as done, what never goes in, and the checker that refuses a draft that breaks the rules. Use when writing or changing handoff.md, at the end of every working session, and when anything done, decided or blocked changes.
+description: "The handoff.md snapshot a project manager keeps at the project root: its exact shape, what counts as done, what never goes in, and the checker that refuses a draft that breaks the rules. Use when writing or changing handoff.md, at the end of every working session, and when anything done, decided or blocked changes."
 ---
 
 # Project handoff

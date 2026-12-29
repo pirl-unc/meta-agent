@@ -1,6 +1,6 @@
 ---
 name: evaluator-conventions
-description: The conventions every evaluator (the five auditors and the Scientific Context Review) follows: the channels with the Meta-Agent, what a session's report is, what it never writes or changes. Imported by each evaluator's CLAUDE.md so the text lives once.
+description: "The conventions every evaluator (the five auditors and the Scientific Context Review) follows: the channels with the Meta-Agent, what a session's report is, what it never writes or changes. Imported by each evaluator's CLAUDE.md so the text lives once."
 ---
 
 # Evaluator conventions

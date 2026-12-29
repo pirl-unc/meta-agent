@@ -1,6 +1,6 @@
 ---
 name: machine-setup
-description: How a bootstrap session of the Meta-Agent sets up a machine that holds nothing but a clone of its repository, or recovers one whose folders were moved: read what the start script found, ask only what the machine cannot tell it, write the settings with the tool, prove the ordinary start, and hand the person the next command. Use in any session started by tools/bootstrap.sh, in any session that finds no system/config.yaml or one naming another root, and whenever the user says a machine is new or the folders moved.
+description: "How a bootstrap session of the Meta-Agent sets up a machine that holds nothing but a clone of its repository, or recovers one whose folders were moved: read what the start script found, ask only what the machine cannot tell it, write the settings with the tool, prove the ordinary start, and hand the person the next command. Use in any session started by tools/bootstrap.sh, in any session that finds no system/config.yaml or one naming another root, and whenever the user says a machine is new or the folders moved."
 ---
 
 # Machine setup
