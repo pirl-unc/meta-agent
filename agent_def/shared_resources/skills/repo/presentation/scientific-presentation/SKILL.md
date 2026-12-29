@@ -1,6 +1,6 @@
 ---
 name: scientific-presentation
-description: Build a scientific presentation whose narrative is a sequence of answerable questions: slide hierarchy, figure selection, what each slide states, how deeply to explain for a given audience, and what belongs in speaker notes. Use when building or revising a deck, a report or a review bundle from declared claims and existing figures. Does not redraw figures and does not decide what a project may claim.
+description: "Build a scientific presentation whose narrative is a sequence of answerable questions: slide hierarchy, figure selection, what each slide states, how deeply to explain for a given audience, and what belongs in speaker notes. Use when building or revising a deck, a report or a review bundle from declared claims and existing figures. Does not redraw figures and does not decide what a project may claim."
 ---
 
 # Scientific Presentation

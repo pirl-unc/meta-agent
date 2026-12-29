@@ -1,6 +1,6 @@
 ---
 name: presentation-citations
-description: Keep every statement in a presentation traceable to the declared claim and the artifact it rests on: where a claim ID goes, how a number is sourced and quoted, how to cite a method, and how to carry an independent check to the reader, and what a provenance page holds. Use when writing or revising slide text, captions, speaker notes or a review bundle. Does not decide what a project may claim.
+description: "Keep every statement in a presentation traceable to the declared claim and the artifact it rests on: where a claim ID goes, how a number is sourced and quoted, how to cite a method, and how to carry an independent check to the reader, and what a provenance page holds. Use when writing or revising slide text, captions, speaker notes or a review bundle. Does not decide what a project may claim."
 ---
 
 # Presentation Citations

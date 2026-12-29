@@ -1,6 +1,6 @@
 ---
 name: scientific-figure-assembly
-description: Assemble existing figure panels into a display for a presentation: panel lettering, per-panel questions and apparent answers, consistent labels across figure and text, and a real legend. Use when placing one or more already-generated figures onto a slide or into a report. Never licenses redrawing, recolouring, recropping or recomputing a figure.
+description: "Assemble existing figure panels into a display for a presentation: panel lettering, per-panel questions and apparent answers, consistent labels across figure and text, and a real legend. Use when placing one or more already-generated figures onto a slide or into a report. Never licenses redrawing, recolouring, recropping or recomputing a figure."
 ---
 
 # Scientific Figure Assembly
